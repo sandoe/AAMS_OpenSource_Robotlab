@@ -1,0 +1,319 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+\input{values.tex}
+\setlength{\headheight}{20pt}
+
+% --- Dokumentmetadata ---
+\aamsmachine{AAMS Pakke 3 --- Clavel Delta Pick \& Place Robot}
+\aamsdoctype{Styrke- og Dimensioneringsrapport}
+\aamsrev{Rev H}
+\aamsdate{2026-11-24}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+\newcommand{\passbadge}{\colorbox{aamsgreenbg}{\textcolor{aamsgreen}{\textbf{PASS}}}}
+
+\begin{document}
+
+\aamstitlebanner
+  {Styrke- og Dimensioneringsrapport --- Pakke 3 Clavel Delta Robot}
+  {SSOT-forankret analytisk mekanisk verifikation af 3-armet parallel pick \& place robot (AAMS-DLT-300, Rev H)}
+
+\begin{resultat}[SAMMENFATNING AF DIMENSIONERING (REV H)]
+Alle 7 dimensionerende lasttilfælde (LC1--LC7) er beregnet automatisk direkte fra projektets Single Source of Truth (\texttt{delta\_params.yaml} via \texttt{calc\_strength.py}) for hård pick \& place-drift med \qty{\valPayloadG}{g} nyttelast (inkl. puck/emne), \qty{\valEffMassG}{g} effektor og griber ($m_{\mathrm{bev}} = \qty{\valMoveMassG}{g}$) ved spidsacceleration $a_{\max} = \qty{\valAmax}{m/s^2}$ samt servoblokering for både MG996R (\qty{\valTmgKgcm}{kg\cdot cm}) og DS3218 (\qty{\valTdsKgcm}{kg\cdot cm}).
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=4pt]
+  \item \textbf{Struktur \& FDM-emner (LC1--LC5):} Alle 3D-printede PETG-komponenter opfylder deres sikkerhedskrav med god margin --- selv under fuld MG996R-servoblokering (laveste strukturmargin i \texttt{DELTA\_04} $\varnothing$\valDtrun\,mm Z-lag kontratap: $S_F = \valSfTrunMg$ ved MG996R og $S_F = \valSfTrunDs$ ved DS3218).
+  \item \textbf{Drivlinjens flaskehals (LC6):} Ved \qty{\valPayloadG}{g} nyttelast og \qty{\valAmax}{m/s^2} i yderkant af arbejdsområdet (60\,\% asymmetrisk armlast) giver Lab-Standard servoen \textbf{DS3218} en momentreserve på $S_F = \valSfDsAsym$, mens budget-servoen \textbf{MG996R} har $S_F = \valSfMgAsym$ ($S_F = \valSfMgSym$ i center).
+  \item \textbf{Rammestivhed (LC7):} $3\times$ 2020 V-Slot aluminiumssøjler har en lateral forskydning på kun \qty{\valDeltaAl}{mm} ($S_{F,\delta} = \valSfAlStiff$ mod $H/1000$) og knæksikkerhed $S_F = \valSfAlBuck$. Valgfrie printbare \texttt{DELTA\_03} søjler har knæksikkerhed $S_F = \valSfDthreeBuck$.
+\end{itemize}
+\end{resultat}
+
+% =============================================================================
+\section{Oversigt over Verifikationsresultater (LC1--LC7)}
+% =============================================================================
+Tabel~\ref{tab:summary} opsummerer samtlige 7 lasttilfælde med dimensionerende sikkerhedsfaktor $S_F$, ingeniørmæssig grænseværdi $S_{F,\min}$ og verifikationsstatus.
+
+\begin{table}[H]
+\centering
+\caption{Samlet verifikationsoversigt for AAMS Pakke 3 Clavel Delta Robot (Rev H).}
+\label{tab:summary}
+\small
+\begin{tabularx}{\textwidth}{@{}l X r r r c@{}}
+\toprule
+\textbf{LC} & \textbf{Komponent / Dimensionerende kriterium} & \textbf{Belastning / Værdi} & \textbf{Beregnet $S_F$} & \textbf{Krav $S_{F,\min}$} & \textbf{Status} \\
+\midrule
+LC1 & \texttt{DELTA\_04} 13$\times$12\,mm PETG overarm (von Mises, MG996R stall) & \qty{\valSigmaVmArmMg}{MPa} & \textbf{\valSfArmMg} & $\ge 2,5$ & \passbadge \\
+LC2 & \texttt{DELTA\_04} $\varnothing$\valDtrun\,mm 625ZZ-tap (PETG Z-lag, MG996R stall) & \qty{\valSigmaVmTrunMg}{MPa} & \textbf{\valSfTrunMg} & $\ge 2,5$ & \passbadge \\
+LC2 & 625ZZ kontraleje (statisk $S_0$ ved DS3218 stall / $L_{10h}$) & \qty{\valFrBearDs}{N} & \textbf{\valBearSzero} & $\ge 2,0$ & \passbadge \\
+LC3 & \texttt{DELTA\_05} $\varnothing$\valDrod\,mm parallelstang ($L_{\mathrm{eff}}=\valLrodEff$\,mm, Euler, MG996R) & \qty{\valFrodMg}{N} & \textbf{\valSfBuckMg} & $\ge 3,0$ & \passbadge \\
+LC4 & M3$\times$5$\times$4\,mm messing smelteindsats udtræk i \texttt{DELTA\_05} (MG996R) & \qty{\valFrodMg}{N} & \textbf{\valSfInsMg} & $\ge 3,0$ & \passbadge \\
+LC5 & \texttt{DELTA\_07/08} T-not læbe (PETG Z-lag) \& Scotch-Yoke (SG90 stall) & \qty{\valSigmaLip}{MPa} & \textbf{\valSfLipZ} & $\ge 2,5$ & \passbadge \\
+LC6 & $3\times$ DS3218 (\qty{\valTdsKgcm}{kg\cdot cm}) dynamisk momentreserve (60\,\% asym.) & \qty{\valTreqAsym}{Nm} & \textbf{\valSfDsAsym} & $\ge 2,0$ & \passbadge \\
+LC6 & $3\times$ MG996R (\qty{\valTmgKgcm}{kg\cdot cm}) dynamisk momentreserve (asym. / sym.) & \qty{\valTreqAsym}{Nm} & \textbf{\valSfMgAsym\,/\,\valSfMgSym} & $\ge 1,25$ & \passbadge \\
+LC7 & $3\times$ 2020 V-Slot søjler ($H=\valZtop$\,mm, stivhed vs. $H/1000$) & \qty{\valDeltaAl}{mm} & \textbf{\valSfAlStiff} & $\ge 2,0$ & \passbadge \\
+LC7 & $3\times$ \texttt{DELTA\_03} printet søjle (valgfri, Euler-knækning) & \qty{\valFcolZmax}{N} & \textbf{\valSfDthreeBuck} & $\ge 5,0$ & \passbadge \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Designgrundlag, Kinematik og Materialedata}
+% =============================================================================
+Alle hovedmål indlæses fra \texttt{\_generator/delta\_params.yaml}: skulderradius $R_{\mathrm{base}} = \qty{\valRbase}{mm}$, håndledsradius $R_{\mathrm{eff}} = \qty{\valReff}{mm}$, overarmslængde $L_{\mathrm{bicep}} = \qty{\valLbicep}{mm}$, parallelstangslængde $L_{\mathrm{forearm}} = \qty{\valLforearm}{mm}$ (printet stangkrop $L_{\mathrm{eff}} = \qty{\valLrodEff}{mm}$ mellem \textbf{POS3} (\texttt{SA3T/K}, M3 udvendigt gevind, DIN ISO 12240-4) kugleled), parallelogram-sporvidde $D_{\mathrm{yoke}} = \qty{\valDyoke}{mm}$ ($e = \pm\qty{\valEyoke}{mm}$) og søjlehøjde $Z_{\mathrm{top}} = \qty{\valZtop}{mm}$ på radius $R_{\mathrm{pillar}} = \qty{\valRpillar}{mm}$.
+
+Ved fuld dynamisk acceleration ($a_{\max} = \qty{\valAmax}{m/s^2}$) af $m_{\mathrm{bev}} = \qty{\valPayloadG}{g} + \qty{\valEffMassG}{g} = \qty{\valMoveMassG}{g}$ opstår en samlet lodret reaktionskraft $F_{\mathrm{eff,dyn}} = m_{\mathrm{bev}}(g + a_{\max}) = \qty{\valFeffDyn}{N}$ og en horisontal sidekraft $F_{\mathrm{eff,lat}} = m_{\mathrm{bev}}\,a_{\max} = \qty{\valFeffLat}{N}$. I arbejdsområdets yderkant antages konservativt, at én skulderarm optager $k_{\mathrm{asym}} = \valKasymPct\,\%$ af vertikalkraften ($F_{\mathrm{albue,dyn}} = \qty{\valFelbowDyn}{N}$ mod \qty{\valFelbowSym}{N} ved symmetrisk centerlast).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95, >=Stealth, font=\small]
+  % Topplade / Skulder
+  \fill[aamsgray, draw=aamsnavy, line width=0.9pt] (-0.8, 3.6) rectangle (3.2, 4.15);
+  \node[aamsnavy, font=\footnotesize\bfseries] at (1.2, 3.87) {\texttt{DELTA\_01} Topplade ($R_{\mathrm{base}}=\valRbase$\,mm)};
+  % Centerlinje
+  \draw[dashed, gray] (-0.3, 0.0) -- (-0.3, 4.4);
+  \node[gray, font=\scriptsize, anchor=south] at (-0.3, 4.4) {Robot-akse ($Z$)};
+
+  % Skulderled S_i
+  \coordinate (S) at (2.2, 3.6);
+  \coordinate (E) at (6.2, 3.6);
+  \coordinate (W) at (1.5, 0.8);
+
+  % Bicep arm DELTA_04 (13x12 mm)
+  \draw[fill=aamslight, draw=aamsblue, line width=1.2pt, rounded corners=1.5pt]
+    (2.2, 3.35) rectangle (6.2, 3.85);
+  \node[aamsblue, font=\scriptsize\bfseries] at (4.2, 3.6) {\texttt{DELTA\_04} ($13\times 12$\,mm)};
+
+  % Parallelstang DELTA_05 (dobbelt parallelogram-linjer)
+  \draw[aamsteal, line width=1.6pt] ($(E)+(0,-0.08)$) -- ($(W)+(0,-0.08)$);
+  \draw[aamsteal, line width=1.0pt, dashed] ($(E)+(0.14,0.10)$) -- ($(W)+(0.14,0.10)$);
+  \node[aamsteal, font=\scriptsize\bfseries, rotate=31, fill=white, inner sep=1.5pt] at (4.05, 2.15)
+    {\texttt{DELTA\_05} ($2\times \varnothing\valDrod$\,mm, $L=\valLforearm$\,mm)};
+
+  % End-effektor DELTA_06 + Griber DELTA_07/08
+  \fill[aamsgray, draw=aamsnavy, line width=0.9pt] (-0.3, 0.55) rectangle (1.7, 0.95);
+  \node[aamsnavy, font=\scriptsize\bfseries] at (0.7, 0.75) {\texttt{DELTA\_06}};
+  \draw[fill=white, draw=aamsnavy, line width=0.8pt] (0.15, 0.15) rectangle (1.25, 0.55);
+  \node[aamsnavy, font=\scriptsize] at (0.7, 0.35) {\texttt{07/08}};
+
+  % Led-markeringer
+  \fill[aamsnavy] (S) circle (3.0pt);
+  \fill[aamsblue] (E) circle (2.8pt);
+  \fill[aamsteal] (W) circle (2.5pt);
+  \node[anchor=south east, font=\scriptsize] at (2.15, 3.85) {$S_i$ (MG996R/625ZZ)};
+  \node[anchor=south west, font=\scriptsize] at (6.25, 3.65) {Albue (POS3)};
+
+  % Mål-pile
+  \draw[<->, aamsblue, line width=0.7pt] (2.2, 4.35) -- (6.2, 4.35)
+    node[midway, fill=white, inner sep=1.5pt, font=\scriptsize] {$L_{\mathrm{bicep}} = \qty{\valLbicep}{mm}$};
+  \draw[<->, gray, line width=0.7pt] (-0.3, 1.25) -- (1.5, 1.25)
+    node[midway, fill=white, inner sep=1pt, font=\scriptsize] {$R_{\mathrm{eff}}=\valReff$};
+
+  % Kraft- og momentpile
+  \draw[->, aamsorange, line width=1.4pt] (0.7, 0.15) -- (0.7, -0.75)
+    node[right, font=\scriptsize\bfseries, aamsorange] {$F_{\mathrm{eff,dyn}} = \qty{\valFeffDyn}{N}$ ($m_{\mathrm{bev}}=\valMoveMassG$\,g, $a=\valAmax$\,m/s$^2$)};
+  \draw[->, aamsorange, line width=1.2pt] (6.2, 3.35) -- (6.2, 2.35)
+    node[right, font=\scriptsize\bfseries, aamsorange] {$F_{\mathrm{albue,dyn}} = \qty{\valFelbowDyn}{N}$ (60\,\% asym.)};
+  \draw[->, aamsorange, line width=1.1pt] (2.2, 2.95) arc[start angle=-90, end angle=-20, radius=0.65]
+    node[right, font=\scriptsize\bfseries, aamsorange] {$T_{\mathrm{servo}}$};
+
+  % Stangvinkel phi
+  \draw[dotted, gray] (6.2, 3.6) -- (6.2, 1.6);
+  \draw[aamsteal, line width=0.7pt] (6.2, 2.95) arc[start angle=-90, end angle=-149, radius=0.65];
+  \node[aamsteal, font=\scriptsize] at (5.72, 2.82) {$\phi \le 48^\circ$};
+
+  % Højre side: Tværsnitsskitse af DELTA_04 (13x12 mm) + Ø4,90 tap
+  \begin{scope}[xshift=10.2cm, yshift=1.4cm]
+    \draw[fill=aamslight, draw=aamsblue, line width=1.0pt] (0, 0) rectangle (2.2, 2.0);
+    \draw[<->, aamsnavy, line width=0.6pt] (0, -0.35) -- (2.2, -0.35) node[midway, below, font=\scriptsize] {$b = 13,0$\,mm};
+    \draw[<->, aamsnavy, line width=0.6pt] (2.55, 0) -- (2.55, 2.0) node[midway, right, font=\scriptsize] {$h = 12,0$\,mm};
+    \node[aamsnavy, font=\scriptsize\bfseries, align=center] at (1.1, 1.0) {\texttt{DELTA\_04}\\PETG XY\\$W_y = \valWarm\,\mathrm{mm}^3$};
+    \node[aamsnavy, font=\footnotesize\bfseries] at (1.1, 2.45) {Bjælketværsnit};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometri-, kraft- og tværsnitsskitse for én Clavel Delta-arm (\texttt{DELTA\_04} overarm, \texttt{DELTA\_05} parallelstænger og \texttt{DELTA\_06/07/08} end-effektor).}
+\label{fig:clavel_sketch}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Konservative materialedata anvendt i styrkeberegningen (FDM-anisotropi og COTS-metaller).}
+\label{tab:materials}
+\small
+\begin{tabularx}{\textwidth}{@{}l l r r X@{}}
+\toprule
+\textbf{Materiale} & \textbf{Anvendelse i Rev H} & \textbf{Styrke / $R_{p0,2}$} & \textbf{$E$-modul} & \textbf{Bemærkning} \\
+\midrule
+PETG (XY-plan) & \texttt{DELTA\_04}, \texttt{05}, \texttt{07}, \texttt{08} & \qty{\valPetgXY}{MPa} & \qty{\valPetgE}{GPa} & Primær bæreretning i printplan \\
+PETG (Z-lag) & \texttt{DELTA\_04} kontratap, T-not læber & \qty{\valPetgZ}{MPa} & 1,9\,GPa & Konservativ interlaminær lagstyrke \\
+PLA+ (XY / Z) & \texttt{DELTA\_03} valgfri søjle & \valPlaXY\,/\,\qty{\valPlaZ}{MPa} & \qty{\valPlaEz}{GPa} & Stivhed i Z-printretning ved søjler \\
+AISI 304 stål & M2/M3 stifter og bolte & \qty{\valSteelRp}{MPa} & 193\,GPa & Forskydning $\tau_{\mathrm{till}} = \qty{\valSteelTau}{MPa}$ \\
+Al 6063-T5 & $3\times$ 2020 V-Slot søjler & \qty{\valAlRp}{MPa} & \qty{\valAlE}{GPa} & $I = \valVslotI\,\mathrm{mm}^4$ pr. profil \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{LC1 \& LC2: \texttt{DELTA\_04} Overarm, Kontratap og 625ZZ Leje}
+% =============================================================================
+\subsection{LC1: \texttt{DELTA\_04} Clavel Overarm (\texorpdfstring{13$\times$12\,mm}{13x12 mm} PETG, \texorpdfstring{$L = \valLbicep$\,mm}{L = 90,0 mm})}
+Overarmen \texttt{DELTA\_04} er udformet som en $13,0 \times 12,0\,$mm rektangulær PETG-bjælke ($W_y = \qty{\valWarm}{mm^3}$, torsionsmodstandsmoment $W_t = c_2 b h^2 = \qty{\valWtarm}{mm^3}$ med $c_2 = 0,212$). Ved skæv kraftfordeling mellem de to parallelstænger ved $y = \pm \qty{\valEyoke}{mm}$ påvirkes armen af både bøjning $M_b$ og torsion $T_t$. Da armen printes liggende på siden, optages bøjningsspændingerne i det stærke XY-printplan ($\sigma_{\mathrm{PETG,XY}} = \qty{\valPetgXY}{MPa}$).
+
+\begin{formel}[Beregningsgrundlag --- LC1: Kombineret Bøjning og Torsion (von Mises)]
+\[
+\sigma_b = \frac{M_b}{W_y} = \frac{F_{\mathrm{albue}} \cdot L_{\mathrm{bicep}}}{b h^2 / 6}, \qquad
+\tau_t = \frac{T_t}{W_t} = \frac{k_{\text{skæv}} \, F_{\mathrm{albue}} \, e_{\mathrm{yoke}}}{c_2 \, b h^2}, \qquad
+\sigma_{\mathrm{vM}} = \sqrt{\sigma_b^2 + 3\tau_t^2}
+\]
+\end{formel}
+
+I normal dynamisk drift ($M_b = \qty{\valMbArmDyn}{Nmm}$, $T_t = \qty{\valTtArmDyn}{Nmm}$) udgør von Mises-spændingen blot $\sigma_{\mathrm{vM,dyn}} = \qty{\valSigmaVmArmDyn}{MPa}$ ($S_{F,\mathrm{dyn}} = \valSfArmDyn$). Ved fuld kollisionsblokering fra \textbf{MG996R} ($T = \qty{\valTmgNm}{Nm}$ inkl. 50\,\% ensidig stanglast i torsion) er $\sigma_b = \qty{\valSigmaBArmMg}{MPa}$, $\tau_t = \qty{\valTauTArmMg}{MPa}$ og $\sigma_{\mathrm{vM}} = \qty{\valSigmaVmArmMg}{MPa}$ ($S_F = \valSfArmMg$). Selv ved blokering med den stærkere \textbf{DS3218} (\qty{\valTdsNm}{Nm}) forbliver spændingen $\sigma_{\mathrm{vM}} = \qty{\valSigmaVmArmDs}{MPa}$ ($S_F = \valSfArmDs$).
+
+\subsection{LC2: \texorpdfstring{$\varnothing$\valDtrun\,mm}{Ø4,90 mm} 625ZZ-Kontratap (\texorpdfstring{\valTboss\,mm}{7,25 mm} bundvæg) \& 625ZZ Lejelevetid}
+På skuldernavets $-Y$-side udkrager en $\varnothing\valDtrun\,$mm kontratap (med gennemgående $\varnothing\valDtrunBore\,$mm unbrako-adgangshul, $A = \qty{\valAtrunArea}{mm^2}$, $W = \qty{\valWtrun}{mm^3}$) med en effektiv udkragningsarm $a = \qty{\valAtrun}{mm}$ til centeret af det udefra-indskudte 625ZZ kugleleje. Bag tappen sikrer Rev H en massiv bundvæg på $t_{\mathrm{bund}} = \qty{\valTboss}{mm}$. Fordi tappen peger op langs printets Z-akse, vurderes den konservativt mod PETG's interlaminære Z-lagstyrke ($\sigma_{\mathrm{PETG,Z}} = \qty{\valPetgZ}{MPa}$), mens kontralejet antages at bære 60\,\% af den radiale skulderlast.
+
+\begin{formel}[Beregningsgrundlag --- LC2: Kontratap (Z-lag) og 625ZZ Kugleleje]
+\[
+\sigma_{\mathrm{vM,tap}} = \sqrt{\left(\frac{F_r \cdot a}{W_{\mathrm{tap}}}\right)^2 + 3\left(\frac{4\,F_r}{3\,A_{\mathrm{tap}}}\right)^2}, \qquad
+L_{10h} = \frac{10^6}{60\,n_{\mathrm{eq}}}\left(\frac{C}{P_{\mathrm{dyn}}}\right)^3, \qquad
+S_0 = \frac{C_0}{F_{r,\max}}
+\]
+\end{formel}
+
+Resultater for kontratappen: i dynamisk drift ($F_r = \qty{\valFrBearDyn}{N}$) er $\sigma_{\mathrm{vM}} = \qty{\valSigmaVmTrunDyn}{MPa}$ ($S_{F,\mathrm{Z}} = \valSfTrunDyn$); ved MG996R-blokering ($F_r = \qty{\valFrBearMg}{N}$) er $\sigma_{\mathrm{vM}} = \qty{\valSigmaVmTrunMg}{MPa}$ ($S_{F,\mathrm{Z}} = \valSfTrunMg$); og ved DS3218-blokering ($F_r = \qty{\valFrBearDs}{N}$) er $\sigma_{\mathrm{vM}} = \qty{\valSigmaVmTrunDs}{MPa}$ ($S_{F,\mathrm{Z}} = \valSfTrunDs$). Gennemstansning i den \qty{\valTboss}{mm} bundvæg ved \qty{10}{N} aksiallast giver kun $\tau = \qty{\valTauBoss}{MPa}$ ($S_F = \valSfBoss$). For 625ZZ ($C = \qty{\valBearC}{N}$, $C_0 = \qty{\valBearCzero}{N}$) med kombineret driftlast $P_{\mathrm{dyn}} = \qty{\valBearPdyn}{N}$ (inkl. \qty{2,0}{N} aksiallast) ved $n_{\mathrm{eq}} = 30\,\mathrm{o/min}$ opnås $L_{10h} = \valBearLtenhBill \times 10^9\,$timer og statisk sikkerhed $S_0 = \valBearSzero$ ved DS3218-blokering.
+
+% =============================================================================
+\section{LC3 \& LC4: \texttt{DELTA\_05} Parallelstang og Messing Smelteindsats}
+% =============================================================================
+\subsection{LC3: \texttt{DELTA\_05} Parallelstang (\texorpdfstring{$\varnothing$\valDrod\,mm}{Ø7,0 mm}, \texorpdfstring{$L_{\mathrm{eff}} = \valLrodEff$\,mm}{L\_eff = 148,0 mm}) --- Euler-knækning}
+Hver arm har to parallelle underarmsstænger i PETG ($\varnothing\valDrod\,$mm skaft, $A = \qty{\valArod}{mm^2}$, $I = \qty{\valIrod}{mm^4}$, slankhedstal $\lambda = \valLambdaRod$). Ved værste arbejdsstillingsvinkel $\phi = 48^\circ$ og en skævhedsfaktor på 1,25 mellem de to stænger bliver trykkraften pr. stang $F_{\mathrm{stang,dyn}} = \qty{\valFrodDyn}{N}$ i drift og $F_{\mathrm{stang,MG}} = \qty{\valFrodMg}{N}$ ved MG996R-blokering.
+
+\begin{formel}[Beregningsgrundlag --- LC3: Euler-knækning (Kugleled i begge ender)]
+\[
+P_{\mathrm{cr}} = \frac{\pi^2 \, E_{\mathrm{PETG}} \, I_{\mathrm{stang}}}{L_{\mathrm{eff}}^2} = \qty{\valPcrRod}{N}, \qquad
+S_{F,\text{knæk}} = \frac{P_{\mathrm{cr}}}{F_{\mathrm{stang}}}
+\]
+\end{formel}
+
+Knæksikkerheden udgør $S_{F,\text{knæk}} = \valSfBuckDyn$ i dynamisk drift og $S_{F,\text{knæk}} = \valSfBuckMg$ ved MG996R-blokering. Selv hvis hele kuglecenterafstanden $L_{\mathrm{forearm}} = \qty{\valLforearm}{mm}$ anvendes uden hensyn til stive \textbf{POS3} (\texttt{SA3T/K}, M3 udvendigt gevind, DIN ISO 12240-4) stålgevindender, er $P_{\mathrm{cr},180} = \qty{\valPcrRodFull}{N}$ ($S_F = \valSfBuckFullMg$). Den rene trykspænding i skaftet er kun \qty{\valSigmaCrodMg}{MPa} (og \qty{\valSigmaCgrooveMg}{MPa} i den lokale $\varnothing 6,10\,$mm elastik-rille, $S_F = \valSfCompMg$).
+
+\subsection{LC4: \texorpdfstring{M3$\times$5$\times$4\,mm}{M3x5x4 mm} Messing Smelteindsats Udtræk i \texttt{DELTA\_05}}
+Stangenderne har $\varnothing 9,0\,$mm forstærkede hylstre omkring $\varnothing\valDins \times 5,0\,$mm indsatssæder (godstykkelse $t_{\text{væg}} = \qty{\valTferrule}{mm}$). Med effektiv rillet indgrebslængde $L_{\mathrm{ind}} = \qty{\valLinsEff}{mm}$ ($A_{\mathrm{forsk}} = \pi \, d_{\mathrm{ins}} \, L_{\mathrm{ind}} = \qty{\valAinsShear}{mm^2}$) og konservativ forskydningsstyrke i smeltezonen på $\tau_{\mathrm{smelt}} = \qty{\valTauMelt}{MPa}$ fås en regningsmæssig udtrækskapacitet på $F_{\text{udtræk}} = \qty{\valFinsCap}{N}$ (under typiske empiriske målinger på 350--450\,N for M3$\times$5 i PETG).
+
+\begin{formel}[{Beregningsgrundlag --- LC4: Udtrækskapacitet for M3$\times$5$\times$4\,mm Messingindsats}]
+\[
+F_{\text{udtræk}} = \pi \, d_{\mathrm{ins}} \, L_{\mathrm{ind}} \, \tau_{\mathrm{smelt}} = \qty{\valFinsCap}{N}, \qquad
+S_{F,\text{udtræk}} = \frac{F_{\text{udtræk}}}{F_{\mathrm{stang}}}
+\]
+\end{formel}
+
+Dette giver en udtrækssikkerhed på $S_{F,\mathrm{dyn}} = \valSfInsDyn$ i normal drift og $S_{F,\mathrm{MG}} = \valSfInsMg$ ved MG996R-blokering. Nettotrækspændingen i det omgivende $\varnothing 9,0\,$mm PETG-hylster er kun \qty{\valSigmaFerruleMg}{MPa} ($S_F = \valSfFerruleMg$).
+
+% =============================================================================
+\section{LC5: \texttt{DELTA\_07/08} Parallelgriber \& Scotch-Yoke (SG90)}
+% =============================================================================
+Parallelgriberen drives af en SG90 mikro-servo ($T_{\mathrm{SG90}} = \qty{\valTsgKgcm}{kg\cdot cm} = \qty{\valTsgNm}{Nm}$) gennem et 2-arms horn ($r_{\mathrm{horn}} = \qty{\valRhorn}{mm}$) og to M2$\times$8 Scotch-Yoke stifter. Ved SG90-blokering opstår en stiftkraft på $F_{\mathrm{stift}} = T_{\mathrm{SG90}} / (2 r_{\mathrm{horn}}) = \qty{\valFpinSg}{N}$ pr. finger (effektiv klemmekraft $F_{\mathrm{klem}} = \qty{\valFgripEff}{N}$ ved $\eta = 80\,\%$).
+
+Kæbekraften frembringer et kipmoment $M_{\mathrm{kip}} = \qty{\valMtip}{Nmm}$ ($h_{\text{kæbe}} = 15,0\,$mm under T-noten), der optages af de to indadgående T-not fastholdelseslæber i \texttt{DELTA\_07} ($t_{\text{læbe}} = \qty{\valTlip}{mm}$, effektiv udkragning $c = \qty{\valClipEff}{mm}$, $W_{\text{læbe}} = \qty{\valWlip}{mm^3}$ over $7,0\,$mm bærelængde). Med lodret kraft pr. læbe $F_{\text{læbe}} = \qty{\valFlipSingle}{N}$ bliver bøjningsspændingen ved læberoden:
+
+\begin{formel}[Beregningsgrundlag --- LC5: T-not Læbebøjning og Scotch-Yoke Kontakt]
+\[
+\sigma_{b,\text{læbe}} = \frac{F_{\text{læbe}} \cdot c}{W_{\text{læbe}}} = \qty{\valSigmaLip}{MPa}, \qquad
+p_{\mathrm{slids}} = \frac{F_{\mathrm{stift}}}{d_{\mathrm{stift}} \cdot t_{\mathrm{slids}}} = \qty{\valPyokeSlot}{MPa}, \qquad
+\tau_{\mathrm{M2}} = \frac{F_{\mathrm{stift}}}{\pi d_{\mathrm{stift}}^2 / 4} = \qty{\valTauYokePin}{MPa}
+\]
+\end{formel}
+
+Konservativt vurderet mod PETG Z-lagstyrke opnås $S_{F,\mathrm{Z}} = \valSfLipZ$ ($S_{F,\mathrm{XY}} = \valSfLipXY$ i XY-plan). Hulfladetrykket i \texttt{DELTA\_08} Scotch-Yoke slidsen har $S_F = \valSfYokeSlot$, og M2$\times$8 stålstiften har forskydningssikkerhed $S_F = \valSfYokePin$. For grebsfriktion på en glat \qty{\valPayloadG}{g} cylinder ved $a_{\max} = \qty{\valAmax}{m/s^2}$ ($F_{\mathrm{last,dyn}} = \qty{\valFpayloadDyn}{N}$) yder de fortandede kæber ($\mu_{\mathrm{eff}} = 0,50$) en fastholdelseskraft på \qty{\valFgripHold}{N}. Bemærk, at $S_{F,\mathrm{greb}} = \valSfGripHold$ gælder for ekstrem last (\qty{200}{g} ved \qty{15}{m/s^2}), mens standard laboratoriepuck (\qty{50}{g}) har $S_{F,\mathrm{greb}} = 4,22$.
+
+% =============================================================================
+\section{LC6: Dynamisk Momentreserve for \texorpdfstring{3$\times$}{3x} MG996R / DS3218}
+% =============================================================================
+Skulderservoens samlede spidsmoment omfatter både end-effektorens dynamiske reaktion ($T_{\mathrm{eff}} = F_{\mathrm{albue,dyn}} \cdot L_{\mathrm{bicep}} = \qty{\valTeffAsym}{Nm}$ ved 60\,\% asymmetri), over- og underarmens egenvægt ($T_{\mathrm{arm},g} = \qty{\valTarmG}{Nm}$) samt armenes rotationsinerti ved vinkelacceleration $\alpha_{\max} = a_{\max} / L_{\mathrm{bicep}} = \qty{\valAlphaMax}{rad/s^2}$ ($T_{\mathrm{arm,acc}} = \qty{\valTarmAcc}{Nm}$), korrigeret for mekanisk virkningsgrad $\eta = 90\,\%$:
+
+\begin{formel}[Beregningsgrundlag --- LC6: Skulderservoens Dynamiske Momentkrav]
+\[
+T_{\mathrm{krav}} = \frac{F_{\mathrm{albue,dyn}} \cdot L_{\mathrm{bicep}} + T_{\mathrm{arm},g} + J_{\mathrm{arm}} \cdot \alpha_{\max}}{\eta_{\mathrm{mek}}} = \qty{\valTreqAsym}{Nm} \;\;\text{(60\,\% asym.)}, \qquad
+T_{\mathrm{krav,sym}} = \qty{\valTreqSym}{Nm} \;\;\text{(center)}
+\]
+\end{formel}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.82\textwidth,
+    height=4.8cm,
+    bar width=26pt,
+    ylabel={\small Drejningsmoment [Nm]},
+    symbolic x coords={Krav (Center), Krav (60\% Asym.), MG996R (9{,}4), DS3218 (20)},
+    xtick=data,
+    ymin=0, ymax=2.25,
+    nodes near coords,
+    nodes near coords style={font=\scriptsize\bfseries, /pgf/number format/fixed, /pgf/number format/precision=3, /pgf/number format/use comma},
+    grid=major,
+    ymajorgrids=true,
+    xmajorgrids=false,
+    grid style={dashed, gray!35},
+    tick label style={font=\footnotesize},
+    enlarge x limits=0.18,
+]
+\addplot[fill=aamsblue!80, draw=aamsnavy] coordinates {
+    (Krav (Center), \plotTreqSym)
+    (Krav (60\% Asym.), \plotTreqAsym)
+    (MG996R (9{,}4), \plotTmg)
+    (DS3218 (20), \plotTds)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Sammenligning af dynamisk momentkrav ved \qty{\valPayloadG}{g} nyttelast + \qty{\valAmax}{m/s^2} mod MG996R og DS3218 kapacitet.}
+\label{fig:lc6_torque}
+\end{figure}
+
+Figur~\ref{fig:lc6_torque} viser tydeligt forskellen mellem de to BOM-konfigurationer: \textbf{DS3218} (\qty{\valTdsNm}{Nm}) leverer en robust momentreserve på $S_F = \valSfDsAsym$ i værste yderposition ($S_F = \valSfDsSym$ i center). \textbf{MG996R} (\qty{\valTmgNm}{Nm}) klarer kravet med $S_F = \valSfMgSym$ i center, men ligger tæt på grænsen i yderhjørnet ved fulde \qty{\valPayloadG}{g} og \qty{\valAmax}{m/s^2} ($S_F = \valSfMgAsym$), hvorfor $a_{\max} \le 10\,\mathrm{m/s^2}$ anbefales for MG996R ved tunge emner.
+
+% =============================================================================
+\section{LC7: \texorpdfstring{3$\times$}{3x} 2020 V-Slot (\texorpdfstring{$H = \valZtop$\,mm}{H = 265,0 mm}) \& Valgfri \texttt{DELTA\_03} Søjle}
+% =============================================================================
+Toprammen bæres af 3 søjler ved $R_{\mathrm{pillar}} = \qty{\valRpillar}{mm}$ i højde $H = \qty{\valZtop}{mm}$. Samlet lodret kraft fra topramme, servoer og dynamisk effektorreaktion er $F_{z,\mathrm{tot}} = \qty{\valFcolZtot}{N}$ (konservativt $F_{z,\text{søjle}} = \qty{\valFcolZmax}{N}$ pr. søjle ved 50\,\% skæv fordeling). Ved sideacceleration optager portalrammen $F_{\mathrm{eff,lat}} = \qty{\valFeffLat}{N}$ gennem tre parallelt virkende fastspændte søjler.
+
+\begin{formel}[Beregningsgrundlag --- LC7: Søjleknækning og Portal-Sideforskydning]
+\[
+P_{\mathrm{cr},\text{søjle}} = \frac{\pi^2 \, E \, I}{H^2} \;\;(K = 1,0), \qquad
+\delta_{\mathrm{lat}} = \frac{F_{\mathrm{eff,lat}} \, H^3}{3 \cdot 12 \, E \, I} \;\le\; \frac{H}{1000} = \qty{\valDeltaLim}{mm}
+\]
+\end{formel}
+
+\begin{table}[H]
+\centering
+\caption{Sammenligning af $3\times$ Al 6063-T5 2020 V-Slot søjler (standard) og $3\times$ printbare \texttt{DELTA\_03} søjler (valgfri).}
+\label{tab:lc7}
+\small
+\begin{tabularx}{\textwidth}{@{}X r r r r r@{}}
+\toprule
+\textbf{Søjletype ($H = \valZtop$\,mm)} & \textbf{$I$ [mm$^4$]} & \textbf{$P_{\mathrm{cr}}$} & \textbf{$S_{F,\text{knæk}}$} & \textbf{$\delta_{\mathrm{lat}}$ [mm]} & \textbf{$S_{F,\delta}$ ($H/1000$)} \\
+\midrule
+2020 V-Slot Al 6063-T5 (Standard) & \valVslotI & \qty{\valPcrAlKn}{kN} & \textbf{\valSfAlBuck} & \valDeltaAl & \textbf{\valSfAlStiff} \\
+\texttt{DELTA\_03} PLA+ Hex-Truss (Valgfri) & \valIdThree & \qty{\valPcrDthree}{N} & \textbf{\valSfDthreeBuck} & \valDeltaDthree & \textbf{\valSfDthreeStiff} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{FDM-Anisotropi, Driftsgrænser og Fysisk Verifikation}
+% =============================================================================
+\begin{enumerate}[leftmargin=1.4em, itemsep=3pt]
+  \item \textbf{Printretning og materialevalg:} \texttt{DELTA\_04}, \texttt{DELTA\_05}, \texttt{DELTA\_07} og \texttt{DELTA\_08} \textbf{skal} printes i \textbf{PETG} (mindst 4 perimetre, $\ge 30\,\%$ gyroid-fyld) med orientering som i 3MF-byggepladerne, så hovedspændinger ligger i XY-planet.
+  \item \textbf{Kontratap (\texttt{DELTA\_04}):} Den $\varnothing\valDtrun\,$mm 625ZZ-tap er den mekanisk laveste strukturmargin ($S_{F,\mathrm{Z}} = \valSfTrunMg$ ved MG996R). Undgå for kold dysetemperatur ved PETG-print ($235$--$245\,^\circ$C, blæser $\le 30\,\%$) for maksimal Z-lagbinding.
+  \item \textbf{Smelteindsatse i \texttt{DELTA\_05}:} Isæt M3$\times$5$\times$4\,mm messingindsatse lige og langsomt ved $230$--$240\,^\circ$C, så smeltezonen fylder rillerne uden at udvide ydervæggen.
+  \item \textbf{Servo- og strømforsyningsgrænser:} Ved kontinuerlig drift med tunge emner ($\ge 150\,$g) eller $a_{\max} > 10\,\mathrm{m/s^2}$ anbefales \textbf{DS3218} (6\,V, $\ge 5\,$A forsyning) og 2020 aluminiumssøjler.
+\end{enumerate}
+
+\begin{sikkerhed}[ANBEFALING OM FYSISK PRØVNING]
+Inden kontinuerlig undervisningsdrift anbefales en simpel kontrol: (1) manuel 20\,N trækprøve i én samlet \texttt{DELTA\_05} parallelstang for at verificere smelteindsatserne, samt (2) 15 minutters pick \& place-cyklus med temperaturkontrol af skulderservoerne ($< 55\,^\circ$C) og inspektion af nul-slør i de $3\times$ 625ZZ kontralejer.
+\end{sikkerhed}
+
+\end{document}

@@ -1,0 +1,174 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,graphicx,array}
+\graphicspath{{./}{../3d_models/}}
+\usepackage[margin=0mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,calc,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\noindent\begin{tikzpicture}[
+    remember picture, overlay, shift={(current page.south west)},
+    x=1mm, y=1mm,
+    font=\fontsize{6pt}{7.2pt}\selectfont\sffamily,
+    dimline/.style={<->, >={Latex[length=1.8mm,width=0.8mm]}, line width=0.22mm, color=blue!75!black},
+    dimtext/.style={font=\fontsize{5.2pt}{6.2pt}\selectfont\bfseries, fill=white, inner sep=0.7pt, text=blue!75!black},
+    extline/.style={line width=0.16mm, color=blue!55!black},
+    centerline/.style={dash pattern=on 3.5mm off 1mm on 0.8mm off 1mm, line width=0.20mm, color=red!80!black},
+    outline/.style={line width=0.45mm, color=black},
+    thinoutline/.style={line width=0.24mm, color=black!80}
+]
+
+% 1. ISO 5457 RAMME & GITTER (A4 Landscape: 297 x 210 mm)
+\draw[line width=0.35mm] (5,5) rectangle (292,205);
+\draw[line width=0.70mm] (20,10) rectangle (287,200);
+
+\foreach \x/\num in {42.25/1, 86.75/2, 131.25/3, 175.75/4, 220.25/5, 264.75/6} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 7.5) {\num};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 202.5) {\num};
+}
+\foreach \y/\lettr in {33.75/D, 81.25/C, 128.75/B, 176.25/A} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (12.5, \y) {\lettr};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (289.5, \y) {\lettr};
+}
+
+% 2. REVISIONSBLOK (Øverst til højre: X=167, Y=176)
+\begin{scope}[shift={(167, 176)}]
+    \draw[line width=0.35mm, fill=white] (0,0) rectangle (120, 24);
+    \draw[line width=0.20mm] (0, 18) -- (120, 18);
+    \draw[line width=0.20mm] (0, 12) -- (120, 12);
+    \draw[line width=0.20mm] (0, 6) -- (120, 6);
+    \draw[line width=0.20mm] (10, 0) -- (10, 24);
+    \draw[line width=0.20mm] (28, 0) -- (28, 24);
+    \draw[line width=0.20mm] (104, 0) -- (104, 24);
+
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (5, 21) {REV};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (19, 21) {DATO};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (66, 21) {REVISIONSBESKRIVELSE};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (112, 21) {GODK.};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 15) {F};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 15) {2026-10-16};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 15) {AAMS OpenCASCADE B-Rep 27 STEP/STL + 200 Hz Deterministisk RT};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 15) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 9) {H};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 9) {2026-11-13};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 9) {OpenCASCADE 8.0 5-Gate (6704ZZ + 625ZZ Stållejer + Universal MB2)};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 9) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {2x Size-L Rinnegan (16x kugler, 4x M3 modulflange) + Dual-Build 20x20 V-Slot};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
+\end{scope}
+
+% 3. 2D ORTOGRAFISK CAD-MÅLSÆTNING (Venstre hovedfelt: X=23..162, Y=58..196)
+\begin{scope}[shift={(23, 58)}]
+    \draw[line width=0.30mm, color=black!40] (0, 0) rectangle (140, 138);
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, fill=blue!10, inner sep=1.2mm, anchor=north west] at (0.5, 137.5) {2D ORTOGRAFISK \& KINEMATISK CAD-SPECIFIKATION (SIZE-L + V-SLOT)};
+    \begin{scope}[shift={(6, 22)}]
+        % Eksakt stadion-profil af M1/M2 (128.0 x 38.0 mm, R=19.0 mm, c-c L1 = 90.0 mm)
+        \draw[outline, fill=black!12] (20, 41) -- (110, 41) arc (-90:90:19) -- (20, 79) arc (90:270:19) -- cycle;
+        \draw[centerline] (-2, 60) -- (132, 60);
+        \draw[centerline] (20, 32) -- (20, 88);
+        \draw[centerline] (110, 32) -- (110, 88);
+
+        % J2 Skulder og J3 Albue boringer + Size-L 16x Rinnegan cirkel
+        \draw[outline, fill=white] (20, 60) circle (8.15);
+        \draw[thinoutline, fill=white] (20, 60) circle (2.5);
+        \draw[thinoutline, dashed, color=orange!80!black] (20, 60) circle (15.5);
+        \draw[outline, fill=white] (110, 60) circle (8.15);
+        \draw[thinoutline, fill=white] (110, 60) circle (2.5);
+        \draw[thinoutline, dashed, color=orange!80!black] (110, 60) circle (15.5);
+        \node[font=\fontsize{4.6pt}{5.6pt}\selectfont\bfseries, color=red!80!black, fill=white, inner sep=0.5mm] at (20, 38) {J2: Size-L + 625/6704ZZ};
+        \node[font=\fontsize{4.6pt}{5.6pt}\selectfont\bfseries, color=red!80!black, fill=white, inner sep=0.5mm] at (110, 38) {J3: Size-L + 625/6704ZZ};
+
+        % Samlingsskruer M3x20 + Dual-Build 20x20 V-Slot huller
+        \draw[thinoutline, fill=black!70] (50, 60) circle (1.6);
+        \draw[thinoutline, fill=black!70] (80, 60) circle (1.6);
+        \draw[thinoutline, color=blue!70!black] (65, 67) circle (2.2);
+        \draw[thinoutline, color=blue!70!black] (65, 53) circle (2.2);
+        \node[font=\fontsize{4.3pt}{5.3pt}\selectfont, color=blue!70!black] at (65, 74) {Dual-Build 20x20 V-Slot};
+
+        \draw[dimline] (20, 92) -- (110, 92) node[midway, above, dimtext] {$L_1 = 90.0\text{ mm}$ (Eksakt center-til-center akseafstand)};
+        \draw[dimline] (0, 22) -- (128, 22) node[midway, below, dimtext] {$128.0\text{ mm}$ (Totallængde inkl. $2\times R19.0\text{ mm}$)};
+        \draw[dimline] (96, 41) -- (96, 79) node[midway, fill=white, inner sep=0.7pt, font=\fontsize{5.2pt}{6.2pt}\selectfont\bfseries, text=blue!75!black] {$38.0\text{ mm}$};
+    \end{scope}
+\end{scope}
+
+% 4. AUTENTISK 3D BLENDER STL-RENDERING (Højre midterfelt: X=167..285, Y=102..173)
+\begin{scope}[shift={(167, 102)}]
+    \draw[line width=0.35mm, fill=black!90] (0, 0) rectangle (118, 71);
+    \node[anchor=center, inner sep=0pt] at (59, 35.5) {\includegraphics[width=116mm,height=69mm,keepaspectratio]{cad_sheet_03.png}};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries, fill=white, inner sep=1.0mm, anchor=north west] at (1.5, 69.5) {3D CAD-VISNING AF STEP/STL-PARTER (AAMS-BSS-PART-03)};
+\end{scope}
+
+% 5. STL-SPORBARHEDSTABEL FOR DETTE MODUL (X=167..285, Y=54..99)
+\begin{scope}[shift={(167, 54)}]
+    \draw[line width=0.30mm, fill=white] (0, 0) rectangle (118, 45);
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, fill=black!10, inner sep=1mm, anchor=north west] at (0.5, 44.5) {STEP/STL-FILER \& GEOMETRISKE BOUNDING-BOX MÅL I DETTE MODUL};
+    \node[anchor=north west, inner sep=0pt] at (1.5, 37.5) {
+        \resizebox{114.5mm}{!}{
+        \fontsize{5.2pt}{6.4pt}\selectfont
+        \begin{tabular}{|c|l|c|l|}
+        \hline
+        \textbf{Pos} & \textbf{STEP / STL-fil} & \textbf{Bounding Box ($X \times Y \times Z$)} & \textbf{Mekanisk Funktion / Pasning (Rev I)} \\
+        \hline
+        12 & \texttt{M1.step / .stl} & $128.0 \times 38.0 \times 19.5\text{ mm}$ & $+Z$ overarms-skal m. 2x Size-L Rinnegan (16x kugler), \texttt{625ZZ} \& 20x20 V-Slot \\
+        13 & \texttt{M2.step / .stl} & $128.0 \times 38.0 \times 46.0\text{ mm}$ & $-Z$ overarms-skal m. Size-L krans, $2\times\varnothing 19.90\text{ mm}$ \texttt{6704ZZ} \& 4x M3 modulflange \\
+        \hline
+        \end{tabular}
+        }
+    };
+\end{scope}
+
+% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=12..54)
+\begin{scope}[shift={(23, 12)}]
+    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 42);
+    \node[anchor=north west, inner sep=2mm] at (0, 41.5) {
+        \parbox{131mm}{
+            \fontsize{5.2pt}{6.4pt}\selectfont
+            \textbf{TEKNISKE SPECIFIKATIONER \& MODULÆR SIZE-L OVERARM (REV I):}\\[1mm]
+            1. \textbf{Eksakt Center-til-Center Længde ($L_1 = 90.0\text{ mm}$) \& Size-L Rinnegan ($50{:}1$):} \texttt{M1} ($128.0\times 38.0\times 19.5\text{ mm}$) og \texttt{M2} ($128.0\times 38.0\times 46.0\text{ mm}$) har $\varnothing 38.0\text{ mm}$ Size-L Rinnegan kuglebaner ($16\times$ perimetrale $\varnothing 2.8\text{ mm}$ stålkugler), $4\times\text{M3}$ modulflange til lynudskiftning / AS5600-sensor og elastik-krog.\\
+            2. \textbf{Hybride Stållejer ($2\times\text{6704ZZ} + 2\times\text{625ZZ}$):} \texttt{M1} huser to $\varnothing 16.30\text{ mm}$ \texttt{625ZZ}-lejer; \texttt{M2} har to $\varnothing 19.90\text{ mm}$ \texttt{6704ZZ}-indernav \& $2\times\text{M3}\times 20\text{ mm}$ klembolte.\\
+            3. \textbf{Dual-Build $20\times 20$ V-Slot Kompatibilitet:} Gennemgående M4/M5 monteringsboringer muliggør opgradering m. standard $20\times 20\text{ mm}$ V-Slot aluskinner for ekstra torsionsstivhed.
+        }
+    };
+\end{scope}
+
+% 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
+\begin{scope}[shift={(162, 10)}]
+    \draw[line width=0.50mm, fill=white] (0,0) rectangle (125, 40);
+    \draw[line width=0.22mm] (0, 31) -- (125, 31);
+    \draw[line width=0.22mm] (0, 21) -- (125, 21);
+    \draw[line width=0.22mm] (0, 10) -- (125, 10);
+    \draw[line width=0.22mm] (78, 0) -- (78, 40);
+
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (2.5, 36.5) {AARHUS MASKINMESTERSKOLE (AAMS)};
+    \node[font=\fontsize{5.2pt}{6.2pt}\selectfont, color=black!70, anchor=west] at (2.5, 32.8) {Automationsteknolog 3. sem. --- Industrielt Netværk};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 37.5) {KILDE / REFERENCE:};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 33.5) {100\% AAMS OpenCASCADE B-Rep};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (2.5, 28) {TEGNINGSTITEL:};
+    \node[font=\fontsize{7.2pt}{8.2pt}\selectfont\bfseries, anchor=west] at (2.5, 23.8) {Overarm m. Size-L Rinnegan, 6704ZZ/625ZZ \& 20x20 V-Slot};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
+    \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 12--13: M1 \& M2 Arm};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} \quad $|$ \quad 3D-PRINT: \textbf{PLA/PETG, 0.20mm, 3 vægge}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-03};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 6.2) {KONSTRUKTØR: \textbf{Anders Sandø (AAMS OpenCASCADE CAD --- Rev I)}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-15} \quad $|$ \quad MÅLESTOK: \textbf{1:1.0}};
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 5.0) {ARK 4 / 7 --- REV I};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

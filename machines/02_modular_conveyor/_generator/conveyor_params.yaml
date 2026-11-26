@@ -1,0 +1,230 @@
+# ==============================================================================
+# AAMS Pakke 2: 300.0 / 450.0 / 600.0 mm Modulært Kæde-Transportbånd & Farvesortering
+# Single Source of Truth (SSOT) — Mekanisk, Kinematisk & Elektrisk Specifikation
+# ==============================================================================
+# Revision: Rev K (2026-11-19) — Tri-Model Swarm (Claude Sonnet + Codex gpt-6.1-sol + Intern 3D/2D Revisor)
+#           100% Real-COTS & OpenCASCADE 8.0 B-Rep 5-Gate Verificeret (0.000 mm³ kollision, 58 skruer + 19 møtrikker + 20 T-nuts)
+# ==============================================================================
+
+project:
+  name: "AAMS Modulært Kæde-Transportbånd (300 / 450 / 600 mm System)"
+  code: "AAMS-CONV-300-450-600"
+  revision: "K"
+  date: "2026-11-19"
+  institution: "Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. semester"
+  cad_engine: "OpenCASCADE 8.0 (build123d B-Rep STEP ISO 10303-21 + Watertight STL)"
+  printable_unique_models: 24
+  printable_parts_total_assembled: 65  # Prusa MK4 300mm: 44x Chain_Link (+2 reserve = 46 på plader) + 5x Puck + 16x Struktur/Drivlinje (01A/01B/02A/02B, 03, 04, 05, 07, 08, 09, 10, 2x11, 13, 2x14)
+
+versions:
+  version_s_300mm_compact:
+    overall_belt_length_mm: 300.0
+    shaft_center_distance_mm: 240.0
+    tensioner_travel_mm: [-0.5, 1.5]
+    chain_links_count: 44
+    chain_links_printed_with_spares: 46
+    chain_total_loop_length_mm: 660.0
+    vslot_2020_length_mm: 188.0
+    vslot_2020_y_center_mm: [-36.0, 36.0]
+    modular_mid_150mm_segments: 0
+    role: "Basis hjemme-/undervisnings-kit (300 mm). Samles på Prusa MK4 (250x210 mm) af 1x Forvange (01A/02A) + 1x Bagvange (01B/02B) + 2x Kædestrammer-Slæder (CONV_14)."
+  version_m_450mm_cell_standard:
+    overall_belt_length_mm: 450.0
+    shaft_center_distance_mm: 390.0
+    tensioner_travel_mm: [-0.5, 1.5]
+    chain_links_count: 64
+    chain_total_loop_length_mm: 960.0
+    vslot_2020_length_mm: 338.0
+    vslot_2020_y_center_mm: [-36.0, 36.0]
+    modular_mid_150mm_segments: 1
+    role: "Standard i Pakke 4 Smart Factory Cellen (450 mm). Samles på Prusa MK4 med 1x Midterstykke (CONV_01M/02M) mellem For- og Bagvange (+20 kædeled)."
+  version_l_600mm_inline_factory:
+    overall_belt_length_mm: 600.0
+    shaft_center_distance_mm: 540.0
+    tensioner_travel_mm: [-0.5, 1.5]
+    chain_links_count: 84
+    chain_total_loop_length_mm: 1260.0
+    vslot_2020_length_mm: 488.0
+    vslot_2020_y_center_mm: [-36.0, 36.0]
+    modular_mid_150mm_segments: 2
+    role: "Fuld multi-stations linje (600 mm) til FIFO encoder-tracking med 3-5 emner i kø. Samles med 2x Midterstykker (CONV_01M/02M) mellem For- og Bagvange (+40 kædeled)."
+
+kinematics_and_dimensions:
+  overall_belt_length_mm: 300.0        # x in [-30.0, +270.0] mm (30.0 cm vangelængde)
+  overall_length_with_chute_mm: 348.7  # inkl. CONV_10 udløbssliske (x in [-30.0, +318.7] mm)
+  shaft_center_distance_mm: 240.0      # C = 16 * 15.0 mm (justerbar i [-0.5, +1.5] mm med 2x M3x16 træk-strammere -> >= 1.50 mm fri før 608ZZ!)
+  chain_pitch_mm: 15.0                 # Hængsel-til-hængsel afstand (x = -7.5 til +7.5 mm)
+  chain_links_count: 44                # 2 * 16 lige led + 12 led omkring de to 12T kædehjul
+  chain_total_loop_length_mm: 660.0    # 44 * 15.0 mm
+  sprocket_teeth_count: 12             # Dual-track 12T kædehjul m. integreret Ø11.2 mm selvcentrerende lejeafstand & rund Ø8.16 mm boring
+  sprocket_pitch_diameter_mm: 57.96    # D_poly = 15.0 / sin(15°) = 57.9555 mm (R_poly = 28.978 mm)
+  sprocket_feed_per_rev_mm: 180.0      # 12 * 15.0 mm = 180.0 mm/omdr.
+  belt_width_mm: 48.0                  # 48.0 mm kædeled mellem vanger (y = +-29.0 mm, inderside +-25.5 mm)
+  vslot_2020_y_positions_mm: [-36.0, 36.0] # |Y| in [26.0, 46.0] mm, Z in [46.0, 66.0] mm (VSLOT_Z = 56.0 mm)
+  vslot_rail_bolt_x_mm: [64.0, 96.0, 144.0, 176.0] # 8x M4x10 lodret ned i topsporet ved |Y| = 36.0 mm (4.8 mm klemgods)
+  ebox_vslot_bolt_x_mm: [55.0, 185.0]  # 4x M4x10 lodret op nedefra gennem CONV_09 tårne i bundsporet (Z=46.0, |Y|=36.0 mm; X_local = +-65.0 mm)
+  shaft_centerline_height_z_mm: 82.0   # DECK_Z = 82.0 mm over bordplade (+24 mm løft for fuldhøjde COTS-styreboks under V-Slot!)
+  vslot_centerline_height_z_mm: 56.0   # VSLOT_Z = 56.0 mm (Z in [46.0, 66.0] mm)
+  support_leg_x_mm: [35.0, 205.0]      # CONV_11 støtteben (18 mm brede -> frit spænd X in [44.0, 196.0] = 152.0 mm til 147.4 mm CONV_09!)
+  motor_mount_standoff_mm: 41.0        # Y in [-73.5, -32.5] mm, 6.5 mm NEMA 17 flange (3.5 mm M3x10 grip) & -Z JST kabelretning (Z >= 48 mm)!
+  upper_belt_surface_z_mm: 114.19      # Øvre kædeoverflade over kordepunkt (max fase 115.18 mm, glideskinne ved Z_top = 107.15 mm)
+  return_chain_lowest_z_mm: 48.82      # Stram returkæde ved Z = 48.82 mm (Z_sag=44.13 mm, -0.5 mm fuldt slæk = 39.34 mm -> 5.34 mm til CONV_13 låg @ 34.0 mm / 3.64 mm over 3.0 mm ISO 4762 skruehoveder @ 35.70 mm!)
+  sensor_gantry_center_x_mm: 120.0     # Centreret ved Y=0.0 mm: TCS34725 ved X=110.0 mm (2x M2.5x6), M12 (62mm) ved X=135.0 mm -> 25.0 mm C-C = 4.49 mm fri mellem NV17!
+  sensor_gantry_cheek_width_mm: 37.5   # Integrerede koniske side-styrekanter (|Y|=18.75 mm) styrer Ø35.0 mm pucks centreret i Z_puck in [10.0, 13.8] mm
+  encoder_slots_per_rev: 20            # 20 spalter -> 180.0 / 20 = 9.0 mm/spalte (CONV_08 & FC-03 ved Y = +52.5 mm, X = C - 30.8 = 209.2 mm)
+
+step_and_stl_parts:
+  - pos: 1
+    id: "CONV_01_Frame_Side_L"
+    qty: 0
+    bbox_mm: [300.0, 17.7, 42.5]
+    role: "Valgfri 1-styk venstre 300 mm sidevange (til >=350 mm printer; MK4 bruger 01A+01B) m. ren 608ZZ lejelomme, +1.5 mm CONV_14 glidestyr, Z=107.15 mm glideskinne m. 15° indløb & X=+-25.0 mm M4 motorører"
+  - pos: 2
+    id: "CONV_02_Frame_Side_R"
+    qty: 0
+    bbox_mm: [300.0, 40.0, 42.5]
+    role: "Valgfri 1-styk højre 300 mm sidevange (til >=350 mm printer) m. M3x6+Ø12 mm ydre lejeholder ved X=0/C+0.5, Z=107.15 mm glideskinne & forlænget FC-03 konsol til Y=+52.5 mm m. twin side-ribber"
+  - pos: "1A"
+    id: "CONV_01A_Frame_Side_L_Front"
+    qty: 1
+    bbox_mm: [155.9, 17.7, 42.6]
+    role: "Modulær venstre forvange til 250x210 mm Prusa MK4 m. X=+-25.0 mm motorører, 608ZZ lejesæde & hex Z-halvlaske (2x M4x12 + ægte ISO 4032 6-kantmøtriklommer)"
+  - pos: "1B"
+    id: "CONV_01B_Frame_Side_L_Rear"
+    qty: 1
+    bbox_mm: [155.9, 17.7, 42.6]
+    role: "Modulær venstre bagvange til 250x210 mm Prusa MK4 m. CONV_14 træk-strammerstyr, M3x16 bagboring, M3x6+Ø12 mm blind lejeholder & hex Z-halvlaske"
+  - pos: "2A"
+    id: "CONV_02A_Frame_Side_R_Front"
+    qty: 1
+    bbox_mm: [155.9, 17.7, 42.6]
+    role: "Modulær højre forvange til 250x210 mm Prusa MK4 m. 608ZZ lejelomme, M3x6+Ø12 mm ydre lejeholder & hex Z-halvlaske"
+  - pos: "2B"
+    id: "CONV_02B_Frame_Side_R_Rear"
+    qty: 1
+    bbox_mm: [155.9, 40.0, 42.6]
+    role: "Modulær højre bagvange til 250x210 mm Prusa MK4 m. CONV_14 strammerstyr, M3x6+Ø12 mm lejeholder, FC-03 konsol ved Y=+52.5 mm & twin side-ribber"
+  - pos: "1M"
+    id: "CONV_01M_Frame_Side_L_Mid_150mm"
+    qty: 0
+    bbox_mm: [161.8, 17.7, 42.6]
+    role: "Modulært +150 mm venstre midterstykke (1x til 450 mm, 2x til 600 mm)"
+  - pos: "2M"
+    id: "CONV_02M_Frame_Side_R_Mid_150mm"
+    qty: 0
+    bbox_mm: [161.8, 17.7, 42.6]
+    role: "Modulært +150 mm højre midterstykke (1x til 450 mm, 2x til 600 mm)"
+  - pos: "1-450"
+    id: "CONV_01_Frame_Side_L_450mm"
+    qty: 0
+    bbox_mm: [450.0, 17.7, 42.5]
+    role: "Fuld 450 mm 1-styk venstre vange (kun til storformat >=480 mm printer)"
+  - pos: "2-450"
+    id: "CONV_02_Frame_Side_R_450mm"
+    qty: 0
+    bbox_mm: [450.0, 40.0, 42.5]
+    role: "Fuld 450 mm 1-styk højre vange (kun til storformat >=480 mm printer)"
+  - pos: "1-600"
+    id: "CONV_01_Frame_Side_L_600mm"
+    qty: 0
+    bbox_mm: [600.0, 17.7, 42.5]
+    role: "Fuld 600 mm 1-styk venstre vange (kun til storformat >=620 mm printer)"
+  - pos: "2-600"
+    id: "CONV_02_Frame_Side_R_600mm"
+    qty: 0
+    bbox_mm: [600.0, 40.0, 42.5]
+    role: "Fuld 600 mm 1-styk højre vange (kun til storformat >=620 mm printer)"
+  - pos: 3
+    id: "CONV_03_Motor_Mount"
+    qty: 1
+    bbox_mm: [60.0, 47.0, 46.0]
+    role: "NEMA 17 41.0 mm standoff koblingshus m. 6.5 mm motorflange (3.5 mm M3x10 greb), integreret Drive L 608ZZ yderrings-støtterand & X=+-25.0 mm M4-ører (PETG anbefales)"
+  - pos: 4
+    id: "CONV_04_Drive_Sprocket_12T"
+    qty: 1
+    bbox_mm: [60.0, 50.4, 60.0]
+    role: "12T Dual-Track drivkædehjul m. integrerede Ø11.2 mm lejeafstandskraver (|Y|<=25.2 mm), rund Ø8.16 mm boring & dobbelte 90°-forskudte +15°-indekserede DIN 916 M3x8 pinolskruer i tandmellemrum (PETG anbefales)"
+  - pos: 5
+    id: "CONV_05_Idler_Sprocket_12T"
+    qty: 1
+    bbox_mm: [60.0, 50.4, 60.0]
+    role: "12T Dual-Track medløberkædehjul m. integrerede Ø11.2 mm lejeafstandskraver (|Y|<=25.2 mm), rund Ø8.16 mm boring & +15°-indekseret DIN 916 M3x8 pinollås (PETG anbefales)"
+  - pos: 6
+    id: "CONV_06_Chain_Link"
+    qty: 44
+    bbox_mm: [20.0, 48.0, 6.7]
+    role: "Modulært kædeled (p=15.0 mm, W=48.0 mm; 46 stk. inkl. 2 reserve på plader) m. Ø2.36 mm friløb (5 indre øjer) & Ø2.06 mm prespasning (2 ydre øjer) til Ø2.00x47.6 mm stifter"
+  - pos: 7
+    id: "CONV_07_Sensor_Gantry"
+    qty: 1
+    bbox_mm: [47.5, 103.4, 107.5]
+    role: "100% planlagt støtteløs sensorportal m. 25.0 mm adskilte sensorer (TCS34725 @ X=-10.0 m. 2x M2.5x6 i Ø2.20 mm pilot & lys-afskærmning; M12 @ X=+15.0 m. NV17 frigang) & 37.5 mm puck-styr"
+  - pos: 8
+    id: "CONV_08_Encoder_Wheel_20Slot"
+    qty: 1
+    bbox_mm: [35.6, 21.2, 35.6]
+    role: "Lukket 20-slids optisk encoderskive ved Y=+52.5 mm m. integreret Ø11.2 mm inderspacer, 10.0 mm bred Ø19.4 mm klemkrave (>=2.12 mm vægge!) & radial DIN 916 M3x6 pinol"
+  - pos: 9
+    id: "CONV_09_Electronics_Box_ESP32"
+    qty: 1
+    bbox_mm: [147.4, 84.0, 47.5]
+    role: "4-zone rummelig styreboks (Z_indv=29.5 mm) under V-Slot (4x tårne @ X=+-65, Y=+-36 mm): ESP32 (-49, snap-vugge), W5500 (-17, 4x M3x6), LM2596S (+11.5, 2x M3x6), TMC2209 42x42 (+46.5, 4x M3x6 + køleprofil), +1.5 mm bundhud & 4x indv. M3 lågtårne (PETG anbefales)"
+  - pos: 10
+    id: "CONV_10_Sorting_Chute_End"
+    qty: 1
+    bbox_mm: [59.4, 73.6, 30.2]
+    role: "22° udløbssliske ved X=C+36.5 mm (>1.45 mm fri af kæde ved +1.5 mm stramning) m. forhøjede 10.4 mm sidekanter & 2x M4x12"
+  - pos: 11
+    id: "CONV_11_Support_Leg_x2"
+    qty: 2
+    bbox_mm: [18.0, 118.0, 64.0]
+    role: "Tværgående 2020 V-Slot støtteben ved X=35/205 mm (152 mm frit spænd til CONV_09) -> løfter akselhøjde til DECK_Z = 82.0 mm"
+  - pos: 12
+    id: "CONV_12_Workpiece_Puck_35mm"
+    qty: 5
+    bbox_mm: [35.0, 35.0, 18.0]
+    role: "Kalibreret Ø35x18 mm sorterings-puck m. 100% bevaret yderprofil (Pakke 1/3 kompatibel) + skjult indre pause-og-ilæg lomme (M601 @ Z=17.20 mm) til kulstofstål DIN 9021 M6 skive under 0.80 mm mat farve-PLA (nul stålrefleks!)"
+  - pos: 13
+    id: "CONV_13_Electronics_Box_Lid"
+    qty: 1
+    bbox_mm: [147.4, 62.0, 3.7]
+    role: "Ventileret skruefastgjort låg (Z in [30.3, 34.0] mm, 4x ISO 4762 M3x8 skruer i forsænkning @ Z_head=35.70 mm -> >=3.64 mm luftspalte under -0.5 mm kædeslæk / 5.34 mm til lågflade)"
+  - pos: 14
+    id: "CONV_14_Tensioner_Slider_x2"
+    qty: 2
+    bbox_mm: [32.6, 7.0, 26.8]
+    role: "Forstærket symmetrisk 608ZZ trækslæde (2.36 mm top/bundvægge, gjennomgående M3-møtriklomme ved X=+16.35 mm) m. trækskrue M3x16 (>=1.50 mm fri før 608ZZ ved +1.5 mm) & ydre Ø12 mm spændeskive"
+
+cable_routing_and_bearings:
+  rail_zip_tie_slots_mm: [4.5, 2.4]
+  rail_zip_tie_x_positions_mm: [50.0, 108.0, 132.0, 190.0]
+  gantry_zip_tie_z_positions_mm: [-16.0, -1.0, 15.0, 31.0]
+  electronics_box_dupont_ports_mm: [12.0, 10.0]
+  bearings:
+    - type: "608ZZ Deep Groove Ball Bearing (8x22x7 mm)"
+      qty: 4
+      locations: ["Drive L (x=0, y=-29.0)", "Drive R (x=0, y=+29.0)", "Idler Slider L (x=C+ΔC, y=-29.0)", "Idler Slider R (x=C+ΔC, y=+29.0)"]
+    - type: "DIN 705 A8 (Ø8x16x8 mm) Shaft Collar (set-screw) + Ø8x11x1.5 mm Shim + Ø12x0.8 mm M3 Fender Washers"
+      qty: "2 collars + 2 shims + 3 retention washers"
+      locations: ["Drive R (shaft Y in [-46.5, +48.5]) shim Y=+33.25 + collar Y=+38.0", "Idler L (shaft Y in [-42.0, +53.0]) shim Y=-33.25 + collar Y=-38.0", "3x outer M3x6 + Ø12x0.8 mm washers at Drive R, Idler L, Idler R"]
+
+electronics_zones_and_cots:
+  zone_1_esp32: "30-pin ESP32 DevKit V1 (28.3 x 51.5 mm) i snap-vugge @ (X=-49.0, Y=+1.0, Z_pcb=18.0 mm -> 16 mm DuPont bundrum)"
+  zone_2_w5500: "W5500 SPI-LAN (55 x 28 mm) @ (X=-17.0, Y=-4.0, Z=6.5 mm, 4x M3x6 blind boring, 1.5 mm bundhud)"
+  zone_3_lm2596s: "LM2596S HW-411 (43.2 x 21 mm, 14 mm højde) @ (X=+11.5, Y=0.0, 2x M3x6 blind boring)"
+  zone_4_tmc2209: "Standard 42x42 mm TMC2209 Sokkel (35.5x35.5 mm) + 9x9x10 mm køleprofil @ (X=+46.5, Y=0.0, 4x M3x6 blind boring)"
+  puck_steel_insert_m601_z_mm: 17.20
+  fasteners_installed_300mm:
+    total_screws: 58
+    iso4762_shcs: { M4x10: 20, M4x12: 8, M3x16: 2, M3x10: 4, M3x8: 5, M3x6: 13, M2.5x6: 2 }
+    din916_grub: { M3x8: 3, M3x6: 1 }
+    hex_nuts_iso4032: { M4: 8, M3: 11 }
+    vslot_t_nuts_m4: 20
+
+bom_summary_dkk:
+  model_2_student_budget:
+    single_unit_ex_vat_dkk: 158.00
+    single_unit_inc_vat_dkk: 197.50
+  model_1_lab_standard_class_kit_proportional:
+    single_unit_ex_vat_dkk: 392.00
+    single_unit_inc_vat_dkk: 490.00

@@ -1,0 +1,262 @@
+\documentclass[11pt,a4paper]{article}
+
+\IfFileExists{aams_engineering.sty}{\usepackage{aams_engineering}}{\usepackage{../../../_shared/latex/aams_engineering}}
+\input{generated_values.tex}
+
+% --- Dokument-metadata ---
+\aamsmachine{Pakke 4: IoT Smart House (\ProjCode)}
+\aamsdoctype{Elektrisk, Termisk \& Mekanisk Dimensionering}
+\aamsrev{\ProjRev}
+\aamsdate{\ProjDate}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+\begin{document}
+
+\aamstitlebanner
+  {Elektrisk, Termisk \& Mekanisk Dimensioneringsrapport}
+  {AAMS CTS/BMS IoT Smart House (\ProjCode) --- 12\,V SELV Effektbudget, Termisk PID-Model, PETG-Sikkerhed \& Konstruktionskontrol}
+
+\noindent
+Denne rapport dokumenterer den samlede ingeniørmæssige dimensionering af \textbf{AAMS CTS/BMS IoT Smart House} (\ProjCode, \ProjRev), konstrueret til undervisning i bygningsautomatik (CTS/BMS), PID-regulering og industriel IoT på Aarhus Maskinmesterskole (Automationsteknolog 3.\ semester). Samtlige nøgletal er genereret direkte fra \texttt{house\_params.yaml} via Python-scriptet \texttt{calc\_thermal\_and\_strength.py} (Single Source of Truth).
+
+% =============================================================================
+\section{12\,V DC SELV Effektbudget \& INA219 Shunt-Verifikation}
+% =============================================================================
+Anlægget forsynes fra en dobbeltisoleret \qty{\ValVsup}{V} DC SELV-strømforsyning (\qty{\ValIpsuMax}{A}, \qty{\ValPpsuMax}{W}). De to effektaktuatorer (keramisk varmemodstand og 4010 HVAC-blæser) drives direkte fra \qty{\ValVsup}{V}-skinnen via en 2-kanals AOD4184 MOSFET-driver, mens logik, sensorer, LED-belysning og servoer forsynes fra en LM2596S buck-konverter trimmet til \qty{\ValVbuck}{V} (konservativ virkningsgrad $\eta_{\mathrm{buck}} = \qty{\ValEtaBuck}{\%}$).
+
+\begin{table}[H]
+\centering
+\caption{Komplet 12\,V DC SELV effektbudget ved samtidig maksimal belastning (worst-case peak).}
+\label{tab:power_budget}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}X l r r r r@{}}
+\toprule
+\textbf{Forbruger / Skinne} & \textbf{Driver / Kreds} & \textbf{Spænd.} & \textbf{Strøm} & \textbf{Lokal} & \textbf{12\,V bus} \\
+\midrule
+Keramisk varmeelement (\qty{\ValRheater}{\Omega}, 10\,W) & AOD4184 Ch2 (GPIO 26) & \qty{\ValVsup}{V} & \qty{\ValIheater}{A} & \qty{\ValPheater}{W} & \qty{\ValPheater}{W} \\
+HVAC-udsugningsblæser (4010 PWM) & AOD4184 Ch1 (GPIO 25) & \qty{\ValVsup}{V} & \qty{\ValIfan}{A} & \qty{\ValPfan}{W} & \qty{\ValPfan}{W} \\
+\midrule
+ESP32 DevKit V1 + I2C-sensorer + PIR + buzzer & LM2596S 5\,V skinne & \qty{\ValVbuck}{V} & \qty{\ValIespFive}{A} & \qty{1{,}50}{W} & --- \\
+8$\times$ WS2812B RGB LED (Zone 1+2, 100\,\% hvid) & GPIO 16 via 330\,\unit{\Omega} & \qty{\ValVbuck}{V} & \qty{\ValIledsFive}{A} & \qty{2{,}40}{W} & --- \\
+2$\times$ SG90 mikroservoer (dør + tagspjæld) & GPIO 32/33 (spidslast) & \qty{\ValVbuck}{V} & \qty{\ValIservosFive}{A} & \qty{2{,}70}{W} & --- \\
+\rowcolor{aamsgray}
+\textbf{Subtotal 5,00\,V skinne (inkl.\ $\eta=\ValEtaBuck\,\%$)} & \textbf{LM2596S (tab \qty{\ValPbuckLoss}{W})} & \textbf{\qty{\ValVbuck}{V}} & \textbf{\qty{\ValIfivePeak}{A}} & \textbf{\qty{\ValPfivePeak}{W}} & \textbf{\qty{\ValPbuckIn}{W}} \\
+\midrule
+\rowcolor{aamslight}
+\textbf{TOTAL 12\,V DC PEAK-BELASTNING} & \textbf{Målt via INA219 (0x40)} & \textbf{\qty{\ValVsup}{V}} & \textbf{\qty{\ValIpeak}{A}} & --- & \textbf{\qty{\ValPpeakExact}{W}} \\
+\rowcolor{aamsgreenbg}
+\textbf{PSU-kapacitet \& effektmargin} & \textbf{12\,V / \ValIpsuMax\,A SELV PSU} & \textbf{\qty{\ValVsup}{V}} & \textbf{\qty{\ValIpsuMax}{A}} & \textbf{Margin:} & \textbf{\qty{\ValPsuMargin}{\%}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ved typisk kontinuerlig CTS-drift (ESP32 aktiv Wi-Fi, 50\,\% LED-dæmpning, 60\,\% varmelast og 30\,\% ventilation) er det samlede forbrug blot \qty{\ValPtyp}{W} (\qty{\ValItyp}{A}). Selv ved absolut worst-case peak (\qty{\ValPpeak}{W} / \qty{\ValIpeak}{A}) bevares en effektmargin på \qty{\ValPsuMargin}{\%} ($> 40\,\%$) mod \qty{\ValIpsuMax}{A}-forsyningen.
+
+\subsection{INA219 Strøm-Shunt \& MOSFET-Verifikation}
+Energimåling foretages på højsiden af \qty{\ValVsup}{V}-forsyningen med en INA219 (I2C-adresse \texttt{0x40}) monteret med en \qty{\ValRshunt}{\Omega} (2512 SMD, \qty{1{,}0}{W}) shunt-modstand og 12-bit ADC ($\pm\qty{320}{mV}$ fuldskala):
+\begin{formel}[INA219 Shunt- \& MOSFET-kontrol]
+\begin{align*}
+  I_{\max,\mathrm{INA}} &= \frac{V_{\mathrm{FS}}}{R_{\mathrm{shunt}}} = \frac{0{,}320\,\unit{V}}{\ValRshunt\,\unit{\Omega}} = \qty{\ValIinaMax}{A} \quad (\text{udnyttelse ved peak: }\qty{\ValInaUtil}{\%}) \\
+  V_{\mathrm{shunt,peak}} &= I_{\mathrm{peak}} \cdot R_{\mathrm{shunt}} = \ValIpeak \cdot \ValRshunt = \qty{\ValVshuntPeak}{mV} \quad (\qty{\ValVdropPct}{\%}\text{ af }\ValVsup\,\unit{V}) \\
+  P_{\mathrm{shunt,peak}} &= I_{\mathrm{peak}}^{2} \cdot R_{\mathrm{shunt}} = \qty{\ValPshuntPeak}{W} \quad (\text{SF} = \ValSfShunt\text{ mod 1\,W shunt; }\qty{\ValPshuntPsu}{W}\text{ ved 2\,A}) \\
+  P_{\mathrm{MOSFET}} &= I_{\mathrm{varme}}^{2} \cdot R_{\mathrm{DS(on)}} = \ValIheater^{2} \cdot 0{,}015\,\unit{\Omega} = \qty{\ValPmosfet}{mW} \quad (\text{ingen køleplade nødvendig})
+\end{align*}
+\end{formel}
+Med 10\,\unit{\mu V} ADC-opløsning opnås en teoretisk strømopløsning på \qty{\ValInaRes}{mA} (typisk \qty{0{,}8}{mA/bit} i standard 3,2\,A kalibrering), hvilket tillader direkte måling af selv små ændringer i PWM-duty-cycle og LED-forbrug i CTS-dashboardet.
+
+% =============================================================================
+\section{Systemarkitektur: Effekt- \& Termisk Reguleringssløjfe}
+% =============================================================================
+Figur~\ref{fig:block_diagram} viser den koblede elektriske effektfordeling og den termiske PID-reguleringssløjfe i Stue-zonen (\texttt{HOUSE\_03}--\texttt{HOUSE\_12}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize\sffamily,
+  node distance=7mm and 9mm,
+  pwrbox/.style={rectangle, rounded corners=2pt, draw=aamsnavy, fill=aamslight, thick, minimum height=9mm, minimum width=24mm, align=center},
+  ctlbox/.style={rectangle, rounded corners=2pt, draw=aamsblue, fill=white, thick, minimum height=9mm, minimum width=24mm, align=center},
+  thbox/.style={rectangle, rounded corners=2pt, draw=aamsteal, fill=aamsgreenbg, thick, minimum height=11mm, minimum width=29mm, align=center},
+  warnbox/.style={rectangle, rounded corners=2pt, draw=aamswarnbd, fill=aamswarnbg, thick, minimum height=9mm, minimum width=25mm, align=center},
+  arr/.style={-{Stealth[length=2.4mm]}, thick, color=aamsnavy},
+  sig/.style={-{Stealth[length=2.2mm]}, thick, dashed, color=aamsblue},
+  heat/.style={-{Stealth[length=2.4mm]}, thick, color=aamsorange}
+]
+  % Top row: Power rail
+  \node[pwrbox] (psu) {\textbf{12\,V DC SELV}\\2,0\,A / 24\,W PSU};
+  \node[pwrbox, right=of psu] (ina) {\textbf{INA219 (0x40)}\\$R_{\mathrm{shunt}}=\ValRshunt\,\Omega$};
+  \node[pwrbox, right=of ina] (mos) {\textbf{AOD4184 2-Ch}\\MOSFET PWM};
+  \node[warnbox, right=of mos] (heat) {\textbf{27\,\unit{\Omega} Varmer}\\$\ValPheater\,\mathrm{W}$ (PETG)};
+
+  % Middle row: Buck + ESP32 + Fan/Damper
+  \node[pwrbox, below=9mm of ina] (buck) {\textbf{LM2596S Buck}\\5,00\,V ($\eta=\ValEtaBuck\%$)};
+  \node[ctlbox, right=of buck] (esp) {\textbf{ESP32 DevKit}\\PID + Cutoff \ValTfwCut\,$^\circ$C};
+  \node[thbox, right=of esp] (zone) {\textbf{Stue-Zone (\ValZoneVol\,L)}\\$\tau_{\mathrm{v}}=\ValTauHeat\,\mathrm{s}$, $\Delta T_{\mathrm{ss}}=\ValDtSS\,\mathrm{K}$};
+
+  % Bottom row: Cooling & Sensor
+  \node[ctlbox, below=9mm of esp] (bme) {\textbf{BME280 (0x76)}\\$T, RH, P$ (I2C)};
+  \node[ctlbox, right=of bme] (fan) {\textbf{4010 Blæser + SG90}\\\ValAcMin\,skift/min};
+
+  % Power arrows
+  \draw[arr] (psu) -- node[above, font=\scriptsize]{\ValIpeak\,A} (ina);
+  \draw[arr] (ina) -- (mos);
+  \draw[arr] (ina) -- (buck);
+  \draw[arr] (buck) -- node[above, font=\scriptsize]{5\,V} (esp);
+
+  % Actuator & thermal arrows
+  \draw[heat] (mos) -- node[above, font=\scriptsize]{Ch2} (heat);
+  \draw[heat] (heat) -- node[right, font=\scriptsize]{$+\ValPheater\,\mathrm{W}$} (zone);
+  \draw[arr] (mos.south east) -- ++(0,-4mm) -| node[pos=0.25, above, font=\scriptsize]{Ch1 (12\,V)} ([xshift=6mm]fan.north);
+  \draw[arr, color=aamsteal] (fan) -- node[right, font=\scriptsize]{Køling ($\tau_{\text{køl}}=\ValTauCool\,\mathrm{s}$)} (zone);
+
+  % Control & feedback arrows
+  \draw[sig] (esp) -- node[left, font=\scriptsize]{PWM} (mos);
+  \draw[sig] (esp.south east) -- node[above, sloped, font=\scriptsize]{SG90} (fan.north west);
+  \draw[sig] (zone.south west) |- node[pos=0.75, below, font=\scriptsize]{$T_{\mathrm{zone}}$} (bme.east);
+  \draw[sig] (bme) -- node[left, font=\scriptsize]{I2C} (esp);
+  \draw[sig] (ina.south east) -- (esp.north west);
+\end{tikzpicture}
+\caption{Koblet effekt- og termisk reguleringsdiagram for \ProjCode\ (12\,V SELV-forsyning, INA219-overvågning og split-range PID varme/køling).}
+\label{fig:block_diagram}
+\end{figure}
+
+% =============================================================================
+\section{Termisk PID-Anlægsmodel (Stue-Zone)}
+% =============================================================================
+Stue-zonen udgør husets kontrollerede termiske testkammer og afgrænses af stueetage-dæk (\texttt{HOUSE\_03}), 1.\ sals dæk (\texttt{HOUSE\_04}), venstre gavl (\texttt{HOUSE\_06}), bagvæg (\texttt{HOUSE\_05}) samt den indvendige skillevæg (\texttt{HOUSE\_08}). De indvendige dimensioner er $\ValZoneX \times \ValZoneY \times \ValZoneZ\,\unit{mm}$, svarende til et luftvolumen på:
+\[
+  V_{\mathrm{zone}} = 0{,}115 \times 0{,}142 \times 0{,}066\,\unit{m^3} = \qty{\ValZoneVol}{L}
+\]
+
+\subsection{Varmekapacitet, Varmetab \& Tidskonstant}
+Anlægget modelleres som et førsteordens koncentreret RC-netværk (FOPDT) beskrevet ved energibalancen:
+\begin{formel}[Termisk Førsteordens Differentialligning (FOPDT)]
+\[
+  C_{\mathrm{eff}} \frac{\mathrm{d}T(t)}{\mathrm{d}t} = P_{\text{varme}}\,u_{\mathrm{h}}(t) - \bigl(G_{\mathrm{tot}} + G_{\text{blæser}}\,u_{\mathrm{c}}(t)\bigr)\,\bigl(T(t) - T_{\mathrm{amb}}\bigr)
+\]
+hvor $u_{\mathrm{h}}, u_{\mathrm{c}} \in [0; 1]$ er normaliserede PWM-styresignaler for hhv.\ varmeelement og 4010-blæser.
+\end{formel}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Effektiv varmekapacitet ($C_{\mathrm{eff}}$):} Luftmassen i zonen er $m_{\text{luft}} = \qty{\ValMairG}{g}$, hvilket kun giver $C_{\text{luft}} = \qty{\ValCair}{J/K}$. Den dominerende termiske inerti stammer fra selve 10\,W keramikmodstanden ($C_{\mathrm{res}} = \qty{\ValCres}{J/K}$) samt det termisk deltagende indre overfladelag af \qty{\ValWallT}{mm} PLA+-væggene ($A_{\text{væg}} = \qty{\ValAwall}{m^2}$, total vægkapacitet \qty{\ValCwallTot}{J/K}, indre lagandel $\approx 2{,}2\,\%$ $\Rightarrow C_{\text{væg,eff}} = \qty{\ValCwallEff}{J/K}$). Samlet effektiv kapacitet bliver $C_{\mathrm{eff}} = \qty{\ValCeff}{J/K}$.
+  \item \textbf{Varmetabskoefficient ($G_{\mathrm{tot}}$):} Med $k_{\mathrm{PLA}} = \qty{0{,}13}{W/(m\cdot K)}$ og konvektionstal $h_{\mathrm{i}} = 6$ / $h_{\mathrm{u}} = \qty{8}{W/(m^2\cdot K)}$ er væggenes U-værdi $U_{\text{væg}} = \qty{\ValUwall}{W/(m^2\cdot K)}$, svarende til $G_{\text{væg}} = \qty{\ValGwall}{W/K}$. Inkl.\ naturlig infiltration gennem $20 \times 25\,\unit{mm}$ overføringsåbning og kabelskakt ($G_{\mathrm{inf}} = \qty{\ValGinf}{W/K}$) fås $G_{\mathrm{tot}} = \qty{\ValGtot}{W/K}$ ($R_{\mathrm{th}} = \qty{\ValRthZone}{K/W}$).
+  \item \textbf{Stationær overtemperatur \& opvarmningstidskonstant:} Ved 100\,\% varmeeffekt ($P_{\text{varme}} = \qty{\ValPheater}{W}$) og $T_{\mathrm{amb}} = \qty{\ValTamb}{^\circ C}$ opnås:
+  \[
+    \Delta T_{\mathrm{ss}} = \frac{P_{\text{varme}}}{G_{\mathrm{tot}}} = \qty{\ValDtSS}{K} \quad \Longrightarrow \quad T_{\mathrm{ss}} = \qty{\ValTss}{^\circ C}, \qquad
+    \tau_{\text{varme}} = \frac{C_{\mathrm{eff}}}{G_{\mathrm{tot}}} = \qty{\ValTauHeat}{s}
+  \]
+  Procesforstærkningen til PID-tuning er $K_{\mathrm{p}}^{\text{anlæg}} = \qty{\ValKpPlant}{K/\%}$ med typisk transport-dødtid $L \approx 8\text{--}12\,\unit{s}$ til BME280 på bagvæggen. Dette giver en klassisk, pædagogisk PID-proces med $\tau / L \approx 8\text{--}11$, som kan tunes inden for en enkelt undervisningslektion.
+\end{itemize}
+
+\subsection{4010 HVAC-Blæser: Kølerate \& Luftskift (ACH)}
+Ved aktiv køling åbnes det proportionale SG90-tagspjæld, og 4010-blæseren (\qty{\ValPfan}{W}, friblæsende $Q_{\text{fri}} = \qty{\ValQfanFree}{L/s}$) udsuger varm luft gennem Ø38\,mm-kanalen i \texttt{HOUSE\_04}. Med en konservativ tryktabsfaktor på $55\,\%$ i kanal og tagspjæld fås:
+\[
+  Q_{\mathrm{eff}} = \qty{\ValQfanEff}{L/s} = \qty{\ValQfanLmin}{L/min} \quad \Longrightarrow \quad
+  \text{Luftskift} = \qty{\ValAcMin}{skift/min} \quad (\mathrm{ACH} = \qty{\ValAch}{h^{-1}})
+\]
+Den tvungne konvektive køleledningsevne er $G_{\text{blæser}} = \rho c_{\mathrm{p}} Q_{\mathrm{eff}} = \qty{\ValGfan}{W/K}$, hvilket reducerer afkølingstidskonstanten fra \qty{\ValTauHeat}{s} til blot $\tau_{\text{køl}} = \qty{\ValTauCool}{s}$ (ca.\ $8\times$ hurtigere end passiv afkøling).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=5.4cm,
+  xlabel={Tid $t$ [\unit{s}]},
+  ylabel={Zonetemperatur $T_{\mathrm{zone}}$ [$^\circ\mathrm{C}$]},
+  xmin=0, xmax=360, ymin=20, ymax=60,
+  grid=both, grid style={line width=0.2pt, draw=gray!30},
+  legend pos=north west, legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize\sffamily}
+]
+  % Opvarmning 0..240 s: 22 + 21.5*(1 - exp(-t/91.2))
+  \addplot[domain=0:240, samples=80, very thick, aamsorange] {22.0 + 21.5*(1 - exp(-x/91.2))};
+  \addlegendentry{Opvarmning (100\,\% PWM, $\tau=\ValTauHeat\,\mathrm{s}$)}
+
+  % Aktiv køling 240..360 s fra T(240)=41.95 C: 22 + 19.95*exp(-(x-240)/11.5)
+  \addplot[domain=240:360, samples=60, very thick, aamsteal] {22.0 + 19.95*exp(-(x-240)/11.5)};
+  \addlegendentry{Aktiv køling (4010 blæser 100\,\%, $\tau=\ValTauCool\,\mathrm{s}$)}
+
+  % Passiv køling (reference)
+  \addplot[domain=240:360, samples=40, thick, dashed, aamsblue] {22.0 + 19.95*exp(-(x-240)/91.2)};
+  \addlegendentry{Passiv afkøling (blæser 0\,\%)}
+
+  % Firmware cutoff 55 C
+  \addplot[domain=0:360, thick, dotted, red!80!black] {55.0};
+  \addlegendentry{Firmware sikkerhedsafbryder (\ValTfwCut\,$^\circ\mathrm{C}$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Simuleret trinrespons i Stue-zonen: 100\,\% opvarmning ($t=0\text{--}240\,\unit{s}$) efterfulgt af aktiv 4010-køling vs.\ passiv afkøling.}
+\label{fig:thermal_step}
+\end{figure}
+
+% =============================================================================
+\section{Termisk Sikkerhed: PETG vs.\ PLA+ \& Varmeafstand}
+% =============================================================================
+Selvom stue-zonens lufttemperatur stabiliserer sig ved \qty{\ValTss}{^\circ C}, er den lokale overfladetemperatur på den keramiske \qty{\ValRheater}{\Omega} / 10\,W effektmodstand væsentligt højere. Ved \qty{\ValPheater}{W} køres modstanden med en effektnedgradering (derating) på \qty{\ValResDerat}{\%}, hvilket i stillestående zoneluft giver en maksimal keramik-overfladetemperatur på ca.\ \qty{\ValTresSurf}{^\circ C}.
+
+\begin{sikkerhed}[Materialevalg \& Termisk Beskyttelsesstrategi]
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{PETG-holder med luftspalte (\texttt{HOUSE\_12}):} Varmeelementet monteres i en termisk isoleret PETG-standoff (HDT \qty{\ValTpetgMin}{}--\qty{\ValTpetgMax}{^\circ C}) med minimum \qty{10}{mm} fri luftspalte til det underliggende PLA+-dæk (\texttt{HOUSE\_03}). Punktberøring ved modstandens køligere endekapper begrænser kontaktpunkttemperaturen til ca.\ \qty{\ValTpetgCont}{^\circ C}, svarende til en margin på \qty{\ValMarginPetg}{K} under PETG's HDT-grænse.
+  \item \textbf{PLA+ zoner \& firmware-afbryder:} Øvrige vægge og dæk printes i PLA+ ($T_{\mathrm{g}} \approx \qty{\ValTplaTg}{^\circ C}$). ESP32-firmwaren håndhæver en ubetinget termisk nødafbrydelse ved $T_{\mathrm{BME280}} \ge \qty{\ValTfwCut}{^\circ C}$, som slukker MOSFET Ch2 og aktiverer 4010-blæseren på 100\,\%. Dette sikrer mindst \qty{\ValMarginFwPla}{K} margin til PLA+ blødgøring og \qty{\ValMarginFwPetg}{K} margin til PETG HDT, samtidig med at normal drift (\qty{\ValTss}{^\circ C}) ligger \qty{\ValMarginSsFw}{K} under afbrydergrænsen.
+  \item \textbf{Ventileret PETG-teknikkælder (\texttt{HOUSE\_01}/\texttt{HOUSE\_02}):} LM2596S-konverteren afsætter op til \qty{\ValPbuckLoss}{W} ved spidslast; derfor printes hele teknikkælderen og frontpladen i PETG med køleriller.
+\end{enumerate}
+\end{sikkerhed}
+
+% =============================================================================
+\section{Mekanisk Styrkekontrol (4\,mm PETG/PLA+ Konstruktion)}
+% =============================================================================
+Alle bærende vægge og etagedæk har en ensartet godstykkelse på $t = \qty{\ValWallT}{mm}$ samlet med M3-bolte og møtriklommer. Til konservativ FDM-dimensionering anvendes reducerede materialeegenskaber, der tager højde for 20\,\% gyroid-infill, 3 perimetre og Z-lag-anisotropi: $E_{\mathrm{PLA,FDM}} = \qty{\ValEpla}{MPa}$ ($E_{\mathrm{PETG,FDM}} = \qty{\ValEpetg}{MPa}$) og tilladelig bøjningsspænding $\sigma_{\mathrm{till}} = \qty{\ValSigmaAllow}{MPa}$.
+
+\subsection{Væg-Knækning (Euler-Kontrol af 4\,mm Gavl- og Bagvægge)}
+Den mest belastede bærende væg er venstre gavl (\texttt{HOUSE\_06}) med samlet frit spænd $L = \qty{\ValLwallBuck}{mm}$ (stueetage + 1.\ sal) og reduceret effektiv bredde $b_{\mathrm{eff}} = \qty{\ValBwallEff}{mm}$ (efter fradrag af $50 \times 40\,\unit{mm}$ stuevindue). Med konservativ simpelt understøttet knæklængdefaktor $K = 1{,}0$ beregnes den kritiske Euler-knækkraft:
+\begin{formel}[Euler-Knækning \& Dæk-Bøjning (4\,mm PLA+)]
+\begin{align*}
+  I_{\text{væg}} &= \frac{b_{\mathrm{eff}}\,t^{3}}{12} = \frac{\ValBwallEff \cdot \ValWallT^{3}}{12} = \qty{\ValIwall}{mm^4}
+  \;\Longrightarrow\;
+  F_{\mathrm{cr}} = \frac{\pi^{2} E_{\mathrm{PLA,FDM}} I_{\text{væg}}}{(K L)^{2}} = \qty{\ValFcrWall}{N} \\
+  \mathrm{SF}_{\text{knæk}} &= \frac{F_{\mathrm{cr}}}{F_{\text{væg,hånd}}} = \frac{\ValFcrWall}{\ValFwallHand} = \mathbf{\ValSfBuckHand} \quad (\text{ved 25\,N håndtryk på tag; }\mathrm{SF}=\ValSfBuckOp\text{ ved driftlast})
+\end{align*}
+\end{formel}
+
+\subsection{Etagedæk-Bøjning (\texttt{HOUSE\_03} \& \texttt{HOUSE\_04})}
+Stue- og 1.\ sals dæk har frit spænd $L_{\text{spænd}} = \qty{\ValLspan}{mm}$ mellem venstre gavl og skillevæg samt bredde $b = \qty{\ValBfloor}{mm}$. Modstandsmoment og inertimoment er $W = \qty{\ValWfloor}{mm^3}$ og $I = \qty{\ValIfloor}{mm^4}$. Under en konservativ central punktlast på $F_{\text{hånd}} = \qty{\ValFfloorHand}{N}$ (svarende til $4\times$ samlet elektronik- og aktuatorvægt plus håndtryk ved samling) fås:
+\[
+  M_{\max} = \frac{F_{\text{hånd}}\,L_{\text{spænd}}}{4} = \qty{\ValMfloorHand}{N\cdot mm}, \qquad
+  \sigma_{\max} = \frac{M_{\max}}{W} = \qty{\ValSigmaFloor}{MPa} \ll \qty{\ValSigmaAllow}{MPa}
+\]
+\[
+  \mathrm{SF}_{\text{bøj,hånd}} = \frac{\sigma_{\text{till}}}{\sigma_{\max}} = \mathbf{\ValSfBendHand} > 20 \quad (\mathrm{SF}_{\text{drift}} = \ValSfBendOp), \qquad
+  \delta_{\max} = \frac{F_{\text{hånd}}\,L_{\text{spænd}}^{3}}{48\,E\,I} = \qty{\ValDeltaFloor}{mm} < \frac{L}{200} = \qty{\ValDeltaLimit}{mm}
+\]
+
+% =============================================================================
+\section{Samlet Verifikations- \& Godkendelsestabel}
+% =============================================================================
+Tabel~\ref{tab:verdict} opsummerer samtlige verificerede konstruktions-, effekt- og sikkerhedskrav for \ProjCode\ (\ProjRev).
+
+\begin{table}[H]
+\centering
+\caption{Samlet ingeniørmæssig verifikationsoversigt for AAMS IoT Smart House (\ProjCode).}
+\label{tab:verdict}
+\small
+\begin{tabularx}{\textwidth}{@{}l X r r c@{}}
+\toprule
+\textbf{Område} & \textbf{Verificeret parameter} & \textbf{Beregnet} & \textbf{Krav / Grænse} & \textbf{Status} \\
+\midrule
+12\,V SELV PSU & Peak-effekt / strøm (margin \ValPsuMargin\,\%) & \qty{\ValPpeak}{W} / \qty{\ValIpeak}{A} & $\le \qty{\ValPpsuMax}{W}$ / \qty{\ValIpsuMax}{A} & \textcolor{aamsgreen}{\textbf{OK}} \\
+INA219 Shunt & Shunt-tab ved peak (\qty{\ValVshuntPeak}{mV}) & \qty{\ValPshuntPeak}{W} & $\le \qty{1{,}00}{W}$ (SF \ValSfShunt) & \textcolor{aamsgreen}{\textbf{OK}} \\
+Termisk PID & Stue-zone $\Delta T_{\mathrm{ss}}$ / $\tau_{\mathrm{varme}}$ & \qty{\ValDtSS}{K} / \qty{\ValTauHeat}{s} & Målbar PID ($T_{\mathrm{ss}} < \ValTfwCut\,^\circ\mathrm{C}$) & \textcolor{aamsgreen}{\textbf{OK}} \\
+4010 Køling & Luftskift \& køletidskonstant & \qty{\ValAcMin}{min^{-1}} / \qty{\ValTauCool}{s} & Aktiv køling $> 3\times$ passiv & \textcolor{aamsgreen}{\textbf{OK}} \\
+Termisk sikkerhed & PETG-holder kontakt / FW cutoff & \qty{\ValTpetgCont}{^\circ C} / \qty{\ValTfwCut}{^\circ C} & $< \qty{\ValTpetgMin}{^\circ C}$ / $< \qty{\ValTplaTg}{^\circ C}$ & \textcolor{aamsgreen}{\textbf{OK}} \\
+Væg-knækning & 4\,mm gavl (25\,N håndtryk) & $\mathrm{SF} = \ValSfBuckHand$ & $\mathrm{SF} \ge 20$ & \textcolor{aamsgreen}{\textbf{OK}} \\
+Dæk-bøjning & 4\,mm dæk (20\,N punktlast) & $\mathrm{SF} = \ValSfBendHand$ ($\delta=\ValDeltaFloor\,\unit{mm}$) & $\mathrm{SF} \ge 20$, $\delta < \ValDeltaLimit\,\unit{mm}$ & \textcolor{aamsgreen}{\textbf{OK}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{resultat}[GODKENDT KONSTRUKTION --- \ProjCode\ (\ProjRev)]
+Samtlige elektriske, termiske og mekaniske krav er opfyldt med solid sikkerhedsmargin: \qty{\ValPsuMargin}{\%} strømforsyningsmargin ved absolut spidslast, stabil og pædagogisk PID-termisk respons ($\tau_{\text{varme}} = \qty{\ValTauHeat}{s}$, $\tau_{\text{køl}} = \qty{\ValTauCool}{s}$), flerlags termisk beskyttelse (PETG-standoff + \qty{\ValTfwCut}{^\circ C} firmware-cutoff) samt mekanisk sikkerhedsfaktor $\mathrm{SF} > 20$ selv under konservativ håndteringslast.
+\end{resultat}
+
+\end{document}

@@ -1,0 +1,169 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,graphicx,array}
+\graphicspath{{./}{../3d_models/}}
+\usepackage[margin=0mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,calc,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\noindent\begin{tikzpicture}[
+    remember picture, overlay, shift={(current page.south west)},
+    x=1mm, y=1mm,
+    font=\fontsize{6pt}{7.2pt}\selectfont\sffamily,
+    dimline/.style={<->, >={Latex[length=1.8mm,width=0.8mm]}, line width=0.22mm, color=blue!75!black},
+    dimtext/.style={font=\fontsize{5.2pt}{6.2pt}\selectfont\bfseries, fill=white, inner sep=0.7pt, text=blue!75!black},
+    extline/.style={line width=0.16mm, color=blue!55!black},
+    centerline/.style={dash pattern=on 3.5mm off 1mm on 0.8mm off 1mm, line width=0.20mm, color=red!80!black},
+    outline/.style={line width=0.45mm, color=black},
+    thinoutline/.style={line width=0.24mm, color=black!80}
+]
+
+% 1. ISO 5457 RAMME & GITTER (A4 Landscape: 297 x 210 mm)
+\draw[line width=0.35mm] (5,5) rectangle (292,205);
+\draw[line width=0.70mm] (20,10) rectangle (287,200);
+
+\foreach \x/\num in {42.25/1, 86.75/2, 131.25/3, 175.75/4, 220.25/5, 264.75/6} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 7.5) {\num};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 202.5) {\num};
+}
+\foreach \y/\lettr in {33.75/D, 81.25/C, 128.75/B, 176.25/A} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (12.5, \y) {\lettr};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (289.5, \y) {\lettr};
+}
+
+% 2. REVISIONSBLOK (Øverst til højre: X=167, Y=176)
+\begin{scope}[shift={(167, 176)}]
+    \draw[line width=0.35mm, fill=white] (0,0) rectangle (120, 24);
+    \draw[line width=0.20mm] (0, 18) -- (120, 18);
+    \draw[line width=0.20mm] (0, 12) -- (120, 12);
+    \draw[line width=0.20mm] (0, 6) -- (120, 6);
+    \draw[line width=0.20mm] (10, 0) -- (10, 24);
+    \draw[line width=0.20mm] (28, 0) -- (28, 24);
+    \draw[line width=0.20mm] (104, 0) -- (104, 24);
+
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (5, 21) {REV};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (19, 21) {DATO};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (66, 21) {REVISIONSBESKRIVELSE};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (112, 21) {GODK.};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 15) {F};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 15) {2026-10-16};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 15) {AAMS OpenCASCADE B-Rep 27 STEP/STL + 200 Hz Deterministisk RT};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 15) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 9) {H};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 9) {2026-11-13};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 9) {OpenCASCADE 8.0 5-Gate (6704ZZ + 625ZZ Stållejer + Universal MB2)};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 9) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Gearløs F1/F2 (75.0x80.5 mm) m. Size-S J4 Rinnegan stator (-152.0 mm)};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
+\end{scope}
+
+% 3. 2D ORTOGRAFISK CAD-MÅLSÆTNING (Venstre hovedfelt: X=23..162, Y=58..196)
+\begin{scope}[shift={(23, 58)}]
+    \draw[line width=0.30mm, color=black!40] (0, 0) rectangle (140, 138);
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, fill=blue!10, inner sep=1.2mm, anchor=north west] at (0.5, 137.5) {2D ORTOGRAFISK \& KINEMATISK CAD-SPECIFIKATION (GEARLØS UNDERARM)};
+    \begin{scope}[shift={(26, 20)}]
+        % Gearløs L-formet F1/F2 (75.0 x 80.5 mm): J3 albue (85, 22), J4 Roll stator (33, 57.5) -> dX=-52.0, dY=+35.5
+        \draw[outline, fill=black!12] (22, 42) rectangle (68, 86);
+        \draw[outline, fill=black!18] (68, 12) [rounded corners=10mm] -- (100, 12) -- (100, 72) -- (68, 72) -- cycle;
+
+        % J3 Albue center (85, 28) og J4 Roll flange (22, 64)
+        \fill[red!80!black] (85, 28) circle (2.2);
+        \fill[orange!85!black] (22, 64) circle (2.2);
+        \draw[centerline] (85, 28) -- (22, 64);
+        \draw[thinoutline, dashed, color=red!80!black] (22, 28) -- (85, 28);
+        \draw[thinoutline, dashed, color=red!80!black] (22, 28) -- (22, 64);
+
+        % Size-S Rinnegan J4 statorring (X=-152.0, Ø36.0 mm) + J4 SG90 lomme
+        \draw[outline, fill=orange!30] (18, 46) rectangle (26, 82);
+        \node[font=\fontsize{4.5pt}{5.5pt}\selectfont\bfseries, anchor=east] at (16, 64) {J4 Stator $\varnothing 36$};
+        \draw[thinoutline, dashed, color=blue!80!black] (32, 54) rectangle (60, 74);
+        \node[font=\fontsize{4.3pt}{5.3pt}\selectfont\bfseries, color=blue!80!black, fill=white, inner sep=0.4mm] at (46, 64) {J4 SG90};
+        \node[font=\fontsize{4.4pt}{5.4pt}\selectfont, color=blue!80!black, fill=white, inner sep=0.5mm] at (45, 47) {Åben J3/J4 Dupont-port ($10\times 9\text{ mm}$)};
+
+        \draw[dimline] (22, 6) -- (85, 6) node[midway, below, dimtext] {$|\Delta X| = 52.0\text{ mm}$ (Fra J3 $-100.0$ til J4 stator $-152.0$)};
+        \draw[dimline] (2, 28) -- (2, 64) node[midway, left, dimtext] {$\Delta Y = 35.5$};
+        \draw[dimline] (18, 94) -- (100, 94) node[midway, above, dimtext] {$75.0 \times 80.5\text{ mm}$ (\texttt{F1/F2.step} ydre mål)};
+    \end{scope}
+\end{scope}
+
+% 4. AUTENTISK 3D BLENDER STL-RENDERING (Højre midterfelt: X=167..285, Y=102..173)
+\begin{scope}[shift={(167, 102)}]
+    \draw[line width=0.35mm, fill=black!90] (0, 0) rectangle (118, 71);
+    \node[anchor=center, inner sep=0pt] at (59, 35.5) {\includegraphics[width=116mm,height=69mm,keepaspectratio]{cad_sheet_04.png}};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries, fill=white, inner sep=1.0mm, anchor=north west] at (1.5, 69.5) {3D CAD-VISNING AF STEP/STL-PARTER (AAMS-BSS-PART-04)};
+\end{scope}
+
+% 5. STL-SPORBARHEDSTABEL FOR DETTE MODUL (X=167..285, Y=54..99)
+\begin{scope}[shift={(167, 54)}]
+    \draw[line width=0.30mm, fill=white] (0, 0) rectangle (118, 45);
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, fill=black!10, inner sep=1mm, anchor=north west] at (0.5, 44.5) {STEP/STL-FILER \& GEOMETRISKE BOUNDING-BOX MÅL I DETTE MODUL};
+    \node[anchor=north west, inner sep=0pt] at (1.5, 37.5) {
+        \resizebox{114.5mm}{!}{
+        \fontsize{5.2pt}{6.4pt}\selectfont
+        \begin{tabular}{|c|l|c|l|}
+        \hline
+        \textbf{Pos} & \textbf{STEP / STL-fil} & \textbf{Bounding Box ($X \times Y \times Z$)} & \textbf{Mekanisk Funktion / Pasning (Rev I)} \\
+        \hline
+        14 & \texttt{F1.step / .stl} & $75.0 \times 80.5 \times 32.3\text{ mm}$ & $+Z$ gearløs L-skal m. $\varnothing 4.9\text{ mm}$ J3-tap, Size-S J4 stator ($-152.0$) \& Dupont-port \\
+        15 & \texttt{F2.step / .stl} & $75.0 \times 80.5 \times 26.6\text{ mm}$ & $-Z$ gearløs L-skal m. $\varnothing 27.10\text{ mm}$ \texttt{6704ZZ}-sæde, J4 statorflange \& J3/J4-lommer \\
+        \hline
+        \end{tabular}
+        }
+    };
+\end{scope}
+
+% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=12..54)
+\begin{scope}[shift={(23, 12)}]
+    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 42);
+    \node[anchor=north west, inner sep=2mm] at (0, 41.5) {
+        \parbox{131mm}{
+            \fontsize{5.2pt}{6.4pt}\selectfont
+            \textbf{TEKNISKE SPECIFIKATIONER \& GEARLØS RINNEGAN UNDERARM (REV I):}\\[1mm]
+            1. \textbf{Kompakt L-Underarm ($75.0\times 80.5\text{ mm}$):} Ved at erstatte det gamle 3-tandhjuls-geartræk med direkte Rinnegan Size-S ($30{:}1$) reduceres underarmslængden til $\Delta X=-52.0\text{ mm}, \Delta Y=+35.5\text{ mm}$ ($c\text{-}c = 62.96\text{ mm}$), hvilket mindsker vægt ($235\text{ g}$ total arm) og slør.\\
+            2. \textbf{J4 Statorflange ($X=-152.0\text{ mm}$, $\varnothing 36.0\text{ mm}$) \& J4 Servo:} \texttt{F1/F2} danner sammen den rillede Size-S statorring ($+X$ akse) omkring \texttt{J4\_SG90} ved $(-151.0, 35.5, -182.5)\text{ mm}$, samlet m. $3\times\text{M3}\times 20\text{ mm}$ klemmebolte.\\
+            3. \textbf{Kabeludgang \& Strip-Øjer:} Indbygget $10.0\times 9.0\text{ mm}$ åben Dupont-port på $+Z$-siden af \texttt{F1}, $9.0\times 8.0\text{ mm}$ J3-tunnel mellem \texttt{M1/M2} samt forsænkede $4.5\times 2.4\text{ mm}$ strip-øjer.
+        }
+    };
+\end{scope}
+
+% 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
+\begin{scope}[shift={(162, 10)}]
+    \draw[line width=0.50mm, fill=white] (0,0) rectangle (125, 40);
+    \draw[line width=0.22mm] (0, 31) -- (125, 31);
+    \draw[line width=0.22mm] (0, 21) -- (125, 21);
+    \draw[line width=0.22mm] (0, 10) -- (125, 10);
+    \draw[line width=0.22mm] (78, 0) -- (78, 40);
+
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (2.5, 36.5) {AARHUS MASKINMESTERSKOLE (AAMS)};
+    \node[font=\fontsize{5.2pt}{6.2pt}\selectfont, color=black!70, anchor=west] at (2.5, 32.8) {Automationsteknolog 3. sem. --- Industrielt Netværk};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 37.5) {KILDE / REFERENCE:};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 33.5) {100\% AAMS OpenCASCADE B-Rep};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (2.5, 28) {TEGNINGSTITEL:};
+    \node[font=\fontsize{7.2pt}{8.2pt}\selectfont\bfseries, anchor=west] at (2.5, 23.8) {Gearløs Underarm L-Clamshells m. Size-S J4 Stator};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
+    \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 14--15: F1 \& F2 Link};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} \quad $|$ \quad 3D-PRINT: \textbf{PLA/PETG, 0.20mm, 3 vægge}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-04};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 6.2) {KONSTRUKTØR: \textbf{Anders Sandø (AAMS OpenCASCADE CAD --- Rev I)}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-15} \quad $|$ \quad MÅLESTOK: \textbf{1:1.0}};
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 5.0) {ARK 5 / 7 --- REV I};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

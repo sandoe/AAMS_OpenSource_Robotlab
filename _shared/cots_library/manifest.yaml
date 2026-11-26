@@ -1,0 +1,269 @@
+version: 1
+description: AAMS Open-Source Verified COTS STEP Component Library (OpenCASCADE BBox
+  verified)
+parts:
+  esp32_devkit_v1:
+    name: ESP32 DOIT DevKit V1
+    category: mcu
+    file: step/esp32_devkit_v1.step
+    size_kb: 416.1
+    bbox_mm:
+      x: 52.5
+      y: 28.3
+      z: 13.2
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Computing/SingleBoardComputers/ESP32/ESP32_DOIT_DevKit_v1/ESP32_DOIT_DevKit_V1.step
+    license: CC-BY-3.0 / FreeCAD-library
+  esp32_feather_v2:
+    name: Adafruit ESP32 Feather V2
+    category: mcu
+    file: step/esp32_feather_v2.step
+    size_kb: 3560.0
+    bbox_mm:
+      x: 51.89
+      y: 22.86
+      z: 6.37
+    source_repo: adafruit/Adafruit_CAD_Parts
+    source_path: 5400 ESP32 Feather V2/5400 ESP32 Feather V2.step
+    license: MIT / CC-BY-SA
+  arduino_uno:
+    name: Arduino Uno (Freaduino Uno)
+    category: mcu
+    file: step/arduino_uno.step
+    size_kb: 16096.6
+    bbox_mm:
+      x: 70.58
+      y: 54.65
+      z: 15.28
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Computing/SingleBoardComputers/Arduino/Freeaduino/freaduino-uno.step
+    license: CC-BY-3.0 / FreeCAD-library
+  arduino_nano_v3:
+    name: Arduino Nano Rev 3.0
+    category: mcu
+    file: step/arduino_nano_v3.step
+    size_kb: 2225.9
+    bbox_mm:
+      x: 46.3
+      y: 18.0
+      z: 18.5
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Computing/SingleBoardComputers/Arduino/Arduino Nano Rev3/Nano-Rev3_0.step
+    license: CC-BY-3.0 / FreeCAD-library
+  arduino_mega:
+    name: Arduino Mega 2560
+    category: mcu
+    file: step/arduino_mega.step
+    size_kb: 6940.1
+    bbox_mm:
+      x: 108.8
+      y: 53.16
+      z: 14.81
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Computing/SingleBoardComputers/Arduino/Arduino Mega/arduino-mega.step
+    license: CC-BY-3.0 / FreeCAD-library
+  pca9685_16ch:
+    name: Adafruit PCA9685 16-Ch PWM Servo Driver
+    category: driver
+    file: step/pca9685_16ch.step
+    size_kb: 1761.7
+    bbox_mm:
+      x: 62.23
+      y: 25.4
+      z: 12.1
+    source_repo: adafruit/Adafruit_CAD_Parts
+    source_path: 815 Servo Driver 16 Channel/815 Servo Driver 16 Channel.step
+    license: MIT / CC-BY-SA
+  lm2596s_buck:
+    name: LM2596S Buck Converter Module (43x21 mm)
+    category: power
+    file: step/lm2596s_buck.step
+    size_kb: 147.6
+    bbox_mm:
+      x: 43.2
+      y: 21.0
+      z: 13.6
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Electrical Parts/DCDC/LM2596S_Buck_Module_43x21/LM2596S_Buck_Module_43x21.step
+    license: CC-BY-3.0 / FreeCAD-library
+  tmc2209_driver:
+    name: Adafruit TMC2209 Stepper Driver
+    category: driver
+    file: step/tmc2209_driver.step
+    size_kb: 1930.0
+    bbox_mm:
+      x: 26.67
+      y: 24.13
+      z: 12.0
+    source_repo: adafruit/Adafruit_CAD_Parts
+    source_path: 6121 TMC2209 Driver/6121 TMC2209 Driver.step
+    license: MIT / CC-BY-SA
+  l298n_driver:
+    name: L298N Dual H-Bridge Motor Driver
+    category: driver
+    file: step/l298n_driver.step
+    size_kb: 611.6
+    bbox_mm:
+      x: 43.0
+      y: 43.0
+      z: 28.0
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Electrical Parts/Motor Drivers/L298N/L298N.step
+    license: CC-BY-3.0 / FreeCAD-library
+  sg90_servo:
+    name: SG90 / MG90S Micro Servo
+    category: actuator
+    file: step/sg90_servo.step
+    size_kb: 1468.2
+    bbox_mm:
+      x: 11.8
+      y: 32.4
+      z: 29.9
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Electrical Parts/Servos/SG-90/Servo-sg90.step
+    license: CC-BY-3.0 / FreeCAD-library
+  sg90_horn_2arm:
+    name: SG90 2-Arm Servo Horn
+    category: actuator
+    file: step/sg90_horn_2arm.step
+    size_kb: 133.5
+    bbox_mm:
+      x: 33.0
+      y: 8.0
+      z: 5.0
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Electrical Parts/Servos/SG-90/SG90-2-arms-horn.step
+    license: CC-BY-3.0 / FreeCAD-library
+  nema17_40mm:
+    name: NEMA 17 Stepper Motor (40 mm body)
+    category: actuator
+    file: step/nema17_40mm.step
+    size_kb: 184.6
+    bbox_mm:
+      x: 42.3
+      y: 42.3
+      z: 60.1
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Electrical Parts/Motors/Stepper/NEMA/Old/NEMA-17_Stepper_Motor_40mm.step
+    license: CC-BY-3.0 / FreeCAD-library
+  vl53l4cd_tof:
+    name: Adafruit VL53L4CD Time-of-Flight Sensor
+    category: sensor
+    file: step/vl53l4cd_tof.step
+    size_kb: 802.4
+    bbox_mm:
+      x: 25.4
+      y: 17.78
+      z: 4.53
+    source_repo: adafruit/Adafruit_CAD_Parts
+    source_path: 5396 VL53L4CD Sensor/5396 Adafruit VL53L4CD.step
+    license: MIT / CC-BY-SA
+  hcsr04_ultrasonic:
+    name: HC-SR04 Ultrasonic Distance Sensor
+    category: sensor
+    file: step/hcsr04_ultrasonic.step
+    size_kb: 3057.5
+    bbox_mm:
+      x: 45.0
+      y: 26.0
+      z: 16.5
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Sensors/Ultrasonic Sensors/HC-SR04.step
+    license: CC-BY-3.0 / FreeCAD-library
+  inductive_proximity:
+    name: Inductive Proximity Sensor
+    category: sensor
+    file: step/inductive_proximity.step
+    size_kb: 34.1
+    bbox_mm:
+      x: 12.2
+      y: 12.2
+      z: 65.0
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Electronics Parts/Inductors/Inductive_sensor/Inductive-Proximity-Sensor.step
+    license: CC-BY-3.0 / FreeCAD-library
+  endstop_microswitch:
+    name: SPDT Horizontal Microswitch Endstop
+    category: sensor
+    file: step/endstop_microswitch.step
+    size_kb: 706.5
+    bbox_mm:
+      x: 16.78
+      y: 10.03
+      z: 12.61
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Electronics Parts/Switch/Limit switch/Microswitch_SPDT_Horizontal_L.step
+    license: CC-BY-3.0 / FreeCAD-library
+  estop_22mm:
+    name: 22 mm Emergency Stop Mushroom Button
+    category: safety
+    file: step/estop_22mm.step
+    size_kb: 313.5
+    bbox_mm:
+      x: 70.0
+      y: 80.52
+      z: 70.0
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Electrical Parts/Push buttons/Emergency stop mushroom head push-button
+      - 22 mm.step
+    license: CC-BY-3.0 / FreeCAD-library
+  vslot_2020_50mm:
+    name: 2020 V-Slot Aluminium Extrusion (50 mm)
+    category: mechanics
+    file: step/vslot_2020_50mm.step
+    size_kb: 228.3
+    bbox_mm:
+      x: 20.0
+      y: 50.0
+      z: 20.0
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Mechanical Parts/Mountings/2020_V-slot_Al_extrusion/2020x50_V_slot_profile-Part.step
+    license: CC-BY-3.0 / FreeCAD-library
+  corner_2020:
+    name: 2020 Aluminium Corner Bracket
+    category: mechanics
+    file: step/corner_2020.step
+    size_kb: 129.4
+    bbox_mm:
+      x: 17.0
+      y: 21.0
+      z: 21.0
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Mechanical Parts/Mountings/Corner/2020_corner_bracket-Corner.step
+    license: CC-BY-3.0 / FreeCAD-library
+  tnut_2020_m4:
+    name: 2020 Slot-6 Sliding T-Nut M4
+    category: mechanics
+    file: step/tnut_2020_m4.step
+    size_kb: 182.6
+    bbox_mm:
+      x: 10.0
+      y: 9.0
+      z: 4.5
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Mechanical Parts/Fasteners/T-nuts/TNut_2020_Slot6_Sliding_M4.step
+    license: CC-BY-3.0 / FreeCAD-library
+  bearing_608zz:
+    name: 608ZZ Ball Bearing (8x22x7 mm)
+    category: mechanics
+    file: step/bearing_608zz.step
+    size_kb: 38.4
+    bbox_mm:
+      x: 22.0
+      y: 22.0
+      z: 7.0
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Mechanical Parts/Bearings/608ZZ_Ball_Bearing.step
+    license: CC-BY-3.0 / FreeCAD-library
+  gt2_20t_pulley:
+    name: GT2 20T Pulley (5 mm bore)
+    category: mechanics
+    file: step/gt2_20t_pulley.step
+    size_kb: 50.0
+    bbox_mm:
+      x: 18.0
+      y: 18.0
+      z: 8.75
+    source_repo: FreeCAD/FreeCAD-library
+    source_path: Mechanical Parts/Pulleys/GT2_20T_Smooth_5mm_Bore.step
+    license: CC-BY-3.0 / FreeCAD-library

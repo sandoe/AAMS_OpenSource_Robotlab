@@ -1,0 +1,149 @@
+% =============================================================================
+% AAMS Open-Source Robotlab — Fælles Teknisk LaTeX-Preamble (aams_engineering.sty)
+% =============================================================================
+% Bruges af samtlige maskiner i machines/<maskine>/ til både:
+%   - 04_calculations/styrkeberegning.tex
+%   - 05_assembly_guide/samleguide.tex
+% Bygges via _shared/latex/build_pdf.sh (sætter automatisk TEXINPUTS).
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{aams_engineering}[2026/11/24 v1.0 AAMS Open-Source Robotlab Engineering Style]
+
+% --- Sprog, encoding & skrifttype ---
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[danish]{babel}
+\RequirePackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{microtype}
+
+% --- Sidelayout ---
+\RequirePackage[a4paper, top=22mm, bottom=20mm, left=16mm, right=16mm, headheight=15pt]{geometry}
+\RequirePackage{parskip}
+\setlength{\parindent}{0pt}
+
+% --- Farvepalet (AAMS Nordisk Ingeniør-identitet) ---
+\RequirePackage[table]{xcolor}
+\definecolor{aamsnavy}{HTML}{0F2537}
+\definecolor{aamsblue}{HTML}{1A5276}
+\definecolor{aamsteal}{HTML}{117A65}
+\definecolor{aamslight}{HTML}{EBF5FB}
+\definecolor{aamsgray}{HTML}{F4F6F7}
+\definecolor{aamsborder}{HTML}{BDC3C7}
+\definecolor{aamsorange}{HTML}{C0392B}
+\definecolor{aamswarnbg}{HTML}{FEF5E7}
+\definecolor{aamswarnbd}{HTML}{D35400}
+\definecolor{aamsgreen}{HTML}{1E8449}
+\definecolor{aamsgreenbg}{HTML}{EAFAF1}
+
+% --- Matematik, tabeller, grafik & kode ---
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{enumitem}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, patterns}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage[colorlinks=true, linkcolor=aamsblue, urlcolor=aamsblue, citecolor=aamsblue]{hyperref}
+
+% --- Dansk enheds-hjælper (virker uden ekstern siunitx-installation) ---
+\newcommand{\qty}[2]{\ensuremath{\mathrm{#1}\,\mathrm{#2}}}
+\newcommand{\unit}[1]{\ensuremath{\mathrm{#1}}}
+\newcommand{\chk}{\raisebox{-0.2ex}{\tikz\draw[aamsblue, line width=0.7pt] (0,0) rectangle (2.6mm,2.6mm);}\;}
+
+% --- Metadata-kommandoer til sidehoved/-fod og forside ---
+\newcommand{\@aamsmachine}{AAMS Maskine}
+\newcommand{\@aamsdoctype}{Teknisk Dokumentation}
+\newcommand{\@aamsrev}{Rev K1}
+\newcommand{\@aamsdate}{\today}
+\newcommand{\@aamsauthor}{AAMS Open-Source Robotlab}
+
+\newcommand{\aamsmachine}[1]{\renewcommand{\@aamsmachine}{#1}}
+\newcommand{\aamsdoctype}[1]{\renewcommand{\@aamsdoctype}{#1}}
+\newcommand{\aamsrev}[1]{\renewcommand{\@aamsrev}{#1}}
+\newcommand{\aamsdate}[1]{\renewcommand{\@aamsdate}{#1}}
+\newcommand{\aamsauthor}[1]{\renewcommand{\@aamsauthor}{#1}}
+
+% --- Sidehoved og sidefod ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{aamsnavy}{\textbf{\@aamsmachine}}}
+\fancyhead[R]{\small\textcolor{aamsblue}{\@aamsdoctype\;|\;\@aamsrev}}
+\fancyfoot[L]{\footnotesize\textcolor{gray}{AAMS Open-Source Robotlab (\@aamsdate) --- Open-Source Hardware (CERN-OHL-S v2 / MIT)}}
+\fancyfoot[R]{\footnotesize\textcolor{aamsnavy}{\textbf{Side \thepage\ af \pageref{LastPage}}}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{aamsblue}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{aamsborder}\leaders\hrule height \footrulewidth\hfill}}
+
+% --- Overskrifts-styling ---
+\RequirePackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{aamsnavy}}{\thesection}{0.8em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{aamsblue}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{aamsteal}}{\thesubsubsection}{0.6em}{}
+
+% --- Forside-banner ---
+\newcommand{\aamstitlebanner}[2]{%
+  \thispagestyle{plain}%
+  \begin{tcolorbox}[
+    colback=aamsnavy, colframe=aamsnavy, arc=3pt,
+    left=12pt, right=12pt, top=12pt, bottom=12pt, width=\textwidth
+  ]
+    {\fontsize{16pt}{20pt}\selectfont\bfseries\color{white} #1}\\[4pt]
+    {\normalsize\color{aamslight} #2}\\[6pt]
+    {\footnotesize\color{white!80}
+      \textbf{Maskine:} \@aamsmachine \quad$|$\quad
+      \textbf{Revision:} \@aamsrev \quad$|$\quad
+      \textbf{Dato:} \@aamsdate \quad$|$\quad
+      \textbf{Udgiver:} \@aamsauthor
+    }
+  \end{tcolorbox}
+  \vspace{2mm}
+}
+
+% --- Færdige ingeniør-bokse (tcolorbox) ---
+\newtcolorbox{formel}[1][Beregningsgrundlag]{
+  colback=aamslight, colframe=aamsblue, coltitle=white,
+  fonttitle=\bfseries\small, title=#1,
+  arc=2pt, boxrule=0.7pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{sikkerhed}[1][SIKKERHED \& VIGTIGT KRAV]{
+  colback=aamswarnbg, colframe=aamswarnbd, coltitle=white,
+  fonttitle=\bfseries\small, title=#1,
+  arc=2pt, boxrule=0.9pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{resultat}[1][VERIFICERET RESULTAT]{
+  colback=aamsgreenbg, colframe=aamsgreen, coltitle=white,
+  fonttitle=\bfseries\small, title=#1,
+  arc=2pt, boxrule=0.8pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{tip}[1][VÆRKSTEDSTIP]{
+  colback=aamsgray, colframe=aamsteal, coltitle=white,
+  fonttitle=\bfseries\small, title=#1,
+  arc=2pt, boxrule=0.6pt, left=8pt, right=8pt, top=5pt, bottom=5pt
+}
+
+\newenvironment{samletrin}[3]{%
+  \begin{tcolorbox}[
+    colback=white, colframe=aamsnavy, colbacktitle=aamsnavy, coltitle=white,
+    fonttitle=\bfseries\normalsize,
+    title={Trin #1 \textemdash\ #2 \hfill {\normalfont\small Ca. #3}},
+    breakable, arc=2pt, boxrule=0.7pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+  ]
+}{%
+  \end{tcolorbox}
+  \vspace{2mm}
+}
+
+\endinput

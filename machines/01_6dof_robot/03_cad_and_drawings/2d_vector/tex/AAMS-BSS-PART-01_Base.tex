@@ -1,0 +1,167 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,graphicx,array}
+\graphicspath{{./}{../3d_models/}}
+\usepackage[margin=0mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,calc,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\noindent\begin{tikzpicture}[
+    remember picture, overlay, shift={(current page.south west)},
+    x=1mm, y=1mm,
+    font=\fontsize{6pt}{7.2pt}\selectfont\sffamily,
+    dimline/.style={<->, >={Latex[length=1.8mm,width=0.8mm]}, line width=0.22mm, color=blue!75!black},
+    dimtext/.style={font=\fontsize{5.2pt}{6.2pt}\selectfont\bfseries, fill=white, inner sep=0.7pt, text=blue!75!black},
+    extline/.style={line width=0.16mm, color=blue!55!black},
+    centerline/.style={dash pattern=on 3.5mm off 1mm on 0.8mm off 1mm, line width=0.20mm, color=red!80!black},
+    outline/.style={line width=0.45mm, color=black},
+    thinoutline/.style={line width=0.24mm, color=black!80}
+]
+
+% 1. ISO 5457 RAMME & GITTER (A4 Landscape: 297 x 210 mm)
+\draw[line width=0.35mm] (5,5) rectangle (292,205);
+\draw[line width=0.70mm] (20,10) rectangle (287,200);
+
+\foreach \x/\num in {42.25/1, 86.75/2, 131.25/3, 175.75/4, 220.25/5, 264.75/6} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 7.5) {\num};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 202.5) {\num};
+}
+\foreach \y/\lettr in {33.75/D, 81.25/C, 128.75/B, 176.25/A} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (12.5, \y) {\lettr};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (289.5, \y) {\lettr};
+}
+
+% 2. REVISIONSBLOK (Øverst til højre: X=167, Y=176)
+\begin{scope}[shift={(167, 176)}]
+    \draw[line width=0.35mm, fill=white] (0,0) rectangle (120, 24);
+    \draw[line width=0.20mm] (0, 18) -- (120, 18);
+    \draw[line width=0.20mm] (0, 12) -- (120, 12);
+    \draw[line width=0.20mm] (0, 6) -- (120, 6);
+    \draw[line width=0.20mm] (10, 0) -- (10, 24);
+    \draw[line width=0.20mm] (28, 0) -- (28, 24);
+    \draw[line width=0.20mm] (104, 0) -- (104, 24);
+
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (5, 21) {REV};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (19, 21) {DATO};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (66, 21) {REVISIONSBESKRIVELSE};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (112, 21) {GODK.};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 15) {F};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 15) {2026-10-16};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 15) {AAMS OpenCASCADE B-Rep 27 STEP/STL + 200 Hz Deterministisk RT};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 15) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 9) {H};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 9) {2026-11-13};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 9) {OpenCASCADE 8.0 5-Gate (6704ZZ + 625ZZ Stållejer + Universal MB2)};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 9) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Universal MB2-skuffe + 8x26x52 kabelport til 7x 6-DOF kabler};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
+\end{scope}
+
+% 3. 2D ORTOGRAFISK CAD-MÅLSÆTNING (Venstre hovedfelt: X=23..162, Y=58..196)
+\begin{scope}[shift={(23, 58)}]
+    \draw[line width=0.30mm, color=black!40] (0, 0) rectangle (140, 138);
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, fill=blue!10, inner sep=1.2mm, anchor=north west] at (0.5, 137.5) {2D ORTOGRAFISK \& KINEMATISK CAD-SPECIFIKATION (OPENCASCADE 8.0 B-REP)};
+    \begin{scope}[shift={(16, 18)}]
+        % Topvisning af MB1 + MB1R (174.9 x 98.0 mm i skala 1:1.6 -> 109.3 x 61.25 mm)
+        \draw[outline, fill=black!10] (0, 38) [rounded corners=18mm] -- (0, 100) -- (45, 100) [rounded corners=2mm] -- (110, 94) -- (110, 44) -- (45, 38) -- cycle;
+        \draw[outline, fill=black!22] (25, 69) circle (22.8);
+        \draw[thinoutline, fill=white] (25, 69) circle (15.5);
+        \draw[centerline] (-4, 69) -- (114, 69);
+        \draw[centerline] (25, 35) -- (25, 104);
+
+        \draw[thinoutline, dashed, color=blue!70!black] (42, 46) rectangle (106, 92);
+        \node[font=\fontsize{4.8pt}{5.8pt}\selectfont\bfseries, color=blue!70!black] at (74, 73) {MB2.step ($106.5 \times 12.8 \times 74.0\text{ mm}$)};
+        \node[font=\fontsize{4.4pt}{5.4pt}\selectfont, color=blue!70!black] at (74, 64) {PCA9685 + ESP32 + LM2596S / RPi 4B/5};
+
+        \draw[dimline] (0, 107) -- (110, 107) node[midway, above, dimtext] {$174.9\text{ mm}$ (\texttt{MB1} totallængde)};
+        \draw[dimline] (117, 38) -- (117, 100) node[midway, right, dimtext] {$98.0\text{ mm}$};
+        \draw[dimline] (2.2, 28) -- (47.8, 28) node[midway, below, dimtext] {$\varnothing 60.0\text{ mm}$ (\texttt{MB1R})};
+        \node[font=\fontsize{4.8pt}{5.8pt}\selectfont] at (60, 10) {\textbf{Snit \& Bund:} Højde $43.0\text{ mm}$ ($Y \in [-76, -33]\text{ mm}$), kabelport $8 \times 26 \times 52\text{ mm}$ ml. J1-brønd og \texttt{MB2}.};
+    \end{scope}
+\end{scope}
+
+% 4. AUTENTISK 3D BLENDER STL-RENDERING (Højre midterfelt: X=167..285, Y=102..173)
+\begin{scope}[shift={(167, 102)}]
+    \draw[line width=0.35mm, fill=black!90] (0, 0) rectangle (118, 71);
+    \node[anchor=center, inner sep=0pt] at (59, 35.5) {\includegraphics[width=116mm,height=69mm,keepaspectratio]{cad_sheet_01.png}};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries, fill=white, inner sep=1.0mm, anchor=north west] at (1.5, 69.5) {3D CAD-VISNING AF STEP/STL-PARTER (AAMS-BSS-PART-01)};
+\end{scope}
+
+% 5. STL-SPORBARHEDSTABEL FOR DETTE MODUL (X=167..285, Y=54..99)
+\begin{scope}[shift={(167, 54)}]
+    \draw[line width=0.30mm, fill=white] (0, 0) rectangle (118, 45);
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, fill=black!10, inner sep=1mm, anchor=north west] at (0.5, 44.5) {STEP/STL-FILER \& GEOMETRISKE BOUNDING-BOX MÅL I DETTE MODUL};
+    \node[anchor=north west, inner sep=0pt] at (1.5, 37.5) {
+        \resizebox{114.5mm}{!}{
+        \fontsize{5.2pt}{6.4pt}\selectfont
+        \begin{tabular}{|c|l|c|l|}
+        \hline
+        \textbf{Pos} & \textbf{STEP / STL-fil} & \textbf{Bounding Box ($X \times Y \times Z$)} & \textbf{Mekanisk Funktion / Pasning (Rev I)} \\
+        \hline
+        01 & \texttt{MB1.step / .stl} & $174.9 \times 43.0 \times 98.0\text{ mm}$ & Hovedchassis m. $6\times\varnothing 5.5\text{ mm}$ M3-undersænkninger \& J1-brønd \\
+        02 & \texttt{MB1R.step / .stl} & $\varnothing 60.0 \times 3.95 \times 60.0\text{ mm}$ & Drejekrans-ring i basens top ($6\times\text{M3}\times 8$, center $X=-190.0$) \\
+        03 & \texttt{MB2.step / .stl} & $106.5 \times 12.8 \times 74.0\text{ mm}$ & Universal elektronikskuffe ($6\times\text{M3}\times 10$ + $10\times\text{M2.5}\times 6$ PCB) \\
+        04 & \texttt{MB3.step / .stl} & $59.0 \times 3.4 \times 74.0\text{ mm}$ & Bunddæksel under J1-drejesokkel ($4\times\text{M3}\times 10\text{ mm}$) \\
+        05 & \texttt{MB4.step / .stl} & $29.5 \times 29.5 \times 79.0\text{ mm}$ & Skråt $45^\circ$ frontpanel m. hex ventilationsgitter ($4\times\text{M4}$) \\
+        \hline
+        \end{tabular}
+        }
+    };
+\end{scope}
+
+% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=12..54)
+\begin{scope}[shift={(23, 12)}]
+    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 42);
+    \node[anchor=north west, inner sep=2mm] at (0, 41.5) {
+        \parbox{131mm}{
+            \fontsize{5.2pt}{6.4pt}\selectfont
+            \textbf{TEKNISKE SPECIFIKATIONER \& UNIVERSAL ELEKTRONIKSKUFFE (\texttt{MB2}, REV I):}\\[1mm]
+            1. \textbf{Samling af Base \& J1-Servo (\texttt{MB1..MB4}):} J1-servoen (\texttt{MG996R}) monteres i \texttt{MB1}-brønden ($4\times\text{M3}\times 10\text{ mm}$) med 25T metalhorn koblet til \texttt{B1/B2}; \texttt{MB1R} ($6\times\text{M3}\times 8\text{ mm}$ forsænket) og \texttt{MB3} ($4\times\text{M3}\times 10\text{ mm}$), og \texttt{MB2} bæres nedefra af $6\times\text{M3}\times 10\text{ mm}$.\\
+            2. \textbf{Universal Standoff-Grid på \texttt{MB2}:} $5\text{ mm}$ høje $\varnothing 5.2/\varnothing 2.2\text{ mm}$ tårne ($10\times\text{M2.5}\times 6\text{ mm}$ skruer) til \texttt{PCA9685} ($56\times 19\text{ mm}$), \texttt{ESP32} ($48\times 23\text{ mm}$), \texttt{LM2596S} ($37\times 16\text{ mm}$) og \texttt{RPi 4B/5}.\\
+            3. \textbf{Intern Kabelkanal ($8.0 \times 26.0 \times 52.0\text{ mm}$):} Skillevæggen ved $X=-148\text{ mm}$ har en åben kabelport til de 7 servokabler (J1--J6 + G1) fra drejetårnet ind til \texttt{PCA9685}/\texttt{ESP32}.\\
+            4. \textbf{Frontpanel (\texttt{MB4}) \& Strømswitch:} Skråt $45^\circ$ frontpanel m. heksagonalt kølegitter ($4\times\text{M4}$); \texttt{KCD1}-udskæring ($19.2\times 13.0\text{ mm}$) i \texttt{MB1}.
+        }
+    };
+\end{scope}
+
+% 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
+\begin{scope}[shift={(162, 10)}]
+    \draw[line width=0.50mm, fill=white] (0,0) rectangle (125, 40);
+    \draw[line width=0.22mm] (0, 31) -- (125, 31);
+    \draw[line width=0.22mm] (0, 21) -- (125, 21);
+    \draw[line width=0.22mm] (0, 10) -- (125, 10);
+    \draw[line width=0.22mm] (78, 0) -- (78, 40);
+
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (2.5, 36.5) {AARHUS MASKINMESTERSKOLE (AAMS)};
+    \node[font=\fontsize{5.2pt}{6.2pt}\selectfont, color=black!70, anchor=west] at (2.5, 32.8) {Automationsteknolog 3. sem. --- Industrielt Netværk};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 37.5) {KILDE / REFERENCE:};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 33.5) {100\% AAMS OpenCASCADE B-Rep};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (2.5, 28) {TEGNINGSTITEL:};
+    \node[font=\fontsize{7.2pt}{8.2pt}\selectfont\bfseries, anchor=west] at (2.5, 23.8) {Base Chassis, Drejekrans \& Universal MB2 Skuffe};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
+    \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 01--05: MB1..MB4 Base};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} \quad $|$ \quad 3D-PRINT: \textbf{PLA/PETG, 0.20mm, 3 vægge}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-01};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 6.2) {KONSTRUKTØR: \textbf{Anders Sandø (AAMS OpenCASCADE CAD --- Rev I)}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-15} \quad $|$ \quad MÅLESTOK: \textbf{1:1.5}};
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 5.0) {ARK 2 / 7 --- REV I};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

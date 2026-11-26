@@ -1,0 +1,345 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+\input{values.tex}
+\setlength{\headheight}{20pt}
+
+% --- Dokumentmetadata ---
+\aamsmachine{AAMS Pakke 2 --- Modulært Kæde-Transportbånd}
+\aamsdoctype{Styrke- og Dimensioneringsrapport}
+\aamsrev{Rev K1}
+\aamsdate{2026-11-24}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+\begin{document}
+
+\aamstitlebanner
+  {Styrke- og Dimensioneringsrapport --- Pakke 2 Transportbånd}
+  {SSOT-forankret mekanisk verifikation af 300 / 450 / 600\,mm modulært kæde-transportbånd (Rev K1)}
+
+\begin{resultat}[SAMMENFATNING AF DIMENSIONERING (REV K1)]
+Alle 6 dimensionerende lasttilfælde er beregnet automatisk direkte fra projektets Single Source of Truth (\texttt{conveyor\_params.yaml} via \texttt{calc\_strength.py}) for både normal drift (\qty{\valPayloadKG}{kg} nyttelast ved \qty{\valAccelMS}{m/s^2} acceleration, glidefriktion $\mu = \valMuSlide$) og fuld blokeringslast fra NEMA 17 stepmotoren ($T_{\mathrm{hold}} = \qty{\valTholdNM}{Nm} \Rightarrow F_{\mathrm{stall}} = \qty{\valFstallN}{N}$).
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=4pt]
+  \item \textbf{Drivlinjens dimensionerende flaskehals:} Motorens dynamiske drejningsmoment ved \qty{\valRPM}{o/min} ($S_{F,\mathrm{dyn}} = \valSFdynSix$ ved 600\,mm) samt friktionsoverførslen i de $2\times$ DIN 916 M3$\times$8 pinolskruer ved blokering ($S_{F,\mathrm{stall}} = \valSFGrubStall$).
+  \item \textbf{Struktur \& FDM-emner:} Alle bærende PLA+- og PETG-komponenter opfylder $S_F \ge 10$ selv under fuld motorblokering og ved konservative FDM-materialedata.
+  \item \textbf{Stivhed:} Maksimal rammenedbøjning i $2\times$ 2020 V-Slot ved 600\,mm udgør kun \qty{\valDeflSix}{mm} (krav $L/500 = \qty{\valDeflLimSix}{mm}$, $S_{F,\delta} = \valSFVslotDeflSix$).
+\end{itemize}
+\end{resultat}
+
+% =============================================================================
+\section{Oversigt over Verifikationsresultater}
+% =============================================================================
+Tabel~\ref{tab:summary} opsummerer samtlige 6 lasttilfælde ved den strengeste konfiguration (600\,mm båndlængde og blokeringslast $F_{\mathrm{stall}} = \qty{\valFstallN}{N}$).
+
+\begin{table}[H]
+\centering
+\caption{Samlet verifikationsoversigt for AAMS Pakke 2 Modular Conveyor Belt (Rev K1).}
+\label{tab:summary}
+\small
+\begin{tabularx}{\textwidth}{@{}l X r r r c@{}}
+\toprule
+\textbf{Lasttilfælde} & \textbf{Komponent / Kriterium} & \textbf{Belastning} & \textbf{Kapacitet} & \textbf{$S_F$} & \textbf{Status} \\
+\midrule
+1. Drivmoment (600\,mm) & NEMA 17 dynamisk @ \valRPM\,o/min & \valTopSix\,Nm & \valTdynNM\,Nm & \textbf{\valSFdynSix} & \textcolor{aamsgreen}{\textbf{OK}} \\
+1. Drivmoment (600\,mm) & NEMA 17 holdemoment (statisk) & \valTopSix\,Nm & \valTholdNM\,Nm & \textbf{\valSFholdSix} & \textcolor{aamsgreen}{\textbf{OK}} \\
+2. Kædeled (\texttt{CONV\_06}) & Hulfladetryk (3 øjer, $F_{\mathrm{stall}}$) & \valLinkBearStall\,MPa & \valMatPLAXY\,MPa & \textbf{\valSFLinkBearStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+2. Kædeled (\texttt{CONV\_06}) & Træk i øjevæg ($K_t = \valKtEyelet$, $F_{\mathrm{stall}}$) & \valLinkTensStall\,MPa & \valMatPLAXY\,MPa & \textbf{\valSFLinkTensStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+2. Kædestift ($\varnothing$2,0\,mm) & Dobbelt-forskydning (2 snit, $F_{\mathrm{stall}}$) & \valPinTauTwoStall\,MPa & \valMatSteelTau\,MPa & \textbf{\valSFPinTwoStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+3. 12T Drivhjul (\texttt{CONV\_04}) & Lewis tandbøjning (dual, $F_{\mathrm{stall}}$) & \valSigmaToothDualStall\,MPa & \valMatPETGXY\,MPa & \textbf{\valSFToothDualStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+3. 12T Drivhjul (\texttt{CONV\_04}) & Lewis tandbøjning (single, $F_{\mathrm{stall}}$) & \valSigmaToothSingleStall\,MPa & \valMatPETGXY\,MPa & \textbf{\valSFToothSingleStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+3. Pinollås (2$\times$ M3$\times$8) & Overførbart moment ($T_{\mathrm{hold}}$) & \valTholdNM\,Nm & \valGrubTcap\,Nm & \textbf{\valSFGrubStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+4. Drivaksel ($\varnothing$8,0\,mm) & Kombineret von Mises ($F_{\mathrm{stall}}$) & \valSigmaVMShaftStall\,MPa & \valMatSteelRp\,MPa & \textbf{\valSFShaftStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+4. 608ZZ Kuglelejer (4$\times$) & Statisk sikkerhed $S_0$ ($F_{\mathrm{stall}}$) & \valPbearingStall\,N & \valBearingCzeroN\,N & \textbf{\valBearingSzero} & \textcolor{aamsgreen}{\textbf{OK}} \\
+5. Strammerslæde (\texttt{CONV\_14}) & 2,325\,mm vægge (XY / Z, $F_{\mathrm{stall}}$) & \valSigmaSliderStall\,MPa & \valMatPLAXY\,/\,\valMatPLAZ\,MPa & \textbf{\valSFSliderXYStall\,/\,\valSFSliderZStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+5. Motorhus (\texttt{CONV\_03}) & 2$\times$ M4-ører (PETG Z-lag, $T_{\mathrm{hold}}$) & \valSigmaEarStall\,MPa & \valMatPETGZ\,MPa & \textbf{\valSFEarZStall} & \textcolor{aamsgreen}{\textbf{OK}} \\
+6. 2020 V-Slot (600\,mm) & Nedbøjning $\delta$ vs. $L/500$ & \valDeflSix\,mm & \valDeflLimSix\,mm & \textbf{\valSFVslotDeflSix} & \textcolor{aamsgreen}{\textbf{OK}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Designgrundlag, SSOT-Parametre og Materialedata}
+% =============================================================================
+Hovedparametre for kinematik, varianter og materialer indlæses automatisk fra \texttt{\_generator/conveyor\_params.yaml}, mens detaljerede tværsnitsmål følger Rev K1 STEP- og 2D-arbejdstegningerne:
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Kædekinematik:} Deling $p = \qty{\valPitchMM}{mm}$, $Z = \valTeethCount$ tænder på dual-track driv- og medløberhjul, båndbredde $W = \qty{\valBeltWidthMM}{mm}$, eksakt polygon-delediameter $D_{\mathrm{poly}} = p / \sin(180^\circ / Z) = \qty{\valDpolyMM}{mm}$ ($R_{\mathrm{poly}} = \qty{\valRpolyMM}{mm}$) og fremføring \qty{\valFeedPerRevMM}{mm/omdr.}
+  \item \textbf{Modulære varianter:} 300\,mm ($C = \qty{\valCThree}{mm}$, \valLinksThree\ led), 450\,mm ($C = \qty{\valCFourFive}{mm}$, \valLinksFourFive\ led) og 600\,mm ($C = \qty{\valCSix}{mm}$, \valLinksSix\ led).
+  \item \textbf{Dimensionerende driftsprofil:} Nyttelast $m_{\mathrm{last}} = \qty{\valPayloadKG}{kg}$ (svarer til over $5\times$ standard laboratorie-pucks), acceleration $a = \qty{\valAccelMS}{m/s^2}$, akselhastighed $n = \qty{\valRPM}{o/min}$ ($v = \qty{\valBeltSpeedMS}{m/s}$), konservativ glidefriktion $\mu = \valMuSlide$ mod glideskinnen og mekanisk virkningsgrad $\eta_{\mathrm{mek}} = \valEtaMech\,\%$.
+  \item \textbf{Blokeringslast ($F_{\mathrm{stall}}$):} Ved mekanisk fastklemning kan NEMA 17 (17HS4401) højst levere sit holdemoment $T_{\mathrm{hold}} = \qty{\valTholdNM}{Nm}$, hvorefter motoren taber trin uden yderligere momentstigning. Alle kritiske strukturdele verificeres direkte mod $F_{\mathrm{stall}} = T_{\mathrm{hold}} / R_{\mathrm{poly}} = \qty{\valFstallN}{N}$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Konservative materialedata anvendt i styrkeberegningen (FDM-anisotropi og COTS-metaller).}
+\label{tab:materials}
+\small
+\begin{tabularx}{\textwidth}{@{}l l r r X@{}}
+\toprule
+\textbf{Materiale} & \textbf{Anvendelse i Rev K1} & \textbf{Styrke / $R_{p0,2}$} & \textbf{$E$-modul} & \textbf{Bemærkning} \\
+\midrule
+PLA+ (XY-plan) & \texttt{CONV\_01/02}, \texttt{CONV\_06}, \texttt{CONV\_14} & \valMatPLAXY\,MPa & 3,2\,GPa & Konservativ FDM-værdi i printplan \\
+PLA+ (Z-lag) & Interlaminær reference & \valMatPLAZ\,MPa & 2,8\,GPa & Værste retning tværs over laggrænser \\
+PETG (XY-plan) & \texttt{CONV\_04/05} kædehjul & \valMatPETGXY\,MPa & 2,1\,GPa & Sejhed og slidstyrke ved tandindgreb \\
+PETG (Z-lag) & \texttt{CONV\_03} motorhus, \texttt{CONV\_09} & \valMatPETGZ\,MPa & 1,9\,GPa & Højere $T_g$ ($\approx 80\,^\circ$C) ved motor \\
+AISI 304 stål & $\varnothing$8\,mm aksler, $\varnothing$2\,mm stifter & \valMatSteelRp\,MPa & \valMatSteelE\,GPa & Forskydning $\tau_{\mathrm{till}} = R_{p0,2}/\sqrt{3} = \valMatSteelTau$\,MPa \\
+Al 6063-T5 & $2\times$ 2020 V-Slot ramme & \valMatAlRp\,MPa & \valMatAlE\,GPa & $I = \valVslotI\,\mathrm{mm}^4$ pr. profil ($I_{\mathrm{tot}} = \valVslotItot\,\mathrm{mm}^4$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Lasttilfælde 1: Drivmoment, Trækkraft og Motorkapacitet}
+% =============================================================================
+\begin{formel}[Beregningsgrundlag --- Trækkraft og Drivmoment]
+For hver båndlængde med $N$ kædeled (masse $m_{\mathrm{led}} = \qty{\valLinkMassG}{g}$ inkl. $\varnothing 2,0 \times 47,6\,$mm stift på \qty{\valPinMassG}{g}) glider det øvre båndløb ($m_{\text{øvre}} = m_{\text{kæde}} \cdot C / L_{\mathrm{loop}}$) på glideskinnen, mens hele kædeløkken accelereres:
+\[
+F_{\mathrm{frik}} = \mu \,(m_{\mathrm{last}} + m_{\text{øvre}})\,g, \qquad
+F_{\mathrm{acc}} = (m_{\mathrm{last}} + m_{\text{kæde}})\,a, \qquad
+F_{\mathrm{op}} = \frac{F_{\mathrm{frik}} + F_{\mathrm{acc}}}{\eta_{\mathrm{mek}}}, \qquad
+T_{\mathrm{op}} = F_{\mathrm{op}} \cdot R_{\mathrm{poly}}
+\]
+Sikkerhedsfaktorer mod NEMA 17 dynamisk moment ($T_{\mathrm{dyn}} = \qty{\valTdynNM}{Nm}$ @ \valRPM\,o/min) og holdemoment ($T_{\mathrm{hold}} = \qty{\valTholdNM}{Nm}$):
+\[
+S_{F,\mathrm{dyn}} = \frac{T_{\mathrm{dyn}}}{T_{\mathrm{op}}}, \qquad
+S_{F,\mathrm{hold}} = \frac{T_{\mathrm{hold}}}{T_{\mathrm{op}}}, \qquad
+F_{\mathrm{stall}} = \frac{T_{\mathrm{hold}}}{R_{\mathrm{poly}}} = \qty{\valFstallN}{N}
+\]
+\end{formel}
+
+\begin{table}[H]
+\centering
+\caption{Drivkraft, momentkrav og motorsikkerhed for 300 / 450 / 600\,mm varianterne ved \qty{\valPayloadKG}{kg} nyttelast.}
+\label{tab:lc1}
+\small
+\begin{tabularx}{\textwidth}{@{}X r r r r r r r r r@{}}
+\toprule
+\textbf{Variant} & \textbf{$C$ [mm]} & \textbf{Led} & \textbf{$m_{\text{kæde}}$ [kg]} & \textbf{$F_{\mathrm{frik}}$ [N]} & \textbf{$F_{\mathrm{acc}}$ [N]} & \textbf{$F_{\mathrm{op}}$ [N]} & \textbf{$T_{\mathrm{op}}$ [Nm]} & \textbf{$S_{F,\mathrm{dyn}}$} & \textbf{$S_{F,\mathrm{hold}}$} \\
+\midrule
+S --- 300\,mm & \valCThree & \valLinksThree & \valMchainThree & \valFfricThree & \valFaccThree & \valFopThree & \valTopThree & \textbf{\valSFdynThree} & \valSFholdThree \\
+M --- 450\,mm & \valCFourFive & \valLinksFourFive & \valMchainFourFive & \valFfricFourFive & \valFaccFourFive & \valFopFourFive & \valTopFourFive & \textbf{\valSFdynFourFive} & \valSFholdFourFive \\
+L --- 600\,mm & \valCSix & \valLinksSix & \valMchainSix & \valFfricSix & \valFaccSix & \valFopSix & \valTopSix & \textbf{\valSFdynSix} & \valSFholdSix \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.47\textwidth,
+    height=5.6cm,
+    title={\small\textbf{Trækkraft vs. båndlængde}},
+    xlabel={\small Båndlængde $L_{\mathrm{belt}}$ [mm]},
+    ylabel={\small Kraft [N]},
+    xmin=260, xmax=640,
+    ymin=0, ymax=16.5,
+    xtick={300, 450, 600},
+    grid=major,
+    grid style={dashed, gray!35},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.9, draw=aamsborder},
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+]
+\addplot[color=aamsblue, mark=*, line width=1.4pt] coordinates {
+    (300, \plotFopThree)
+    (450, \plotFopFourFive)
+    (600, \plotFopSix)
+};
+\addlegendentry{Drift $F_{\mathrm{op}}$ (1,0\,kg)}
+
+\addplot[color=aamsorange, dashed, line width=1.2pt, domain=260:640] {\plotFstall};
+\addlegendentry{Blokering $F_{\mathrm{stall}}$}
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.47\textwidth,
+    height=5.6cm,
+    title={\small\textbf{Drivmoment vs. motorkapacitet}},
+    xlabel={\small Båndlængde $L_{\mathrm{belt}}$ [mm]},
+    ylabel={\small Moment [Nm]},
+    xmin=260, xmax=640,
+    ymin=0, ymax=0.46,
+    xtick={300, 450, 600},
+    grid=major,
+    grid style={dashed, gray!35},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.9, draw=aamsborder},
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+]
+\addplot[color=aamsteal, mark=square*, line width=1.4pt] coordinates {
+    (300, \plotTopThree)
+    (450, \plotTopFourFive)
+    (600, \plotTopSix)
+};
+\addlegendentry{Driftsmoment $T_{\mathrm{op}}$}
+
+\addplot[color=aamsblue, densely dashed, line width=1.2pt, domain=260:640] {\plotTdyn};
+\addlegendentry{NEMA 17 $T_{\mathrm{dyn}}$ @ 60\,o/min}
+
+\addplot[color=aamsorange, dotted, line width=1.3pt, domain=260:640] {\plotThold};
+\addlegendentry{NEMA 17 $T_{\mathrm{hold}}$ (stall)}
+\end{axis}
+\end{tikzpicture}
+\caption{Sammenligning af nødvendig trækkraft ($F_{\mathrm{op}}$) og drivmoment ($T_{\mathrm{op}}$) for 300 / 450 / 600\,mm mod NEMA 17 17HS4401 kapacitet.}
+\label{fig:lc1_plot}
+\end{figure}
+
+Selv for den længste 600\,mm linje ved \qty{\valPayloadKG}{kg} nyttelast kræves kun $T_{\mathrm{op}} = \qty{\valTopSix}{Nm}$, hvilket efterlader en dynamisk momentmargin på $S_{F,\mathrm{dyn}} = \valSFdynSix$ ved \valRPM\,o/min (Figur~\ref{fig:lc1_plot}).
+
+% =============================================================================
+\section{Lasttilfælde 2: Kædeled (\texttt{CONV\_06}) \& \texorpdfstring{$\varnothing$2,0\,mm}{Ø2,0 mm} Rustfri Stift}
+% =============================================================================
+Kædeleddet \texttt{CONV\_06} har 4 øjer ved $x = +7,5\,$mm og 3 indre øjer ved $x = -7,5\,$mm. Den 3-øjede side er geometrisk dimensionerende med $n = 3$ øjer á bredde $b = 6,2\,$mm, ydre diameter $\varnothing 5,0\,$mm og friløbsboring $\varnothing 2,36\,$mm (vægtykkelse $t_{\text{væg}} = \qty{\valEyeletWallMM}{mm}$ på hver side af stiftboringen). Kædeleddet printes fladt på byggepladen, så træklasten i båndretningen optages i det stærke XY-printplan ($\sigma_{\mathrm{PLA+,XY}} = \qty{\valMatPLAXY}{MPa}$).
+
+\begin{formel}[Beregningsgrundlag --- Kædeled og Stift ved blokeringslast]
+\begin{align*}
+p_{\mathrm{hul}} &= \frac{F}{A_{\mathrm{hul}}} = \frac{F}{3 \cdot 6,2 \cdot 2,0} = \frac{F}{\valEyeletBearArea\,\mathrm{mm}^2}, &
+\sigma_{\text{træk,max}} &= K_t \cdot \frac{F}{A_{\mathrm{netto}}} = \valKtEyelet \cdot \frac{F}{\valEyeletNetArea\,\mathrm{mm}^2} \\
+\tau_{\mathrm{stift,2}} &= \frac{F}{2 \cdot A_{\mathrm{stift}}} = \frac{F}{2 \cdot \valPinArea\,\mathrm{mm}^2} \;\text{(2-snits dobbelt-forsk.)}, &
+\tau_{\mathrm{stift,6}} &= \frac{F}{6 \cdot A_{\mathrm{stift}}} \;\text{(ideel 6-snits fordeling)}
+\end{align*}
+\end{formel}
+
+\begin{table}[H]
+\centering
+\caption{Spændinger og sikkerhedsfaktorer i kædeled (\texttt{CONV\_06}) og $\varnothing 2,0\,$mm AISI 304 stift.}
+\label{tab:lc2}
+\small
+\begin{tabularx}{\textwidth}{@{}X r r r r r@{}}
+\toprule
+\textbf{Kontrolpunkt} & \textbf{Normal drift} & \textbf{$S_{F,\mathrm{op}}$} & \textbf{Blokering ($F_{\mathrm{stall}}$)} & \textbf{Tilladelig} & \textbf{$S_{F,\mathrm{stall}}$} \\
+\midrule
+Hulfladetryk på 3 øjer (PLA+) & \valLinkBearOp\,MPa & \valSFLinkBearOp & \valLinkBearStall\,MPa & \valMatPLAXY\,MPa & \textbf{\valSFLinkBearStall} \\
+Træk i øjevæg inkl. $K_t = \valKtEyelet$ (PLA+ XY) & \valLinkTensOp\,MPa & \valSFLinkTensOp & \valLinkTensStall\,MPa & \valMatPLAXY\,MPa & \textbf{\valSFLinkTensStall} \\
+Stift forskydning, konservativt 2 snit (AISI 304) & --- & --- & \valPinTauTwoStall\,MPa & \valMatSteelTau\,MPa & \textbf{\valSFPinTwoStall} \\
+Stift forskydning, nominel 6 snit (AISI 304) & --- & --- & \valPinTauSixStall\,MPa & \valMatSteelTau\,MPa & \textbf{\valSFPinSixStall} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Lasttilfælde 3: 12T Drivhjul (\texttt{CONV\_04} i PETG) \& \texorpdfstring{2$\times$}{2x} DIN 916 Pinoler}
+% =============================================================================
+Drivhjulet \texttt{CONV\_04} er udformet som et dual-track 12T tandhjul (to parallelle tandspor ved $Y = \pm 9,4\,$mm) med samlet effektiv tandbredde $b_{\mathrm{dual}} = 2 \times \qty{\valToothBsingle}{mm} = \qty{\valToothBdual}{mm}$, tandtykkelse $t = \qty{\valToothThick}{mm}$ og maksimal tandhøjde $h_{\max} = \qty{\valToothHmax}{mm}$ fra fælgen ($R = 25,0\,$mm til tandtop $R = 30,0\,$mm). Hjulet printes stående omkring akse $Y$, så tandbøjningen ligger i PETG's XY-printplan ($\sigma_{\mathrm{PETG,XY}} = \qty{\valMatPETGXY}{MPa}$).
+
+\begin{formel}[Beregningsgrundlag --- Lewis Tandbøjning og Pinolskrue-Moment]
+Med ækvivalent modul $m = D_{\mathrm{poly}}/Z = \qty{\valToothMod}{mm}$ og Lewis-formfaktor $Y = t^2 / (6 m h_{\max}) = \valLewisY$ beregnes bøjningsspændingen ved tandroden for både dual-track og et konservativt single-track tilfælde (hvis printtolerance lægger 100\,\% last på ét tandspor):
+\[
+\sigma_{b,\mathrm{tand}} = \frac{F_t}{b \cdot m \cdot Y} = \frac{6\,F_t\,h_{\max}}{b\,t^2}
+\]
+Momentoverførslen fra $\varnothing 8,0\,$mm stålaksel ($r = 4,0\,$mm) sker gennem $2\times$ $90^\circ$-forskudte DIN 916 M3$\times$8 pinolskruer med skålspids i indstøbte M3-møtrikker. Som konservativt beregningsoverslag antages tilspændingsmoment $T_{\text{spænd}} = \qty{\valGrubTtight}{Nm}$ og 60\,\% effektiv klemkraft ($F_{a,\mathrm{eff}} = \qty{\valGrubFaEff}{N}$ pr. skrue, $\mu_{\text{skål}} = \valGrubMu$; bør efterspændes og afprøves fysisk pga. plastkrybning):
+\[
+T_{\mathrm{pinol,kap}} = 2 \cdot (\mu_{\text{skål}} \cdot F_{a,\mathrm{eff}}) \cdot r_{\mathrm{aksel}} = \qty{\valGrubTcap}{Nm}
+\]
+\end{formel}
+
+\begin{table}[H]
+\centering
+\caption{Verifikation af 12T drivhjul (\texttt{CONV\_04} i PETG) og $2\times$ DIN 916 M3$\times$8 pinolskruer.}
+\label{tab:lc3}
+\small
+\begin{tabularx}{\textwidth}{@{}X r r r r@{}}
+\toprule
+\textbf{Kontrolpunkt} & \textbf{Normal drift} & \textbf{Blokering ($F_{\mathrm{stall}}$)} & \textbf{Kapacitet} & \textbf{$S_{F,\mathrm{stall}}$} \\
+\midrule
+Tandbøjning (dual-track, $b = \valToothBdual$\,mm) & \valSigmaToothDualOp\,MPa ($S_F=\valSFToothDualOp$) & \valSigmaToothDualStall\,MPa & \valMatPETGXY\,MPa & \textbf{\valSFToothDualStall} \\
+Tandbøjning (konservativ single-track, $b = \valToothBsingle$\,mm) & --- & \valSigmaToothSingleStall\,MPa & \valMatPETGXY\,MPa & \textbf{\valSFToothSingleStall} \\
+$2\times$ DIN 916 M3$\times$8 pinoler (friktionslås) & \valTopSix\,Nm ($S_F=\valSFGrubOp$) & \valTholdNM\,Nm & \valGrubTcap\,Nm & \textbf{\valSFGrubStall} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Lasttilfælde 4: \texorpdfstring{$\varnothing$8,0\,mm}{Ø8,0 mm} AISI 304 Aksler \& \texorpdfstring{4$\times$}{4x} 608ZZ Kuglelejer}
+% =============================================================================
+Både driv- og medløberaksel er $\varnothing\valShaftD$\,mm AISI 304 præcisionsaksler understøttet af 608ZZ kuglelejer ved $Y = \pm 29,0\,$mm (lejespænd $L = \qty{\valShaftSpan}{mm}$). Kædetrækket fra dual-track hjulet angriber symmetrisk ved $Y = \pm 9,4\,$mm ($a = \qty{\valShaftArmA}{mm}$ fra hvert leje). Med en konservativ manuel kædeforspænding på $F_0 = \qty{\valFpretension}{N}$ pr. part bliver den samlede radiale aksellast $F_{r,\mathrm{op}} = F_{\mathrm{op}} + 2 F_0 = \qty{\valFradOp}{N}$ i drift og $F_{r,\mathrm{stall}} = F_{\mathrm{stall}} + 2 F_0 = \qty{\valFradStall}{N}$ ved blokering.
+
+\begin{formel}[Beregningsgrundlag --- Akselspænding og 608ZZ Lejelevetid]
+For symmetrisk topunktsbelastning ($P = F_r / 2$ i afstand $a = \qty{\valShaftArmA}{mm}$ fra hvert leje, $I = \qty{\valShaftI}{mm^4}$, $W = \qty{\valShaftW}{mm^3}$) samt torsion $T$ på drivakslen:
+\[
+\sigma_b = \frac{P \cdot a}{W}, \qquad
+\tau = \frac{T}{2 W}, \qquad
+\sigma_{\mathrm{vM}} = \sqrt{\sigma_b^2 + 3\tau^2}, \qquad
+\delta_{\max} = \frac{P \cdot a}{24 E I}\,(3 L^2 - 4 a^2)
+\]
+Nominel udmattelseslevetid for 608ZZ ($C = \qty{\valBearingC}{kN}$, $C_0 = \qty{\valBearingCzero}{kN}$, $p = 3$) ved $n = \qty{\valRPM}{o/min}$:
+\[
+L_{10h} = \frac{10^6}{60\,n}\left(\frac{C}{P_{\mathrm{op}}}\right)^3, \qquad
+S_0 = \frac{C_0}{P_{\mathrm{stall}}}
+\]
+\end{formel}
+
+Ved fuld motorblokering udgør drivakslens bøjningsspænding $\sigma_b = \qty{\valSigmaBShaftStall}{MPa}$ og vridningsforskydning $\tau = \qty{\valTauShaftStall}{MPa}$, svarende til en kombineret von Mises-spænding på $\sigma_{\mathrm{vM}} = \qty{\valSigmaVMShaftStall}{MPa}$ ($S_{F,\mathrm{stall}} = \valSFShaftStall$; i normal drift $\sigma_{\mathrm{vM}} = \qty{\valSigmaVMShaftOp}{MPa}$, $S_{F,\mathrm{op}} = \valSFShaftOp$). Maksimal nedbøjning ved blokering er blot $\delta_{\max} = \qty{\valDeltaShaftStall}{mm}$ (\qty{\valDeltaShaftOp}{mm} i normal drift), hvilket giver ubetydelig akselforvridning (hældning under $0{,}01^\circ$) i 608ZZ-lejerne.
+
+Med en nominel radial lejelast på $P_{\mathrm{op}} = \qty{\valPbearingOp}{N}$ pr. leje ($P_{\mathrm{stall}} = \qty{\valPbearingStall}{N}$) opnås en teoretisk udmattelseslevetid på $L_{10h} = \valBearingLtenhMill \times 10^6\,$timer og en statisk sikkerhed på $S_0 = \valBearingSzero$. I praksis vil lejerne derfor udelukkende være begrænset af smørefedtets aldringslevetid (typisk $20\,000$--$30\,000\,$timer i laboratoriemiljø).
+
+% =============================================================================
+\section{Lasttilfælde 5: Strammerslæde (\texttt{CONV\_14}) \& Motorhus (\texttt{CONV\_03})}
+% =============================================================================
+\subsection{Strammerslæde (\texttt{CONV\_14}, 2,325\,mm vægge)}
+Hver af de to symmetriske trækslæder (\texttt{CONV\_14}) omkranser et 608ZZ-leje ($\varnothing 22,15\,$mm boring i $26,8\,$mm højde), hvilket giver en godstykkelse på $t_{\text{væg}} = \qty{\valSliderWall}{mm}$ over og under lejet i bredden $b = \qty{\valSliderWidth}{mm}$ ($A_{\text{vægge}} = 2 \cdot \valSliderWall \cdot \valSliderWidth = \qty{\valSliderArea}{mm^2}$). Under træk fra M3$\times$16 strammeskruen bærer hver slæde halvdelen af den radiale kædelast ($P_{\mathrm{stall}} = \qty{\valPbearingStall}{N}$). Inklusive konservativ kærvfaktor $K_t = \valKtSlider$ ved lejeboringen fås:
+\[
+\sigma_{\text{slæde,op}} = \qty{\valSigmaSliderOp}{MPa} \;\;(S_{F,\mathrm{XY}} = \valSFSliderXYOp), \qquad
+\sigma_{\text{slæde,stall}} = \qty{\valSigmaSliderStall}{MPa} \;\;(S_{F,\mathrm{XY}} = \valSFSliderXYStall,\; S_{F,\mathrm{Z}} = \valSFSliderZStall)
+\]
+Selv hvis slæden fejlagtigt blev printet stående med belastning tværs over Z-laggrænserne, overstiger sikkerhedsfaktoren $19$.
+
+\subsection{Motorhus (\texttt{CONV\_03} i PETG, \texorpdfstring{2$\times$}{2x} M4-ører ved \texorpdfstring{$X = \pm \valEarX$\,mm}{X = +-25,0 mm})}
+Motorhuset fastspændes til venstre sidevange med $2\times$ M4$\times$12 bolte i $5,0\,$mm tykke ører ($A_{\mathrm{netto}} = \qty{\valEarNetArea}{mm^2}$ pr. øre) med indbyrdes centerafstand $2 \times \qty{\valEarX}{mm} = 50,0\,$mm. Reaktionsmomentet $T_{\mathrm{hold}} = \qty{\valTholdNM}{Nm}$ giver et lodret kraftpar på $F_{\text{øre,stall}} = \qty{\valFearStall}{N}$ pr. øre (\qty{\valFearOp}{N} i normal drift). Derudover giver stepmotorens egenvægt ($0,28\,$kg med $61\,$mm tyngdepunktsudhæng) et udkragingsmoment på $M_{\mathrm{motor}} = \qty{\valMotorCantNM}{Nm}$, som sammen med den nedre anti-rotationslæbe frembringer et aksialt træk på ca. $F_{\text{træk}} = \qty{\valFearPull}{N}$ pr. M4-øre.
+
+Det maksimale hulfladetryk ved blokering er $p_{\text{øre}} = \qty{\valPearStall}{MPa}$, og den resulterende spænding i ørets nettotværsnit udgør $\sigma_{\text{øre,stall}} = \qty{\valSigmaEarStall}{MPa}$. Vurderet konservativt mod PETG's interlaminære Z-lagstyrke (\qty{\valMatPETGZ}{MPa}) opnås $S_{F,\mathrm{Z}} = \valSFEarZStall$ ved blokering ($S_{F,\mathrm{Z}} = \valSFEarZOp$ i drift). Motorhusets øvre og nedre brobjælker ($23 \times 8\,$mm) har en bøjningsspænding på blot \qty{\valSigmaBridge}{MPa} ($S_{F,\mathrm{Z}} = \valSFBridgeZ$).
+
+% =============================================================================
+\section{Lasttilfælde 6: 2020 V-Slot Ramme (300 / 450 / 600\,mm)}
+% =============================================================================
+Båndrammen hviler på to parallelle Al 6063-T5 2020 V-Slot ekstruderingsprofiler ($E = \qty{\valMatAlE}{GPa}$, $I_{\mathrm{tot}} = 2 \times \valVslotI = \qty{\valVslotItot}\,\mathrm{mm}^4$), der er understøttet af de tværgående støtteben (\texttt{CONV\_11}). For 300\,mm-udgaven sidder støttebenene ved $X = 35\,$mm og $205\,$mm ($L_{\text{spænd}} = \qty{\valSpanThree}{mm}$); for hvert $+150\,$mm midtermodul øges det frie spænd til henholdsvis \qty{\valSpanFourFive}{mm} (450\,mm) og \qty{\valSpanSix}{mm} (600\,mm).
+
+\begin{formel}[Beregningsgrundlag --- Simpelt Understøttet Bjælke (Punktlast + Egenvægt)]
+Nyttelasten $F_{\mathrm{last}} = m_{\mathrm{last}}\,g$ placeres konservativt som central punktlast midt på spændet, kombineret med jævnt fordelt egenvægt $q$ fra kæde, vanger og styreboks:
+\[
+\delta_{\max} = \frac{F_{\mathrm{last}}\,L_{\text{spænd}}^3}{48\,E\,I_{\mathrm{tot}}} + \frac{5\,q\,L_{\text{spænd}}^4}{384\,E\,I_{\mathrm{tot}}} \;\le\; \frac{L_{\text{spænd}}}{500}
+\]
+\end{formel}
+
+\begin{table}[H]
+\centering
+\caption{Nedbøjning og stivhedssikkerhed i $2\times$ 2020 V-Slot rammen for 300 / 450 / 600\,mm.}
+\label{tab:lc6}
+\small
+\begin{tabularx}{\textwidth}{@{}X r r r r r@{}}
+\toprule
+\textbf{Variant} & \textbf{Profillængde [mm]} & \textbf{Frit spænd $L$ [mm]} & \textbf{Nedbøjning $\delta_{\max}$ [mm]} & \textbf{Krav $L/500$ [mm]} & \textbf{$S_{F,\delta}$} \\
+\midrule
+S --- 300\,mm & \valVslotLenThree & \valSpanThree & \valDeflThree & \valDeflLimThree & \textbf{\valSFVslotDeflThree} \\
+M --- 450\,mm & \valVslotLenFourFive & \valSpanFourFive & \valDeflFourFive & \valDeflLimFourFive & \textbf{\valSFVslotDeflFourFive} \\
+L --- 600\,mm & \valVslotLenSix & \valSpanSix & \valDeflSix & \valDeflLimSix & \textbf{\valSFVslotDeflSix} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Selv i 600\,mm-udgaven med \qty{\valSpanSix}{mm} frit spænd er maksimal bøjningsspænding i aluminiumsprofilerne kun \qty{\valSigmaVslotSix}{MPa} ($S_F = \valSFVslotStressSix$ mod $R_{p0,2} = \qty{\valMatAlRp}{MPa}$), og nedbøjningen er under $0,04\,$mm.
+
+% =============================================================================
+\section{Antagelser, FDM-Anisotropi, Krybning og Begrænsninger}
+% =============================================================================
+En ærlig ingeniørvurdering af 3D-printede maskinelementer kræver, at beregningsmodellerne suppleres med kendskab til polymerers reelle driftsegenskaber:
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=4pt]
+  \item \textbf{FDM-anisotropi og printkvalitet:} Lagbindingen i Z-retningen udgør typisk kun $50$--$65\,\%$ af XY-styrken og påvirkes kraftigt af dysetemperatur, køling og fugtigt filament. Alle bærende dele i Rev K1 er derfor orienteret, så hovedspændinger ligger i XY-planet, og kritiske dele (\texttt{CONV\_03}, \texttt{CONV\_14}) er desuden eftervist mod Z-lagstyrke.
+  \item \textbf{Termisk blødgøring ($T_g$) og krybning (creep):} Standard PLA+ har glastemperatur $T_g \approx 58$--$62\,^\circ$C og kryber mærkbart under vedvarende statisk forspænding over $45\,^\circ$C. Derfor \textbf{skal} \texttt{CONV\_03} (motorhus), \texttt{CONV\_04/05} (kædehjul) og \texttt{CONV\_09} (styreboks med TMC2209) printes i \textbf{PETG} ($T_g \approx 80\,^\circ$C), og TMC2209-motorstrømmen bør begrænses til $\le 1,0\,$A RMS, så stepmotorens overfladetemperatur holdes under $55\,^\circ$C.
+  \item \textbf{Pinolskruer og sætning i plastnav:} De $2\times$ DIN 916 M3$\times$8 pinolskruer i \texttt{CONV\_04} er drivlinjens mekanisk laveste sikkerhedsfaktor ($S_{F,\mathrm{stall}} = \valSFGrubStall$). Ved langvarig drift kan plasten omkring de indstøbte M3-møtrikker sætte sig svagt. Brug skålspids (DIN 916), middelstyrke gevindsikring (fx Loctite 243) på skruens gevind i møtrikken, og efterspænd efter de første 2 timers indkøring.
+  \item \textbf{Slid, friktion og kædespænding:} Beregningen antager $\mu = \valMuSlide$ på tør glideskinne. Støv, dårlig overfladekvalitet eller overstramning af de to M3$\times$16 strammeskruer kan øge friktionen og reducere motorreserven. Stram derfor kun kæden, til returkæden har en let, jævn pilhøjde ($3$--$5\,$mm).
+\end{enumerate}
+
+\begin{sikkerhed}[ANBEFALING OM FYSISK PRØVNING OG DRIFTSGRÆNSER]
+De beregnede sikkerhedsfaktorer forudsætter standard Prusa MK4/FDM-printprofil (mindst 3 perimetre, $\ge 25\,\%$ gyroid-fyld, tørt kvalitetsfilament) og omgivelsestemperatur $15$--$30\,^\circ$C. \textbf{Ved skift af filamentleverandør, printorientering, forhøjet omgivelsestemperatur ($> 35\,^\circ$C) eller nyttelast over \qty{\valPayloadKG}{kg} anbefales en simpel fysisk verifikationstest} (blokeringstest af pinolskruer ved $0,40\,$Nm samt 30 minutters kontinuerlig kørsel med temperaturkontrol af NEMA 17-flange og \texttt{CONV\_03}).
+\end{sikkerhed}
+
+\end{document}

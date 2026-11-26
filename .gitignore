@@ -1,0 +1,26 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Python bytecode & cache
+__pycache__/
+.ruff_cache/
+*.py[cod]
+
+# Blender, video & heavy binary build artifacts
+*.blend
+*.blend1
+*.blend2
+*.mp4
+*.wav
+*.fbx
+
+# OS / editor temp files
+.DS_Store
+*~
+*.swp

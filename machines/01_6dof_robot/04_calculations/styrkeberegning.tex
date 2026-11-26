@@ -1,0 +1,312 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+\input{values.tex}
+\setlength{\headheight}{20pt}
+
+% --- Dokumentmetadata ---
+\aamsmachine{AAMS Pakke 1 --- 6-DOF Rinnegan Robotarm}
+\aamsdoctype{Styrke- og Dimensioneringsrapport}
+\aamsrev{Rev I}
+\aamsdate{2026-11-25}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+\newcommand{\passbadge}{\colorbox{aamsgreenbg}{\textcolor{aamsgreen}{\textbf{PASS}}}}
+
+\begin{document}
+
+\aamstitlebanner
+  {Styrke- og Dimensioneringsrapport --- Pakke 1 6-DOF Rinnegan Robotarm}
+  {SSOT-forankret analytisk mekanisk verifikation af AAMS-6DOF-RT (Dual-Mode Rinnegan \& Quick-Change, Rev I)}
+
+\begin{resultat}[SAMMENFATNING AF DIMENSIONERING (REV I)]
+Samtlige 7 dimensionerende lasttilfælde (LC1--LC7) er beregnet automatisk direkte fra projektets Single Source of Truth (\texttt{robot\_params.yaml} via \texttt{calc\_strength.py}) for hård drift med \qty{\valPayloadG}{g} nyttelast ved TCP i fuld arbejdsudstrækning $R_{\mathrm{reach}} = \qty{\valRreach}{mm}$ fra skulderaksen J2, bevæget armmasse $m_{\mathrm{arm}} = \qty{\valArmMassG}{g}$ og dynamisk spidsacceleration $a_{\max} = \qty{\valAmax}{m/s^2}$.
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=4pt]
+  \item \textbf{Struktur \& FDM-emner (LC1, LC2, LC4, LC5, LC6):} Alle bærende PETG- og PLA+-komponenter opfylder sikkerhedskravene med solid margin --- selv under fuld DS3218-servoblokering (\qty{\valTdsNm}{Nm}). Laveste FDM-margin er \texttt{G3/G4} griberkæben ($S_{F,\mathrm{XY}} = \valSfJawXY$) og \texttt{B1} $\varnothing\valDtrun$\,mm 625ZZ-tap i PETG Z-lag ($S_{F,\mathrm{Z}} = \valSfTrunDs$).
+  \item \textbf{Drivlinjens dimensionering (LC3 \& LC4):} På J2 leverer Lab-Standard servoen \textbf{DS3218} (\qty{\valTdsKgcm}{kg\cdot cm}) både statisk ($S_F = \valSfDsStat$) og dynamisk momentreserve ved \qty{\valPayloadG}{g} ($S_{F,\mathrm{stall}} = \valSfDsDynStall$; $S_{F,70\,\%} = \valSfDsDynSeventy$, eller \valSfDsElSeventy\ med elastik). \textbf{MG996R} er begrænset til budget-drift med \qty{\valNomPayloadG}{g} nyttelast og elastik ($S_{F,70\,\%} = \valSfMgNomSeventy$). På J3 kræver fuld \qty{\valPayloadG}{g} dynamisk drift 6\,V forsyning ($S_F = \valSfJthreeDynSixv$).
+  \item \textbf{Stabilitet \& Drejekrans (LC7):} \texttt{MB1R} $\varnothing\valDslew$\,mm drejekrans ($6\times$ M3) har $S_F = \valSfSlewMthree$. Fritstående vælter basen uden støttefødder ($S_{\text{vælt}} = \valSfTipNoFeet$), men er statisk stabil med udsvungne \texttt{S1/S2}-fødder ($S_{\text{vælt}} = \valSfTipFeetStat$). Dynamisk drift ved \qty{\valPayloadG}{g} og \qty{\valAmax}{m/s^2} kræver bordfiksering via $2\times$ M4 i \texttt{MB1}'s 20$\times$20 V-Slot bundskinner ($S_F = \valSfBaseClamp$).
+\end{itemize}
+\end{resultat}
+
+% =============================================================================
+\section{Oversigt over Verifikationsresultater (LC1--LC7)}
+% =============================================================================
+Tabel~\ref{tab:summary} samler alle 7 konservative lasttilfælde med beregnet sikkerhedsfaktor $S_F$, ingeniørmæssigt krav $S_{F,\min}$ og verifikationsstatus.
+
+\begin{table}[H]
+\centering
+\caption{Samlet verifikationsoversigt for AAMS Pakke 1: 6-DOF Rinnegan Robotarm (Rev I).}
+\label{tab:summary}
+\small
+\begin{tabularx}{\textwidth}{@{}l X r r r c@{}}
+\toprule
+\textbf{LC} & \textbf{Komponent / Dimensionerende kriterium} & \textbf{Belastning / Værdi} & \textbf{Beregnet $S_F$} & \textbf{Krav $S_{F,\min}$} & \textbf{Status} \\
+\midrule
+LC1 & \texttt{M1/M2} overarms-links (PETG XY nettosnit, DS3218 stall) & \qty{\valSigmaVmArmDs}{MPa} & \textbf{\valSfArmDs} & $\ge 2,5$ & \passbadge \\
+LC2 & \texttt{B1} $\varnothing\valDtrun$\,mm 625ZZ-tap (PETG Z-lag, DS3218 stall) & \qty{\valSigmaVmTrunDs}{MPa} & \textbf{\valSfTrunDs} & $\ge 2,5$ & \passbadge \\
+LC2 & J2/J3 hybridlejer: 6704ZZ / 625ZZ (statisk $S_0$ ved DS3218 stall) & \qty{\valFrSixSevenDs}{N} & \textbf{\valSzeroSixSeven\,/\,\valSzeroSixTwo} & $\ge 2,0$ & \passbadge \\
+LC3 & J2 DS3218 (\qty{\valTdsKgcm}{kg\cdot cm}) dynamisk (stall / 70\,\% udnyttelse) & \qty{\valTjtwoDyn}{Nm} & \textbf{\valSfDsDynStall\,/\,\valSfDsDynSeventy} & $\ge 1,10$ & \passbadge \\
+LC4 & J3 MG996R (6\,V dyn. / statisk) \& \texttt{F1/F2} L-offset (PLA+ XY) & \qty{\valTjthreeDyn}{Nm} & \textbf{\valSfJthreeDynSixv\,/\,\valSfFxy} & $\ge 1,15$ & \passbadge \\
+LC5 & \texttt{J6\_QUICK\_CHANGE} bajonetvinger (PLA+ Z) / M3$\times$6 sikring & \qty{\valSigmaVmWing}{MPa} & \textbf{\valSfWing\,/\,\valSfMthreeLock} & $\ge 3,0$ & \passbadge \\
+LC6 & \texttt{G1..G4} Scotch-Yoke griber: kæbe (PLA+ XY) / greb (\qty{\valPayloadG}{g}) & \qty{\valSigmaJaw}{MPa} & \textbf{\valSfJawXY\,/\,\valSfGripHold} & $\ge 2,5$ & \passbadge \\
+LC7 & \texttt{MB1R} $\varnothing\valDslew$\,mm drejekrans ($6\times$ M3) \& bordfiksering ($2\times$ M4) & \qty{\valFboltSlew}{N} & \textbf{\valSfSlewMthree\,/\,\valSfBaseClamp} & $\ge 3,0$ & \passbadge \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Designgrundlag, Kinematik og Materialedata}
+% =============================================================================
+Alle hoveddimensioner indlæses direkte fra \texttt{\_generator/robot\_params.yaml}: basehøjde $L_{\mathrm{base}} = \qty{\valLbase}{mm}$ fra bordplan til J2, overarmslængde $L_1 = \qty{\valLone}{mm}$, underarms L-offset $L_2 = (-\valLtwoDx,\,+\valLtwoDy)\,\mathrm{mm}$ fra J3 til J4-statoren, håndledsafstand $L_{2,\mathrm{roll}} = \qty{\valLtwoRoll}{mm}$ til J5, håndledslængde $L_3 = \qty{\valLthree}{mm}$ til J6 Quick-Change-flange samt værktøjslængde $L_{\mathrm{tool}} = \qty{\valLtool}{mm}$ til griber-TCP (samlet J3--TCP akseafstand $L_{\mathrm{J3\text{-}TCP}} = \qty{\valLjthreeTcp}{mm}$). Ved dimensionerende fuld arbejdsudstrækning regnes med $R_{\mathrm{reach}} = \qty{\valRreach}{mm}$ horisontalt fra J2 til TCP (maksimal udstrakt geometri ved $0^\circ$ er \qty{\valRmaxSsot}{mm}), bevæget armmasse $m_{\mathrm{arm}} = \qty{\valArmMassG}{g}$ med massemidtpunkt $r_{\mathrm{arm}} = \qty{\valRarmCom}{mm}$, nyttelast $m_{\mathrm{last}} = \qty{\valPayloadG}{g}$ og dynamisk acceleration $a_{\max} = \qty{\valAmax}{m/s^2}$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.88, >=Stealth, font=\small]
+  % Bordplan
+  \fill[pattern=north east lines, pattern color=gray!45] (-1.6, -0.25) rectangle (10.8, 0.0);
+  \draw[aamsnavy, line width=1.0pt] (-1.6, 0.0) -- (10.8, 0.0);
+  \node[gray, font=\scriptsize, anchor=north east] at (10.7, -0.05) {Bordplan ($Y_{\mathrm{CAD}} = -\valLbase$\,mm)};
+
+  % S1/S2 udsvingbare støttefødder + MB1 base + MB1R drejekrans
+  \fill[aamsteal!20, draw=aamsteal, line width=0.8pt] (-1.1, 0.0) rectangle (1.9, 0.22);
+  \node[aamsteal, font=\scriptsize, anchor=north] at (-0.6, -0.25) {\texttt{S1/S2} fødder};
+  \fill[aamsgray, draw=aamsnavy, line width=0.9pt, rounded corners=1.5pt] (-0.5, 0.22) rectangle (1.6, 1.35);
+  \node[aamsnavy, font=\scriptsize\bfseries] at (0.55, 0.78) {\texttt{MB1} Base};
+  \fill[aamsblue!35, draw=aamsnavy, line width=0.7pt] (-0.25, 1.35) rectangle (0.85, 1.55);
+  \node[aamsnavy, font=\scriptsize, anchor=west] at (0.95, 1.45) {\texttt{MB1R} $\varnothing\valDslew$ (J1)};
+
+  % B1/B2 Skuldertårn op til J2
+  \coordinate (J1) at (0.3, 1.45);
+  \coordinate (J2) at (0.3, 2.65);
+  \draw[fill=aamslight, draw=aamsnavy, line width=0.9pt] (-0.1, 1.55) rectangle (0.7, 2.65);
+  \node[aamsnavy, font=\scriptsize, anchor=east] at (-0.15, 2.1) {\texttt{B1/B2}};
+
+  % Overarm M1/M2 (L1 = 90 mm, let løftet for at vise L-offset tydeligt)
+  \coordinate (J3) at (3.3, 3.05);
+  \draw[aamsblue, line width=4.2pt, line cap=round] (J2) -- (J3);
+  \draw[white, line width=1.2pt, dashed] (J2) -- (J3);
+  \node[aamsblue, font=\scriptsize\bfseries, above=4pt, rotate=7] at ($(J2)!0.5!(J3)$) {\texttt{M1/M2} ($L_1=\valLone$\,mm)};
+
+  % Underarm F1/F2 L-offset (-52, +35,5 mm) -> J4 -> J5 -> J6 -> TCP
+  \coordinate (Lknee) at (3.3, 4.15);
+  \coordinate (J4) at (5.05, 4.15);
+  \coordinate (J5) at (6.05, 4.15);
+  \coordinate (J6) at (7.65, 4.15);
+  \coordinate (TCP) at (9.85, 4.15);
+
+  \draw[aamsnavy, line width=3.4pt, line join=round] (J3) -- (Lknee) -- (J4);
+  \node[aamsnavy, font=\scriptsize\bfseries, above=2pt] at ($(Lknee)!0.5!(J4)$) {\texttt{F1/F2}};
+  \node[gray, font=\scriptsize, anchor=east] at (3.22, 3.65) {$+\valLtwoDy$};
+  \draw[aamsteal, line width=3.2pt] (J4) -- (J5);
+  \draw[aamsteal, line width=2.8pt] (J5) -- (J6);
+  \draw[aamsorange, line width=2.0pt] (J6) -- (TCP);
+
+  % Griber G1..G4 ved TCP
+  \draw[aamsorange, line width=1.1pt] (9.55, 4.35) -- (9.95, 4.35) (9.55, 3.95) -- (9.95, 3.95);
+  \fill[aamsorange] (TCP) circle (2.6pt);
+
+  % Led-markeringer
+  \foreach \pt/\lbl/\pos in {J2/J2 (DS3218)/below left, J3/J3 (MG996R)/below right, J4/J4/below, J5/J5/below, J6/J6 QC/below}{
+    \fill[aamsnavy] (\pt) circle (2.8pt);
+    \node[font=\scriptsize\bfseries, \pos=2pt] at (\pt) {\lbl};
+  }
+  \node[aamsorange, font=\scriptsize\bfseries, above=4pt] at (TCP) {TCP};
+
+  % Mål-pile
+  \draw[<->, gray, line width=0.65pt] (-1.2, 0.0) -- (-1.2, 2.65)
+    node[midway, fill=white, inner sep=1pt, font=\scriptsize] {$L_{\mathrm{base}}=\valLbase$};
+  \draw[<->, aamsblue, line width=0.7pt] (0.3, 5.05) -- (9.85, 5.05)
+    node[midway, fill=white, inner sep=2pt, font=\scriptsize\bfseries] {$R_{\mathrm{reach}} = \qty{\valRreach}{mm}$ (fra J2 til TCP)};
+  \draw[dotted, gray] (0.3, 2.65) -- (0.3, 5.2) (9.85, 4.15) -- (9.85, 5.2);
+
+  % Delmål langs håndled & værktøj
+  \draw[<->, aamsteal, line width=0.6pt] (6.05, 4.58) -- (7.65, 4.58)
+    node[midway, above, font=\scriptsize] {$L_3=\valLthree$};
+  \draw[<->, aamsorange, line width=0.6pt] (7.65, 4.58) -- (9.85, 4.58)
+    node[midway, above, font=\scriptsize] {$L_{\mathrm{tool}}=\valLtool$};
+
+  % Kraft- og momentpile
+  \draw[->, aamsorange, line width=1.4pt] (TCP) -- (9.85, 2.75)
+    node[below, font=\scriptsize\bfseries, aamsorange, align=center] {$m_{\mathrm{last}}=\valPayloadG$\,g\\$a_{\max}=\valAmax$\,m/s$^2$};
+  \draw[->, aamsorange, line width=1.1pt] (0.3, 3.15) arc[start angle=90, end angle=15, radius=0.55]
+    node[above right, font=\scriptsize\bfseries, aamsorange] {$T_{\mathrm{J2}}$};
+  \draw[->, aamsorange, line width=1.0pt] (3.3, 2.55) arc[start angle=-90, end angle=-20, radius=0.50]
+    node[right, font=\scriptsize\bfseries, aamsorange] {$T_{\mathrm{J3}}$};
+  \draw[->, aamsorange, line width=1.0pt] (1.6, 0.45) arc[start angle=10, end angle=-55, radius=0.55]
+    node[right, font=\scriptsize\bfseries, aamsorange] {$M_{\text{vælt}}$};
+\end{tikzpicture}
+\caption{Kinematisk og mekanisk lastskitse for AAMS Pakke 1: 6-DOF Rinnegan Robotarm ($L_{\mathrm{base}}=\valLbase$, $L_1=\valLone$, $L_2=(-\valLtwoDx,+\valLtwoDy)$, $L_3=\valLthree$, $L_{\mathrm{tool}}=\valLtool$\,mm).}
+\label{fig:kin_sketch}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Konservative materialedata anvendt i styrkeberegningen (FDM-anisotropi og AISI 304 befæstelse).}
+\label{tab:materials}
+\small
+\begin{tabularx}{\textwidth}{@{}l l r r X@{}}
+\toprule
+\textbf{Materiale} & \textbf{Anvendelse i Rev I} & \textbf{XY / Z-styrke} & \textbf{$E$-modul} & \textbf{Bemærkning} \\
+\midrule
+PETG & \texttt{B1}, \texttt{B2}, \texttt{M1}, \texttt{M2} & \valPetgXY\,/\,\qty{\valPetgZ}{MPa} & \qty{\valPetgE}{GPa} & Høj slagsejhed i skulder- og overarmsled \\
+PLA+ & \texttt{F1/F2}, \texttt{J4..J6}, \texttt{G1..G4}, \texttt{MB1/MB1R/S1/S2} & \valPlaXY\,/\,\qty{\valPlaZ}{MPa} & \qty{\valPlaE}{GPa} & Høj stivhed i underarm, håndled, griber og base \\
+AISI 304 stål & M2/M3/M4 skruer og drivstifter & $R_{p0,2}=\qty{\valSteelRp}{MPa}$ & 193\,GPa & Tilladelig forskydning $\tau_{\mathrm{till}} = \qty{\valSteelTau}{MPa}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{LC1 \& LC2: \texttt{M1/M2} Overarms-links, Hybride Lejer og \texttt{B1} Tap}
+% =============================================================================
+\subsection{LC1: \texttt{M1/M2} Overarms-links (\texorpdfstring{$L_1 = \valLone$\,mm}{L1 = 90,0 mm}, 2 parallelle PETG-links)}
+Overarmen består af to parallelle PETG-links (\texttt{M1} med $t_1 = \qty{\valTmOne}{mm}$ og \texttt{M2} med $t_2 = \qty{\valTmTwoNom}{mm}$, højde $H = \qty{\valHlink}{mm}$) koblet med en tværgående kassedrager-bro. For et konservativt nettosnit i den tyndere \texttt{M2}-plade fratrækkes $1,0\,$mm aero-rille ($t_{2,\mathrm{net}} = \qty{\valTmTwoNet}{mm}$), sekskant-letvægtsvindue ($15,0\,$mm), M4 Dual-Build V-Slot hul ($\varnothing 4,3\,$mm ved $y=+14,5\,$mm) samt M3 brohul ($\varnothing 3,2\,$mm ved $y=-14,0\,$mm), hvilket giver $W_{\mathrm{M2,net}} = \qty{\valWmTwoNet}{mm^3}$ (samlet par $W_{\mathrm{tot}} = \qty{\valWmTotNet}{mm^3}$) og Saint-Venant torsionsmodstandsmoment $W_{t,\mathrm{M2}} = \qty{\valWtmTwo}{mm^3}$. Da DS3218 driver \texttt{M2} direkte på $-Z$-siden, regnes konservativt med, at \texttt{M2} optager 60\,\% af bøjningsmomentet samt 25\,\% excentrisk torsion ($e_z = 29,25\,$mm).
+
+\begin{formel}[Beregningsgrundlag --- LC1: Kombineret Bøjning og Torsion i \texttt{M2} (von Mises)]
+\[
+\sigma_b = \frac{0,60\,T_{\mathrm{J2}}}{W_{\mathrm{M2,net}}}, \qquad
+\tau_t = \frac{0,25\,(T_{\mathrm{J2}}/L_1)\,e_z}{W_{t,\mathrm{M2}}}, \qquad
+\sigma_{\mathrm{vM}} = \sqrt{\sigma_b^2 + 3\tau_t^2}
+\]
+\end{formel}
+
+I fuld dynamisk drift (\qty{\valPayloadG}{g} ved \qty{\valAmax}{m/s^2}) er $\sigma_{\mathrm{vM,dyn}} = \qty{\valSigmaVmArmDyn}{MPa}$ ($S_{F,\mathrm{dyn}} = \valSfArmDyn$ mod PETG XY \qty{\valPetgXY}{MPa}). Ved fuld kollisionsblokering af \textbf{DS3218} ($T = \qty{\valTdsNm}{Nm}$, $F_{\mathrm{J3}} = \qty{\valFjthreeDs}{N}$) bliver $\sigma_b = \qty{\valSigmaBmTwoDs}{MPa}$, $\tau_t = \qty{\valTauTmTwoDs}{MPa}$ og $\sigma_{\mathrm{vM}} = \qty{\valSigmaVmArmDs}{MPa}$, svarende til en meget robust sikkerhedsfaktor på $S_F = \valSfArmDs$.
+
+\subsection{LC2: J2/J3 Hybride Lejer (6704ZZ + 625ZZ) \& \texttt{B1} \texorpdfstring{$\varnothing$\valDtrun\,mm}{Ø4,90 mm} 625ZZ-tap (Z-lag)}
+Skulder- og albueleddene (J2 og J3) anvender en asymmetrisk hybrid lejestak: $2\times$ \textbf{6704ZZ} tyndringslejer ($\varnothing 20\times 27\times 4\,$mm, $C = 1\,040\,$N, $C_0 = 730\,$N) på drivsiden ($-Z$) og $2\times$ \textbf{625ZZ} støttelejer ($\varnothing 5\times 16\times 5\,$mm, $C = 1\,140\,$N, $C_0 = 380\,$N) på $+Z$-siden, båret af \texttt{B1}/\texttt{F1}'s massive $\varnothing\valDtrun\,$mm akseltap ($A = \qty{\valAtrunArea}{mm^2}$, $W = \qty{\valWtrun}{mm^3}$, konservativ udkragning $a = \qty{\valAtrun}{mm}$). Samlet radial skulderreaktion er $F_{r,\mathrm{dyn}} = \qty{\valFrJtwoDyn}{N}$ i drift og $F_{r,\mathrm{DS}} = \qty{\valFrJtwoDs}{N}$ ved DS3218-blokering; lejerne tillægges konservativt henholdsvis 60\,\% (\qty{\valFrSixSevenDs}{N} på 6704ZZ) og 50\,\% (\qty{\valFrSixTwoDs}{N} på 625ZZ og \texttt{B1}-tap).
+
+\begin{formel}[Beregningsgrundlag --- LC2: \texttt{B1} Tap (PETG Z-lag) og ISO 281 Lejelevetid]
+\[
+\sigma_{\mathrm{vM,tap}} = \sqrt{\left(\frac{F_{r,625}\cdot a}{W_{\mathrm{tap}}}\right)^2 + 3\left(\frac{4\,F_{r,625}}{3\,A_{\mathrm{tap}}}\right)^2}, \qquad
+S_0 = \frac{C_0}{F_{r,\max}}, \qquad
+L_{10h} = \frac{10^6}{60\,n_{\mathrm{eq}}}\left(\frac{C}{P_{\mathrm{dyn}}}\right)^3
+\]
+\end{formel}
+
+Da tappen stikker ud i printets Z-retning, vurderes den konservativt mod PETG Z-lagstyrke (\qty{\valPetgZ}{MPa}): i dynamisk drift er $\sigma_{\mathrm{vM}} = \qty{\valSigmaVmTrunDyn}{MPa}$ ($S_F = \valSfTrunDyn$), og ved DS3218-blokering er $\sigma_{\mathrm{vM}} = \qty{\valSigmaVmTrunDs}{MPa}$ ($S_{F,\mathrm{Z}} = \valSfTrunDs$). Begge kuglelejer er kraftigt overdimensionerede: ved DS3218-blokering opnås $S_0 = \valSzeroSixSeven$ (6704ZZ) og $S_0 = \valSzeroSixTwo$ (625ZZ). Med \qty{2,0}{N} konservativ aksiallast ($P_{\mathrm{dyn}} = \qty{\valPsixSevenDyn}{N}$ og \qty{\valPsixTwoDyn}{N}) ved $n_{\mathrm{eq}} = 20\,\mathrm{o/min}$ er $L_{10h} = \valLtenSixSevenBill\times 10^9$\,t (6704ZZ) og $\valLtenSixTwoBill\times 10^9$\,t (625ZZ).
+
+% =============================================================================
+\section{LC3 \& LC4: J2 Skulder- og J3 Albueservoer samt \texttt{F1/F2} Underarm}
+% =============================================================================
+\subsection{LC3: J2 Skulderservo DS3218 (\texorpdfstring{\qty{\valTdsKgcm}{kg\cdot cm}}{20 kg*cm}) vs. MG996R (\texorpdfstring{\qty{\valTmgKgcm}{kg\cdot cm}}{9,4 kg*cm})}
+Ved $R_{\mathrm{reach}} = \qty{\valRreach}{mm}$ og $m_{\mathrm{last}} = \qty{\valPayloadG}{g}$ udgør det statiske tyngdemoment $T_{\mathrm{J2,stat}} = T_{\mathrm{arm},g} + T_{\mathrm{last},g} = \valTjtwoArmG + \valTjtwoPayG = \qty{\valTjtwoStat}{Nm}$. Ved dynamisk acceleration $a_{\max} = \qty{\valAmax}{m/s^2}$ ($\alpha_{\mathrm{J2}} = \qty{\valAlphaJtwo}{rad/s^2}$) tilføjes inertimomentet $T_{\mathrm{acc}} = \qty{\valTjtwoAcc}{Nm}$, hvilket med virkningsgrad $\eta = 90\,\%$ giver $T_{\mathrm{J2,dyn}} = \qty{\valTjtwoDyn}{Nm}$ uden elastik (og \qty{\valTjtwoDynEl}{Nm} med \texttt{M2}-aflastningselastik på \qty{\valTelasticKgcm}{kg\cdot cm} = \qty{\valTelasticNm}{Nm}).
+
+\begin{formel}[Beregningsgrundlag --- LC3: J2 Dynamisk Momentbehov og 70\,\% Udnyttelsesgrænse]
+\[
+T_{\mathrm{J2,dyn}} = \frac{m_{\mathrm{last}} g R_{\mathrm{reach}} + m_{\mathrm{arm}} g r_{\mathrm{arm}} + \left(m_{\mathrm{last}} R_{\mathrm{reach}}^2 + m_{\mathrm{arm}} r_{\mathrm{arm}}^2\right)\alpha_{\mathrm{J2}}}{\eta_{\mathrm{J2}}} = \qty{\valTjtwoDyn}{Nm}, \qquad
+S_{F,70\,\%} = \frac{0,70\,T_{\mathrm{stall}}}{T_{\mathrm{J2,dyn}}}
+\]
+\end{formel}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.88\textwidth,
+    height=4.7cm,
+    bar width=24pt,
+    ylabel={\small Drejningsmoment [Nm]},
+    symbolic x coords={J2 Statisk, J2 Dynamisk, MG996R Stall, DS3218 (70\%), DS3218 Stall},
+    xtick=data,
+    ymin=0, ymax=2.25,
+    nodes near coords,
+    nodes near coords style={font=\scriptsize\bfseries, /pgf/number format/fixed, /pgf/number format/precision=3, /pgf/number format/use comma},
+    grid=major,
+    ymajorgrids=true,
+    xmajorgrids=false,
+    grid style={dashed, gray!35},
+    tick label style={font=\footnotesize},
+    enlarge x limits=0.14,
+]
+\addplot[fill=aamsblue!80, draw=aamsnavy] coordinates {
+    (J2 Statisk, \plotTjtwoStat)
+    (J2 Dynamisk, \plotTjtwoDyn)
+    (MG996R Stall, \plotTmg)
+    (DS3218 (70\%), \plotTdsSeventy)
+    (DS3218 Stall, \plotTds)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{J2 skuldermoment ved \qty{\valPayloadG}{g} nyttelast ($R_{\mathrm{reach}} = \qty{\valRreach}{mm}$, $a_{\max} = \qty{\valAmax}{m/s^2}$) sammenlignet med MG996R og DS3218.}
+\label{fig:lc3_j2_torque}
+\end{figure}
+
+Figur~\ref{fig:lc3_j2_torque} dokumenterer valget af \textbf{DS3218} til Lab-Standard: uden elastik giver DS3218 en statisk sikkerhed på $S_{F,\mathrm{stat}} = \valSfDsStat$, en dynamisk stall-ratio på $S_{F,\mathrm{stall}} = \valSfDsDynStall$ og en 70\,\% dynamisk udnyttelsesmargin på $S_{F,70\,\%} = \valSfDsDynSeventy$ (med elastik: $S_{F,\mathrm{stall}} = \valSfDsElStall$ og $S_{F,70\,\%} = \valSfDsElSeventy$). \textbf{MG996R} (\qty{\valTmgNm}{Nm}) kan holde \qty{\valPayloadG}{g} statisk ($S_F = \valSfMgStat$), men overstiges dynamisk ($S_{F,\mathrm{stall}} = \valSfMgDynStall$, $S_{F,70\,\%} = \valSfMgDynSeventy$). For den nominelle studenter-nyttelast på \qty{\valNomPayloadG}{g} med elastik falder kravet til \qty{\valTjtwoNomDyn}{Nm}, hvor MG996R opnår $S_{F,\mathrm{stall}} = \valSfMgNomStall$ og $S_{F,70\,\%} = \valSfMgNomSeventy$.
+
+\subsection{LC4: J3 Albueservo MG996R \& \texttt{F1/F2} Underarm L-offset (\texorpdfstring{$-\valLtwoDx, +\valLtwoDy$\,mm}{-52,0, +35,5 mm})}
+Fra J3 til griber-TCP er den fulde horisontale udligger $L_{\mathrm{J3\text{-}TCP}} = \qty{\valLjthreeTcp}{mm}$. Med $m_{\mathrm{last}} = \qty{\valPayloadG}{g}$ og $155\,$g underarm/håndled ($r_{\mathrm{com}} = 95\,$mm) bliver det statiske albuemoment $T_{\mathrm{J3,stat}} = \qty{\valTjthreeStat}{Nm}$ ($S_F = \valSfJthreeStat$ mod MG996R ved 5\,V). Ved fuld acceleration $a_{\max} = \qty{\valAmax}{m/s^2}$ ($\alpha_{\mathrm{J3}} = \qty{\valAlphaJthree}{rad/s^2}$) stiger momentbehovet til $T_{\mathrm{J3,dyn}} = \qty{\valTjthreeDyn}{Nm}$ ($\eta = 90\,\%$), hvilket ligger på grænsen for MG996R ved 5\,V ($S_F = \valSfJthreeDynFivev$), men opnår $S_F = \valSfJthreeDynSixv$ ved Lab-Standard 6\,V forsyning (\qty{\valTmgSixvNm}{Nm}) og $S_F = \valSfJthreeNom$ ved \qty{\valNomPayloadG}{g} nominel last (\qty{\valTjthreeNomDyn}{Nm}).
+
+For \texttt{F1/F2} L-underarmen i PLA+ ($\sigma_{\mathrm{XY}} = \qty{\valPlaXY}{MPa}$) er det konservative nettosnit ved L-knæet ($b_{\mathrm{net}} = 16,0\,$mm efter servolomme, $H = 26,0\,$mm) $W_{\mathrm{F,net}} = \qty{\valWfNet}{mm^3}$. Selv med kærvfaktor $K_t = 1,8$ i L-offset hjørnet ved fuld MG996R-blokering er bøjningsspændingen blot $\sigma_{\mathrm{F}} = \qty{\valSigmaFmg}{MPa}$, svarende til $S_{F,\mathrm{XY}} = \valSfFxy$ ($S_{F,\mathrm{Z}} = \valSfFz$).
+
+% =============================================================================
+\section{LC5 \& LC6: Size-S Håndled, Bajonet og Scotch-Yoke Griber}
+% =============================================================================
+\subsection{LC5: J4/J5/J6 Size-S Rinnegan Håndled \& \texttt{J6\_QUICK\_CHANGE} Bajonet}
+Håndleddet (\texttt{J4\_RINNEGAN\_ROLL} $\varnothing\valDjfour$\,mm med $\varnothing 8$\,mm kabelrør, \texttt{J5\_RINNEGAN\_WRIST} $\varnothing\valDjfive$\,mm og \texttt{J6\_QUICK\_CHANGE} $\varnothing\valDspigot$\,mm spigot med $\varnothing\valDconduit$\,mm rør) har sit kritisk mindste tværsnit i det annulære M3-låsespor på J6-spigoten ($\varnothing\valDqcRoot/\varnothing\valDconduit$\,mm, $W_{\mathrm{hals}} = \qty{\valWqcNeck}{mm^3}$). Ved dynamisk TCP-last $F_{\mathrm{TCP,dyn}} = \qty{\valFtcpDyn}{N}$ ($200 + 55\,$g) over $L_{\mathrm{tool}} = \qty{\valLtool}{mm}$ opstår $M_b = \qty{\valMbQc}{Nmm}$ samt torsion $T_t = \qty{\valTsgNm}{Nm}$ ved J6 MG90S-blokering.
+
+\begin{formel}[Beregningsgrundlag --- LC5: J6 Bajonethals og 2$\times$ Låsevinger med M3$\times$6 Sikring]
+\[
+\sigma_{\mathrm{vM,hals}} = \sqrt{\left(\frac{K_t M_b}{W_{\mathrm{hals}}}\right)^2 + 3\left(\frac{1,5\,T_t}{2\,W_{\mathrm{hals}}}\right)^2} = \qty{\valSigmaVmQc}{MPa}, \qquad
+F_{\mathrm{vinge}} = \frac{M_b}{d_{\mathrm{pitch}}} + \frac{F_{\mathrm{TCP,dyn}}}{2} = \qty{\valFwing}{N}
+\]
+\end{formel}
+
+Konservativt vurderet mod PLA+ Z-lag (\qty{\valPlaZ}{MPa}) har spigothalsen $S_{F,\mathrm{Z}} = \valSfQcNeck$. De to modstående Quarter-Turn bajonetvinger (spænd \qty{\valWingSpan}{mm}, $t = 3,0\,$mm, $b = 5,8\,$mm) får kombineret bøjnings- og forskydningsspænding $\sigma_{\mathrm{vM,vinge}} = \qty{\valSigmaVmWing}{MPa}$ ($S_{F,\mathrm{Z}} = \valSfWing$). Den radiale M3$\times$6 låseskrue mod utilsigtet oplåsning optager $F_{\text{lås}} = \qty{\valFlock}{N}$ ved J6-blokering ($\tau = \qty{\valTauMthreeLock}{MPa}$, $S_F = \valSfMthreeLock$). \textit{Driftsbemærkning for J5:} Ved horisontalt udstrakt håndled ($127,3\,$mm fra J5 til TCP) kræver \qty{\valPayloadG}{g} et J5-moment på \qty{\valTjfiveTwoh}{Nm} over 1:1 MG90S (\qty{\valTsgNm}{Nm}); ved \qty{\valPayloadG}{g} orienteres griberen derfor vertikalt nedad (eller opgraderes med den valgfrie 30:1 Size-S Rinnegan strain-wave udveksling), mens \qty{\valNomPayloadG}{g} frit kan pitches i alle vinkler (\qty{\valTjfiveFifty}{Nm}).
+
+\subsection{LC6: \texttt{G1..G4} Scotch-Yoke Parallelgriber (MG90S \texorpdfstring{\qty{\valTsgKgcm}{kg\cdot cm}}{1,8 kg*cm}, \texorpdfstring{\qty{\valStrokeTot}{mm}}{4,0 mm} slag)}
+Parallelgriberen (\texttt{G1..G4}) har \qty{\valStrokeTot}{mm} samlet kæbevandring ($2,0\,$mm pr. kæbe) drevet af en MG90S med 2-arms horn ($r_{\mathrm{horn}} = \qty{\valRhorn}{mm}$ fra CAD-kinematikken $38,95^\circ\text{--}65,22^\circ$). Ved servoblokering er stiftkraften $F_{\mathrm{stift}} = T_{\mathrm{MG90S}} / (2 r_{\mathrm{horn}}) = \qty{\valFpinGrip}{N}$, hvilket ved $\eta_{\mathrm{yoke}} = 75\,\%$ giver en effektiv klemmekraft på $F_{\mathrm{klem}} = \qty{\valFclamp}{N}$ pr. kæbe.
+
+\begin{formel}[Beregningsgrundlag --- LC6: Grebssikkerhed og Kæbebøjning i Scotch-Yoke Griber]
+\[
+S_{F,\mathrm{greb}} = \frac{2\,\mu\,F_{\mathrm{klem}}}{m_{\mathrm{last}}(g + a_{\max})} = \frac{\qty{\valFgripHold}{N}}{\qty{\valFpayDyn}{N}} = \valSfGripHold, \qquad
+\sigma_{b,\text{kæbe}} = \frac{F_{\mathrm{klem}}\cdot L_{\text{kæbe}}}{W_{\text{kæbe}}} = \qty{\valSigmaJaw}{MPa}
+\]
+\end{formel}
+
+Med $\mu = 0,45$ på de fortandede PLA+-kæber opnås en grebssikkerhed på $S_{F,\mathrm{greb}} = \valSfGripHold$ ved \qty{\valPayloadG}{g} og \qty{\valAmax}{m/s^2}. Kæbefingeren ($W_{\text{kæbe}} = \qty{\valWjaw}{mm^3}$, $L = 24,0\,$mm) har $S_{F,\mathrm{XY}} = \valSfJawXY$ (fladt print i XY-plan). Den $\varnothing 1,90\,$mm M2 stålstift har forskydningssikkerhed $S_F = \valSfPin$ ($\tau = \qty{\valTauPin}{MPa}$), og hulfladetrykket i Scotch-Yoke slidsen er $p = \qty{\valPslot}{MPa}$ ($S_F = \valSfSlot$).
+
+% =============================================================================
+\section{LC7: \texttt{MB1} Base, \texttt{MB1R} Drejekrans og Væltesikkerhed (\texttt{S1/S2})}
+% =============================================================================
+\texttt{MB1R} ($\varnothing\valDslew$\,mm aksial drejekrans) er fastgjort til \texttt{MB1} med $6\times$ M3-bolte på boltcirkelradius $R_{\mathrm{bc}} = \qty{\valRbcSlew}{mm}$. Ved dynamisk væltemoment $M_{\text{vælt,slew}} = \qty{\valMotSlew}{Nm}$ optager den hårdest belastede M3-bolt $F_{\mathrm{bolt}} = M_{\text{vælt,slew}} / (3 R_{\mathrm{bc}}) = \qty{\valFboltSlew}{N}$ ($\sigma = \qty{\valSigmaBoltSlew}{MPa}$, $S_F = \valSfSlewMthree$), og lokal gennemstansning under skruehovedet i PLA+ giver $\tau = \qty{\valTauMbOneR}{MPa}$ ($S_F = \valSfMbOneR$).
+
+\begin{formel}[Beregningsgrundlag --- LC7: Fritstående Væltesikkerhed om Kipkant $d_{\mathrm{kant}}$]
+\[
+S_{\text{vælt}} = \frac{M_{\mathrm{stab}}}{M_{\text{vælt,kant}}} = \frac{m_{\mathrm{base}}\,g\,d_{\mathrm{kant}}}{m_{\mathrm{last}}\,g\,(R_{\mathrm{reach}} - d_{\mathrm{kant}}) + m_{\mathrm{arm}}\,g\,(r_{\mathrm{arm}} - d_{\mathrm{kant}}) + M_{\mathrm{dyn}}}
+\]
+\end{formel}
+
+\begin{table}[H]
+\centering
+\caption{Væltesikkerhed for \texttt{MB1} ($m_{\mathrm{base}} = \qty{\valMbaseG}{g}$) ved fuld udstrækning $R_{\mathrm{reach}} = \qty{\valRreach}{mm}$ og \qty{\valPayloadG}{g} nyttelast.}
+\label{tab:lc7}
+\small
+\begin{tabularx}{\textwidth}{@{}X r r r r@{}}
+\toprule
+\textbf{Opstillingskonfiguration} & \textbf{Kipkant $d_{\mathrm{kant}}$} & \textbf{$M_{\mathrm{stab}}$ [Nm]} & \textbf{$M_{\text{vælt}}$ [Nm]} & \textbf{Sikkerhed $S_{\text{vælt}}$ / $S_F$} \\
+\midrule
+Fritstående \textbf{uden} \texttt{S1/S2} støttefødder (statisk) & 49,0\,mm & \valMstabNoFeet & \valMotNoFeet & \textcolor{aamsorange}{\textbf{\valSfTipNoFeet\ (vælter)}} \\
+Fritstående \textbf{med} udsvungne \texttt{S1/S2} fødder (statisk) & 85,0\,mm & \valMstabFeet & \valMotFeetStat & \textcolor{aamsgreen}{\textbf{\valSfTipFeetStat\ (stabil)}} \\
+Fritstående med \texttt{S1/S2} (dynamisk $a_{\max}=\valAmax$\,m/s$^2$) & 85,0\,mm & \valMstabFeet & \valMotFeetDyn & \textcolor{aamsorange}{\textbf{\valSfTipFeetDyn\ (fiksering!)}} \\
+Bord-/V-Slot-montering ($2\times$ M4 i \texttt{MB1} bundskinner) & 98,0\,mm & Bolt-spændt & \valMotFeetDyn & \textcolor{aamsgreen}{\textbf{\valSfBaseClamp\ (PASS)}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{FDM-Anisotropi, Driftsgrænser og Fysisk Verifikation}
+% =============================================================================
+\begin{enumerate}[leftmargin=1.4em, itemsep=2.5pt]
+  \item \textbf{Materialevalg \& printretning:} \texttt{B1}, \texttt{B2}, \texttt{M1} og \texttt{M2} \textbf{skal} printes i \textbf{PETG} ($\ge 4$ perimetre, $\ge 30\,\%$ gyroid-fyld, dysetemperatur $235\text{--}245\,^\circ$C, blæser $\le 30\,\%$) for maksimal Z-lagbinding i \texttt{B1}'s $\varnothing\valDtrun$\,mm 625ZZ-tap. \texttt{G3/G4} printes fladt, så kæbefingeren ligger i PLA+ XY-plan.
+  \item \textbf{Servo- og forsyningsgrænser:} Fuld \qty{\valPayloadG}{g} dynamisk drift ved \qty{\valAmax}{m/s^2} kræver \textbf{DS3218} på J2 og \textbf{6\,V} ($\ge 6\,$A) forsyning, så J3 MG996R har momentreserve ($S_F = \valSfJthreeDynSixv$). Budget-modellen med MG996R på J2 begrænses til \qty{\valNomPayloadG}{g} med \texttt{M2}-aflastningselastik.
+  \item \textbf{Bajonet-sikring:} Den radiale M3$\times$6 låseskrue i \texttt{G1} skal altid spændes ind i \texttt{J6\_QUICK\_CHANGE}-sporet inden drift, så J6 Tool-Roll ikke kan oplåse bajonetten.
+\end{enumerate}
+
+\begin{sikkerhed}[KRAV OM FIKSERING OG FYSISK PRØVNING]
+Tabel~\ref{tab:lc7} beviser, at \texttt{S1/S2} støttefødderne kun sikrer statisk stabilitet ved \qty{\valPayloadG}{g} ($S_{\text{vælt}} = \valSfTipFeetStat$). Ved dynamisk drift ($a_{\max} > 2\,\mathrm{m/s^2}$) eller undervisningsbrug skal \texttt{MB1} fastspændes til bordplade eller 20$\times$20 V-Slot profil via de integrerede bundskinner ($2\times$ M4, $S_F = \valSfBaseClamp$). Inden idriftsættelse gennemføres 10 minutters termisk prøvekørsel af J2/J3 ($T_{\mathrm{servo}} < 55\,^\circ$C) samt kontrol af slør i 6704ZZ/625ZZ-lejerne.
+\end{sikkerhed}
+
+\end{document}

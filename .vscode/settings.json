@@ -1,0 +1,22 @@
+{
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "latexmk",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-pdf",
+        "-outdir=%OUTDIR%",
+        "%DOC%"
+      ],
+      "env": {
+        "TEXINPUTS": "${workspaceFolder}/_shared/latex:"
+      }
+    }
+  ],
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/machines/02_modular_conveyor/_generator"
+  ]
+}

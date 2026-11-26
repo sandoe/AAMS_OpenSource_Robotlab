@@ -1,0 +1,9 @@
+=== DETERMINISTIC STL AUDIT OF PAKKE 1 (6DOF_IOT_ROBOT — 27 STLs) ===
+[01/06] All 27 STLs watertight & positive volume [PASS]
+[02/06] J4_RINNEGAN_ROLL (Size-S): OD=(36.0x39.0) mm, L=47.7 mm, hollow_bore=clear [PASS]
+[03/06] J5_RINNEGAN_WRIST & J6_QUICK_CHANGE: J5=(67.8x37.5), J6_OD=29.0 mm, hollow_bore=clear [PASS]
+[04/06] F1/F2 Rinnegan Stator (-152.0 mm) & G1 Quick-Change Collar (-245.0 mm) [PASS]
+[05/06] Rev I 6704ZZ & 625ZZ Bearing Seats: B2_z=26.6, F2_z=26.6, M1_z=19.5, M2_z=46.0 mm, axial_seats=-205.25 mm [PASS]
+[06/06] Master Arm (5x POT_* parts): all watertight & verified [PASS]
+----------------------------------------------------------------------
+ALL PAKKE 1 (6DOF) FASTENER, GEAR & STL GROUPS PASSED WITH ZERO ERRORS!

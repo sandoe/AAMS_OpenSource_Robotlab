@@ -1,0 +1,585 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+
+% --- Dokument-metadata ---
+\aamsmachine{Pakke 1: 6-DOF Rinnegan Robotarm \& Mimic Master}
+\aamsdoctype{Samle- og Idriftsættelsesguide}
+\aamsrev{Rev I}
+\aamsdate{2026-11-25}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+% --- Hjælpemakroer til ensartet typografi ---
+\setlength{\headheight}{20pt}
+\newcommand{\partid}[1]{\texttt{\textbf{#1}}}
+\newcommand{\pin}[1]{\texttt{#1}}
+\newcommand{\dwg}[1]{{\footnotesize\raggedright\textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{#1} i \texttt{AAMS\_6DOF\_Robot\_Tegningssaet\_Komplet.pdf}}\par}}
+
+\begin{document}
+
+% =============================================================================
+% SIDE 1: FORSIDE, HERO-BILLEDE & SIKKERHEDSKRAV
+% =============================================================================
+\aamstitlebanner{Step-by-Step Samle- og Idriftsættelsesguide}{%
+  AAMS Pakke 1 --- 6-DOF Rinnegan Robotarm \& 4-DOF Mimic Master (Rev I)%
+}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \includegraphics[width=0.90\textwidth, height=62mm, keepaspectratio]{images/authentic_robot_assembled_hero.png}%
+  }
+  \caption{Færdigsamlet AAMS Pakke 1 6-DOF Rinnegan Robotarm (Rev I) med dobbeltlejrede stålkuglelejer (\texttt{6704ZZ}/\texttt{625ZZ}), koaksialt \partid{J6}/\partid{G1} håndled med Scotch-Yoke parallelgriber (\partid{G1}--\partid{G4}) og fysisk 4-DOF potentiometer Mimic Master (\partid{POT\_B}--\partid{POT\_G}).}
+\end{figure}
+
+\begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE REV I-KRAV --- LÆS FØR MONTERING!]
+  \small
+  \begin{itemize}[leftmargin=1.3em, itemsep=1.2pt, topsep=1pt]
+    \item \textbf{Kun lavspænding ($< 24\text{ V DC SELV}$):} Anlægget må kun forsynes fra kortslutningssikrede SELV-strømforsyninger. Tilslut aldrig 230 V AC til base-chassiset (\partid{MB1}/\partid{MB2}).
+    \item \textbf{OBLIGATORISK \texttt{LM2596S}-kalibrering til 5,00 V DC:} Indstil \emph{altid} step-down modulet (\texttt{LM2596S}) i \partid{MB2} til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} målt med multimeter \textbf{FØR} \texttt{ESP32 DevKitC} tilsluttes. En ujusteret regulator ødelægger øjeblikkeligt ESP32!
+    \item \textbf{Separat 5--6 V (6--8 A) servo-PSU + 1000\,\textmu F:} Alle 7 servoer forsynes via \texttt{PCA9685 V+} fra en separat \textbf{5--6 V DC (6--8 A)} PSU med en \textbf{1000\,\textmu F ($\ge 16\text{ V}$)} afkoblingskondensator og fælles stjerne-\pin{GND}. Træk \emph{aldrig} 7 servoer gennem en 3 A \texttt{LM2596S}!
+    \item \textbf{Fail-safe NC-nødstop (\texttt{SAFE\_01} på \pin{GPIO 26}):} Nødstoppet er forbundet som \textbf{Normally Closed (NC)} til \pin{GND}. Ved tryk eller kabelbrud går firmwaren øjeblikkeligt i låst \texttt{STATE\_ESTOP} og slukker alle 7 servoer.
+    \item \textbf{Krav om PETG til varmebelastede/bærende dele:} \partid{B1}, \partid{B2} (skuldertårn), \partid{M1}, \partid{M2} (overarm) og \partid{MB2} (elektronikskuffe) \textbf{skal printes i PETG} (ikke PLA) for termisk og mekanisk stabilitet.
+    \item \textbf{Nulstil ALLE 7 servoer til 90$^\circ$ (\texttt{1500}\,\textmu s / \texttt{CMD\_HOME}) FØR horn monteres:} Tilslut servoerne og kør elektrisk Home (\texttt{1470}\,\textmu s for 180$^\circ$ \texttt{MG996R}, \texttt{1167}\,\textmu s for 270$^\circ$ \texttt{DS3218}, \texttt{978}\,\textmu s = 40$^\circ$ for \texttt{G1}) \emph{før} du trykker servohorn på — ellers knækker endestop eller kulisser ved første opstart!
+  \end{itemize}
+\end{sikkerhed}
+
+\vspace{0.5mm}
+{\small
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  \textbf{Forventet tidsforbrug} & Ca.\ 3,0--4,0 timer (elektrisk Home, mekanisk samling, elektronikskuffe, Mimic Master og FAT). \\
+  \textbf{Tegningssæt (7 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_6DOF\_Robot\_Tegningssaet\_Komplet.pdf} \\
+  \textbf{Firmware \& Master} & \texttt{06\_firmware/esp32/aams\_6dof\_esp32\_firmware.ino} $|$ \texttt{python/deterministic\_serial\_master.py} \\
+  \textbf{Kinematisk nøgle} & $L_{\text{base}} = 76{,}0\text{ mm}$, $L_1 = 90{,}0\text{ mm}$, $L_2 = 90{,}0\text{ mm}$ ($\Delta X = -82{,}70$, $\Delta Y = 35{,}5\text{ mm}$), $L_{\text{wrist,tcp}} = 127{,}3\text{ mm}$. \\
+  \bottomrule
+\end{tabularx}}
+
+% =============================================================================
+% SIDE 2: 1:1 HARDWARE-SKABELON (REN TIKZ)
+% =============================================================================
+\clearpage
+\section{1:1 Skrue-, Leje-, Kugle-, Stift- og Møtrik-Skabelon (Print 100\,\%!)}
+
+\begin{tip}[SÅDAN BRUGER DU 1:1-SKABELONEN]
+  Print denne side i \textbf{100\,\% / Faktisk størrelse} (deaktivér ``Tilpas til side'' i PDF-viseren). Kontrollér først \textbf{50,0 mm kontrolstregen} nederst til venstre med skydelære eller lineal. Læg derefter skruer, \texttt{6704ZZ}/\texttt{625ZZ}-lejer, Rinnegan kromstålkugler, $\varnothing 2\times 8\text{ mm}$ stifter og \texttt{WH148 M7}-møtrikker direkte oven på tegningen for fejlfri sortering.
+\end{tip}
+
+\vspace{2mm}
+\noindent
+\begin{tikzpicture}[x=1mm, y=1mm, every node/.style={font=\sffamily}]
+  % Ydre ramme: 174 mm bred x 205 mm høj
+  \draw[aamsnavy, line width=0.9pt, rounded corners=2pt] (0,0) rectangle (174,205);
+
+  % Titelbjælke
+  \fill[aamsnavy] (0,196) rectangle (174,205);
+  \node[white, font=\bfseries\small, anchor=west] at (4,200.5) {1:1 HARDWARE-IDENTIFIKATION --- AAMS 6-DOF RINNEGAN ROBOT REV I};
+  \node[aamslight, font=\scriptsize, anchor=east] at (170,200.5) {Skala 1:1 (mm)};
+
+  % ---------------------------------------------------------------------------
+  % VENSTRE KOLONNE (X = 5..95): ALLE 7 SKRUETYPER I 1:1
+  % ---------------------------------------------------------------------------
+  \node[aamsblue, font=\bfseries\small, anchor=west] at (5,190) {A. Cylinderskruer (ISO 4762) i 1:1 Skala};
+  \draw[aamsborder, line width=0.4pt] (5,187.5) -- (94,187.5);
+
+  % Makro: ISO 4762 cylinderskrue ved y=#1
+  % #1=y0, #2=head_d, #3=head_h, #4=shaft_d, #5=shaft_l, #6=label, #7=qty_note
+  \newcommand{\drawshcs}[7]{%
+    \fill[aamslight] (7, #1 - #2/2) rectangle (7 + #3, #1 + #2/2);
+    \draw[aamsnavy, line width=0.7pt] (7, #1 - #2/2) rectangle (7 + #3, #1 + #2/2);
+    \fill[gray!18] (7 + #3, #1 - #4/2) rectangle (7 + #3 + #5, #1 + #4/2);
+    \draw[aamsnavy, line width=0.7pt] (7 + #3, #1 - #4/2) rectangle (7 + #3 + #5, #1 + #4/2);
+    \draw[aamsblue!60, line width=0.35pt] (7 + #3, #1 - #4/2 + 0.5) -- (7 + #3 + #5, #1 - #4/2 + 0.5);
+    \draw[aamsblue!60, line width=0.35pt] (7 + #3, #1 + #4/2 - 0.5) -- (7 + #3 + #5, #1 + #4/2 - 0.5);
+    \draw[aamsorange, line width=0.45pt] (7 + #3, #1 - #2/2 - 1.0) -- (7 + #3, #1 - #2/2 - 2.6);
+    \draw[aamsorange, line width=0.45pt] (7 + #3 + #5, #1 - #2/2 - 1.0) -- (7 + #3 + #5, #1 - #2/2 - 2.6);
+    \draw[aamsorange, line width=0.45pt, <->, >=stealth] (7 + #3, #1 - #2/2 - 2.0) -- (7 + #3 + #5, #1 - #2/2 - 2.0);
+    \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (33.5, #1 + 1.5) {#6};
+    \node[anchor=west, font=\scriptsize, color=gray!80!black] at (33.5, #1 - 2.3) {#7};
+  }
+
+  % 7 skruetyper (y fra 177 ned til 57, afstand 20 mm)
+  \drawshcs{177}{7.0}{4.0}{4.0}{10.0}{ISO 4762 M4 $\times$ 10 (4 stk.)}{MB4 frontgrill / 2020 V-Slot bundskinner}
+  \drawshcs{157}{5.5}{3.0}{3.0}{20.0}{ISO 4762 M3 $\times$ 20 (8 stk.)}{Clamshell B1/B2, M1/M2, F1/F2 \& S1/S2}
+  \drawshcs{137}{5.5}{3.0}{3.0}{12.0}{ISO 4762 M3 $\times$ 12 (8 stk.)}{MG996R/DS3218 servoører \& Mimic klemnav}
+  \drawshcs{117}{5.5}{3.0}{3.0}{10.0}{ISO 4762 M3 $\times$ 10 (16 stk.)}{J1 (4), MB3 (4), MB2 (6), G2 frontdæksel (2)}
+  \drawshcs{97}{5.5}{3.0}{3.0}{8.0}{ISO 4762 M3 $\times$ 8 (16 stk.)}{MB1R drejekrans (6), J1/J2/J3 25T-horn (10)}
+  \drawshcs{77}{5.5}{3.0}{3.0}{6.0}{ISO 4762 M3 $\times$ 6 (4 stk.)}{LM2596S (2), G1 radial bajonetlås (1), res.}
+  \drawshcs{57}{4.5}{2.5}{2.5}{6.0}{ISO 4762 M2,5 $\times$ 6 (4 stk.)}{PCA9685 16-ch PWM modul på MB2 (+ møtr.)}
+
+  % Lodret skillelinje
+  \draw[aamsborder, dashed, line width=0.5pt] (97,36) -- (97,192);
+
+  % ---------------------------------------------------------------------------
+  % HØJRE KOLONNE (X = 100..171): 6704ZZ, 625ZZ, Ø3,0 KUGLE, Ø2x8 STIFT & M7
+  % ---------------------------------------------------------------------------
+  \node[aamsblue, font=\bfseries\small, anchor=west] at (100,190) {B. Lejer, Stålkugle, Stift \& M7-Møtrik};
+  \draw[aamsborder, line width=0.4pt] (100,187.5) -- (170,187.5);
+
+  % 1) 6704ZZ Tyndrings-Stålkugleleje (Ø27 ydre / Ø20 indre, bredde 4 mm) ved (116, 167)
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (100,182.5) {6704ZZ Tyndrings-Leje (2 stk., B2/F2)};
+  \fill[aamswarnbg] (116,166.5) circle (13.5);
+  \fill[white] (116,166.5) circle (10.0);
+  \draw[aamsnavy, line width=0.8pt] (116,166.5) circle (13.5);
+  \draw[aamsorange, dashed, line width=0.45pt] (116,166.5) circle (11.75);
+  \draw[aamsnavy, line width=0.8pt] (116,166.5) circle (10.0);
+  \draw[aamsborder, line width=0.35pt] (101,166.5) -- (131,166.5) (116,151.5) -- (116,181.5);
+  \node[anchor=west, font=\scriptsize, align=left] at (132,166.5) {$\varnothing 27{,}0\text{ mm}$ ydre\\$\varnothing 20{,}0\text{ mm}$ indre\\Bredde: $4{,}0\text{ mm}$\\Sæde: $\varnothing 27{,}10\text{ mm}$};
+
+  % 2) 625ZZ Kugleleje (Ø16 ydre / Ø5 indre, bredde 5 mm) ved (116, 136)
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (100,147.5) {625ZZ Stålkugleleje (2 stk., M1)};
+  \fill[aamslight] (116,136) circle (8.0);
+  \fill[white] (116,136) circle (2.5);
+  \draw[aamsnavy, line width=0.8pt] (116,136) circle (8.0);
+  \draw[aamsblue, dashed, line width=0.4pt] (116,136) circle (5.25);
+  \draw[aamsnavy, line width=0.8pt] (116,136) circle (2.5);
+  \draw[aamsborder, line width=0.35pt] (106,136) -- (126,136) (116,126) -- (116,146);
+  \node[anchor=west, font=\scriptsize, align=left] at (128,136) {$\varnothing 16{,}0\text{ mm}$ ydre\\$\varnothing 5{,}0\text{ mm}$ indre\\Bredde: $5{,}0\text{ mm}$};
+
+  % 3) Ø3,0 mm Rinnegan Kromstålkugle (1:1 cirkel r=1,5 mm) ved (112, 112)
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (100,122.5) {Rinnegan Kromstålkugle (G10)};
+  \fill[gray!35] (112,113) circle (1.5);
+  \draw[aamsnavy, line width=0.8pt] (112,113) circle (1.5);
+  \draw[aamsorange, line width=0.35pt] (107,113) -- (117,113) (112,108) -- (112,118);
+  \node[anchor=west, font=\scriptsize, align=left] at (121,113) {$\varnothing 3{,}0\text{ mm}$ (Size-L Rinnegan)\\$\varnothing 2{,}8\text{ mm}$ (Size-S håndled)\\Hærdet AISI 52100 stål};
+
+  % 4) Ø1,9 x 8,0 mm Scotch-Yoke Drivstift (2 stk.) ved (108, 92)
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (100,99.5) {Scotch-Yoke Drivstift (2 stk., \partid{G1})};
+  \fill[gray!28] (108, 91.5) rectangle (116, 93.5);
+  \draw[aamsnavy, line width=0.75pt] (108, 91.5) rectangle (116, 93.5);
+  \draw[aamsorange, line width=0.45pt] (108, 90.5) -- (108, 87.5) (116, 90.5) -- (116, 87.5);
+  \draw[aamsorange, line width=0.45pt, <->, >=stealth] (108, 88.8) -- (116, 88.8)
+    node[midway, below=0.3mm, font=\scriptsize\bfseries, color=aamsorange] {8,0 mm};
+  \node[anchor=west, font=\scriptsize, align=left] at (123,91.5) {$\varnothing 1{,}90 \times 8{,}0\text{ mm}$ stifter\\Driver \partid{G3/G4} kæbekulisser};
+
+  % 5) WH148 M7-Møtrik (DIN 934, NV 11 mm -> R=6,35 mm, hul Ø7,0 mm -> r=3,5 mm) ved (113, 66)
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamswarnbd] at (100,77.5) {WH148 M7-Møtrik (4 stk., Mimic Master)};
+  \fill[aamswarnbg] (113,65) ++(0:6.35) \foreach \a in {60,120,...,360} { -- ++(\a:0) } ;
+  \draw[aamswarnbd, fill=aamswarnbg, line width=0.8pt]
+    (113+6.35, 65) -- (113+3.175, 65+5.5) -- (113-3.175, 65+5.5) -- (113-6.35, 65) -- (113-3.175, 65-5.5) -- (113+3.175, 65-5.5) -- cycle;
+  \fill[white] (113,65) circle (3.5);
+  \draw[aamswarnbd, line width=0.8pt] (113,65) circle (3.5);
+  \node[anchor=west, font=\scriptsize, align=left] at (124,65) {\texttt{DIN 934 M7$\times$0,75} (NV 11)\\Højde: $5{,}5\text{ mm}$ (fuld højde!)\\$0{,}60\text{ mm}$ luft til klemnav};
+
+  % M3/M4 skive-note nederst i højre kolonne
+  \node[anchor=west, font=\scriptsize, color=gray!75!black, align=left] at (100,47) {%
+    \textbf{Skiver \& møtrikker:} \texttt{ISO 7091} $\varnothing 7\text{ mm}$ (M3) \&\\
+    $\varnothing 9\text{ mm}$ (M4) samt \texttt{ISO 4032} M2,5 / M3 / M4.%
+  };
+
+  % ---------------------------------------------------------------------------
+  % BUND-BJÆLKE: 50,0 mm KONTROLSTREG TIL PRINTVERIFIKATION
+  % ---------------------------------------------------------------------------
+  \fill[aamsgray] (0,0) rectangle (174,34);
+  \draw[aamsnavy, line width=0.8pt] (0,34) -- (174,34);
+
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsorange] at (6,28.5) {PRINTVERIFIKATION --- MÅL MED LINEAL FØR BRUG!};
+  \node[anchor=west, font=\scriptsize, color=aamsnavy] at (6,22.5) {0--50 mm skal måle eksakt \textbf{50,0 mm} (ellers print 100\,\% skala).};
+
+  \draw[aamsnavy, line width=1.1pt] (12,11) -- (62,11);
+  \foreach \x in {0,5,...,50} {
+    \draw[aamsnavy, line width=0.5pt] (12+\x, 11) -- (12+\x, 14);
+  }
+  \foreach \x in {0,10,...,50} {
+    \draw[aamsnavy, line width=0.9pt] (12+\x, 9.5) -- (12+\x, 16);
+    \node[below=1.5mm, font=\scriptsize\bfseries, color=aamsnavy] at (12+\x, 9.5) {\x};
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, color=aamsnavy] at (64,12.5) {mm (kontrolstreg = 50,0 mm)};
+
+  % Optælling i højre side af bundbjælken
+  \draw[aamsborder, line width=0.5pt] (108,4) -- (108,30);
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsblue] at (112,26) {Hardware-nøgle (Rev I kit):};
+  \node[anchor=west, font=\scriptsize, align=left] at (112,14) {%
+    $\bullet$ \textbf{2$\times$ 6704ZZ} ($\varnothing 20\times 27\times 4$) + \textbf{2$\times$ 625ZZ}\\
+    $\bullet$ \textbf{Kromstålkugler} ($\varnothing 3{,}0 / 2{,}8\text{ mm}$)\\
+    $\bullet$ \textbf{2$\times$ $\varnothing 1{,}9\times 8\text{ mm}$} drivstifter + \textbf{4$\times$ M7}\\
+    $\bullet$ \textbf{62+ skruer} (M2,5/M3/M4) + \texttt{ISO 7091}
+  };
+\end{tikzpicture}
+
+% =============================================================================
+% SIDE 3: KNOLLING, MAKRO-VERIFIKATION, HOVEDSTYKLISTE & VÆRKTØJ
+% =============================================================================
+\clearpage
+\section{Overblik: 27 Dele, Makro-Verifikation, Stykliste \& Værktøj}
+
+\subsection{3D-print knolling (27 unikke modeller) \& OpenCASCADE 8.0 makro-verifikation}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/aams_pakke1_all_27_stls_knolling.png}}
+    \caption{Knolling af samtlige 27 unikke 3D-printede modeller (\partid{MB1}--\partid{MB4}, \partid{B1/B2}, \partid{M1/M2}, \partid{F1/F2}, \partid{J4}--\partid{J6}, \partid{G1}--\partid{G4}, \partid{POT\_B}--\partid{G}, $\approx 362\text{ g}$).}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/aams_pakke1_6dof_macro_verification.png}}
+    \caption{OpenCASCADE 8.0 B-Rep makro-verifikation (\texttt{0,000 mm$^3$} kollision på tværs af 241 par) af \texttt{6704ZZ}/\texttt{625ZZ}, håndled og griber.}
+  \end{minipage}
+\end{figure}
+
+\subsection{Hovedstykliste (Model 1 Lab-Standard Rev I) \& påkrævet værktøj}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\textwidth}{@{} c >{\bfseries}l X c r @{}}
+    \toprule
+    \rowcolor{aamsblue}
+    \textcolor{white}{\textbf{Pos}} &
+    \textcolor{white}{\textbf{Kategori}} &
+    \textcolor{white}{\textbf{Komponenter \& nøglespecifikation (Model 1 Lab-Standard, Rev I)}} &
+    \textcolor{white}{\textbf{Antal}} &
+    \textcolor{white}{\textbf{Pris inkl.\ moms*}} \\
+    \midrule
+    1 & Skulder (\partid{J2}) & \texttt{DS3218} 20\,kg$\cdot$cm digital metal-gear servo (\texttt{25T} alu-horn) & 1 & 115,00 kr. \\
+    2 & Base/Albue (\partid{J1/J3}) & 2$\times$ \texttt{MG996R} metal-gear servo (180$^\circ$, \texttt{25T} alu-horn) + 1$\times$ reserve & 3 & 125,00 kr. \\
+    3 & Håndled/Griber & 4$\times$ \texttt{MG90S} / \texttt{SG90} 14\,g mikro-servo (\partid{J4} Roll, \partid{J5} Pitch, \partid{J6} Roll, \partid{G1}) & 4 & 45,00 kr. \\
+    4 & Styring \& PWM & \texttt{ESP32-WROOM-32D DevKitC} + USB-C kabel + \texttt{PCA9685} (I$^2$C \texttt{0x40}) på \partid{MB2} & 1 sæt & 154,00 kr. \\
+    5 & Mimic Master & 4$\times$ \texttt{WH148 B10K} potmetre (m.\ fuld 5,5\,mm M7-møtrik) + 12$\times$12\,mm knap & 1 sæt & 55,00 kr. \\
+    6 & Strøm \& Afbryder & \texttt{5--6 V DC (6--8 A)} servo-PSU + XT60 + \texttt{1000\,\textmu F} + \texttt{KCD1} afbryder \& LED & 1 sæt & 160,00 kr. \\
+    7 & Lejer \& Befæstelse & 2$\times$ \texttt{6704ZZ} + 2$\times$ \texttt{625ZZ} + $\varnothing 2{,}8/3{,}0\text{ mm}$ kromstålkugler + skruer, stifter, strips & 1 sæt & 125,00 kr. \\
+    8 & 3D-Print \& Akryl & 27 unikke STL-dele ($\approx 362\text{ g}$ PLA+ \& \textbf{PETG til \partid{B1/B2/M1/M2/MB2}}) + 2\,mm akryl & 27 dele & 75,00 kr. \\
+    \midrule
+    \multicolumn{4}{r}{\textbf{Total Model 1 inkl.\ moms} (ekskl.\ moms: \textbf{683,20 kr.} $|$ Model 2 Studenter-Budget: \textbf{182,40 / 228,00 kr.}):} & \textbf{854,00 kr.} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{-2mm}
+  {\scriptsize *Priser jf.\ \texttt{01\_bom/bom\_priser\_dkk.csv} (ekskl.\ valgfri \texttt{LM2596S} ved 12--24 V lab-PSU). \textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{AAMS-BSS-ASM-00}.}}
+\end{table}
+
+\begin{tip}[PÅKRÆVET VÆRKTØJ PÅ ARBEJDSBORDET]
+  \begin{minipage}[t]{0.49\textwidth}
+    \begin{itemize}[leftmargin=1.2em, itemsep=1.3pt, topsep=1pt]
+      \item Unbrakonøgler: \textbf{2,0 mm} (M2,5), \textbf{2,5 mm} (M3) og \textbf{3,0 mm} (M4)
+      \item \textbf{5,5 mm}, \textbf{7,0 mm} og \textbf{11,0 mm} nøgle (M3 / M4 / WH148 M7-møtrik)
+      \item Korn 400 sandpapir (let polering af $\varnothing 4{,}90\text{ mm}$ \texttt{625ZZ}-tappe)
+    \end{itemize}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \begin{itemize}[leftmargin=1.2em, itemsep=1.3pt, topsep=1pt]
+      \item Digitalt multimeter (\textbf{OBLIGATORISK} til \texttt{LM2596S} 5,00 V!)
+      \item Lille stjerneskruetrækker (servohorn) \& PTFE-/silikonefedt (Rinnegan-kuglebaner)
+      \item Skydelære, skævbider (kabelstrips) \& skærmet USB-C kabel
+    \end{itemize}
+  \end{minipage}
+\end{tip}
+
+% =============================================================================
+% SIDE 4-8: DE 10 IKEA-STIL SAMLETRIN (PRÆCIS 2 PR. SIDE, 300-DPI HLR)
+% =============================================================================
+\newcommand{\ikeapanel}[2][\linewidth]{%
+  \begin{center}
+    \vspace{-1.8mm}
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr#1-2\fboxsep-2\fboxrule\relax]{images/ikea_steps/#2}}%
+    \vspace{-1.8mm}
+  \end{center}
+}
+
+\clearpage
+\section{Trin-for-Trin IKEA Samlemanual (Trin 1--10)}
+\vspace{-2mm}
+\begin{sikkerhed}[FØR DU STARTER --- PETG-KONTROL \& OBLIGATORISK ELEKTRISK HOME!]
+  Kontrollér at \partid{B1}, \partid{B2}, \partid{M1}, \partid{M2} og \partid{MB2} er printet i \textbf{PETG}. Udfør \textbf{Trin 1 (Elektronisk Home)} på alle 7 servoer \textbf{FØR} du monterer et eneste servohorn!
+\end{sikkerhed}
+
+% --- TRIN 1 ---
+\begin{samletrin}{1}{Elektronisk Home-Kalibrering (\texttt{CMD\_HOME = 0x04}) af alle 7 servoer FØR samling}{15 min}
+  \ikeapanel[0.84\linewidth]{pakke1_ikea_step_01.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
+    \item \chk \textbf{Tænd elektronisk Home FØR horn monteres:} Flash ESP32 (Afsnit~\ref{sec:fat}), tilslut alle 7 servoer til \texttt{PCA9685 CH0--CH6}, og tænd 5--6 V PSU ved \texttt{CMD\_HOME}: \textbf{J1/J3} = \texttt{1470}\,\textmu s ($90^\circ$), \textbf{J2 DS3218 (270$^\circ$)} = \texttt{1167}\,\textmu s ($90^\circ$, 180$^\circ$-udgave = \texttt{1500}\,\textmu s), \textbf{J4/J5/J6} = \texttt{1450}\,\textmu s ($90^\circ$) og \textbf{G1} = \texttt{978}\,\textmu s ($40^\circ$).
+    \item \chk \textbf{Montér 3$\times$ 25T alu-horn \& 4$\times$ MG90S-horn:} Tryk hvert horn lodret ned på splinen i elektrisk Home-stilling og fastgør centerbolten. Drej aldrig \texttt{DS3218}/\texttt{MG996R} med magt uden strøm!
+  \end{itemize}
+  \dwg{AAMS-BSS-ASM-00}
+\end{samletrin}
+
+% --- TRIN 2 ---
+\begin{samletrin}{2}{Base-chassis (\partid{MB1}), \partid{J1}-servo, koaksial drejekrans (\partid{MB1R}), \partid{MB3} \& støttefødder}{20 min}
+  \ikeapanel[0.84\linewidth]{pakke1_ikea_step_02.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
+    \item \chk \textbf{Montér \partid{J1} (\texttt{MG996R}) \& drejekrans (\partid{MB1R}):} Før \partid{J1}-kablet gennem $8\times 26\text{ mm}$ kabelporten i \partid{MB1} og fastgør servoen med \textbf{4$\times$ \texttt{M3$\times$10} + $\varnothing 7\text{ mm}$ skiver}. Skru \partid{MB1R} ($\varnothing 60/\varnothing 44\text{ mm}$) fast ovenpå med \textbf{6$\times$ \texttt{M3$\times$8}} (hoveder skal være 100\,\% planforsænket under $Y = -29{,}0\text{ mm}$!).
+    \item \chk \textbf{Støttefødder \& bunddæksel:} Montér \partid{S1/S2} med \partid{NS1/NS2} overlejring ved hjælp af \textbf{2$\times$ \texttt{M3$\times$20} + M3-møtrik}, og fastgør \partid{MB3} bunddækslet nedefra med \textbf{4$\times$ \texttt{M3$\times$10}} uden at klemme \partid{J1}-kablet.
+  \end{itemize}
+  \dwg{AAMS-BSS-PART-01, AAMS-BSS-ASM-00}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 3 ---
+\begin{samletrin}{3}{Universal elektronikskuffe (\partid{MB2} PETG: ESP32, PCA9685, LM2596S) \& frontgrill (\partid{MB4})}{20 min}
+  \ikeapanel[0.90\linewidth]{pakke1_ikea_step_03.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{STOP --- OBLIGATORISK \texttt{LM2596S} 5,00 V KALIBRERING:} Fastgør \texttt{LM2596S} diagonalt i \partid{MB2} (PETG) med \textbf{2$\times$ \texttt{M3$\times$6}}. Tilslut forsyning, mål \texttt{OUT+/OUT-} med multimeter og drej trimmeren til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)}. Sluk strømmen!
+    \item \chk \textbf{Montér \texttt{PCA9685} \& \texttt{ESP32}:} Skru \texttt{PCA9685} fast med \textbf{4$\times$ \texttt{M2,5$\times$6} + møtrikker} og sæt \texttt{ESP32} i de 15-pin sokkelskinner. Forbind \texttt{PCA9685 VCC} til \texttt{3,3 V}, \texttt{V+} til den separate \textbf{5--6 V (6--8 A)} servo-PSU + \texttt{1000\,\textmu F}, og fælles \pin{GND}.
+    \item \chk \textbf{Fastgør \partid{MB2} \& \partid{MB4}:} Skru \partid{MB2} op i \partid{MB1} med \textbf{6$\times$ \texttt{M3$\times$10}} (100\,\% planforsænket i bunden uden skiver!). Ilæg 4$\times$ M4-møtrikker i \partid{MB4}-lommerne og fastgør $45^\circ$ frontgrillen med \textbf{4$\times$ \texttt{M4$\times$10/12} + $\varnothing 9\text{ mm}$ skiver}.
+  \end{itemize}
+  \dwg{AAMS-BSS-PART-01}
+\end{samletrin}
+
+% --- TRIN 4 ---
+\begin{samletrin}{4}{Delt skuldertårn (\partid{B1} + \partid{B2} PETG), \partid{J2 DS3218} \& \texttt{6704ZZ} tyndrings-kugleleje}{20 min}
+  \ikeapanel[0.90\linewidth]{pakke1_ikea_step_04.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{Pres 1$\times$ \texttt{6704ZZ} ($\varnothing 20\times\varnothing 27\times 4\text{ mm}$) i \partid{B2} (PETG):} Pres stålkuglelejet plant i bund mod et fladt bord i \partid{B2}'s $\varnothing 27{,}10\text{ mm}$ yder-sæde ($-Z$ drivside). Polér samtidig $\varnothing 4{,}90\text{ mm}$ tappen på \partid{B1} ($+Z$) let med korn 400.
+    \item \chk \textbf{Indkapsel \partid{J2} (\texttt{DS3218} 20\,kg$\cdot$cm) mellem \partid{B1} \& \partid{B2}:} Læg \partid{J2}-servoen i tårnet (pas på Dupont-kablet!), saml clamshell-skallerne med \textbf{2$\times$ \texttt{M3$\times$20} + $\varnothing 7\text{ mm}$ skiver \& M3-møtrikker} i \partid{B1}.
+    \item \chk \textbf{Montér tårn på \partid{J1}:} Sæt \partid{B1/B2} ned over \partid{MB1R}-kransen ($0{,}5\text{ mm}$ frigang) og spænd ned i \partid{J1}'s 25T alu-servohorn med \textbf{2$\times$ \texttt{M3$\times$8}}.
+  \end{itemize}
+  \dwg{AAMS-BSS-PART-02, AAMS-BSS-PART-05}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 5 ---
+\begin{samletrin}{5}{Kassedrager-overarm (\partid{M1} + \partid{M2} PETG, $L_1 = 90{,}0\text{ mm}$) m.\ 2$\times$ \texttt{6704ZZ} \& 2$\times$ \texttt{625ZZ}}{20 min}
+  \ikeapanel[0.90\linewidth]{pakke1_ikea_step_05.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{Pres 2$\times$ \texttt{625ZZ} ($\varnothing 5\times\varnothing 16\times 5\text{ mm}$) i \partid{M1} ($+Z$ skal, PETG):} Pres begge kuglelejer helt i bund i \partid{M1}'s $\varnothing 16{,}3\text{ mm}$ lejesæder ved både \partid{J2} (skulder) og \partid{J3} (albue).
+    \item \chk \textbf{Kobl \partid{M2} ($-Z$ skal, PETG) på \partid{B2} \& \partid{J2}:} Skub \partid{M2}'s $\varnothing 19{,}90\text{ mm}$ inder-nav direkte ind i \texttt{6704ZZ}-lejets inderring i \partid{B2} ($0{,}0\text{ mm}$ plastfriktion!) og fastgør \partid{M2} til \partid{J2}'s 25T-horn med \textbf{4$\times$ \texttt{M3$\times$8}}.
+    \item \chk \textbf{Sammenføj kassedrager-broen (lad løs til Trin 6!):} Skub \partid{M1}'s nedre \texttt{625ZZ} ind over \partid{B1}'s $\varnothing 4{,}90\text{ mm}$ tap og indsæt \textbf{2$\times$ \texttt{M3$\times$20} + $\varnothing 7\text{ mm}$ skiver \& M3-møtrikker} gennem broen ($X = -136..-126\text{ mm}$) — spænd dem først endeligt efter Trin 6!
+  \end{itemize}
+  \dwg{AAMS-BSS-PART-03, AAMS-BSS-PART-05}
+\end{samletrin}
+
+% --- TRIN 6 ---
+\begin{samletrin}{6}{Tandhjulsfri underarm (\partid{F1} + \partid{F2}), \partid{J3/J4} servoer \& \texttt{6704ZZ} albue-leje}{25 min}
+  \ikeapanel[0.90\linewidth]{pakke1_ikea_step_06.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{Pres 1$\times$ \texttt{6704ZZ} i \partid{F2} ($-Z$) \& indkapsel \partid{J3}/\partid{J4}:} Pres det 2.\ \texttt{6704ZZ}-leje plant i \partid{F2}'s $\varnothing 27{,}10\text{ mm}$ sæde. Indlæg \partid{J3} (\texttt{MG996R}) og den koaksiale \partid{J4} (\texttt{MG90S/SG90}, ved Size-S $\varnothing 36\text{ mm}$ Rinnegan-flangen) mellem \partid{F1} og \partid{F2}, og før kabler ud gennem de åbne 3-pin Dupont-porte i \partid{F1}.
+    \item \chk \textbf{Saml \partid{J3} dobbelt-kugleleje-albue:} Sæt \partid{F1}'s $\varnothing 4{,}90\text{ mm}$ tap ind i \partid{M1}'s øvre \texttt{625ZZ}, skub \partid{F2}'s \texttt{6704ZZ} ind over \partid{M2}'s øvre $\varnothing 19{,}90\text{ mm}$ nav, og spænd \textbf{4$\times$ \texttt{M3$\times$8}} fra \partid{M2} ind i \partid{J3}'s 25T-horn.
+    \item \chk \textbf{Luk clamshell \& spænd overarm:} Fastgør \partid{F1/F2} med \textbf{2$\times$ \texttt{M3$\times$20} + $\varnothing 7\text{ mm}$ skiver}, og spænd nu de 2$\times$ \texttt{M3$\times$20} bolte i \partid{M1/M2}-broen helt fast!
+  \end{itemize}
+  \dwg{AAMS-BSS-PART-04, AAMS-BSS-PART-05}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 7 ---
+\begin{samletrin}{7}{Tandhjulsfrit Size-S Rinnegan 3-akse håndled (\partid{J4\_RINNEGAN\_ROLL}, \partid{J5}, \partid{J6})}{20 min}
+  \ikeapanel[0.90\linewidth]{pakke1_ikea_step_07.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{Montér \partid{J4\_RINNEGAN\_ROLL} (Underarms-Roll):} Påfør en tynd stribe PTFE-/silikonefedt i den $\varnothing 36\text{ mm}$ Size-S kuglebane på \partid{F1/F2}, ilæg \textbf{12$\times$ $\varnothing 2{,}8\text{ mm}$ G10 kromstålkugler}, og kobl \partid{J4\_RINNEGAN\_ROLL} direkte på \partid{J4}-servoens horn (100\,\% tandhjulsfrit!).
+    \item \chk \textbf{Montér \partid{J5\_RINNEGAN\_WRIST} (Pitch) \& hul kabelføring:} Sæt \partid{J5} (\texttt{MG90S/SG90}, Home $90^\circ$) i pitch-gaflen, før \partid{J5}/\partid{J6}/\partid{G1}-ledningerne gennem det hule $\varnothing 8/\varnothing 6\text{ mm}$ center-kabelrør, og verificér fri $\pm 75^\circ$ pitch-vandring uden kabelklem.
+    \item \chk \textbf{Montér \partid{J6\_QUICK\_CHANGE} (Tool-Roll):} Ilæg \textbf{12$\times$ $\varnothing 2{,}8\text{ mm}$ stålkugler} i \partid{J5}'s forreste Size-S kuglekrans, montér \partid{J6} (\texttt{MG90S/SG90}, Home $90^\circ$), og klik \partid{J6\_QUICK\_CHANGE} bajonetflangen på plads med slørfri $360^\circ$-rotation.
+  \end{itemize}
+  \dwg{AAMS-BSS-PART-04, AAMS-BSS-PART-05}
+\end{samletrin}
+
+% --- TRIN 8 ---
+\begin{samletrin}{8}{Quarter-Turn bajonet (\partid{J6}) \& Scotch-Yoke parallelgriber (\partid{G1}--\partid{G4}, $L_{\text{tool}} = 74{,}0\text{ mm}$)}{20 min}
+  \ikeapanel[0.90\linewidth]{pakke1_ikea_step_08.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{Quarter-Turn bajonetlås på \partid{J6\_QUICK\_CHANGE}:} Før \partid{G1}-griberhuset ind over \partid{J6}'s $\varnothing 19\text{ mm}$ bajonettap, drej $90^\circ$ til mekanisk anslag, og lås samlingen sikkert med den radiale \textbf{1$\times$ \texttt{M3$\times$6}} låseskrue.
+    \item \chk \textbf{Montér \partid{G1}-servo \& \partid{G3}/\partid{G4} svalehale-kæber:} Indsæt \partid{G1} (\texttt{MG90S/SG90} ved Home $40^\circ = 978\,\text{\textmu s}$). Smør $45^\circ$ V-sporene ($0{,}20\text{ mm}$ frigang) og kulisseslidserne ($5{,}2\times 2{,}2\text{ mm}$) med PTFE-fedt, og skub \partid{G3}/\partid{G4} på de to $\varnothing 1{,}90\text{ mm}$ drivstifter.
+    \item \chk \textbf{Luk med \partid{G2} frontdæksel:} Fastgør \partid{G2} med \textbf{2$\times$ \texttt{M3$\times$10}} (uden at klemme kæberne!) og montér gummi-O-ring i kæberillen. \textbf{OBS:} Kør \emph{kun} \partid{G1} i området \textbf{39,0$^\circ$ (lukket) -- 65,2$^\circ$ (åben)} (aldrig $0^\circ/180^\circ$!).
+  \end{itemize}
+  \dwg{AAMS-BSS-PART-06}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 9 ---
+\begin{samletrin}{9}{4-DOF Teleop Mimic Master (\partid{POT\_B}--\partid{POT\_G}, 4$\times$ \texttt{WH148 B10K} \& \texttt{M7}-møtrik)}{20 min}
+  \ikeapanel[0.90\linewidth]{pakke1_ikea_step_09.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{Base (\partid{POT\_B}) \& 4$\times$ \texttt{WH148 B10K}:} Indfør \partid{J1} \texttt{WH148} \emph{nedefra} i \partid{POT\_B}, så antirotations-tappen låser i udsparingen. Spænd alle 4 fuldhøjde \textbf{5,5 mm \texttt{DIN 934 M7}-møtrikker} (NV 11) i \partid{POT\_B}, \partid{POT\_RB}, \partid{POT\_MA\_2} og \partid{POT\_FA} ($0{,}60\text{ mm}$ aksial luft til klemnav!).
+    \item \chk \textbf{Centrér i 50\,\% ($5\text{ k}\Omega$) \& spænd klemnav:} Drej alle 4 \texttt{WH148}-aksler til midterstilling ($50\,\%$ modstand), stil armleddene i $90^\circ$ Home-positur, og spænd de 4 split-clamp klemnav med \textbf{4$\times$ \texttt{M3$\times$12} + M3-møtrikker}.
+    \item \chk \textbf{Griber-knap (\partid{POT\_G}) \& 3,3 V forsyning:} Klik den \texttt{12$\times$12 mm} taktile knap i \partid{POT\_G} (\pin{GPIO 25} til \pin{GND}). \textbf{KRITISK:} Forsyn \emph{udelukkende} \texttt{WH148} fra \textbf{ESP32 \pin{3V3}} (aldrig 5--6 V på \pin{ADC1 GPIO 32--35}!).
+  \end{itemize}
+  \dwg{AAMS-BSS-PART-01, AAMS-BSS-ASM-00}
+\end{samletrin}
+
+% --- TRIN 10 ---
+\begin{samletrin}{10}{Komplet samlet Pakke 1 (Hoved-Robot + Master-Arm), kabelføring \& slutkontrol}{15 min}
+  \ikeapanel[0.90\linewidth]{pakke1_ikea_step_10.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{Kabelføring m.\ $\varnothing 15\text{ mm}$ bevægelsessløjfer:} Før håndledskabler gennem det hule $\varnothing 8/\varnothing 6\text{ mm}$ kabelrør og fæstn alle servokabler i de forsænkede $+Z$ strip-øjer langs \partid{F1}, \partid{M1} og \partid{B1} med en blød $\varnothing 15\text{ mm}$ sløjfe hen over \partid{J2}, \partid{J3} og \partid{J4}.
+    \item \chk \textbf{Mekanisk frigangstest (uden strøm):} Kontrollér at ingen servokabler strammer eller hænger ved $\pm 30^\circ$ bevægelse, at \texttt{6704ZZ}/\texttt{625ZZ}-leddene løber helt uden slør, og at alle \texttt{M3$\times$20} bolte er spændt.
+    \item \chk \textbf{Klar til elektronik \& FAT:} Tilslut samtlige 7 servoer til \texttt{PCA9685 CH0--CH6}, de 4 Mimic-potmetre til \pin{GPIO 32--35}, knappen til \pin{GPIO 25} og \texttt{SAFE\_01} NC-nødstoppet til \pin{GPIO 26} jf.\ Afsnit~\ref{sec:elektronik}.
+  \end{itemize}
+  \dwg{AAMS-BSS-ASM-00}
+\end{samletrin}
+
+% =============================================================================
+% SIDE 9: ELEKTRONIK, TIKZ KREDSLØB & KOMPLET ESP32 PINOUT-TABEL
+% =============================================================================
+\clearpage
+\section{Elektronik, Strøm-/I$^2$C-/Mimic-/NC-Nødstop Kredsløb \& ESP32 Pinout}
+\label{sec:elektronik}
+
+\subsection{Adskilt 5--6 V (6--8 A) servostrøm, \texttt{1000\,\textmu F} buffer, 4-DOF Mimic \& \pin{GPIO 26} NC-nødstop}
+
+For at eliminere brown-out reset på \texttt{ESP32} under samtidige spidsstrømme fra \texttt{DS3218} + \texttt{MG996R} adskilles \textbf{5,00 V logik} (\texttt{LM2596S}) fuldstændigt fra den kraftige \textbf{5--6 V DC (6--8 A) servo-\texttt{V+}} skinne med \textbf{1000\,\textmu F} afkoblingskondensator på \texttt{PCA9685}, mens alle kredse samles i én lavimpedant \textbf{fælles stjerne-GND}.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm, >=Stealth, every node/.style={font=\sffamily}]
+    % Baggrundskort
+    \draw[aamsborder, fill=aamsgray!40, rounded corners=3pt] (0,0) rectangle (168,86);
+
+    % --- VENSTRE TOP: LM2596S LOGIK-FORSYNING ---
+    \draw[aamsorange, fill=white, line width=0.9pt, rounded corners=2pt] (4,52) rectangle (44,81);
+    \fill[aamsorange] (4,73) rectangle (44,81);
+    \node[white, font=\bfseries\scriptsize] at (24,77) {LM2596S Logik-Buck};
+    \node[font=\scriptsize, color=aamsnavy, align=center] at (24,66.5) {IN: 12--24 V DC SELV\\(eller 5 V USB-C)};
+    \node[font=\scriptsize\bfseries, color=aamsgreen, align=center] at (24,57) {OUT: 5,00 V $\pm$ 0,05 V\\(MÅL FØR ESP32!)};
+
+    % --- VENSTRE BUND: SAFE_01 NC NØDSTOP ---
+    \draw[aamswarnbd, fill=white, line width=0.9pt, rounded corners=2pt] (4,17) rectangle (44,44);
+    \fill[aamswarnbd] (4,36) rectangle (44,44);
+    \node[white, font=\bfseries\scriptsize] at (24,40) {SAFE\_01 NC-Nødstop};
+    \draw[aamsnavy, line width=1.0pt] (10,28) -- (17,28);
+    \draw[aamswarnbd, line width=1.2pt] (17,28) -- (30,31);
+    \draw[aamsnavy, line width=1.0pt] (30,28) -- (37,28);
+    \fill[aamsnavy] (17,28) circle (0.9) (30,28) circle (0.9);
+    \node[font=\scriptsize, color=aamswarnbd, align=center] at (24,21.5) {NC til GND (\pin{GPIO 26})\\Brud $\Rightarrow$ \texttt{STATE\_ESTOP}};
+
+    % --- MIDTE: ESP32 DEVKITC ---
+    \draw[aamsblue, fill=white, line width=1.0pt, rounded corners=2pt] (55,17) rectangle (103,81);
+    \fill[aamsblue] (55,73) rectangle (103,81);
+    \node[white, font=\bfseries\footnotesize] at (79,77) {ESP32-WROOM-32D};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsorange] at (57,66.5) {VIN (+5,00 V logik)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsteal] at (57,59) {3V3 (+3,3 V til PCA/Pot)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsnavy] at (57,51.5) {GPIO 21/22 (I$^2$C 0x40)};
+    \node[anchor=west, font=\scriptsize, color=gray!75!black] at (57,44.5) {LEDC: 16,17,18,19,27,14,23};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsblue] at (57,36) {GPIO 32--35 (ADC1)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsblue] at (57,29) {GPIO 25 (Griber-knap)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamswarnbd] at (57,22) {GPIO 26 (ESTOP\_NC)};
+
+    % --- HØJRE TOP: 5-6V 6-8A PSU + 1000 uF + PCA9685 ---
+    \draw[aamsnavy, fill=white, line width=0.9pt, rounded corners=2pt] (115,46) rectangle (164,81);
+    \fill[aamsnavy] (115,73) rectangle (164,81);
+    \node[white, font=\bfseries\scriptsize] at (139.5,77) {PCA9685 (0x40) + 7 Servoer};
+    \node[anchor=west, font=\scriptsize, color=aamsnavy] at (117,67.5) {VCC = 3,3 V $|$ SDA/SCL};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsorange] at (117,60.5) {V+ = 5--6 V (6--8 A PSU!)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamswarnbd] at (117,54) {+ 1000\,\textmu F ($\ge 16\text{ V}$) over V+/GND};
+    \node[anchor=west, font=\scriptsize, color=gray!80!black] at (117,48.5) {CH0..5: J1..J6 $|$ CH6: G1};
+
+    % --- HØJRE BUND: 4x WH148 B10K MIMIC MASTER ---
+    \draw[aamsteal, fill=white, line width=0.9pt, rounded corners=2pt] (115,17) rectangle (164,41);
+    \fill[aamsteal] (115,33) rectangle (164,41);
+    \node[white, font=\bfseries\scriptsize] at (139.5,37) {4-DOF Mimic Master};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsnavy] at (117,28) {4$\times$ WH148 B10K (kun 3,3 V!)};
+    \node[anchor=west, font=\scriptsize, color=gray!80!black] at (117,22) {Wiper $\rightarrow$ ADC1 32..35 $|$ Knap $\rightarrow$ 25};
+
+    % --- FORBINDELSER ---
+    % LM2596S -> ESP32 VIN
+    \draw[aamsorange, line width=1.1pt, ->] (44,66.5) -- (55,66.5);
+    % NC-nødstop -> ESP32 GPIO 26
+    \draw[aamswarnbd, line width=1.1pt, ->] (44,22) -- (55,22);
+    % ESP32 3V3 -> PCA9685 VCC & Mimic 3V3
+    \draw[aamsteal, line width=0.9pt, ->] (103,67.5) -- (115,67.5);
+    \draw[aamsteal, line width=0.8pt, ->] (109,67.5) -- (109,37) -- (115,37);
+    \fill[aamsteal] (109,67.5) circle (0.8);
+    % ESP32 I2C -> PCA9685
+    \draw[aamsnavy, line width=1.0pt, <->] (103,56) -- (111.5,56) -- (111.5,63.5) -- (115,63.5);
+    % Mimic -> ESP32 ADC1 + GPIO 25
+    \draw[aamsblue, line width=1.0pt, ->] (115,28) -- (103,28);
+
+    % --- FÆLLES STJERNE-GND SKINNE I BUNDEN ---
+    \draw[aamsblue, line width=1.3pt] (10,10) -- (166,10);
+    \draw[aamsblue, line width=0.9pt] (24,17) -- (24,10) (79,17) -- (79,10) (139.5,17) -- (139.5,10);
+    \draw[aamsblue, line width=0.9pt] (166,10) -- (166,54) -- (164,54);
+    \fill[aamsblue] (24,10) circle (1.0) (79,10) circle (1.0) (139.5,10) circle (1.0);
+    % GND-symbol
+    \draw[aamsblue, line width=1.0pt] (48,10) -- (48,6);
+    \draw[aamsblue, line width=1.1pt] (43.5,6) -- (52.5,6);
+    \draw[aamsblue, line width=0.9pt] (45.2,4.2) -- (50.8,4.2);
+    \draw[aamsblue, line width=0.7pt] (46.8,2.4) -- (49.2,2.4);
+    \fill[aamsblue] (48,10) circle (1.0);
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsblue] at (55,5.8) {Fælles stjerne-GND (6--8 A PSU, 1000\,\textmu F, LM2596S, SAFE\_01, ESP32, PCA9685, Mimic)};
+  \end{tikzpicture}
+  \caption{Elektrisk systemoversigt for Pakke 1 (Rev I). Separat \texttt{5--6 V / 6--8 A} servoforsyning med \texttt{1000\,\textmu F} buffer på \texttt{PCA9685 V+} forhindrer spændingsdyk på ESP32, mens \texttt{4$\times$ WH148} kun må forsynes fra \texttt{3,3 V}.}
+\end{figure}
+
+\subsection{Komplet ESP32 DevKitC Pinout-tabel (PCA9685 I$^2$C + 16-bit LEDC fallback)}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries}l c c >{\ttfamily\footnotesize}c X @{}}
+    \toprule
+    \rowcolor{aamsnavy}
+    \textcolor{white}{\textbf{Delsystem / Led}} &
+    \textcolor{white}{\textbf{ESP32 GPIO}} &
+    \textcolor{white}{\textbf{PCA9685}} &
+    \textcolor{white}{\textbf{Home-puls}} &
+    \textcolor{white}{\textbf{Aktuator / Signal, spændingsniveau \& beskyttelse}} \\
+    \midrule
+    PCA9685 I$^2$C Bus & \textbf{21 / 22} & 0x40 & 400 kHz & \pin{SDA} (21) / \pin{SCL} (22), 3,3 V logik + separat 5--6 V (6--8 A) \texttt{V+} m.\ 1000\,\textmu F. \\
+    \rowcolor{aamsgray}
+    J1 Base (Yaw) & \textbf{16} & CH 0 & 1470\,\textmu s (90$^\circ$) & \texttt{MG996R} (180$^\circ$, $540\text{--}2400\,\text{\textmu s}$, 16-bit LEDC fallback). \\
+    J2 Skulder (Pitch) & \textbf{17} & CH 1 & 1167\,\textmu s (90$^\circ$) & \texttt{DS3218} 20\,kg$\cdot$cm ($15^\circ\text{--}165^\circ$, 270$^\circ$: 1167\,\textmu s; 180$^\circ$: 1500\,\textmu s). \\
+    \rowcolor{aamsgray}
+    J3 Albue (Pitch) & \textbf{18} & CH 2 & 1470\,\textmu s (90$^\circ$) & \texttt{MG996R} ($15^\circ\text{--}165^\circ$, $540\text{--}2400\,\text{\textmu s}$). \\
+    J4 Håndled (Roll) & \textbf{19} & CH 3 & 1450\,\textmu s (90$^\circ$) & \texttt{MG90S}/\texttt{SG90} (Size-S Rinnegan Underarms-Roll, $600\text{--}2300\,\text{\textmu s}$). \\
+    \rowcolor{aamsgray}
+    J5 / J6 Håndled & \textbf{27 / 14} & CH 4 / 5 & 1450\,\textmu s (90$^\circ$) & 2$\times$ \texttt{MG90S}/\texttt{SG90} (Wrist Pitch $15^\circ\text{--}165^\circ$ / J6 Tool-Roll $0^\circ\text{--}180^\circ$). \\
+    G1 Parallelgriber & \textbf{23} & CH 6 & 978\,\textmu s (40$^\circ$) & \texttt{MG90S}/\texttt{SG90} Scotch-Yoke (\textbf{kun $39{,}0^\circ\text{--}65{,}2^\circ$}, aldrig $0^\circ/180^\circ$!). \\
+    \rowcolor{aamsgray}
+    Mimic Pot 1--4 & \textbf{32/33/34/35} & --- & 3,3 V ADC1 & 4$\times$ \texttt{WH148 B10K} $\rightarrow$ J1..J4. \textbf{Kun 3,3 V!} Override ved $\ge 50$ counts / 15 ms. \\
+    Mimic Griber-knap & \textbf{25} & --- & INPUT\_PULLUP & 12$\times$12 mm knap i \partid{POT\_G} til \pin{GND}. Kort tryk: griber; $\ge 2\text{ s}$: E-STOP reset. \\
+    \rowcolor{aamsgray}
+    SAFE\_01 Nødstop & \textbf{26} & --- & ESTOP\_NC & Fail-safe NC-kontakt til \pin{GND}. Åben kreds $\Rightarrow$ øjeblikkelig \texttt{STATE\_ESTOP}. \\
+    Status-LED & \textbf{2} & --- & LED & Onboard / ekstern blå status-LED (aktiv ved drift). \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Endelig Rev I ESP32 pinout som defineret i \texttt{06\_firmware/esp32/aams\_6dof\_esp32\_firmware.ino}.}
+\end{table}
+
+% =============================================================================
+% SIDE 10: FIRMWARE-UPLOAD, NODE-RED FLOW & FAT SLUT-TJEKLISTE
+% =============================================================================
+\clearpage
+\section{Firmware-Upload, Node-RED Flow \& FAT Slut-Tjekliste}
+\label{sec:fat}
+
+\subsection{Upload af 200 Hz firmware (\texttt{921600 baud}) \& Python verifikation}
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.2pt]
+  \item \textbf{Flash ESP32 (UDEN 5--6 V servo-PSU tilsluttet!):} Installér \texttt{ESP32 Board Package} og \texttt{Adafruit PWM Servo Driver Library} i Arduino IDE, vælg \texttt{ESP32 Dev Module} (\texttt{921600 baud}), og upload filen \texttt{06\_firmware/\allowbreak esp32/\allowbreak aams\_6dof\_esp32\_firmware.ino} via USB-C. (Ved Studenter-Budget sættes \texttt{\#define MODEL\_2\_STUDENT\_BUDGET 1}.)
+  \item \textbf{Deterministisk Dual-Core arkitektur:} Core 1 kører eksakt analytisk 6-DOF IK, slew-rate limiter (bumpless transfer) og 16-bit LEDC/\texttt{PCA9685} ved \textbf{200 Hz} ($5{,}0\text{ ms}$), mens Core 0 håndterer den 20-byte binære \textbf{CRC-16/CCITT-FALSE} protokol (\texttt{921600 baud}, $< 0{,}22\text{ ms}$ pr.\ telegram), 50 ms deadman-watchdog og JSON-diagnostik (\texttt{?}).
+  \item \textbf{Kør automatisk PC-testsuite:} Verificér kinematik, CRC-16, sikkerhedsgrænser og live serielt link:
+\end{enumerate}
+
+\begin{formel}[KOMMANDOLINJE --- PYTHON SERIEL MASTER \& AUTOMATISK TESTSUITE]
+  \texttt{pip install -r 06\_firmware/python/requirements.txt}\\
+  \texttt{python3 06\_firmware/python/deterministic\_serial\_master.py --test}
+\end{formel}
+
+\subsection{Node-RED Dashboard \& Seriel Bridge (3.\ semester Industrielt Netværk)}
+
+\begin{tip}[IMPORT AF FÆRDIGT NODE-RED FLOW]
+  Importér \texttt{06\_firmware/nodered/aams\_robot\_nodered\_flow.json} i Node-RED (\emph{Menu $\rightarrow$ Import}), vælg ESP32's serielle port ved \textbf{921600 baud (8N1)} og tryk \textbf{Deploy}. Flowet giver:
+  \begin{itemize}[leftmargin=1.3em, itemsep=1.5pt, topsep=1.5pt]
+    \item \textbf{Live 6-DOF + Griber styring:} Individuelle led-sliders (\partid{J1}--\partid{J6} + \partid{G1}) samt kartesisk $(X, Y, Z)$-styring med automatisk 20-byte \texttt{CRC-16/CCITT-FALSE} pakning og keepalive-hjerterytme.
+    \item \textbf{Bumpless Mimic Override \& HMI-status:} Knapper til \texttt{CMD\_HOME (0x04)}, \texttt{CMD\_SWITCH\_MIMIC (0x03)}, \texttt{CMD\_RESUME\_AUTO (0x05)} og \texttt{CMD\_ESTOP (0xFF)} samt realtidsvisning af \texttt{RobotState}, fejlflag og loop-jitter.
+  \end{itemize}
+\end{tip}
+
+\subsection{Godkendelsestjekliste før drift (Factory Acceptance Test)}
+
+\begin{resultat}[SLUT-TJEKLISTE --- KRYDS ALLE 7 PUNKTER AF FØR FULD DRIFT]
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=3.2pt, topsep=2pt]
+    \item \chk \textbf{1.\ Spændings- \& GND-kontrol:} \texttt{LM2596S} er målt til \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} før ESP32, \texttt{PCA9685 V+} forsynes fra separat \textbf{5--6 V (6--8 A)} PSU med \textbf{1000\,\textmu F} buffer, og der er gennemgang på fælles stjerne-\pin{GND}.
+    \item \chk \textbf{2.\ 3,3 V Mimic-beskyttelse:} Alle 4 \texttt{WH148 B10K} potmetre er målt til \textbf{$\le 3{,}30\text{ V}$} (aldrig 5--6 V!) og giver jævnt udslag på \pin{GPIO 32--35} uden mekanisk kollision ved $\pm 45^\circ$.
+    \item \chk \textbf{3.\ Fail-safe NC-nødstop (\pin{GPIO 26}):} Afbrydelse af NC-sløjfen udløser øjeblikkeligt \texttt{STATE\_ESTOP} (alle 7 servoer momentløse). Genindkobling starter \emph{ikke} robotten før aktiv reset (\texttt{CMD\_HOME} eller $\ge 2\text{ s}$ på \pin{GPIO 25}).
+    \item \chk \textbf{4.\ Mekanisk slør \& stållejer:} Begge \texttt{6704ZZ} (\partid{B2/F2}) og \texttt{625ZZ} (\partid{M1}) løber frit uden aksialt slør; \partid{MB1R}-skruer skraber ikke, og \partid{J4/J5/J6} Rinnegan-kuglekranse kører slørfrit.
+    \item \chk \textbf{5.\ Griber \& bajonet (\partid{J6/G1}):} Radial \texttt{M3$\times$6} sikrer \partid{J6}-bajonetten; \partid{G1} bevæger sig frit mellem \textbf{39,0$^\circ$ (lukket)} og \textbf{65,2$^\circ$ (åben)} uden at Scotch-Yoke kulissen eller V-sporet binder.
+    \item \chk \textbf{6.\ Python \& Node-RED test:} \texttt{deterministic\_serial\_master.py --test} returnerer \textbf{ALL TESTS PASSED}, og fysisk drejning på Mimic-armen udløser automatisk bumpless \texttt{STATE\_MANUAL\_OVERRIDE}.
+    \item \chk \textbf{7.\ Kabelføring \& lukning:} Alle kabler er sikret i $+Z$ strip-øjer med $\varnothing 15\text{ mm}$ bevægelsessløjfe ved \partid{J2/J3/J4}, og \partid{MB4} frontgrillen er fastgjort med 4$\times$ \texttt{M4}.
+  \end{itemize}
+\end{resultat}
+
+\vspace{2mm}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  Bygget af (studerende): & \hrulefill & Dato: & \hrulefill \\
+  Godkendt af (underviser): & \hrulefill & Målt $V_{\text{LM2596S}}$ / $V_{\text{PSU}}$: & \hrulefill\ V / \hrulefill\ V \\
+  \bottomrule
+\end{tabularx}
+
+\end{document}

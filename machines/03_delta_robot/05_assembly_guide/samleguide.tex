@@ -1,0 +1,580 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+
+% --- Dokument-metadata ---
+\aamsmachine{Pakke 3: Clavel Delta Pick \& Place Robot}
+\aamsdoctype{Samle- og Idriftsættelsesguide}
+\aamsrev{Rev H}
+\aamsdate{2026-11-24}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+% --- Hjælpemakroer til ensartet typografi ---
+\setlength{\headheight}{20pt}
+\newcommand{\partid}[1]{\texttt{\textbf{#1}}}
+\newcommand{\pin}[1]{\texttt{#1}}
+\newcommand{\dwg}[1]{{\footnotesize\raggedright\textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{#1} i \texttt{AAMS\_Delta\_Robot\_Tegningssaet\_Komplet.pdf}}\par}}
+
+\begin{document}
+
+% =============================================================================
+% SIDE 1: FORSIDE, HERO-BILLEDE & SIKKERHEDSKRAV
+% =============================================================================
+\aamstitlebanner{Step-by-Step Samle- og Idriftsættelsesguide}{%
+  AAMS Pakke 3 --- 3-Armet Parallel Clavel Delta Pick \& Place Robot (Rev H)%
+}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \includegraphics[width=0.92\textwidth, height=72mm, keepaspectratio]{images/delta_assembled_hero.png}%
+  }
+  \caption{Færdigsamlet AAMS Pakke 3 Clavel Delta Pick \& Place Robot (Rev H) med 3$\times$ dobbeltlejrede skulderservoer (\partid{DELTA\_01}), 6$\times$ \texttt{POS3} (\texttt{SA3T/K}) parallelstænger (\partid{DELTA\_05}), \texttt{SG90} T-not parallelgriber (\partid{DELTA\_07/08}) og lukket 4-zone styreboks (\partid{DELTA\_10/11}) bag Søjle 1.}
+\end{figure}
+
+\begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE REV H-KRAV --- LÆS FØR MONTERING!]
+  \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=1.5pt]
+    \item \textbf{Kun lavspænding ($< 24\text{ V DC SELV}$):} Anlægget må kun forsynes fra en kortslutningssikret SELV-strømforsyning på \textbf{12--24 V DC} (logik via \texttt{LM2596S}) samt separat \textbf{5--6 V DC (min.\ 3 A)} til servo-\texttt{V+} på \texttt{PCA9685}. Tilslut aldrig 230 V AC til styreboksen.
+    \item \textbf{OBLIGATORISK \texttt{LM2596S}-kalibrering til 5,00 V DC:} Indstil \emph{altid} step-down modulet (\texttt{LM2596S}) i Zone 4 til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} målt med multimeter \textbf{FØR} \texttt{ESP32 DevKit V1}, \texttt{PCA9685} og \texttt{W5500} monteres. En ujusteret regulator ødelægger øjeblikkeligt ESP32!
+    \item \textbf{Firmwarebaseret NC-stop (\texttt{SAFE\_01} på \pin{GPIO 26}):} Stopkontakten er forbundet som \textbf{Normally Closed (NC)} til \pin{GND} (bruddetektering i firmware --- \emph{ikke} hardware fail-safe efter ISO 13849-1). Ved aktivering eller kabelbrud går firmwaren øjeblikkeligt i låst \texttt{STATE\_ESTOP} og slukker alle 4 PWM-kanaler.
+    \item \textbf{Krav om PETG til varmebelastede og højt belastede dele:} \partid{DELTA\_04} (3$\times$ overarme, $S_F = 7{,}0$ ved MG996R / $3{,}30$ ved DS3218) og \partid{DELTA\_10} (4-zone styreboks) \textbf{skal printes i PETG} (ikke PLA), da MG996R/DS3218 og LM2596S kan nå 55--65\,$^\circ$C ved kontinuerlig drift.
+    \item \textbf{Sikkerhed ved 240\,$^\circ$C smelteindsatse:} Brug temperaturstyret loddekolbe (\textbf{220--240\,$^\circ$C}) og sikkerhedsbriller ved indsmeltning af de 12$\times$ \texttt{M3$\times$5$\times$4} messingindsatse i \partid{DELTA\_05}.
+  \end{itemize}
+\end{sikkerhed}
+
+\vspace{1mm}
+{\small
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  \textbf{Forventet tidsforbrug} & Ca.\ 2,5--3,5 timer (inkl.\ 12$\times$ smelteindsatse, 180,0 mm stangkalibrering, elektronik og \partid{DELTA\_09} 0,00$^\circ$ nulpunkt). \\
+  \textbf{Tegningssæt (18 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_Delta\_Robot\_Tegningssaet\_Komplet.pdf} \\
+  \textbf{Firmware \& Master} & \texttt{06\_firmware/esp32/aams\_delta\_esp32\_firmware.ino} $|$ \texttt{06\_firmware/python/delta\_serial\_master.py} \\
+  \textbf{Kinematisk nøgle} & $R_{\text{base}} = 75{,}0\text{ mm}$, $R_{\text{eff}} = 32{,}0\text{ mm}$, $L_{\text{bicep}} = 90{,}0\text{ mm}$, $L_{\text{forearm}} = 180{,}0\text{ mm}$, $Z_{\text{top}} = 265{,}0\text{ mm}$ $\Rightarrow$ $Z_{\text{eff}}(0^\circ) = 143{,}71\text{ mm}$. \\
+  \bottomrule
+\end{tabularx}}
+
+% =============================================================================
+% SIDE 2: 1:1 SKRUE-, 625ZZ-, POS3- OG SMELTEINDSATS-SKABELON (REN TIKZ)
+% =============================================================================
+\clearpage
+\section{1:1 Skrue-, Leje-, POS3- og Smelteindsats-Skabelon (Print 100\,\%!)}
+
+\begin{tip}[SÅDAN BRUGER DU 1:1-SKABELONEN]
+  Print denne side i \textbf{100\,\% / Faktisk størrelse} (deaktivér ``Tilpas til side'' i PDF-viseren). Kontrollér først \textbf{50,0 mm kontrolstregen} nederst til venstre med skydelære eller lineal. Læg derefter skruer, \texttt{625ZZ}-lejer, \texttt{POS3}-kugleled (\texttt{SA3T/K}, M3 han-gevind) og \texttt{M3$\times$5$\times$4} smelteindsatse direkte oven på tegningen for fejlfri sortering før samling.
+\end{tip}
+
+\vspace{2mm}
+\noindent
+\begin{tikzpicture}[x=1mm, y=1mm, every node/.style={font=\sffamily}]
+  % Ydre ramme: 174 mm bred x 205 mm høj
+  \draw[aamsnavy, line width=0.9pt, rounded corners=2pt] (0,0) rectangle (174,205);
+
+  % Titelbjælke
+  \fill[aamsnavy] (0,196) rectangle (174,205);
+  \node[white, font=\bfseries\small, anchor=west] at (4,200.5) {1:1 HARDWARE-IDENTIFIKATION --- AAMS CLAVEL DELTA ROBOT REV H};
+  \node[aamslight, font=\scriptsize, anchor=east] at (170,200.5) {Skala 1:1 (mm)};
+
+  % ---------------------------------------------------------------------------
+  % VENSTRE KOLONNE (X = 6..94): ALLE 7 SKRUETYPER I 1:1
+  % ---------------------------------------------------------------------------
+  \node[aamsblue, font=\bfseries\small, anchor=west] at (5,190) {A. Cylinderskruer (ISO 4762) \& M2 Horn-/Griberskruer};
+  \draw[aamsborder, line width=0.4pt] (5,187.5) -- (94,187.5);
+
+  % Makro: ISO 4762 cylinderskrue ved y=#1
+  % #1=y0, #2=head_d, #3=head_h, #4=shaft_d, #5=shaft_l, #6=label, #7=qty_note
+  \newcommand{\drawshcs}[7]{%
+    \fill[aamslight] (8, #1 - #2/2) rectangle (8 + #3, #1 + #2/2);
+    \draw[aamsnavy, line width=0.7pt] (8, #1 - #2/2) rectangle (8 + #3, #1 + #2/2);
+    \fill[gray!18] (8 + #3, #1 - #4/2) rectangle (8 + #3 + #5, #1 + #4/2);
+    \draw[aamsnavy, line width=0.7pt] (8 + #3, #1 - #4/2) rectangle (8 + #3 + #5, #1 + #4/2);
+    \draw[aamsblue!60, line width=0.35pt] (8 + #3, #1 - #4/2 + 0.5) -- (8 + #3 + #5, #1 - #4/2 + 0.5);
+    \draw[aamsblue!60, line width=0.35pt] (8 + #3, #1 + #4/2 - 0.5) -- (8 + #3 + #5, #1 + #4/2 - 0.5);
+    \draw[aamsorange, line width=0.45pt] (8 + #3, #1 - #2/2 - 1.0) -- (8 + #3, #1 - #2/2 - 2.6);
+    \draw[aamsorange, line width=0.45pt] (8 + #3 + #5, #1 - #2/2 - 1.0) -- (8 + #3 + #5, #1 - #2/2 - 2.6);
+    \draw[aamsorange, line width=0.45pt, <->, >=stealth] (8 + #3, #1 - #2/2 - 2.0) -- (8 + #3 + #5, #1 - #2/2 - 2.0);
+    \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (32, #1 + 1.5) {#6};
+    \node[anchor=west, font=\scriptsize, color=gray!80!black] at (32, #1 - 2.3) {#7};
+  }
+
+  % 7 skruetyper (y fra 177 ned til 57, afstand 20 mm)
+  \drawshcs{177}{7.0}{4.0}{4.0}{10.0}{ISO 4762 M4 $\times$ 10 (19 stk.)}{6 C-sokler + 12 hjørnebeslag + 1 DELTA\_10}
+  \drawshcs{157}{5.5}{3.0}{3.0}{16.0}{ISO 4762 M3 $\times$ 16 (12 stk.)}{6 albue- + 6 håndleds-gafler (+ Nyloc)}
+  \drawshcs{137}{5.5}{3.0}{3.0}{12.0}{ISO 4762 M3 $\times$ 12 (12 stk.)}{3$\times$ MG996R/DS3218 i DELTA\_01 (+ M3 møtr.)}
+  \drawshcs{117}{5.5}{3.0}{3.0}{10.0}{ISO 4762 M3 $\times$ 10 (8 stk.)}{4$\times$ DELTA\_07 griber + 4$\times$ DELTA\_11 låg}
+  \drawshcs{97}{5.5}{3.0}{3.0}{6.0}{ISO 4762 M3 $\times$ 6 (10 stk.)}{4-zone PCB-montering i DELTA\_10}
+  \drawshcs{77}{3.8}{2.0}{2.0}{8.0}{M2 $\times$ 8 Medbringer (2 stk.)}{SG90 2-arms horn $\rightarrow$ DELTA\_08 Scotch-Yoke}
+  \drawshcs{57}{3.8}{2.0}{2.0}{6.0}{M2 $\times$ 6 Horn/Øre (14 stk.)}{12$\times$ 25T Futaba-horn + 2$\times$ SG90 ører}
+
+  % Lodret skillelinje
+  \draw[aamsborder, dashed, line width=0.5pt] (97,36) -- (97,192);
+
+  % ---------------------------------------------------------------------------
+  % HØJRE KOLONNE (X = 101..170): 625ZZ, POS3, M3x5x4 SMELTEINDSATS & MØTRIKKER
+  % ---------------------------------------------------------------------------
+  \node[aamsblue, font=\bfseries\small, anchor=west] at (101,190) {B. Leje, POS3, Smelteindsats \& Møtrikker};
+  \draw[aamsborder, line width=0.4pt] (101,187.5) -- (169,187.5);
+
+  % 1) 625ZZ Kugleleje (Ø16 ydre / Ø5 indre, bredde 5 mm) ved (115, 169)
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (101,181.5) {625ZZ Kontraleje (3 stk.)};
+  \fill[aamslight] (115,168) circle (8.0);
+  \fill[white] (115,168) circle (2.5);
+  \draw[aamsnavy, line width=0.8pt] (115,168) circle (8.0);
+  \draw[aamsblue, dashed, line width=0.4pt] (115,168) circle (5.25);
+  \draw[aamsnavy, line width=0.8pt] (115,168) circle (2.5);
+  \draw[aamsborder, line width=0.35pt] (105,168) -- (125,168) (115,158) -- (115,178);
+  \node[anchor=west, font=\scriptsize, align=left] at (127,168) {$\varnothing 16{,}0\text{ mm}$ ydre\\$\varnothing 5{,}0\text{ mm}$ indre\\Bredde: $5{,}0\text{ mm}$};
+
+  % 2) POS3 (SA3T/K) M3 Han-Kugleled (1:1 sideprofil: Ø14 øje, Ø3 hul, M3 udvendigt gevind) ved y=140
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (101,152) {POS3 (SA3T/K) M3 Han-Led (12 stk.)};
+  % Hals + M3 han-gevindskaft fra x=116 til x=133 (d=3 mm gevind)
+  \fill[gray!22] (116, 137.8) rectangle (121, 142.2);
+  \draw[aamsnavy, line width=0.7pt] (116, 137.8) rectangle (121, 142.2);
+  \fill[gray!18] (121, 138.5) rectangle (133, 141.5);
+  \draw[aamsnavy, line width=0.7pt] (121, 138.5) rectangle (133, 141.5);
+  \draw[aamsblue!60, line width=0.35pt] (121, 139.0) -- (133, 139.0) (121, 141.0) -- (133, 141.0);
+  % Øje ved (112, 140), r=7.0 mm (Ø14), kugle r=1.5 mm (Ø3)
+  \fill[aamswarnbg] (112,140) circle (7.0);
+  \fill[white] (112,140) circle (1.5);
+  \draw[aamsnavy, line width=0.8pt] (112,140) circle (7.0);
+  \draw[aamsorange, line width=0.6pt] (112,140) circle (4.0);
+  \draw[aamsnavy, line width=0.8pt] (112,140) circle (1.5);
+  % Center-til-gevindende mål
+  \draw[aamsorange, line width=0.45pt] (112,131.5) -- (112,128.5) (133,131.5) -- (133,128.5);
+  \draw[aamsorange, line width=0.45pt, <->, >=stealth] (112,130.0) -- (133,130.0)
+    node[midway, below=0.3mm, font=\scriptsize\bfseries, color=aamsorange] {M3 han-skaft};
+  \node[anchor=west, font=\scriptsize, align=left] at (136,140) {DIN ISO 12240-4\\M3 \textbf{han}-gevind\\(\texttt{SA3T/K}), 6 mm};
+
+  % 3) M3x5x4 mm Messing Smelteindsats (1:1 side- og topprofil) ved y=108
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamswarnbd] at (101,119) {M3 $\times$ 5 $\times$ 4 mm Smelteindsats (12 stk.)};
+  % Sideprofil: 4.0 mm lang x 5.0 mm høj
+  \fill[aamswarnbg] (107, 106.5) rectangle (111, 111.5);
+  \draw[aamswarnbd, line width=0.8pt] (107, 106.5) rectangle (111, 111.5);
+  \draw[aamswarnbd, line width=0.35pt] (108.3,106.5) -- (108.3,111.5) (109.7,106.5) -- (109.7,111.5);
+  % Topprofil: Ø5.0 / Ø3.0 ved (120, 109)
+  \fill[aamswarnbg] (120,109) circle (2.5);
+  \fill[white] (120,109) circle (1.5);
+  \draw[aamswarnbd, line width=0.8pt] (120,109) circle (2.5);
+  \draw[aamswarnbd, line width=0.7pt] (120,109) circle (1.5);
+  \node[anchor=west, font=\scriptsize, align=left] at (127,109) {$\varnothing 5{,}0 \times 4{,}0\text{ mm}$\\Sæde: $\varnothing 4{,}0 \times 5{,}0$\\Loddekolbe 240\,$^\circ$C};
+
+  % 4) DIN 985 M3 Nyloc (12 stk.) & ISO 4032 M3/M4 møtrikker
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (101,94) {Møtrikker (1:1 nøglevidde)};
+  % M3 Nyloc (NV 5.5 -> R=3.2 mm)
+  \fill[aamslight] (111,83) circle (3.2);
+  \fill[white] (111,83) circle (1.5);
+  \draw[aamsblue, line width=0.8pt] (111,83) circle (3.2);
+  \draw[aamsblue, line width=0.7pt] (111,83) circle (1.5);
+  \node[anchor=west, font=\scriptsize, align=left] at (119,83) {12$\times$ \texttt{DIN 985 M3 Nyloc} (NV 5,5)};
+  % M3 sekskant (24 stk.: 12 servo + 12 POS3 kontramøtrikker)
+  \fill[gray!20] (111,72) circle (3.2);
+  \fill[white] (111,72) circle (1.5);
+  \draw[aamsnavy, line width=0.8pt] (111,72) circle (3.2);
+  \draw[aamsnavy, line width=0.7pt] (111,72) circle (1.5);
+  \node[anchor=west, font=\scriptsize, align=left] at (119,72) {24$\times$ \texttt{ISO 4032 M3} (12 servo + 12 POS3)};
+  % Series-20 M4 T-møtrik (10x6 mm)
+  \fill[aamsgreenbg] (106,56.5) rectangle (116,62.5);
+  \draw[aamsgreen, line width=0.8pt] (106,56.5) rectangle (116,62.5);
+  \fill[white] (111,59.5) circle (2.0);
+  \draw[aamsgreen, line width=0.7pt] (111,59.5) circle (2.0);
+  \node[anchor=west, font=\scriptsize, align=left] at (119,59.5) {13$\times$ \texttt{Series-20 M4 T-møtrik}\\(2020 V-Slot + \partid{DELTA\_10})};
+
+  % M4 møtrik (6 stk.)
+  \fill[gray!20] (111,47) circle (4.0);
+  \fill[white] (111,47) circle (2.0);
+  \draw[aamsnavy, line width=0.8pt] (111,47) circle (4.0);
+  \draw[aamsnavy, line width=0.7pt] (111,47) circle (2.0);
+  \node[anchor=west, font=\scriptsize, align=left] at (119,47) {6$\times$ \texttt{ISO 4032 M4} (NV 7,0, hjørnebeslag)};
+
+  % ---------------------------------------------------------------------------
+  % BUND-BJÆLKE: 50,0 mm KONTROLSTREG TIL PRINTVERIFIKATION
+  % ---------------------------------------------------------------------------
+  \fill[aamsgray] (0,0) rectangle (174,34);
+  \draw[aamsnavy, line width=0.8pt] (0,34) -- (174,34);
+
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsorange] at (6,28.5) {PRINTVERIFIKATION --- MÅL MED LINEAL FØR BRUG!};
+  \node[anchor=west, font=\scriptsize, color=aamsnavy] at (6,22.5) {0--50 mm skal måle eksakt \textbf{50,0 mm} (ellers print 100\,\% skala).};
+
+  \draw[aamsnavy, line width=1.1pt] (12,11) -- (62,11);
+  \foreach \x in {0,5,...,50} {
+    \draw[aamsnavy, line width=0.5pt] (12+\x, 11) -- (12+\x, 14);
+  }
+  \foreach \x in {0,10,...,50} {
+    \draw[aamsnavy, line width=0.9pt] (12+\x, 9.5) -- (12+\x, 16);
+    \node[below=1.5mm, font=\scriptsize\bfseries, color=aamsnavy] at (12+\x, 9.5) {\x};
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, color=aamsnavy] at (64,12.5) {mm (kontrolstreg = 50,0 mm)};
+
+  % Optælling i højre side af bundbjælken
+  \draw[aamsborder, line width=0.5pt] (108,4) -- (108,30);
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsblue] at (112,26) {Hardware-optælling (Rev H kit):};
+  \node[anchor=west, font=\scriptsize, align=left] at (112,14) {%
+    $\bullet$ \textbf{77 skruer} (+ 3$\times$ M3 centerbolte)\\
+    $\bullet$ \textbf{42 møtrikker} (12 Nyloc + 24 M3 + 6 M4)\\
+    $\bullet$ \textbf{13$\times$} M4 T-møtrikker + \textbf{12$\times$} M3$\times$5$\times$4\\
+    $\bullet$ \textbf{12$\times$} POS3 + \textbf{3$\times$} 625ZZ + \textbf{20$\times$} strips
+  };
+\end{tikzpicture}
+
+% =============================================================================
+% SIDE 3: KNOLLING, MAKRO-VERIFIKATION, STYKLISTE & VÆRKTØJ
+% =============================================================================
+\clearpage
+\section{Overblik: Dele, Makro-Verifikation, Stykliste \& Værktøj}
+
+\subsection{3D-print knolling (\partid{DELTA\_01}--\partid{11}) \& 4-zoners makro-verifikation}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=56mm, keepaspectratio]{images/delta_all_stls_knolling.png}}
+    \caption{Knolling af samtlige 11 unikke 3D-printede modeller (\partid{DELTA\_01}--\partid{11}, 21 printdele til robotten, $\approx 465\text{ g}$).}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=56mm, keepaspectratio]{images/aams_pakke3_delta_macro_verification.png}}
+    \caption{OpenCASCADE 8.0 B-Rep makro-verifikation af skulder/625ZZ, POS3-albue, SG90-griber og 4-zone elektronik.}
+  \end{minipage}
+\end{figure}
+
+\subsection{Hovedstykliste (Lab-Standard Rev H) \& påkrævet værktøj}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{} c >{\bfseries}l X c r @{}}
+    \toprule
+    \rowcolor{aamsblue}
+    \textcolor{white}{\textbf{Pos}} &
+    \textcolor{white}{\textbf{Kategori}} &
+    \textcolor{white}{\textbf{Komponenter \& nøglespecifikation (Rev H)}} &
+    \textcolor{white}{\textbf{Antal}} &
+    \textcolor{white}{\textbf{Pris inkl.\ moms*}} \\
+    \midrule
+    1 & Skulder-drivlinje & \texttt{DS3218} (anbefalet til \textbf{1,0 kg-udgave}) el.\ \texttt{MG996R} (180$^\circ$ PWM) + \texttt{25T} alu-horn \& M3 bolt & 3 & 135,00 kr. \\
+    2 & Kontra-lejring & \texttt{625ZZ} præcisions-kuglelejer ($\varnothing 5\times\varnothing 16\times 5\text{ mm}$, dobbeltskærmet) & 3 & 24,00 kr. \\
+    3 & Parallel-kinematik & \texttt{POS3} (\texttt{SA3T/K}) M3 fiskøje-kugleled (\texttt{DIN ISO 12240-4}, udvendigt/han-gevind + M3 kontramøtrik) & 12 & 90,00 kr. \\
+    4 & Ramme \& søjler & 3$\times$ \texttt{2020 V-Slot} ($L = 265{,}0\text{ mm}$) + 6$\times$ hjørnebeslag + 13$\times$ T-møtrikker \emph{(el.\ \partid{DELTA\_03})} & 1 sæt & 65,00 kr. \\
+    5 & Parallelgriber & \texttt{SG90} / \texttt{MG90S} mikro-servo + 2-arms horn + 2$\times$ M2$\times$6 + 2$\times$ M2$\times$8 Scotch-Yoke & 1 & 25,00 kr. \\
+    6 & Styring \& LAN & \texttt{ESP32 DevKit V1} + \texttt{PCA9685} (\texttt{0x40}) + \texttt{W5500} RJ45 Ethernet + \texttt{LM2596S} Buck & 1 sæt & 120,00 kr. \\
+    7 & Befæstelse/Kabler & 12$\times$ \texttt{M3$\times$5$\times$4} + 77 skruer + 42 møtr.\ + 20$\times$ 100\,mm \& 5$\times$ 150\,mm strips + \textbf{4$\times$ 22 AWG JR forlængere} & 1 sæt & 25,00 kr. \\
+    8 & 3D-Print & 11 modeller (\partid{DELTA\_01}--\partid{11}): PLA+ struktur, \textbf{PETG til \partid{DELTA\_04} \& \partid{DELTA\_10}} ($\approx 465\text{ g}$) & 21 dele & 40,00 kr. \\
+    \midrule
+    \multicolumn{4}{r}{\textbf{Total Lab-Standard inkl.\ moms} (ekskl.\ moms: \textbf{419,20 kr.} $|$ Studenter-Budget m.\ \partid{DELTA\_03}: \textbf{218,00 kr.}):} & \textbf{524,00 kr.} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{1mm}
+  {\scriptsize *Priser jf.\ \texttt{01\_bom/bom\_priser\_dkk.csv} er klassesæt-/MG996R-basis (ekskl.\ lab-PSU; DK/EU løssalg af 3$\times$ \texttt{DS3218} til 1,0 kg-udgaven tillægger ca.\ +120--210 kr., og 4$\times$ 22 AWG JR servo-forlængere + 5$\times$ 150\,mm strips ca.\ +35--45 kr.). \textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{AAMS-DLT-ASM-00}.}\par}
+\end{table}
+
+\begin{tip}[PÅKRÆVET VÆRKTØJ PÅ ARBEJDSBORDET]
+  \begin{minipage}[t]{0.49\textwidth}
+    \begin{itemize}[leftmargin=1.2em, itemsep=1.5pt, topsep=1pt]
+      \item Unbrakonøgler: \textbf{1,5 mm} (M2), \textbf{2,5 mm} (M3 + centerbolt gennem $\varnothing 2{,}6\text{ mm}$ hul!) og \textbf{3,0 mm} (M4)
+      \item \textbf{5,5 mm} top-/gaffelnøgle (til 12$\times$ \texttt{DIN 985 M3 Nyloc})
+      \item Temperaturstyret loddekolbe (\textbf{220--240\,$^\circ$C}) til 12$\times$ \texttt{M3$\times$5$\times$4}
+    \end{itemize}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \begin{itemize}[leftmargin=1.2em, itemsep=1.5pt, topsep=1pt]
+      \item Digitalt multimeter (\textbf{OBLIGATORISK} til \texttt{LM2596S} 5,00 V!)
+      \item Skydelære (eksakt \textbf{180,0 mm C-C} på alle 6 parallelstænger)
+      \item Lille flad skruetrækker (trimmer), skævbider \& USB-C kabel
+    \end{itemize}
+  \end{minipage}
+\end{tip}
+
+% =============================================================================
+% SIDE 4-7: DE 8 IKEA-STIL SAMLETRIN (2 PR. SIDE, 300-DPI HLR ILLUSTRATIONER)
+% =============================================================================
+\newcommand{\ikeapanel}[2][\linewidth]{%
+  \begin{center}
+    \vspace{-1.5mm}
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr#1-2\fboxsep-2\fboxrule\relax]{images/ikea_steps/#2}}%
+    \vspace{-1.5mm}
+  \end{center}
+}
+
+\clearpage
+\section{Trin-for-Trin IKEA Samlemanual (Trin 1--8)}
+\vspace{-2mm}
+\begin{sikkerhed}[FØR DU STARTER --- PRINTKONTROL \& RÆKKEFØLGE!]
+  Kontrollér at \partid{DELTA\_04} (overarme) og \partid{DELTA\_10} (styreboks) er printet i \textbf{PETG}. Spænd \textbf{IKKE} de 3 M3-centerbolte i servohornene før \textbf{Trin 8} (efter at servoerne er låst på \texttt{1500}\,\textmu s i \partid{DELTA\_09})!
+\end{sikkerhed}
+
+% --- TRIN 1 ---
+\begin{samletrin}{1}{Bundbakke (\partid{DELTA\_02}), 3$\times$ 2020 V-Slot søjler (el.\ \partid{DELTA\_03}) \& 6$\times$ hjørnebeslag}{15 min}
+  \ikeapanel[0.88\linewidth]{ikea_step_01.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{For-indfør alle 13$\times$ Series-20 M4 T-møtrikker} i de tre \texttt{2020 V-Slot} søjler ($L = 265{,}0\text{ mm}$, placeret ved $R_{\text{pillar}} = 100{,}0\text{ mm}$ i $90^\circ, 210^\circ, 330^\circ$): \textbf{5 stk.\ i Søjle 1 ($90^\circ$)} inkl.\ 1 ekstra bagudvendt til \partid{DELTA\_10}, samt \textbf{4 stk.\ i Søjle 2 og 3}.
+    \item \chk \textbf{Fastgør søjler i \partid{DELTA\_02}:} Skub søjlerne helt i bund i de 3 C-sokler (evt.\ \partid{DELTA\_03} printede søjler ved Studenter-Budget). Spænd \textbf{3$\times$ \texttt{M4$\times$10}} udefra gennem soklerne og montér \textbf{3$\times$ 2020 hjørnebeslag} indvendigt med \textbf{6$\times$ \texttt{M4$\times$10}} + \textbf{3$\times$ \texttt{M4} møtrikker}.
+  \end{itemize}
+  \dwg{AAMS-DLT-UNIT-02, AAMS-DLT-UNIT-03, AAMS-DLT-COTS-03}
+\end{samletrin}
+
+% --- TRIN 2 ---
+\begin{samletrin}{2}{Topplade (\partid{DELTA\_01}), 3$\times$ \texttt{MG996R}/\texttt{DS3218} skulderservoer \& 3$\times$ \texttt{625ZZ} lejer}{15 min}
+  \ikeapanel[0.88\linewidth]{ikea_step_02.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
+    \item \chk \textbf{Montér toppladen (\partid{DELTA\_01}) ved $Z_{\text{top}} = 265{,}0\text{ mm}$:} Sæt \partid{DELTA\_01} ned over de 3 søjler og fastgør med \textbf{3$\times$ \texttt{M4$\times$10}} i C-soklerne samt de sidste \textbf{3$\times$ 2020 hjørnebeslag} (\textbf{6$\times$ \texttt{M4$\times$10}} + \textbf{3$\times$ \texttt{M4} møtrikker}). Kontrollér at rammen står plant uden vridning.
+    \item \chk \textbf{Fastgør 3$\times$ skulderservoer ($0^\circ, 120^\circ, 240^\circ$):} Indsæt 3$\times$ \texttt{MG996R}/\texttt{DS3218} i $+y_t$ U-vuggerne med udgangsakslen pegende ind mod overarms-slidsen ved $R_{\text{base}} = 75{,}0\text{ mm}$. Spænd \textbf{12$\times$ \texttt{M3$\times$12} + 12$\times$ \texttt{M3} møtrikker} (4 pr.\ servo).
+    \item \chk \textbf{Klargør 3$\times$ \texttt{625ZZ} (outside-in):} Kontrollér at $\varnothing 16{,}2\text{ mm}$ lejesæderne i $-y_t$ bukkene er rene ind til $2{,}60\text{ mm}$ stopskulderen — \emph{pres først selve \texttt{625ZZ}-lejerne i udefra i Trin 4 sammen med \partid{DELTA\_04}!}
+  \end{itemize}
+  \dwg{AAMS-DLT-UNIT-01, AAMS-DLT-COTS-01, AAMS-DLT-COTS-02}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 3 ---
+\begin{samletrin}{3}{6$\times$ Parallelstænger (\partid{DELTA\_05}): 12$\times$ \texttt{M3$\times$5$\times$4} smelteindsatse \& 12$\times$ \texttt{POS3} (180,0 mm)}{25 min}
+  \ikeapanel{ikea_step_03.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
+    \item \chk \textbf{Indsmelt 12$\times$ \texttt{M3$\times$5$\times$4} messingindsatse:} Opvarm loddekolben til \textbf{220--240\,$^\circ$C} og pres én indsats helt lige og plan ind i hvert $\varnothing 4{,}0\times 5{,}0\text{ mm}$ sæde i begge ender af de 6$\times$ \partid{DELTA\_05} stænger ($L = 148{,}0\text{ mm}$, udtræk $S_F = 29{,}5$). Lad køle helt af.
+    \item \chk \textbf{Montér 12$\times$ \texttt{POS3} (\texttt{SA3T/K}, M3 han-gevind) kugleled til eksakt $L_{\text{forearm}} = 180{,}0\text{ mm}$ C-C:} \textcolor{aamswarnbd}{\textbf{Brug KUN \texttt{POS3} (han-gevind) direkte i \texttt{M3$\times$5$\times$4} smelteindsatse --- IKKE \texttt{PHS3} (hun-gevind)!}} Skru en \texttt{ISO 4032 M3} kontramøtrik på hvert \texttt{POS3}-led, skru 2 stk.\ ind i hver stang og indstil alle 6 stænger til \textbf{$180{,}0 \pm 0{,}2\text{ mm}$} (kuglecenter til kuglecenter).
+    \item \chk \textbf{Lås med parallelle øjer:} Drej de to kugleøjer på hver stang \textbf{$0^\circ$ parallelt} i samme plan og spænd kontramøtrikkerne fast mod endefladen af \partid{DELTA\_05}.
+  \end{itemize}
+  \dwg{AAMS-DLT-UNIT-05, AAMS-DLT-COTS-04}
+\end{samletrin}
+
+% --- TRIN 4 ---
+\begin{samletrin}{4}{3$\times$ Overarme (\partid{DELTA\_04} PETG), \texttt{25T} servohorn (12$\times$ \texttt{M2$\times$6}) \& \texttt{625ZZ} kontratap}{15 min}
+  \ikeapanel{ikea_step_04.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
+    \item \chk \textbf{Fastgør \texttt{25T} Futaba-horn på alle 3 \partid{DELTA\_04} (PETG):} Læg det runde 25T-horn i $+Y$-lommen ($\varnothing 22\text{ mm}$) på hver overarm og spænd \textbf{4$\times$ \texttt{M2$\times$6}} pr.\ arm (\textbf{12$\times$ \texttt{M2$\times$6}} i alt).
+    \item \chk \textbf{Isæt \partid{DELTA\_04} \& skub 3$\times$ \texttt{625ZZ} i udefra:} Før overarmen ned i slidsen i \partid{DELTA\_01}, skub 25T-hornet løst ind over servoakslen (uden at spænde centerbolten endnu!), og pres \texttt{625ZZ}-lejet ind udefra ($-y_t$) ind over overarmens $\varnothing 4{,}90\text{ mm}$ kontratap helt mod $2{,}60\text{ mm}$ stopskulderen.
+    \item \chk \textbf{Forbered M3 centerbolt:} Kontrollér med en 2,5 mm unbrakonøgle at du har fri adgang gennem det $\varnothing 2{,}6\text{ mm}$ gennemgående værktøjshul i kontratappen ind til servoens M3-centerbolt (spændes først i Trin 8 ved 1500\,\textmu s!).
+  \end{itemize}
+  \dwg{AAMS-DLT-UNIT-04, AAMS-DLT-COTS-01, AAMS-DLT-COTS-02}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 5 ---
+\begin{samletrin}{5}{End-Effector (\partid{DELTA\_06}) \& 6$\times$ parallelstænger i 8,0 mm clevis-gafler (12$\times$ \texttt{M3$\times$16})}{20 min}
+  \ikeapanel{ikea_step_05.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
+    \item \chk \textbf{6$\times$ øvre albue-gafler (\partid{DELTA\_04}):} Anbring to parallelstænger (\partid{DELTA\_05} + \texttt{POS3}) i hver overarms to $8{,}0\text{ mm}$ clevis-gafler ($D_{\text{yoke}} = 36{,}0\text{ mm}$ centerafstand) og lås med \textbf{6$\times$ \texttt{ISO 4762 M3$\times$16} + 6$\times$ \texttt{DIN 985 M3 Nyloc}}.
+    \item \chk \textbf{6$\times$ nedre håndleds-gafler (\partid{DELTA\_06}):} Fastgør de 6 nederste \texttt{POS3}-kugleled i End-Effector platformen ($R_{\text{eff}} = 32{,}0\text{ mm}$) med \textbf{6$\times$ \texttt{ISO 4762 M3$\times$16} + 6$\times$ \texttt{DIN 985 M3 Nyloc}}.
+    \item \chk \textbf{Moment- og bevægelsestjek:} Spænd hver Nyloc-møtrik (5,5 mm nøgle) så kuglens inderring ligger uden aksialt slør, \emph{uden} at klemme clevis-gaflen sammen. Bevæg \partid{DELTA\_06} i hånden: platformen skal forblive $100\,\%$ vandret i hele arbejdsområdet!
+  \end{itemize}
+  \dwg{AAMS-DLT-UNIT-06, AAMS-DLT-COTS-04, AAMS-DLT-ASM-00}
+\end{samletrin}
+
+% --- TRIN 6 ---
+\begin{samletrin}{6}{Parallelgriber (\partid{DELTA\_07} + 2$\times$ \partid{DELTA\_08} + \texttt{SG90} Scotch-Yoke) under \partid{DELTA\_06}}{15 min}
+  \ikeapanel{ikea_step_06.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
+    \item \chk \textbf{Montér \texttt{SG90}/\texttt{MG90S} i \partid{DELTA\_07}:} Skub mikro-servoen ind i \partid{DELTA\_07\_Mini\_Parallel\_Gripper\_Body} og fastgør ørerne med \textbf{2$\times$ \texttt{M2$\times$6}}. Sæt midlertidigt servoen i midterstilling ($90^\circ$) før 2-arms hornet monteres vinkelret på griberaksen.
+    \item \chk \textbf{Isæt 2$\times$ \partid{DELTA\_08} T-not fingre \& Scotch-Yoke:} Rens evt.\ elefantfod i T-noten ($0{,}30\text{ mm}$ frigang, $S_F = 11{,}5$) og skub begge \partid{DELTA\_08} fingre ind fra hver sin side med de \textbf{3 gribetænder pegende INDAD} mod hinanden. Skru \textbf{2$\times$ \texttt{M2$\times$8}} gennem 2-arms hornet ned i de tværgående Scotch-Yoke kulisser (stifterne skal glide frit).
+    \item \chk \textbf{Fastgør under \partid{DELTA\_06}:} Før \texttt{SG90}-ledningen op gennem midtervinduet i \partid{DELTA\_06} og skru \partid{DELTA\_07} fast oppefra ved $(\pm 16{,}0, \pm 9{,}0)\text{ mm}$ med \textbf{4$\times$ \texttt{ISO 4762 M3$\times$10}} ($Z_{\text{TCP,off}} = 38{,}0\text{ mm}$).
+  \end{itemize}
+  \dwg{AAMS-DLT-UNIT-07, AAMS-DLT-UNIT-08, AAMS-DLT-COTS-05}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 7 ---
+\begin{samletrin}{7}{4-Zone styreboks (\partid{DELTA\_10} PETG + \partid{DELTA\_11}) bag Søjle 1 \& 5,00 V kalibrering}{20 min}
+  \ikeapanel{ikea_step_07.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
+    \item \chk \textbf{Fastgør \partid{DELTA\_10} (PETG) bag Søjle 1 ($90^\circ$):} Spænd styreboksen fast i den 5.\ T-møtrik på bagsiden af Søjle 1 ved $(0, +170, 0)\text{ mm}$ med \textbf{1$\times$ \texttt{ISO 4762 M4$\times$10}}.
+    \item \chk \textbf{STOP --- OBLIGATORISK \texttt{LM2596S} 5,00 V KALIBRERING:} Montér \emph{kun} \texttt{LM2596S} i Zone 4 (uden ESP32/PCA9685/W5500!). Tilslut 12--24 V DC SELV, mål \texttt{OUT+/OUT-} med multimeter og drej trimmeren til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)}. Sluk strømmen!
+    \item \chk \textbf{Montér øvrige PCB'er (\textbf{10$\times$ \texttt{M3$\times$6}} totalt) \& servoforlængere:} Fastgør \texttt{ESP32} (Zone 1), \texttt{PCA9685} (Zone 2, I$^2$C \texttt{0x40}) og \texttt{W5500} (Zone 3). Brug \textbf{4$\times$ 22 AWG JR servo-forlængere} (\textbf{2$\times$ 30\,cm} til Arm 1/2, \textbf{1$\times$ 50\,cm} til Arm 3, \textbf{1$\times$ 60\,cm} til \texttt{SG90} via Arm 2) — standardkabler kan ikke nå fra $Z=265\text{ mm}$ ned til \partid{DELTA\_10}! Før samlet bundt ned i den frie \textbf{$+X$-rille på Søjle 1} med \textbf{5$\times$ 150\,mm strips} gennem højre $14\times 14\text{ mm}$ kabeltunnel til \texttt{PCA9685} CH0--CH3 (CH0=$0^\circ$, CH1=$120^\circ$, CH2=$240^\circ$, CH3=SG90). Luk først \partid{DELTA\_11} efter bestået FAT!
+  \end{itemize}
+  \dwg{AAMS-DLT-UNIT-10, AAMS-DLT-UNIT-11, AAMS-DLT-COTS-06}
+\end{samletrin}
+
+% --- TRIN 8 ---
+\begin{samletrin}{8}{0,00$^\circ$ Nulpunktskalibrering med \partid{DELTA\_09} Calibration Jig (1500\,\textmu s) \& centerbolte}{15 min}
+  \ikeapanel{ikea_step_08.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
+    \item \chk \textbf{Lås alle 3 skulderservoer i 0,00$^\circ$ (\texttt{1500}\,\textmu s):} Kontrollér at \pin{GPIO 26} firmwarebaseret NC-stop er sluttet til \pin{GND}, flash firmwaren (Afsnit~\ref{sec:fat}) og tænd 5--6 V servo-forsyning. Firmwaren starter automatisk i \texttt{STATE\_CALIB\_ZERO\_JIG} (eller send ASCII \texttt{'C'}) og sender eksakt \textbf{1500\,\textmu s} til alle 3 skulderservoer.
+    \item \chk \textbf{Placér \partid{DELTA\_09\_Calibration\_Jig}:} Sæt sekskant-navet på \partid{DELTA\_09} ned i toppladens centrum og læg alle 3 overarme (\partid{DELTA\_04}) vandret på stifterne ved $R = 101{,}0\text{ mm}$ ($\theta_1 = \theta_2 = \theta_3 = 0{,}00^\circ$).
+    \item \chk \textbf{Spænd 3$\times$ M3 centerbolte \& FJERN JIG:} Spænd de 3 M3-centerbolte fast med en 2,5 mm unbrakonøgle gennem $\varnothing 2{,}6\text{ mm}$ hullet i hver kontratap. \textbf{Fjern straks \partid{DELTA\_09}!} End-Effector platformen (\partid{DELTA\_06}) skal nu måle eksakt \textbf{$Z_{\text{eff}} = 143{,}71\text{ mm}$} ($Z_{\text{tcp}} = 105{,}71\text{ mm}$) over arbejdsbordet!
+  \end{itemize}
+  \dwg{AAMS-DLT-UNIT-09, AAMS-DLT-ASM-00}
+\end{samletrin}
+
+% =============================================================================
+% SIDE 8: ELEKTRONIK, TIKZ STRØM-/I2C/NC-STOP KREDSLØB & ESP32 PINOUT
+% =============================================================================
+\clearpage
+\section{Elektronik, Strøm-/I$^2$C-/NC-Stop Kredsløb \& ESP32 Pinout}
+\label{sec:elektronik}
+
+\subsection{4-Zone strømfordeling, \texttt{PCA9685} I$^2$C (\texttt{0x40}) \& firmwarebaseret \pin{GPIO 26} NC-stop}
+
+For at undgå spændingsdyk (brown-out reset af ESP32) når de tre \texttt{MG996R}/\texttt{DS3218} skulderservoer accelererer samtidigt, adskilles \textbf{5,00 V logikforsyningen} (\texttt{LM2596S} i Zone 4) fra den kraftige \textbf{5--6 V DC (min.\ 3 A) servo-\texttt{V+}} skinne på \texttt{PCA9685} (Zone 2), mens alle moduler deler en lavimpedant \textbf{fælles stjerne-GND}.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=0.78mm, >=Stealth, every node/.style={font=\sffamily}]
+    % Baggrundskort
+    \draw[aamsborder, fill=aamsgray!40, rounded corners=3pt] (0,0) rectangle (168,84);
+
+    % --- ZONE 4: LM2596S BUCK (VENSTRE TOP) ---
+    \draw[aamsorange, fill=white, line width=0.9pt, rounded corners=2pt] (5,48) rectangle (46,79);
+    \fill[aamsorange] (5,71) rectangle (46,79);
+    \node[white, font=\bfseries\scriptsize] at (25.5,75) {Zone 4: LM2596S Buck};
+    \node[font=\scriptsize, color=aamsnavy, align=center] at (25.5,64) {IN: 12--24 V DC SELV\\(\texttt{WAGO 221})};
+    \node[font=\scriptsize\bfseries, color=aamsgreen, align=center] at (25.5,53.5) {OUT: 5,00 V $\pm$ 0,05 V\\(MÅL FØR ESP32!)};
+
+    % --- SAFE_01 NC-STOP (VENSTRE BUND) ---
+    \draw[aamswarnbd, fill=white, line width=0.9pt, rounded corners=2pt] (5,16) rectangle (46,42);
+    \fill[aamswarnbd] (5,34) rectangle (46,42);
+    \node[white, font=\bfseries\scriptsize] at (25.5,38) {SAFE\_01 NC-Stop (FW)};
+    % NC kontakt symbol
+    \draw[aamsnavy, line width=1.0pt] (12,26) -- (19,26);
+    \draw[aamswarnbd, line width=1.2pt] (19,26) -- (32,29);
+    \draw[aamsnavy, line width=1.0pt] (32,26) -- (39,26);
+    \fill[aamsnavy] (19,26) circle (0.9) (32,26) circle (0.9);
+    \node[font=\scriptsize, color=aamswarnbd, align=center] at (25.5,20) {Normally Closed til GND\\Brud $\Rightarrow$ \texttt{STATE\_ESTOP}};
+
+    % --- ZONE 1: ESP32 DEVKIT V1 (MIDT) ---
+    \draw[aamsblue, fill=white, line width=1.0pt, rounded corners=2pt] (58,20) rectangle (106,79);
+    \fill[aamsblue] (58,71) rectangle (106,79);
+    \node[white, font=\bfseries\footnotesize] at (82,75) {Zone 1: ESP32 DevKit V1};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsorange] at (60,64) {VIN (+5,00 V)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsteal] at (60,55) {3V3 (+3,3 V logik)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsnavy] at (60,46) {GPIO 21 / 22 (I$^2$C)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsblue] at (60,37) {GPIO 18/19/23/5/4};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamswarnbd] at (60,29) {GPIO 26 (ESTOP\_NC)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=gray!70!black] at (60,23) {GPIO 25 (CAL/JOG)};
+
+    % --- ZONE 2: PCA9685 16-CH PWM (HØJRE TOP) ---
+    \draw[aamsnavy, fill=white, line width=0.9pt, rounded corners=2pt] (119,46) rectangle (163,79);
+    \fill[aamsnavy] (119,71) rectangle (163,79);
+    \node[white, font=\bfseries\scriptsize] at (141,75) {Zone 2: PCA9685 (0x40)};
+    \node[anchor=west, font=\scriptsize, color=aamsnavy] at (121,65) {VCC = 3,3 V $|$ SDA/SCL};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsorange] at (121,58) {V+ = 5--6 V (min.\ 3 A!)};
+    \node[anchor=west, font=\scriptsize, color=gray!80!black] at (121,51) {CH0..2: Arm 1..3 $|$ CH3: SG90};
+
+    % --- ZONE 3: W5500 RJ45 ETHERNET (HØJRE BUND) ---
+    \draw[aamsteal, fill=white, line width=0.9pt, rounded corners=2pt] (119,16) rectangle (163,40);
+    \fill[aamsteal] (119,32) rectangle (163,40);
+    \node[white, font=\bfseries\scriptsize] at (141,36) {Zone 3: W5500 LAN};
+    \node[anchor=west, font=\scriptsize, color=aamsnavy] at (121,26.5) {Hardware VSPI (3,3 V)};
+    \node[anchor=west, font=\scriptsize, color=gray!80!black] at (121,20.5) {100 Mbps Modbus TCP};
+
+    % --- FORBINDELSER ---
+    % LM2596S 5,00V -> ESP32 VIN
+    \draw[aamsorange, line width=1.1pt, ->] (46,64) -- (58,64);
+    % NC-nødstop -> ESP32 GPIO 26
+    \draw[aamswarnbd, line width=1.1pt, ->] (46,29) -- (58,29);
+    % ESP32 3V3 + I2C -> PCA9685
+    \draw[aamsteal, line width=0.9pt, ->] (106,65) -- (119,65);
+    \draw[aamsnavy, line width=1.0pt, <->] (106,56) -- (113,56) -- (113,62) -- (119,62);
+    % ESP32 VSPI -> W5500
+    \draw[aamsblue, line width=1.0pt, <->] (106,37) -- (112,37) -- (112,26.5) -- (119,26.5);
+
+    % --- FÆLLES STJERNE-GND SKINNE I BUNDEN ---
+    \draw[aamsblue, line width=1.3pt] (12,10) -- (165.5,10);
+    \draw[aamsblue, line width=0.9pt] (25.5,16) -- (25.5,10) (82,20) -- (82,10) (141,16) -- (141,10);
+    \draw[aamsblue, line width=0.9pt] (165.5,10) -- (165.5,52) -- (163,52);
+    \fill[aamsblue] (25.5,10) circle (1.0) (82,10) circle (1.0) (141,10) circle (1.0);
+    % GND-symbol
+    \draw[aamsblue, line width=1.0pt] (66,10) -- (66,6);
+    \draw[aamsblue, line width=1.1pt] (61.5,6) -- (70.5,6);
+    \draw[aamsblue, line width=0.9pt] (63.2,4.2) -- (68.8,4.2);
+    \draw[aamsblue, line width=0.7pt] (64.8,2.4) -- (67.2,2.4);
+    \fill[aamsblue] (66,10) circle (1.0);
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsblue] at (73,5.8) {Fælles stjerne-GND (PSU, LM2596S, SAFE\_01, ESP32, PCA9685, W5500)};
+  \end{tikzpicture}
+  \caption{Elektrisk systemoversigt for \partid{DELTA\_10} (4 zoner). Separat servo-\texttt{V+} (5--6 V, min.\ 3 A) på \texttt{PCA9685} forhindrer spændingsdyk på ESP32, mens \texttt{SAFE\_01} (\pin{GPIO 26} NC) giver firmwarebaseret NC-stop ved tryk eller kabelbrud (ikke ISO 13849-1 hardware fail-safe).}
+\end{figure}
+
+\subsection{Komplet ESP32 DevKit V1 Pinout-tabel (0 konflikter med W5500 VSPI)}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries}l c >{\ttfamily\footnotesize}c X @{}}
+    \toprule
+    \rowcolor{aamsnavy}
+    \textcolor{white}{\textbf{Delsystem / Funktion}} &
+    \textcolor{white}{\textbf{ESP32 GPIO}} &
+    \textcolor{white}{\textbf{Signal}} &
+    \textcolor{white}{\textbf{Tilslutning, spændingsniveau \& beskyttelse}} \\
+    \midrule
+    PCA9685 16-Ch PWM & \textbf{21 / 22} & SDA / SCL & I$^2$C bus (adresse \texttt{0x40}, 400 kHz), 3,3 V logik + separat 5--6 V (3 A) \texttt{V+}. CH0--2: Arm 1--3; CH3: SG90. \\
+    \rowcolor{aamsgray}
+    LEDC Servo-fallback & \textbf{16/17/27/14} & PWM 0..3 & Direkte 50 Hz 16-bit LEDC-fallback (Arm 1--3 + SG90), hvis \texttt{PCA9685} ikke er tilsluttet. \\
+    SAFE\_01 NC-stop (FW) & \textbf{26} & ESTOP\_NC & Firmwarebaseret NC-kontakt til \pin{GND} (\texttt{INPUT\_PULLUP}, ikke ISO 13849-1). Åben kreds $\Rightarrow$ låst \texttt{STATE\_ESTOP}. \\
+    \rowcolor{aamsgray}
+    Kalibrerings-/Jog-knap & \textbf{25} & CAL\_BTN & Aktiv LAV til \pin{GND}. Kort tryk skifter tilstand; $\ge 2000\text{ ms}$ tryk nulstiller \texttt{STATE\_ESTOP}. \\
+    Status-LED & \textbf{2} & LED & Onboard ESP32 status-LED (aktiv ved opstart). \\
+    \rowcolor{aamsgray}
+    W5500 SPI-LAN (3.\ sem.) & \textbf{18/19/23/5/4} & SCLK/MISO/MOSI/CS/RST & SPI hardware-reserveret til 3.\ sem.\ Ethernet / Modbus TCP (ikke aktiv i v1.0 firmware). \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Endelig Rev H ESP32 pinout som defineret i \texttt{06\_firmware/esp32/aams\_delta\_esp32\_firmware.ino}.}
+\end{table}
+
+\begin{tip}[KABELFØRING OP TIL TOPPLADEN \& 1 KG-KONFIGURATION]
+  \footnotesize
+  \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=0.5pt]
+    \item \textbf{Topplade (\partid{DELTA\_01}, $Z = 265\text{ mm}$):} Brug de 9 indbyggede $4{,}5\times 2{,}4\text{ mm}$ strip-øjer ($2{,}5\times 100\text{ mm}$ strips) og faststrip samlestikkene til de 4 \texttt{22 AWG JR}-forlængere \textbf{oven på \partid{DELTA\_01}} uden om centerhullet (så \partid{DELTA\_09} stadig passer frit!).
+    \item \textbf{Søjle 1 ($90^\circ$) $\rightarrow$ \partid{DELTA\_10}:} Før alle 4 kabler ned i den frie \textbf{$+X$-rille} på \texttt{2020}-profilen med \textbf{5$\times$ 150\,mm strips} (100\,mm strips kan ikke nå rundt om 2020-profilen!) og ind gennem højre $14\times 14\text{ mm}$ kabeltunnel til \texttt{PCA9685}.
+    \item \textbf{\texttt{SG90} griberkabel (bevægelig TCP):} Før langs \textbf{Arm 2 ($120^\circ$)} gennem øjerne på \partid{DELTA\_06} og \partid{DELTA\_04} med \textbf{3 bløde flex-løkker} (ca.\ 20--25\,mm slæk ved håndled, albue og skulder) — sæt \emph{aldrig} et samlestik midt i et bevægeligt led!
+    \item \textbf{1,0 kg-udgave (anbefalet konfiguration):} Monter \textbf{3$\times$ \texttt{DS3218}} ($20\text{ kg}\cdot\text{cm}$, 1:1) + \texttt{2020} alu-søjler, kør rolig acceleration ($a \le 3\text{ m/s}^2$, $S_F \approx 2{,}6$), og erstat \texttt{SG90}-griberen (kun $5{,}2\text{ N}$ til $\le 200\text{ g}$ pucks) med en printet løftekrog/gaffel eller 12/24 V elektromagnet.
+  \end{itemize}
+\end{tip}
+
+% =============================================================================
+% SIDE 9: FIRMWARE-UPLOAD, DELTA_09 KALIBRERING & FAT SLUT-TJEKLISTE
+% =============================================================================
+\clearpage
+\section{Idriftsættelse, \partid{DELTA\_09} 0,00$^\circ$ Kalibrering \& FAT Slut-Tjekliste}
+\label{sec:fat}
+
+\subsection{Upload af firmware (\texttt{921600 baud}) \& Python kinematik-test}
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{Flash ESP32 (UDEN 5--6 V servo-forsyning!):} Installér \texttt{Adafruit PWM Servo Driver Library} i Arduino IDE, vælg \texttt{ESP32 Dev Module} (\texttt{921600 baud}), og upload \texttt{06\_firmware/esp32/aams\_delta\_esp32\_firmware.ino} via USB-C.
+  \item \textbf{Deterministisk 200 Hz styring:} Core 1 afvikler eksakt analytisk Clavel Delta IK og 180$^\circ$/s slew-rate limiter ved 200 Hz ($5{,}0\text{ ms}$), mens Core 0 håndterer den 16-byte binære \textbf{CRC-16/CCITT-FALSE} protokol, 50 ms deadman-watchdog og ASCII-diagnostik (\texttt{?}, \texttt{C}, \texttt{A}, \texttt{R}, \texttt{E}).
+  \item \textbf{Kør automatisk PC-test:} Verificér Clavel IK, skålkoordinater og CRC-16 fra terminalen:
+\end{enumerate}
+
+\begin{formel}[KOMMANDOLINJE --- PYTHON SERIEL MASTER \& CLAVEL IK-TESTSUITE]
+  \texttt{python3 06\_firmware/python/delta\_serial\_master.py -{}-test}
+\end{formel}
+
+\subsection{Kinematisk 0,00$^\circ$ nulpunktskalibrering med \partid{DELTA\_09}}
+
+\begin{tip}[VERIFIKATION AF NULPUNKT OG SORTERINGSSKÅLE]
+  Når alle 3 skulderservoer står i \textbf{1500\,\textmu s} ($\theta_i = 0{,}00^\circ$, overarme vandret i \partid{DELTA\_09} ved $R = 101{,}0\text{ mm}$), er den vandrette afstand fra albue ($75 + 90 = 165\text{ mm}$) til håndled ($32\text{ mm}$) eksakt $133{,}0\text{ mm}$, hvilket giver:
+  \begin{align*}
+    Z_{\text{eff,cal}} &= Z_{\text{top}} - \sqrt{L_{\text{forearm}}^2 - (R_{\text{base}} + L_{\text{bicep}} - R_{\text{eff}})^2} \\
+    &= 265{,}0 - \sqrt{180{,}0^2 - 133{,}0^2} = \mathbf{143{,}71\text{ mm}}
+    \qquad (Z_{\text{tcp}} = \mathbf{105{,}71\text{ mm}}).
+  \end{align*}
+  Fjern \textbf{altid} \partid{DELTA\_09} før første bevægelse! De 3 forsænkede $\varnothing 36\text{ mm}$ sorteringsskåle i \partid{DELTA\_02} ligger i: \textbf{Rød} $(-28, -8)$, \textbf{Grøn} $(+6, -23)$ og \textbf{Blå} $(+40, -8)\text{ mm}$ ved $Z_{\text{eff,pick}} = 82{,}0\text{ mm}$ ($Z_{\text{tcp}} = 44{,}0\text{ mm}$).
+\end{tip}
+
+\subsection{Godkendelsestjekliste før drift (Factory Acceptance Test)}
+
+\begin{resultat}[SLUT-TJEKLISTE --- KRYDS ALLE PUNKTER AF FØR LÅGET (\partid{DELTA\_11}) LUKKES]
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=3.5pt, topsep=2pt]
+    \item \chk \textbf{1.\ Spændingskontrol:} \texttt{LM2596S} (Zone 4) er målt til \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} før tilslutning af ESP32/W5500, og \texttt{PCA9685 V+} forsynes separat med 5--6 V DC (min.\ 3 A) + fælles stjerne-GND.
+    \item \chk \textbf{2.\ Parallelstænger \& clevis-gafler:} Alle 6 \partid{DELTA\_05} stænger måler \textbf{$180{,}0 \pm 0{,}2\text{ mm}$ C-C} med låste M3 kontramøtrikker, og alle 12 \texttt{POS3}-kugleled (\texttt{SA3T/K}) roterer frit uden slør i de 8,0 mm gafler (\texttt{M3$\times$16} + Nyloc).
+    \item \chk \textbf{3.\ Firmwarebaseret NC-stop (\pin{GPIO 26}):} Åbning af NC-sløjfen udløser øjeblikkeligt \texttt{STATE\_ESTOP} (alle 4 servoer momentløse; ikke hardware fail-safe efter ISO 13849-1). Frigivelse af stop + aktiv reset (\texttt{'R'}, \texttt{CMD\_HOME} eller $\ge 2\text{ s}$ på \pin{GPIO 25}) starter \emph{ikke} bevægelse før en særskilt startkommando (fx \texttt{'A'} eller \texttt{CMD\_MOVE}).
+    \item \chk \textbf{4.\ \partid{DELTA\_09} 0,00$^\circ$ nulpunkt:} Alle 3 M3-centerbolte er spændt ved \texttt{1500}\,\textmu s i \partid{DELTA\_09}, jiggen er \textbf{fjernet}, og \partid{DELTA\_06} står plant ved \textbf{$Z_{\text{eff}} = 143{,}71 \pm 1{,}5\text{ mm}$}.
+    \item \chk \textbf{5.\ Parallelgriber (\partid{DELTA\_07/08}):} \texttt{SG90} åbner ($\ge 38\text{ mm}$) og griber en $\varnothing 35\text{ mm}$ puck sikkert uden at T-noten eller Scotch-Yoke kulissen binder.
+    \item \chk \textbf{6.\ Lokal Pick \& Place demo:} Send ASCII \texttt{'A'} ved \texttt{921600 baud} — robotten kører roligt mellem Rød, Grøn og Blå skål i \partid{DELTA\_02} uden kollision eller brown-out.
+    \item \chk \textbf{7.\ Kabelføring \& afslutning:} Verificér frit kabelslæk i hele arbejdsområdet (ingen stramme forlængerkabler eller klemt \texttt{SG90}-sløjfe i yderstillinger), sikr bundtet i Søjle 1's $+X$-rille med 150\,mm strips, og skru \partid{DELTA\_11} låget fast med \textbf{4$\times$ \texttt{M3$\times$10}}!
+  \end{itemize}
+\end{resultat}
+
+\vspace{2mm}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  Bygget af (studerende): & \hrulefill & Dato: & \hrulefill \\
+  Godkendt af (underviser): & \hrulefill & Målt $Z_{\text{eff}}(0^\circ)$ / $V_{\text{LM2596S}}$: & \hrulefill\ mm / \hrulefill\ V \\
+  \bottomrule
+\end{tabularx}
+
+\end{document}

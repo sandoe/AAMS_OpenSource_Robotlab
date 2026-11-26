@@ -1,0 +1,39 @@
+# AAMS Clavel Delta Pick & Place Robot — Open-Source (Rev H)
+
+> **3-Armet Parallel-Kinematisk Clavel Pick & Place Robot**
+> 100 % parametrisk OpenCASCADE 8.0 B-Rep design · `0,000 mm³` CAD-kollision (190 par & 6 IK-positurer) · 18 ISO 128 A3-arbejdstegninger · Klar til Prusa, Bambu Lab & Creality
+>
+> **Status (`Rev H`):** `CAD- & styrkeverificeret` · `Afventer 1. fysiske bordtest` — se [Prototype-testprotokol](05_assembly_guide/PROTOTYPE_TEST_PROTOCOL.md).
+
+![AAMS Delta Pick and Place Robot](05_assembly_guide/images/delta_assembled_hero.png)
+
+## Quickstart — Følg rækkefølgen `01` → `06`
+
+| Trin | Mappe | Indhold | Direkte adgang |
+| :---: | :--- | :--- | :--- |
+| **1** | `01_bom/` | Stykliste, EU-sourcingguide & dansk prisliste (`419,20 / 524,00 kr.`) | [stykliste.md](01_bom/stykliste.md) · [bom_priser_dkk.csv](01_bom/bom_priser_dkk.csv) |
+| **2** | `02_print_files/` | Klar-til-print `.3mf` til **Prusa**, **Bambu/Orca**, **Creality** + 15 `.stl` | [Printguide](02_print_files/README.md) · [prusa/](02_print_files/prusa/) · [bambu_orca/](02_print_files/bambu_orca/) · [creality_generic/](02_print_files/creality_generic/) |
+| **3** | `03_cad_and_drawings/` | 11 unikke 3D `.step` + komplet 18-arks ISO 128 A3 tegningssæt | [Komplet 18-arks PDF](03_cad_and_drawings/2d_pdf/AAMS_Delta_Robot_Tegningssaet_Komplet.pdf) · [step/](03_cad_and_drawings/step/) |
+| **4** | `04_calculations/` | Analytisk styrke- & dimensioneringsrapport (biceps, stænger, indsatse, griber) | [styrkeberegning.pdf](04_calculations/styrkeberegning.pdf) |
+| **5** | `05_assembly_guide/` | 8-trins IKEA-samleguide (m. 1:1 skrueskabelon) & prototype-testprotokol | [samleguide.pdf](05_assembly_guide/samleguide.pdf) · [PROTOTYPE_TEST_PROTOCOL.md](05_assembly_guide/PROTOTYPE_TEST_PROTOCOL.md) |
+| **6** | `06_firmware/` | ESP32 Dual-Core Clavel IK firmware, bring-up & Python serial master | [Firmware-guide](06_firmware/README.md) · [esp32/](06_firmware/esp32/) · [python/](06_firmware/python/) |
+
+## Nøglespecifikationer (`Rev H`)
+
+| Parameter | Værdi | Beskrivelse |
+| :--- | :---: | :--- |
+| **Geometri (Clavel)** | `R_BASE = 75 mm`, `R_EFF = 32 mm`, `L_BICEP = 90 mm`, `L_FOREARM = 180 mm` | `D_YOKE = 36 mm`, `Z_TOP = 265 mm`, `Z_TCP_OFF = 38 mm` |
+| **Drivlinje & 1 kg-udgave** | `3× DS3218` (`20 kg·cm`, 1:1) *(el. `MG996R` v. 200 g)* + `3× 625ZZ` | **1,0 kg-udgave:** `3× DS3218` + `2020` alu-søjler + rolig accel. (`a ≤ 3 m/s²`, `S_F ≈ 2,6`) + krog/elektromagnet. `12× POS3` (`SA3T/K`, han-gevind) + `12× M3` kontramøtrikker + `12× M3×5×4` smelteindsatse |
+| **Griber & Kabelføring** | `SG90/MG90S` T-not griber (`≤ 200 g` pucks) + `4×` 22 AWG JR forlængere | `2× 30 cm + 1× 50 cm + 1× 60 cm` servo-forlængere + `5× 150 mm` strips fra `DELTA_01` (`Z=265`) ned i `+X`-rillen på Søjle 1 til `DELTA_10` |
+| **Styring & Netværk** | `ESP32 DevKit V1` + `PCA9685` + `W5500` RJ45 + `LM2596S` | Lukket 4-zone styreboks (`DELTA_10/11`) bag Søjle 1 (`< 24 V SELV`); `W5500` er SPI hardware-reserveret til 3. sem. Ethernet / Modbus TCP (ikke aktiv i v1.0 firmware) |
+| **Komponentpris (BOM)** | **`419,20 kr.` ekskl. moms (`524,00 kr.` inkl. moms)** | Klassesæt-/MG996R-servoandel (DK/EU-løssalg `3× DS3218` +ca. `210 kr.`); Studenter-genbrug m. printede søjler: `174,40 / 218,00 kr.` |
+
+## Licens & Udviklerfiler
+- **Open-Source Licens:** Se [LICENSE](LICENSE) (MIT for firmware/kode · CERN-OHL-S v2 / CC BY-SA 4.0 for hardware og tegninger).
+- **For udviklere:** Parametrisk CAD-kildekode (`delta_params.yaml`, OpenCASCADE/build123d-generator, 2D-tegningsmotor og 5-Gate verifikationsscripts) ligger samlet i [`_generator/`](_generator/).
+
+---
+
+## English Summary (International Open-Source Quick Reference)
+- **What it is:** 3D-printable 3-arm Clavel Delta Pick & Place robot (`R_BASE = 75 mm`, `L_BICEP = 90 mm`, `L_FOREARM = 180 mm`, `128 mm` pass-through corridor for modular conveyor integration) with T-slot parallel gripper, `0.00°` kinematic calibration jig (`DELTA_09`), and enclosed 4-zone electronics box (`ESP32` + `PCA9685` + `W5500` Ethernet [SPI hardware-reserved for 3rd-sem. Modbus TCP, inactive in v1.0 firmware] + `LM2596S`).
+- **Validation status (`Rev H`):** 100 % parametric OpenCASCADE B-Rep (`0.000 mm³` interference across 190 pairs and 6 IK poses), 18 ISO 128 A3 drawings, analytical strength report, 8-step IKEA assembly guide, and `.3mf` plates for Prusa / Bambu / Creality. First physical bench validation checklist: [`PROTOTYPE_TEST_PROTOCOL.md`](05_assembly_guide/PROTOTYPE_TEST_PROTOCOL.md).

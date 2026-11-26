@@ -1,0 +1,497 @@
+[
+  {
+    "id": "aams_robot_tab",
+    "type": "tab",
+    "label": "AAMS 6-DOF + Griber Robot (Deterministisk 200 Hz Serial RT — Rev I)",
+    "disabled": false,
+    "info": "SCADA & Deterministisk 921600 Baud 20-Byte Binær CRC16-styring til AAMS-6DOF-RT (100% AAMS OpenCASCADE B-Rep Rev I)"
+  },
+  {
+    "id": "serial_port_921k",
+    "type": "serial-port",
+    "serialport": "/dev/ttyUSB0",
+    "serialbaud": "921600",
+    "databits": "8",
+    "parity": "none",
+    "stopbits": "1",
+    "waitfor": "",
+    "dtr": "none",
+    "rts": "none",
+    "cts": "none",
+    "dsr": "none",
+    "newline": "16",
+    "bin": "bin",
+    "out": "time",
+    "addchar": "",
+    "responsetimeout": "50"
+  },
+  {
+    "id": "ui_group_joints",
+    "type": "ui_group",
+    "name": "Ledstyring (6-DOF + Griber — 7 Servoer, Rev I)",
+    "tab": "ui_tab_main",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "ui_group_ik",
+    "type": "ui_group",
+    "name": "Kartesisk 6-DOF IK (L1=90, L2=90.0 v. 23.23°, L_wrist=127.3 mm)",
+    "tab": "ui_tab_main",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "ui_group_telemetry",
+    "type": "ui_group",
+    "name": "Deterministisk 921600 Baud Telemetri & Loop-Jitter",
+    "tab": "ui_tab_main",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "ui_tab_main",
+    "type": "ui_tab",
+    "name": "AAMS-6DOF-RT Robot SCADA (Rev I)",
+    "icon": "precision_manufacturing",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "slider_j1",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "J1 Turret Yaw (MG996R)",
+    "label": "J1 Turret Yaw (0°–180°)",
+    "group": "ui_group_joints",
+    "order": 1,
+    "min": 0,
+    "max": 180,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "j1",
+    "x": 160,
+    "y": 80,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_j2",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "J2 Skulder Pitch (20kg DS3218)",
+    "label": "J2 Skulder Pitch (15°–165°)",
+    "group": "ui_group_joints",
+    "order": 2,
+    "min": 15,
+    "max": 165,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "j2",
+    "x": 170,
+    "y": 125,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_j3",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "J3 Albue Pitch (MG996R)",
+    "label": "J3 Albue Pitch (15°–165°)",
+    "group": "ui_group_joints",
+    "order": 3,
+    "min": 15,
+    "max": 165,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "j3",
+    "x": 160,
+    "y": 170,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_j4",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "J4 Underarms-Roll (Rinnegan Size-S SG90)",
+    "label": "J4 Underarms-Roll (0°–180°)",
+    "group": "ui_group_joints",
+    "order": 4,
+    "min": 0,
+    "max": 180,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "j4",
+    "x": 180,
+    "y": 215,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_j5",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "J5 Håndleds-Pitch (Rinnegan Size-S SG90)",
+    "label": "J5 Håndleds-Pitch (15°–165°)",
+    "group": "ui_group_joints",
+    "order": 5,
+    "min": 15,
+    "max": 165,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "j5",
+    "x": 180,
+    "y": 260,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_j6",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "J6 Tool-Roll & Bajonet (Rinnegan Size-S SG90)",
+    "label": "J6 Tool-Roll (0°–180°)",
+    "group": "ui_group_joints",
+    "order": 6,
+    "min": 0,
+    "max": 180,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "j6",
+    "x": 185,
+    "y": 305,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_g1",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "G1 Parallel-Griber (MG90S Scotch-Yoke)",
+    "label": "G1 Griber (39.0° Lukket – 65.2° Åben)",
+    "group": "ui_group_joints",
+    "order": 7,
+    "min": 39,
+    "max": 65.2,
+    "step": 0.2,
+    "passthru": true,
+    "outs": "all",
+    "topic": "g1",
+    "x": 170,
+    "y": 350,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "btn_mode_mimic",
+    "type": "ui_button",
+    "z": "aams_robot_tab",
+    "name": "Skift til Mimic Controller (0x03)",
+    "group": "ui_group_joints",
+    "order": 8,
+    "label": "Aktivér Fysisk Mimic Controller (0x03)",
+    "payload": "mimic",
+    "topic": "mode",
+    "x": 170,
+    "y": 395,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "btn_mode_home",
+    "type": "ui_button",
+    "z": "aams_robot_tab",
+    "name": "HOME & Frigiv E-STOP (0x04)",
+    "group": "ui_group_joints",
+    "order": 9,
+    "bgcolor": "#1976D2",
+    "label": "HOME & Frigiv E-STOP (0x04)",
+    "payload": "home",
+    "topic": "mode",
+    "x": 160,
+    "y": 440,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "btn_mode_resume",
+    "type": "ui_button",
+    "z": "aams_robot_tab",
+    "name": "Genoptag AUTO efter Override (0x05)",
+    "group": "ui_group_joints",
+    "order": 10,
+    "bgcolor": "#388E3C",
+    "label": "Genoptag AUTO (0x05 Re-Ankr Potmetre)",
+    "payload": "resume",
+    "topic": "mode",
+    "x": 180,
+    "y": 485,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "btn_estop",
+    "type": "ui_button",
+    "z": "aams_robot_tab",
+    "name": "NØDSTOP (E-STOP 0xFF)",
+    "group": "ui_group_joints",
+    "order": 11,
+    "bgcolor": "#D32F2F",
+    "label": "NØDSTOP (0xFF E-STOP LATCHED)",
+    "payload": "estop",
+    "topic": "mode",
+    "x": 150,
+    "y": 530,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_ik_x",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "Kartesisk X (mm)",
+    "label": "TCP X (-260–+260 mm, Home -120)",
+    "group": "ui_group_ik",
+    "order": 1,
+    "min": -260,
+    "max": 260,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "ik_x",
+    "x": 150,
+    "y": 580,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_ik_y",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "Kartesisk Y (mm)",
+    "label": "TCP Y (-120–+120 mm)",
+    "group": "ui_group_ik",
+    "order": 2,
+    "min": -120,
+    "max": 120,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "ik_y",
+    "x": 150,
+    "y": 620,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_ik_z",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "Kartesisk Z (mm)",
+    "label": "TCP Z (50–250 mm)",
+    "group": "ui_group_ik",
+    "order": 3,
+    "min": 50,
+    "max": 250,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "ik_z",
+    "x": 150,
+    "y": 660,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "slider_ik_pitch",
+    "type": "ui_slider",
+    "z": "aams_robot_tab",
+    "name": "Kartesisk Pitch (deg)",
+    "label": "TCP Pitch (-30°–+30°)",
+    "group": "ui_group_ik",
+    "order": 4,
+    "min": -30,
+    "max": 30,
+    "step": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "ik_pitch",
+    "x": 160,
+    "y": 700,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "cyclic_heartbeat_30ms",
+    "type": "inject",
+    "z": "aams_robot_tab",
+    "name": "Cyklisk 30 ms Watchdog Heartbeat",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "0.03",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "heartbeat",
+    "payload": "tick",
+    "payloadType": "str",
+    "x": 180,
+    "y": 745,
+    "wires": [
+      [
+        "pack_crc16_frame"
+      ]
+    ]
+  },
+  {
+    "id": "pack_crc16_frame",
+    "type": "function",
+    "z": "aams_robot_tab",
+    "name": "Pak 20-Byte Binær Frame + CRC-16/CCITT (217.0 µs)",
+    "func": "// Opbygger deterministisk Rev I 20-byte binær frame (0xAA 0x55 + seq + cmd + 7x int16 + CRC16)\n// Kinematisk URDF-reference: Home (90..90 deg) = (-120.0, 0.0, 111.5 mm), L1=90.0 mm, L2=90.0002 mm (23.2313 deg), L_wrist=127.297 mm\nlet state = context.get('state') || {\n    j1: 90, j2: 90, j3: 90, j4: 90, j5: 90, j6: 90, g1: 40.0,\n    ik_x: -120, ik_y: 0, ik_z: 111.5, ik_pitch: 0,\n    active_mode: 0x03, last_auto_entry_cmd: 0x05, seq: 0\n};\n\n// Ignorér 30 ms watchdog-heartbeat når robotten er sat i lokal Mimic (0x03) eller E-STOP (0xFF)\nif (msg.topic === 'heartbeat' && (state.active_mode === 0x03 || state.active_mode === 0xFF)) {\n    return null;\n}\n\nlet mode_cmd = state.active_mode;\nconst limits = {\n    j1: [0, 180], j2: [15, 165], j3: [15, 165],\n    j4: [0, 180], j5: [15, 165], j6: [0, 180], g1: [39.0, 65.2]\n};\nconst ik_limits = {\n    ik_x: [-320, 320], ik_y: [-320, 320], ik_z: [5.202, 390], ik_pitch: [-180, 180]\n};\nconst clampI16 = (v) => Math.max(-32768, Math.min(32767, Math.round(v)));\n\nif (limits[msg.topic]) {\n    const [mn, mx] = limits[msg.topic];\n    const num = Number(msg.payload);\n    if (!Number.isFinite(num)) return null;\n    state[msg.topic] = Math.min(mx, Math.max(mn, num));\n    state.active_mode = 0x01;\n    mode_cmd = 0x01;\n} else if (ik_limits[msg.topic]) {\n    const [mn, mx] = ik_limits[msg.topic];\n    const num = Number(msg.payload);\n    if (!Number.isFinite(num)) return null;\n    state[msg.topic] = Math.min(mx, Math.max(mn, num));\n    state.active_mode = 0x02;\n    mode_cmd = 0x02;\n} else if (msg.topic === 'mode') {\n    if (msg.payload === 'mimic') {\n        mode_cmd = 0x03; state.active_mode = 0x03;\n    } else if (msg.payload === 'home') {\n        mode_cmd = 0x04; state.active_mode = 0x08; state.last_auto_entry_cmd = 0x04;\n        state.j1 = 90; state.j2 = 90; state.j3 = 90; state.j4 = 90; state.j5 = 90; state.j6 = 90; state.g1 = 40.0;\n        state.ik_x = -120; state.ik_y = 0; state.ik_z = 111.5; state.ik_pitch = 0;\n    } else if (msg.payload === 'resume') {\n        mode_cmd = 0x05; state.active_mode = 0x08; state.last_auto_entry_cmd = 0x05;\n        const ack = flow.get('last_ack_joints');\n        if (ack) {\n            state.j1 = ack.j1; state.j2 = ack.j2; state.j3 = ack.j3; state.j4 = ack.j4;\n            state.j5 = 90; state.j6 = 90;\n        }\n    } else if (msg.payload === 'estop') {\n        mode_cmd = 0xFF; state.active_mode = 0xFF;\n    } else {\n        return null;\n    }\n} else if (msg.topic === 'heartbeat') {\n    const ackStatus = flow.get('last_ack_status');\n    if (mode_cmd === 0x08 && ackStatus && ackStatus.state === 0x0E) {\n        // Auto-genoprettelse efter STATE_HOLD_TIMEOUT (0x0E), hvor ren CMD_KEEPALIVE (0x08) fastholder timeout\n        mode_cmd = state.last_auto_entry_cmd || 0x05;\n    }\n} else {\n    return null;\n}\n\nstate.seq = (state.seq + 1) & 0xFF;\ncontext.set('state', state);\n\nconst buf = Buffer.alloc(20);\nbuf.writeUInt8(0xAA, 0);\nbuf.writeUInt8(0x55, 1);\nbuf.writeUInt8(state.seq, 2);\nbuf.writeUInt8(mode_cmd, 3);\n\nif (mode_cmd === 0x02) {\n    buf.writeInt16LE(clampI16(state.ik_x * 10), 4);\n    buf.writeInt16LE(clampI16(state.ik_y * 10), 6);\n    buf.writeInt16LE(clampI16(state.ik_z * 10), 8);\n    buf.writeInt16LE(clampI16(state.j4 * 100), 10);\n    buf.writeInt16LE(clampI16(state.ik_pitch * 100), 12);\n    buf.writeInt16LE(clampI16(state.j6 * 100), 14);\n    buf.writeInt16LE(clampI16(state.g1 * 100), 16);\n} else if (mode_cmd === 0x01) {\n    buf.writeInt16LE(clampI16(state.j1 * 100), 4);\n    buf.writeInt16LE(clampI16(state.j2 * 100), 6);\n    buf.writeInt16LE(clampI16(state.j3 * 100), 8);\n    buf.writeInt16LE(clampI16(state.j4 * 100), 10);\n    buf.writeInt16LE(clampI16(state.j5 * 100), 12);\n    buf.writeInt16LE(clampI16(state.j6 * 100), 14);\n    buf.writeInt16LE(clampI16(state.g1 * 100), 16);\n}\n\n// CRC-16/CCITT-FALSE (poly=0x1021, init=0xFFFF) over bytes 0..17\nlet crc = 0xFFFF;\nfor (let i = 0; i < 18; i++) {\n    crc ^= (buf[i] << 8);\n    for (let b = 0; b < 8; b++) {\n        crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);\n    }\n}\nbuf.writeUInt16LE(crc, 18);\nmsg.payload = buf;\nreturn msg;",
+    "outputs": 1,
+    "x": 520,
+    "y": 320,
+    "wires": [
+      [
+        "serial_out_921k"
+      ]
+    ]
+  },
+  {
+    "id": "serial_out_921k",
+    "type": "serial out",
+    "z": "aams_robot_tab",
+    "name": "USB-C 921600 Baud TX (20B Frame)",
+    "serial": "serial_port_921k",
+    "x": 830,
+    "y": 320,
+    "wires": []
+  },
+  {
+    "id": "serial_in_921k",
+    "type": "serial in",
+    "z": "aams_robot_tab",
+    "name": "USB-C 921600 Baud RX (16B Ack)",
+    "serial": "serial_port_921k",
+    "x": 190,
+    "y": 810,
+    "wires": [
+      [
+        "unpack_telemetry_ack"
+      ]
+    ]
+  },
+  {
+    "id": "unpack_telemetry_ack",
+    "type": "function",
+    "z": "aams_robot_tab",
+    "name": "Verificér CRC16 & Udpak Loop-Jitter (µs) + Status + Override-Led",
+    "func": "const toBuf = (v) => {\n    if (Buffer.isBuffer(v)) return v;\n    if (v && Array.isArray(v.data)) return Buffer.from(v.data);\n    if (Array.isArray(v) || ArrayBuffer.isView(v)) return Buffer.from(v);\n    return Buffer.alloc(0);\n};\nconst chunk = toBuf(msg.payload);\nlet acc = Buffer.concat([toBuf(context.get('rx_acc')), chunk]);\nif (acc.length > 512) acc = acc.slice(-256);\n\nconst calcCrc = (frame) => {\n    let c = 0xFFFF;\n    for (let i = 0; i < 14; i++) {\n        c ^= (frame[i] << 8);\n        for (let b = 0; b < 8; b++) {\n            c = (c & 0x8000) ? (((c << 1) ^ 0x1021) & 0xFFFF) : ((c << 1) & 0xFFFF);\n        }\n    }\n    return c;\n};\n\nconst stateNames = {\n    0x00: 'IDLE',\n    0x01: 'SERIAL_RT',\n    0x02: 'MIMIC_LOCAL',\n    0x03: 'MANUAL_OVERRIDE',\n    0x0E: 'HOLD_TIMEOUT',\n    0x0F: 'ESTOP'\n};\n\nlet lastOut = null;\nwhile (acc.length >= 16) {\n    const sofIdx = acc.indexOf(Buffer.from([0x55, 0xAA]));\n    if (sofIdx < 0) {\n        acc = acc[acc.length - 1] === 0x55 ? Buffer.from([0x55]) : Buffer.alloc(0);\n        break;\n    }\n    if (sofIdx > 0) acc = acc.slice(sofIdx);\n    if (acc.length < 16) break;\n    const buf = acc.slice(0, 16);\n    if (calcCrc(buf) !== buf.readUInt16LE(14)) {\n        acc = acc.slice(1);\n        continue;\n    }\n    acc = acc.slice(16);\n    const raw_jitter = buf.readUInt16LE(12);\n    const jitter_us = raw_jitter & 0x0FFF;\n    const override_joint = ((raw_jitter >> 12) & 0x0F) - 1;\n    const robot_state = (buf[3] >> 4) & 0x0F;\n    const error_flags = buf[3] & 0x0F;\n    const j1 = buf.readInt16LE(4) * 0.01;\n    const j2 = buf.readInt16LE(6) * 0.01;\n    const j3 = buf.readInt16LE(8) * 0.01;\n    const j4 = buf.readInt16LE(10) * 0.01;\n    const errNames = [];\n    if (error_flags & 0x01) errNames.push('CRC');\n    if (error_flags & 0x02) errNames.push('IK_LIMIT');\n    if (error_flags & 0x04) errNames.push('WDT');\n    if (error_flags & 0x08) errNames.push('SEQ_GAP');\n    const stLabel = stateNames[robot_state] || ('0x' + robot_state.toString(16).toUpperCase());\n    const errLabel = errNames.length ? errNames.join('|') : 'OK';\n    const ovLabel = override_joint >= 0 ? ('J' + (override_joint + 1)) : '-';\n    const status_text = `${stLabel} | Err:${errLabel} | Ov:${ovLabel}`;\n    flow.set('last_ack_joints', { j1, j2, j3, j4 });\n    flow.set('last_ack_status', { state: robot_state, error_flags, override_joint, ts: Date.now() });\n    lastOut = {\n        payload: jitter_us,\n        status_text,\n        crc_ok: true,\n        seq_echo: buf[2],\n        robot_state,\n        error_flags,\n        override_joint,\n        j1_deg: j1,\n        j2_deg: j2,\n        j3_deg: j3,\n        j4_deg: j4,\n        j5_pitch_deg: j4\n    };\n}\ncontext.set('rx_acc', acc);\nreturn lastOut;",
+    "outputs": 1,
+    "x": 520,
+    "y": 810,
+    "wires": [
+      [
+        "gauge_jitter_us",
+        "text_robot_status"
+      ]
+    ]
+  },
+  {
+    "id": "gauge_jitter_us",
+    "type": "ui_gauge",
+    "z": "aams_robot_tab",
+    "name": "Core 1 Loop-Jitter (µs)",
+    "group": "ui_group_telemetry",
+    "order": 1,
+    "title": "Core 1 200 Hz Loop-Jitter (µs)",
+    "label": "µs",
+    "min": 0,
+    "max": 100,
+    "x": 830,
+    "y": 810,
+    "wires": []
+  },
+  {
+    "id": "text_robot_status",
+    "type": "ui_text",
+    "z": "aams_robot_tab",
+    "name": "Robot Status, Fejlflag & Override",
+    "group": "ui_group_telemetry",
+    "order": 2,
+    "label": "Robot Status",
+    "format": "{{msg.status_text}}",
+    "layout": "row-spread",
+    "x": 830,
+    "y": 860,
+    "wires": []
+  }
+]

@@ -1,0 +1,100 @@
+# ==============================================================================
+# Single Source of Truth: AAMS Pakke 4 — 6-Rums IoT Smart House (CTS/BMS Testbænk)
+# ==============================================================================
+# Revision: Rev C (2026-11-25) — 100% AAMS OpenCASCADE 8.0 B-Rep (23 STEP/STL)
+# Modulær 2-halvdel skandinavisk villa (340 x 180 mm, boltet ved X=0, alle dele <= 185x185 mm)
+# 6 Rum: Stue, Køkken, Toilet, Gang (stueetage) + Værelse 1 & Værelse 2 (1. sal)
+# ==============================================================================
+
+project:
+  name: "AAMS CTS/BMS 6-Rums IoT Smart House"
+  code: "AAMS-IOT-340"
+  revision: "C"
+  date: "2026-11-25"
+  institution: "Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. semester"
+  cad_engine: "OpenCASCADE 8.0 (build123d B-Rep STEP ISO 10303-21 + STL + 3MF)"
+  printable_unique_models: 24
+  printable_parts_total_assembled: 24
+  safety_voltage: "12 V DC SELV (2 A, 24 W) + 5,00 V DC (LM2596S)"
+
+envelope_mm:
+  width_x: 340.0          # Total bredde (X in [-170, +170] mm, boltet ved X=0 i 2x 170 mm moduler)
+  depth_y: 180.0          # Total dybde (Y in [0, 180] mm, front åben ved Y=0 for alle 6 rum)
+  basement_h: 45.0        # Z in [0, 45] mm (CTS Teknikkælder: Venstre=Power, Højre=Logik)
+  ground_h: 75.0          # Z in [45, 120] mm (Stue, Køkken, Toilet, Gang)
+  upper_wall_h: 40.0      # Z in [120, 160] mm (1. sal: Værelse 1 & Værelse 2)
+  roof_ridge_z: 228.0     # 37-graders sadeltag over 1. sal (aftageligt i 4 moduler)
+  wall_thickness: 4.0     # Ydervægge og etagedæk
+  interior_wall_thickness: 3.0 # Indvendige skillevægge (sparer filament & printtid)
+  floor_thickness: 4.0
+  divider_stue_koekken_x: -64.5
+  divider_center_x: 0.0   # Modul-samling mellem Køkken & Toilet (M3-boltet)
+  divider_toilet_gang_x: 89.5
+  cable_chase_size: 16.0  # 4 bageste kabelskakter (16x16 mm) — én i hvert stuerum!
+
+rooms:
+  - id: "R1_Stue"
+    floor: "Stueetage (Venstre)"
+    width_mm: 100.0
+    sensors: ["DHT22 (GPIO 4)", "AM312 PIR (GPIO 35)"]
+    actuators: ["27 Ohm 10W Varmer (GPIO 26)", "SG90 Vindue (GPIO 14)", "WS2812B Zone 1 (LED 0..3)"]
+  - id: "R2_Koekken"
+    floor: "Stueetage (Venstre)"
+    width_mm: 61.0
+    sensors: ["Udvidelsesplads I2C (BME280/SGP30)"]
+    actuators: ["WS2812B Zone 2 (LED 4..6)"]
+  - id: "R3_Toilet"
+    floor: "Stueetage (Højre)"
+    width_mm: 86.0
+    sensors: ["Vandlækage-brønd (ADC1 GPIO 34)"]
+    actuators: ["WS2812B Zone 3 (LED 7..8)"]
+  - id: "R4_Gang"
+    floor: "Stueetage (Højre)"
+    width_mm: 75.0
+    sensors: ["Magnetisk Reed-kontakt (GPIO 27)"]
+    actuators: ["SG90 Hoveddør (GPIO 33)", "WS2812B Zone 4 (LED 9..11)"]
+  - id: "R5_Vaerelse_1"
+    floor: "1. sal (Venstre)"
+    width_mm: 164.0
+    sensors: ["BH1750 Lux-tagvindue (I2C 0x23)"]
+    actuators: ["4010 12V VAV Blæser (GPIO 25)", "SG90 Skorstensspjæld (GPIO 32)", "WS2812B Zone 5 (LED 12..15)"]
+  - id: "R6_Vaerelse_2"
+    floor: "1. sal (Højre)"
+    width_mm: 164.0
+    sensors: ["Spjæld-endstop (GPIO 13)"]
+    actuators: ["Aktiv 3,3V Piezo-buzzer (GPIO 17)", "WS2812B Zone 6 (LED 16..19)"]
+
+gpio_map:
+  i2c_sda: 21          # BH1750 (0x23), INA219 (0x40), opt. BME280 (0x76/0x77) / SGP30 (0x58)
+  i2c_scl: 22
+  dht22_data: 4        # DHT22 Temperatur & Fugtighed i Stue (4,7 kOhm pull-up)
+  hvac_fan_pwm: 25     # 12V 4010 PWM fan via AOD4184 MOSFET Ch1 (Værelse 1 / skorsten)
+  heater_pwm: 26       # 12V 27 Ohm 10W ceramic heater (5.33 W) via AOD4184 MOSFET Ch2 (Stue)
+  servo_damper: 32     # SG90 Roof HVAC Damper (0..90 deg)
+  servo_door: 33       # SG90 Motorized Front Door i Gang (0..95 deg)
+  servo_window: 14     # SG90 Motorized Window i Stue (0..65 deg)
+  ws2812b_data: 16     # 20x WS2812B LEDs i 6 uafhængige rum-zoner via 330 Ohm
+  buzzer_out: 17       # Active 3.3V piezo alarm buzzer (Værelse 2 tag)
+  water_leak_adc1: 34  # ADC1_CH6 Vandlækage i Toilet (Wi-Fi sikker)
+  pir_occupancy: 35    # AM312 3.3V digital PIR i Stue
+  door_reed: 27        # Magnetic Reed switch i Gang (INPUT_PULLUP)
+  damper_endstop: 13   # Microswitch damper closed / override (INPUT_PULLUP)
+  reserved_vspi_w5500: [18, 19, 23, 5] # 100% fri til W5500 Ethernet
+
+electrical_and_thermal:
+  supply_voltage_v: 12.0
+  supply_current_max_a: 2.0
+  buck_output_v: 5.00
+  heater_resistance_ohm: 27.0
+  heater_power_w: 5.33
+  fan_4010_power_w: 1.20
+  peak_12v_current_a: 1.32
+  peak_12v_power_w: 15.8
+  living_zone_volume_l: 1.35
+  estimated_thermal_tau_s: 105.0
+
+bom_summary_dkk:
+  class_set_10plus_ex_vat_dkk: 396.00
+  class_set_10plus_inc_vat_dkk: 495.00
+  single_unit_ex_vat_dkk: 672.00
+  single_unit_inc_vat_dkk: 840.00

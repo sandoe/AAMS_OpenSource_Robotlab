@@ -1,0 +1,174 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,graphicx,array}
+\graphicspath{{./}{../3d_models/}}
+\usepackage[margin=0mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,calc,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\noindent\begin{tikzpicture}[
+    remember picture, overlay, shift={(current page.south west)},
+    x=1mm, y=1mm,
+    font=\fontsize{6pt}{7.2pt}\selectfont\sffamily,
+    dimline/.style={<->, >={Latex[length=1.8mm,width=0.8mm]}, line width=0.22mm, color=blue!75!black},
+    dimtext/.style={font=\fontsize{5.2pt}{6.2pt}\selectfont\bfseries, fill=white, inner sep=0.7pt, text=blue!75!black},
+    extline/.style={line width=0.16mm, color=blue!55!black},
+    centerline/.style={dash pattern=on 3.5mm off 1mm on 0.8mm off 1mm, line width=0.20mm, color=red!80!black},
+    outline/.style={line width=0.45mm, color=black},
+    thinoutline/.style={line width=0.24mm, color=black!80}
+]
+
+% 1. ISO 5457 RAMME & GITTER (A4 Landscape: 297 x 210 mm)
+\draw[line width=0.35mm] (5,5) rectangle (292,205);
+\draw[line width=0.70mm] (20,10) rectangle (287,200);
+
+\foreach \x/\num in {42.25/1, 86.75/2, 131.25/3, 175.75/4, 220.25/5, 264.75/6} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 7.5) {\num};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 202.5) {\num};
+}
+\foreach \y/\lettr in {33.75/D, 81.25/C, 128.75/B, 176.25/A} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (12.5, \y) {\lettr};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (289.5, \y) {\lettr};
+}
+
+% 2. REVISIONSBLOK (Øverst til højre: X=167, Y=176)
+\begin{scope}[shift={(167, 176)}]
+    \draw[line width=0.35mm, fill=white] (0,0) rectangle (120, 24);
+    \draw[line width=0.20mm] (0, 18) -- (120, 18);
+    \draw[line width=0.20mm] (0, 12) -- (120, 12);
+    \draw[line width=0.20mm] (0, 6) -- (120, 6);
+    \draw[line width=0.20mm] (10, 0) -- (10, 24);
+    \draw[line width=0.20mm] (28, 0) -- (28, 24);
+    \draw[line width=0.20mm] (104, 0) -- (104, 24);
+
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (5, 21) {REV};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (19, 21) {DATO};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (66, 21) {REVISIONSBESKRIVELSE};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (112, 21) {GODK.};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 15) {F};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 15) {2026-10-16};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 15) {AAMS OpenCASCADE B-Rep 27 STEP/STL + 200 Hz Deterministisk RT};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 15) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 9) {H};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 9) {2026-11-13};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 9) {OpenCASCADE 8.0 5-Gate (6704ZZ + 625ZZ Stållejer + Universal MB2)};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 9) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Size-S J4/J5 Rinnegan (Dual-Mode 1:1 / 30:1) + J6 Quarter-Turn Bajonet};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
+\end{scope}
+
+% 3. 2D ORTOGRAFISK CAD-MÅLSÆTNING (Venstre hovedfelt: X=23..162, Y=58..196)
+\begin{scope}[shift={(23, 58)}]
+    \draw[line width=0.30mm, color=black!40] (0, 0) rectangle (140, 138);
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, fill=blue!10, inner sep=1.2mm, anchor=north west] at (0.5, 137.5) {2D ORTOGRAFISK \& KINEMATISK CAD-SPECIFIKATION (SIZE-S + QUICK-CHANGE)};
+    \begin{scope}[shift={(10, 24)}]
+        \draw[centerline] (0, 48) -- (122, 48);
+        % 1. J4_RINNEGAN_ROLL (-152.0 -> -182.7 mm): 47.7 x 36.0 x 39.0 mm
+        \draw[outline, fill=orange!35] (10, 26) rectangle (30, 70);
+        \draw[outline, fill=orange!20] (30, 23) -- (52, 23) -- (52, 32) -- (34, 32) -- (34, 64) -- (52, 64) -- (52, 73) -- (30, 73) -- cycle;
+        \node[font=\fontsize{4.5pt}{5.5pt}\selectfont\bfseries] at (20, 78) {\texttt{J4\_RINNEGAN\_ROLL}};
+        \node[font=\fontsize{4.1pt}{5.1pt}\selectfont] at (20, 17) {$\varnothing 36\text{ mm}$, 12x kugler};
+
+        % 2. J5_RINNEGAN_WRIST (-182.7 -> -236.0 mm): 67.8 x 37.5 x 34.14 mm
+        \draw[outline, fill=blue!22] (42, 33) [rounded corners=2mm] rectangle (96, 63);
+        \draw[thinoutline, dashed, color=red!80!black] (48, 37) rectangle (72, 59);
+        \draw[thinoutline, dashed, color=red!80!black] (75, 39) rectangle (94, 57);
+        \fill[red!80!black] (46, 48) circle (1.6);
+        \node[font=\fontsize{4.5pt}{5.5pt}\selectfont\bfseries] at (69, 78) {\texttt{J5\_RINNEGAN\_WRIST}};
+        \node[font=\fontsize{4.1pt}{5.1pt}\selectfont, color=blue!80!black] at (69, 25) {Drop-in J5+J6 SG90 + $\varnothing 29$ front};
+
+        % 3. J6_QUICK_CHANGE (-236.0 mm): 23.0 x 29.0 x 29.0 mm
+        \draw[outline, fill=orange!40] (96, 33.5) rectangle (108, 62.5);
+        \draw[outline, fill=orange!25] (108, 38.5) rectangle (119, 57.5);
+        \fill[red!80!black] (102, 48) circle (1.4);
+        \node[font=\fontsize{4.5pt}{5.5pt}\selectfont\bfseries] at (107, 78) {\texttt{J6\_QUICK\_CHANGE}};
+        \node[font=\fontsize{4.1pt}{5.1pt}\selectfont] at (107, 17) {$\varnothing 19$ spigot / $23.6$ vinger};
+
+        \draw[dimline] (12, 8) -- (46, 8) node[midway, below, dimtext] {$L_{2,\text{roll}} = 30.7\text{ mm}$};
+        \draw[dimline] (46, 8) -- (96, 8) node[midway, below, dimtext] {$L_3 = 53.3\text{ mm}$};
+        \draw[dimline] (96, 8) -- (119, 8) node[midway, below, dimtext] {$23.0\text{ mm}$};
+    \end{scope}
+\end{scope}
+
+% 4. AUTENTISK 3D BLENDER STL-RENDERING (Højre midterfelt: X=167..285, Y=102..173)
+\begin{scope}[shift={(167, 102)}]
+    \draw[line width=0.35mm, fill=black!90] (0, 0) rectangle (118, 71);
+    \node[anchor=center, inner sep=0pt] at (59, 35.5) {\includegraphics[width=116mm,height=69mm,keepaspectratio]{cad_sheet_05.png}};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries, fill=white, inner sep=1.0mm, anchor=north west] at (1.5, 69.5) {3D CAD-VISNING AF STEP/STL-PARTER (AAMS-BSS-PART-05)};
+\end{scope}
+
+% 5. STL-SPORBARHEDSTABEL FOR DETTE MODUL (X=167..285, Y=54..99)
+\begin{scope}[shift={(167, 54)}]
+    \draw[line width=0.30mm, fill=white] (0, 0) rectangle (118, 45);
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, fill=black!10, inner sep=1mm, anchor=north west] at (0.5, 44.5) {STEP/STL-FILER \& GEOMETRISKE BOUNDING-BOX MÅL I DETTE MODUL};
+    \node[anchor=north west, inner sep=0pt] at (1.5, 37.5) {
+        \resizebox{114.5mm}{!}{
+        \fontsize{5.1pt}{6.3pt}\selectfont
+        \begin{tabular}{|c|l|c|l|}
+        \hline
+        \textbf{Pos} & \textbf{STEP / STL-fil} & \textbf{Bounding Box ($X \times Y \times Z$)} & \textbf{Mekanisk Funktion / Pasning (Rev I)} \\
+        \hline
+        16 & \texttt{J4\_RINNEGAN\_ROLL} & $47.7 \times 36.0 \times 39.0\text{ mm}$ & Size-S $30{:}1$ J4 kapsel ($\varnothing 36$, 12x kugler, $\varnothing 8$ rør) + J5 U-gaffel ($31\text{ mm}$ gab) \\
+        26 & \texttt{J5\_RINNEGAN\_WRIST} & $67.8 \times 37.5 \times 34.14\text{ mm}$ & Size-S J5 tromle ($-182.7$) + koaksial drop-in J5+J6 SG90 brønd + $\varnothing 29$ front \\
+        27 & \texttt{J6\_QUICK\_CHANGE} & $23.0 \times 29.0 \times 29.0\text{ mm}$ & Size-S J6 nav ($\varnothing 29$) m. Quarter-Turn Bajonet, M3 spor, $\varnothing 6$ rør \& 6-pin pad \\
+        \hline
+        \end{tabular}
+        }
+    };
+\end{scope}
+
+% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=12..54)
+\begin{scope}[shift={(23, 12)}]
+    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 42);
+    \node[anchor=north west, inner sep=2mm] at (0, 41.5) {
+        \parbox{131mm}{
+            \fontsize{5.2pt}{6.4pt}\selectfont
+            \textbf{TEKNISKE SPECIFIKATIONER FOR SIZE-S RINNEGAN \& QUICK-CHANGE (REV I):}\\[1mm]
+            1. \textbf{Size-S Dual-Mode Rinnegan Kapsler (J4--J6):} Gearløse moduler med 12x perimetrale $\varnothing 2.8/\varnothing 3.0\text{ mm}$ kromstålkugler og 16x rillede yderkapsler (1:1 direkte servo i basiskit eller valgfri $30{:}1$ bølgegenerator). \texttt{J4\_RINNEGAN\_ROLL} har $39.0\text{ mm}$ bred J5 U-gaffel ($31.0\text{ mm}$ indvendig frihøjde om \texttt{J5\_RINNEGAN\_WRIST}).\\
+            2. \textbf{J5 Wrist Pitch \& Koaksial J6 Brønd (\texttt{J5\_RINNEGAN\_WRIST}):} Drop-in lomme ($+Z$) til \texttt{J5\_SG90} samt frontlomme ($-235.5\text{ mm}$, akse $+X$) til \texttt{J6\_SG90} m. direkte bagudvendt kabeludgang.\\
+            3. \textbf{Quarter-Turn Bajonet m. Skruesikring (\texttt{J6\_QUICK\_CHANGE}):} $\varnothing 19.0\text{ mm}$ centrerings-spigot, $23.6\times 5.8\text{ mm}$ $\pm Y$ låsevinger ($90^\circ$ drejelås i \texttt{G1}), $3.2\text{ mm}$ radial M3x6 låserille mod udløsning, $\varnothing 6.0\text{ mm}$ kanal (af-crimpede ledere / JST-GH til 6-pin værktøjspad).
+        }
+    };
+\end{scope}
+
+% 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
+\begin{scope}[shift={(162, 10)}]
+    \draw[line width=0.50mm, fill=white] (0,0) rectangle (125, 40);
+    \draw[line width=0.22mm] (0, 31) -- (125, 31);
+    \draw[line width=0.22mm] (0, 21) -- (125, 21);
+    \draw[line width=0.22mm] (0, 10) -- (125, 10);
+    \draw[line width=0.22mm] (78, 0) -- (78, 40);
+
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (2.5, 36.5) {AARHUS MASKINMESTERSKOLE (AAMS)};
+    \node[font=\fontsize{5.2pt}{6.2pt}\selectfont, color=black!70, anchor=west] at (2.5, 32.8) {Automationsteknolog 3. sem. --- Industrielt Netværk};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 37.5) {KILDE / REFERENCE:};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 33.5) {100\% AAMS OpenCASCADE B-Rep};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (2.5, 28) {TEGNINGSTITEL:};
+    \node[font=\fontsize{7.2pt}{8.2pt}\selectfont\bfseries, anchor=west] at (2.5, 23.8) {Size-S Rinnegan (J4--J6 Dual-Mode) \& Bajonet};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
+    \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 16, 26, 27: J4--J6};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} \quad $|$ \quad 3D-PRINT: \textbf{PLA/PETG, 0.20mm, 3 vægge}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-05};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 6.2) {KONSTRUKTØR: \textbf{Anders Sandø (AAMS OpenCASCADE CAD --- Rev I)}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-15} \quad $|$ \quad MÅLESTOK: \textbf{1:1.0}};
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 5.0) {ARK 6 / 7 --- REV I};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,108 @@
+# ==============================================================================
+# AAMS Pakke 3: 3-Armet Parallel "Edderkoppe" Pick & Place Robot (Clavel Delta)
+# Single Source of Truth (SSOT) — Mekanisk, Kinematisk & Elektrisk Specifikation
+# ==============================================================================
+# Revision: Rev H (2026-11-02) — OpenCASCADE 8.0 B-Rep 5-Gate Verified (0.000 mm³ overlap)
+# ==============================================================================
+
+project:
+  name: "AAMS 3-Armet Parallel Delta Pick & Place Robot"
+  code: "AAMS-DLT-300"
+  revision: "H"
+  date: "2026-11-03"
+  institution: "Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. semester"
+  cad_engine: "OpenCASCADE 8.0 (build123d B-Rep STEP ISO 10303-21 + STL + 18x A3 Vector CAD SVG/DXF/PDF)"
+  printable_unique_models: 11
+  printable_parts_total_assembled: 21  # 21 printdele for selve robotten (24 inkl. 3x Ø35x18 mm pucks): 1x TopPlate + 1x BaseTray + 3x Pillar + 3x Bicep + 6x ForearmRod + 1x Effector + 1x GripBody + 2x Finger + 1x CalibJig + 1x ControlBoxBase + 1x ControlBoxLid
+
+kinematics_and_dimensions:
+  top_plate_hex_radius_mm: 126.0       # Sekskantet top- og bundplade R_out = 126.0 mm (inradius = 109.12 mm)
+  shoulder_base_radius_mm: 75.0        # R_BASE = 75.0 mm (center til de 3 skulderaksler ved 0°, 120°, 240°)
+  effector_wrist_radius_mm: 32.0       # R_EFF = 32.0 mm (TCP-center til de 3 håndleds-åk ved 0°, 120°, 240°)
+  bicep_length_mm: 90.0                # L_BICEP = 90.0 mm (skulderaksel til albue-kugleled, udadpegende, 13x12 mm bjælke)
+  forearm_parallel_length_mm: 180.0    # L_FOREARM = 180.0 mm (POS3 kuglecenter til POS3 kuglecenter)
+  parallelogram_yoke_spacing_mm: 36.0  # D_YOKE = 36.0 mm (tangentiel afstand y_t = +-18.0 mm mellem parallelstænger)
+  shoulder_axis_height_z_mm: 265.0     # Z_TOP = 265.0 mm over arbejdsbordet (z = 0.0 mm)
+  tcp_offset_below_effector_mm: 38.0   # Z_TCP_OFF = 38.0 mm (SG90 + DELTA_07/08 under DELTA_06)
+  calib_zero_jig_z_eff_mm: 143.7111    # Z_eff ved theta = (0.00°, 0.00°, 0.00°) i DELTA_09 (Z_tcp = 105.7111 mm)
+  vslot_pillar_radius_mm: 100.0        # R_PILLAR = 100.0 mm ved 90°, 210°, 330° (128.0 mm fri korridor Y in [-39, +89] mm over bånd!)
+  sorting_bowl_centers_xy_mm:          # 3 kalibrerede Ø35 mm puck-sorteringsbakker (gulv z = 6.0 mm)
+    bowl_1_red:   [-28.0,  -8.0]
+    bowl_2_green: [  6.0, -23.0]
+    bowl_3_blue:  [ 40.0,  -8.0]
+  effector_home_pose_xyz_mm: [0.0, 0.0, 143.71]
+  effector_hero_pose_xyz_mm: [12.0, 15.0, 108.0]
+  effector_pick_z_mm: 82.0             # Z_eff = 82.0 mm -> Z_tcp = 44.0 mm
+
+step_and_stl_parts:
+  - pos: 1
+    id: "DELTA_01_Top_Motor_Plate"
+    qty: 1
+    bbox_mm: [247.0, 228.3, 30.0]
+    role: "Sekskantet topramme m. 3x MG996R servolommer (+y_t), 3x udefra-indskudte 625ZZ kontra-lejesæder m. 2.60 mm stopskulder (-y_t), 3x 20 mm dybe 2020 V-Slot C-sokler m. lodrette M4-huller & 9x strip-øjer"
+  - pos: 2
+    id: "DELTA_02_Base_Sorting_Tray"
+    qty: 1
+    bbox_mm: [252.0, 225.1, 21.0]
+    role: "Sekskantet bundramme m. 3x Ø36 mm puck-sorteringsbakker, 100% fri arbejdsoverflade (al styreelektronik flyttet til lukket boks DELTA_10/11 bag Søjle 1) & 3x 2020 C-sokler"
+  - pos: 3
+    id: "DELTA_03_Frame_Pillar_x3"
+    qty: 3
+    bbox_mm: [20.0, 20.0, 265.0]
+    role: "Printbar 20x20x265 mm V-Slot / Hex-Truss søjle m. 4 gennemgående V-spor (til 2020 hjørnebeslag), 8x fagværksvinduer & M4-gevind (SF > 300)"
+  - pos: 4
+    id: "DELTA_04_Bicep_Arm_x3"
+    qty: 3
+    bbox_mm: [109.5, 48.8, 27.0]
+    role: "Forstærket 13x12 mm Clavel overarm (L=90.0 mm, SF=12.8 dyn. / 7.0 MG996R stall / 3.30 DS3218 stall) m. Ø22 mm Futaba-lomme (+Y), Ø4.90 mm 625ZZ-tap m. 7.25 mm massiv bundvæg & Ø2.6 mm unbrako-hul (-Y), Ø12 mm POS3-gafler & Ø7.2 mm jig-bøsning"
+  - pos: 5
+    id: "DELTA_05_Forearm_Rod_x6"
+    qty: 6
+    bbox_mm: [9.0, 9.0, 148.0]
+    role: "Parallel underarmsstang (z in [16, 164] mm for L=180 mm) m. Ø9.0 mm ender og Ø4.0x5.0 mm sæder til M3x5x4 mm messing smelteindsatse (pull-out SF = 53.5 dyn. / 29.5 MG996R stall)"
+  - pos: 6
+    id: "DELTA_06_End_Effector_Platform"
+    qty: 1
+    bbox_mm: [78.1, 90.2, 12.0]
+    role: "End-Effector platform (R_EFF=32.0 mm) m. 6x forstærkede Ø12.0 mm POS3-kugleledsgafler, SG90 gennemføringsvindue, 4x M3-huller & 2x strip-øjer"
+  - pos: 7
+    id: "DELTA_07_Mini_Parallel_Gripper_Body"
+    qty: 1
+    bbox_mm: [44.0, 36.5, 25.5]
+    role: "Præcisionshus til SG90 mikro-servo m. 2x Ø2.2 mm M2/M2.5 øre-skruehuller, 2-arms horn-frifräsning, Hex-Truss sidevinduer & ægte bærende T-not bundskinner (T-not SF = 11.5 Z-lag)"
+  - pos: 8
+    id: "DELTA_08_Gripper_Fingers_L_R"
+    qty: 2
+    bbox_mm: [14.0, 16.0, 22.0]
+    role: "T-not fastholdt parallelgriber-finger m. trindelt 16.0/11.8 mm T-slæde (0.30 mm frigang), tværgående Scotch-Yoke medbringerslids & 3 gribetænder til Ø35 mm pucks"
+  - pos: 9
+    id: "DELTA_09_Calibration_Jig"
+    qty: 1
+    bbox_mm: [170.2, 196.6, 23.0]
+    role: "Trindelt 3-armet kinematisk kalibreringslære (R_hex=24.8/28.5 mm i DELTA_01 + 3x overliggende arme m. 13.4 mm sidekæber og Ø6.8 mm stifter ved R=101.0 mm) til 0.00° nulpunktskalibrering"
+  - pos: 10
+    id: "DELTA_10_Control_Box_Base"
+    qty: 1
+    bbox_mm: [148.0, 107.8, 36.0]
+    role: "Dedikeret 4-zoners elektronikboks bund monteret bag bagerste 2020-søjle (Pillar 1 ved 90°, Pos(0,+170,0) mm) m. integreret V-Slot beslag (M4x10), standoffs & fræseriller til ESP32/PCA9685/W5500/LM2596S"
+  - pos: 11
+    id: "DELTA_11_Control_Box_Lid"
+    qty: 1
+    bbox_mm: [148.0, 96.0, 4.5]
+    role: "Beskyttende ventileret top-låg til elektronikboks (Pos(0,+170,36.2) mm) m. 4x Ø3.4 mm M3 hjørnehuller, 9 køleriller & 48x16 mm servicevindue over PCA9685 servostik"
+
+cots_hardware:
+  shoulder_servos: "3x MG996R / DS3218 Metal-Gear Servo + 3x Futaba 25T Horn (12x M2x6 hornskruer + 3x M3 centerbolt) + 12x ISO 4762 M3x12 SHCS & M3 Hex Nuts"
+  shoulder_counter_bearings: "3x 625ZZ Kuglelejer (5x16x5 mm) indskudt udefra i DELTA_01 kontra-lejebukke (-y_t) mod 2.60 mm stopskulder omkring DELTA_04 Ø4.90 mm lejetappe"
+  frame_columns: "3x 2020 V-Slot Aluminiumsprofiler (L=265.0 mm) + 6x 2020 Hjørnebeslag + 19x ISO 4762 M4x10 SHCS (inkl. DELTA_10) + 13x M4 T-Møtrikker + 6x M4 Møtrikker"
+  ball_joints: "12x POS3 (SA3T/K) M3 udvendigt/han-gevind Fiskøje-kugleled (DIN ISO 12240-4) + 12x ISO 4032 M3 kontramøtrikker + 12x M3x5x4 mm Messing Smelteindsatse + 12x ISO 4762 M3x16 SHCS + 12x DIN 985 M3 Nyloc"
+  end_effector_gripper: "1x SG90 / MG90S 9g Mikro-Servo + 1x SG90 2-Arms Horn + 2x M2x6 øreskruer + 2x M2x8 Scotch-Yoke stifter + 4x ISO 4762 M3x10 SHCS"
+  electronics: "1x ESP32 DevKit V1 + 1x W5500 SPI-to-LAN RJ45 Ethernet (28x50 mm, SPI hardware-reserveret til 3. sem. Ethernet / Modbus TCP, ikke aktiv i v1.0 firmware) + 1x PCA9685 16-Ch I2C PWM Board + 1x LM2596S DC-DC Buck Converter"
+
+bom_summary_dkk:
+  model_2_student_budget:
+    single_unit_ex_vat_dkk: 174.40
+    single_unit_inc_vat_dkk: 218.00
+  model_1_lab_standard:  # Klassesæt-/MG996R-servoandel (45 kr./stk.); DK/EU-løssalg af 3x DS3218 (~115 kr./stk.) tillægger ca. +210 kr.
+    single_unit_ex_vat_dkk: 419.20
+    single_unit_inc_vat_dkk: 524.00

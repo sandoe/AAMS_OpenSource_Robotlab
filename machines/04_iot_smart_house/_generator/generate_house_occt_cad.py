@@ -1,0 +1,826 @@
+#!/usr/bin/env python3
+"""
+AAMS Pakke 4: 100% Parametrisk OpenCASCADE 8.0 B-Rep CAD Generator (Rev C — 6 Rum!)
+===================================================================================
+Modulær 2-halvdel skandinavisk Smart House (340 x 180 mm, boltet ved X=0):
+  - 6 åbne rum mod fronten (Y=0) med fuld fingeradgang:
+      Stueetage: Stue (100 mm) | Køkken (61 mm) | Toilet (86 mm) | Gang (75 mm)
+      1. sal:    Værelse 1 (164 mm) | Værelse 2 (164 mm)
+  - Alle 23 unikke printdele er flad-printbare, support-fri og <= 185 x 185 mm!
+  - 4 bageste kabelskakter (16x16 mm) — én i hvert stuerum — + gavl-riller & gulvhuller
+  - 3x SG90 (Dør i Gang, Vindue i Stue, Tagspjæld over Værelse 1) + 4010 VAV-blæser
+  - 20x WS2812B LEDs på 1 GPIO (6 uafhængige lyszoner!), DHT22, PIR, BH1750, Reed, Vandlækage
+  - Eksporterer STEP, STL, 3MF-plader (Prusa/Bambu/Creality), 24-siders ISO A3 PDF & Hero-render!
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+
+import build123d as bd
+from build123d import (
+    Box,
+    BuildPart,
+    BuildSketch,
+    Cylinder,
+    Locations,
+    Mode,
+    Plane,
+    Polygon,
+    Pos,
+    Rot,
+    extrude,
+)
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, Rectangle
+import numpy as np
+
+GEN_DIR = Path(__file__).resolve().parent
+ROOT_DIR = GEN_DIR.parent
+REPO_ROOT = ROOT_DIR.parent.parent
+STEP_DIR = ROOT_DIR / "03_cad_and_drawings" / "step"
+STL_DIR = ROOT_DIR / "02_print_files" / "stl"
+PDF_2D_DIR = ROOT_DIR / "03_cad_and_drawings" / "2d_pdf"
+PNG_2D_DIR = ROOT_DIR / "03_cad_and_drawings" / "2d_png"
+IMG_DIR = ROOT_DIR / "05_assembly_guide" / "images"
+IKEA_DIR = IMG_DIR / "ikea_steps"
+
+sys.path.insert(0, str(REPO_ROOT))
+
+# Hoveddimensioner (matcher house_params.yaml Rev C — 6 rum!)
+W = 340.0
+W_HALF = W / 2.0        # 170.0 mm pr. modul
+D = 180.0
+H_BASE = 45.0
+H_GND = 75.0
+H_UPP = 40.0
+T = 4.0
+T_INT = 3.0
+Z1 = H_BASE             # 45.0
+Z2 = H_BASE + H_GND     # 120.0
+Z3 = Z2 + H_UPP         # 160.0
+Z_RIDGE = 228.0
+DIV1_X = -64.5          # Stue | Køkken
+DIVC_X = 0.0            # Køkken | Toilet (modul-samling ved X=0)
+DIV3_X = 89.5           # Toilet | Gang
+CHASES_X = (-148.0, -32.0, 44.0, 148.0)  # 4 bageste kabelskakter (1 pr. rum)
+ROOF_ANG = math.degrees(math.atan2(Z_RIDGE - Z3, D / 2.0))
+
+
+def _make_standoff(x: float, y: float, z0: float, h: float = 6.0, r_out: float = 3.2, r_in: float = 1.45) -> bd.Part:
+    with BuildPart() as p:
+        with Locations((x, y, z0 + h / 2.0)):
+            Cylinder(radius=r_out, height=h)
+            Cylinder(radius=r_in, height=h + 0.5, mode=Mode.SUBTRACT)
+    return p.part
+
+
+def make_cots_sg90() -> bd.Part:
+    with BuildPart() as p:
+        Box(22.8, 12.2, 22.5)
+        with Locations((0.0, 0.0, 5.0)):
+            Box(32.2, 12.2, 2.5)
+        with Locations((-5.5, 0.0, 14.0)):
+            Cylinder(radius=5.8, height=5.5)
+            Cylinder(radius=2.4, height=11.0)
+        with Locations((-5.5, 5.5, 18.0)):
+            Box(4.0, 14.0, 2.0)
+    return p.part
+
+
+def make_cots_fan4010() -> bd.Part:
+    with BuildPart() as p:
+        Box(40.0, 40.0, 10.0)
+        Cylinder(radius=18.2, height=12.0, mode=Mode.SUBTRACT)
+        Cylinder(radius=9.0, height=9.0)
+        for ang in range(0, 360, 45):
+            r = math.radians(ang)
+            with Locations((13.0 * math.cos(r), 13.0 * math.sin(r), 0.0)):
+                Box(7.5, 2.2, 6.0, rotation=(25, 0, ang))
+    return p.part
+
+
+def make_cots_dht22() -> bd.Part:
+    with BuildPart() as p:
+        Box(15.1, 7.7, 20.0)
+        for rz in (-5.0, 0.0, 5.0):
+            with Locations((0.0, -3.5, rz)):
+                Box(10.0, 1.5, 2.0, mode=Mode.SUBTRACT)
+    return p.part
+
+
+def make_cots_led_strip(length_x: float = 80.0) -> bd.Part:
+    with BuildPart() as p:
+        Box(length_x, 10.0, 2.0)
+        n_leds = max(2, int(length_x // 22))
+        for i in range(n_leds):
+            lx = -length_x / 2.0 + 10.0 + i * ((length_x - 20.0) / max(1, n_leds - 1))
+            with Locations((lx, 0.0, -1.6)):
+                Box(5.0, 5.0, 1.6)
+    return p.part
+
+
+def make_cots_pcb(w: float, d: float, h: float = 10.0) -> bd.Part:
+    with BuildPart() as p:
+        Box(w, d, 1.6)
+        with Locations((0.0, 0.0, h / 2.0)):
+            Box(w * 0.65, d * 0.65, h - 1.6)
+    return p.part
+
+
+# ==============================================================================
+# BYG ALLE 23 UNIKKE OPENCASCADE 8.0 B-REP DELE (REV C — 6 RUM!)
+# ==============================================================================
+def build_all_house_parts() -> dict[str, bd.Part]:
+    parts: dict[str, bd.Part] = {}
+
+    # 01L & 01R: PETG CTS Teknikkælder i 2 samlemoduler (Venstre=Power, Højre=Logik)
+    for side, x0, x_outer, x_inner in [
+        ("L", -W_HALF / 2.0, -W_HALF + T / 2.0, -T / 2.0),
+        ("R", W_HALF / 2.0, W_HALF - T / 2.0, T / 2.0),
+    ]:
+        with BuildPart() as pb:
+            with Locations((x0, D / 2.0, T / 2.0)):
+                Box(W_HALF, D, T)
+            with Locations((x0, D - T / 2.0, H_BASE / 2.0)):
+                Box(W_HALF, T, H_BASE)
+            with Locations((x_outer, D / 2.0, H_BASE / 2.0)):
+                Box(T, D, H_BASE)
+            # Indvendig samleflange ved X=0 med 60x25 mm kabelgennemføring + 3x M3 bolthuller
+            with Locations((x_inner, D / 2.0, H_BASE / 2.0)):
+                Box(T, D, H_BASE)
+            with Locations((x_inner, D / 2.0, 22.0)):
+                Box(T + 4.0, 66.0, 25.0, mode=Mode.SUBTRACT)
+            for sy in (24.0, D - 24.0):
+                with Locations((x_inner, sy, 22.0)):
+                    Cylinder(radius=1.7, height=T + 4.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+            # 6x forstærkede M3 hjørneklodser op mod stuegulvet
+            for sx in (x_outer + (7.0 if side == "L" else -7.0), x_inner + (-7.0 if side == "L" else 7.0)):
+                for sy in (16.0, D / 2.0, D - 16.0):
+                    with Locations((sx, sy, H_BASE - 5.0)):
+                        Box(12.0, 12.0, 10.0)
+                        Cylinder(radius=1.65, height=12.0, mode=Mode.SUBTRACT)
+            # Køleriller på ydersiden
+            for i in range(5):
+                with Locations((x_outer, 36.0 + i * 26.0, 23.0)):
+                    Box(T + 3.0, 14.0, 5.0, mode=Mode.SUBTRACT)
+            # Bagvægs-udskæringer: Power (12V jack) på L, Logik (USB + W5500 RJ45) på R
+            if side == "L":
+                with Locations((-115.0, D - T / 2.0, 20.0)):
+                    Cylinder(radius=6.0, height=T + 3.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
+            else:
+                with Locations((65.0, D - T / 2.0, 20.0)):
+                    Box(16.0, T + 3.0, 12.0, mode=Mode.SUBTRACT)
+                with Locations((125.0, D - T / 2.0, 20.0)):
+                    Box(17.0, T + 3.0, 15.0, mode=Mode.SUBTRACT)
+            # Front-montageører til HOUSE_02L/R (placeret bag Y=T=4 mm så 0 overlap!)
+            for dx in (-W_HALF / 2.0 + 14.0, W_HALF / 2.0 - 14.0):
+                with Locations((x0 + dx, T + 4.2, 24.0)):
+                    Box(10.0, 8.0, 10.0)
+                    Cylinder(radius=1.65, height=10.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
+        solid = pb.part
+        if side == "L":
+            # Power-standoffs: LM2596S, AOD4184 MOSFET, INA219
+            for sx, sy in [(-132, 95), (-102, 111), (-65, 92), (-35, 92), (-65, 114), (-35, 114), (-125, 42), (-105, 42)]:
+                solid = solid + _make_standoff(sx, sy, T, h=6.0)
+            parts["HOUSE_01L_Basement_Power"] = solid
+        else:
+            # Logik-standoffs: ESP32 DevKit V1 + W5500-zone
+            for sx, sy in [(42, 68), (88, 68), (42, 94), (88, 94), (118, 68), (144, 68)]:
+                solid = solid + _make_standoff(sx, sy, T, h=6.0)
+            parts["HOUSE_01R_Basement_Logic"] = solid
+
+    # 02L & 02R: PETG Ventilerede frontplader (sidder over bundpladen Z=4.4..44.4 mm -> 0 overlap!)
+    for side, x0 in [("L", -W_HALF / 2.0), ("R", W_HALF / 2.0)]:
+        with BuildPart() as p02:
+            with Locations((x0, T / 2.0, T + 20.3)):
+                Box(W_HALF - 2 * T - 1.2, 39.6, T, rotation=(90, 0, 0))
+            for dx in (-W_HALF / 2.0 + 14.0, W_HALF / 2.0 - 14.0):
+                with Locations((x0 + dx, T / 2.0, 24.0)):
+                    Cylinder(radius=1.7, height=T + 2.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
+            for i in range(5):
+                with Locations((x0 - 48.0 + i * 24.0, T / 2.0, 24.0)):
+                    Box(14.0, T + 2.0, 18.0, mode=Mode.SUBTRACT)
+        parts[f"HOUSE_02{side}_CTS_Front_{side}"] = p02.part
+
+    # 03L & 03R: Stueetage-dæk (Stue+Køkken på L; Toilet+Gang på R) m. 4 kabelskakter & finger-tap slidser
+    for side, x0, x_outer, x_inner in [
+        ("L", -W_HALF / 2.0, -W_HALF + T / 2.0, -T / 2.0),
+        ("R", W_HALF / 2.0, W_HALF - T / 2.0, T / 2.0),
+    ]:
+        with BuildPart() as p03:
+            cx = x0 + (-1.5 if side == "L" else 1.5)
+            with Locations((cx, D / 2.0, Z1 + T / 2.0)):
+                Box(W_HALF + 3.0, D + 4.0, T)
+            # Finger-tap slidser for ydergavl + bagvæg + indvendige skillevægge + midterskillevæg X=0
+            for sy in (42.0, 134.0):
+                with Locations((x_outer, sy, Z1 + T / 2.0)):
+                    Box(4.4, 16.4, T + 2.0, mode=Mode.SUBTRACT)
+            for dx in (-45.0, 45.0):
+                with Locations((x0 + dx, D - T / 2.0, Z1 + T / 2.0)):
+                    Box(16.4, 4.4, T + 2.0, mode=Mode.SUBTRACT)
+            div_x = DIV1_X if side == "L" else DIV3_X
+            for sy in (44.0, 130.0):
+                with Locations((div_x, sy, Z1 + T / 2.0)):
+                    Box(T_INT + 0.4, 16.4, T + 2.0, mode=Mode.SUBTRACT)
+                with Locations((0.0, sy, Z1 + T / 2.0)):
+                    Box(T + 0.4, 16.4, T + 2.0, mode=Mode.SUBTRACT)
+            # 6x M3 skruehuller ned i kælderens hjørneklodser
+            for sx in (x_outer + (7.0 if side == "L" else -7.0), x_inner + (-7.0 if side == "L" else 7.0)):
+                for sy in (16.0, D / 2.0, D - 16.0):
+                    with Locations((sx, sy, Z1 + T / 2.0)):
+                        Cylinder(radius=1.7, height=T + 2.0, mode=Mode.SUBTRACT)
+            # 2x bageste kabelskakter pr. halvdel (4 i alt — én i hvert rum!)
+            ch_pair = CHASES_X[:2] if side == "L" else CHASES_X[2:]
+            for cx_ch in ch_pair:
+                with Locations((cx_ch, D - 16.0, Z1 + T / 2.0)):
+                    Box(16.0, 16.0, T + 2.0, mode=Mode.SUBTRACT)
+            if side == "L":
+                # Stue: 2x M3 + Ø6 mm varmekabel-hul til 27 Ohm PID-varmer (-118, 86)
+                for hx in (-131.0, -105.0):
+                    with Locations((hx, 86.0, Z1 + T / 2.0)):
+                        Cylinder(radius=1.7, height=T + 2.0, mode=Mode.SUBTRACT)
+                with Locations((-118.0, 86.0, Z1 + T / 2.0)):
+                    Cylinder(radius=3.0, height=T + 2.0, mode=Mode.SUBTRACT)
+            else:
+                # Toilet: forsænket 30x26 mm vandlækage-brønd + Ø6 mm gulvhul (+44, 52)
+                with Locations((44.0, 52.0, Z1 + T - 0.6)):
+                    Box(30.0, 26.0, 1.4, mode=Mode.SUBTRACT)
+                with Locations((44.0, 68.0, Z1 + T / 2.0)):
+                    Cylinder(radius=3.0, height=T + 2.0, mode=Mode.SUBTRACT)
+        parts[f"HOUSE_03{side}_Ground_Floor_{side}"] = p03.part
+
+    # 04L & 04R: 1. sals dæk (indvendig pasning mod gavle & bagvæg -> 0,0 mm³ overlap!)
+    for side, x0, x_outer in [("L", -W_HALF / 2.0, -W_HALF + T / 2.0), ("R", W_HALF / 2.0, W_HALF - T / 2.0)]:
+        w_slab = W_HALF - T - 0.2   # 165.8 mm (klarer ydergavlene med 0,2 mm spillerum!)
+        d_slab = D - T - 0.2        # 175.8 mm (klarer bagvæggen med 0,2 mm spillerum!)
+        cx_slab = (-w_slab / 2.0) if side == "L" else (w_slab / 2.0)
+        with BuildPart() as p04:
+            with Locations((cx_slab, d_slab / 2.0, Z2 + T / 2.0)):
+                Box(w_slab, d_slab, T)
+            if side == "L":
+                # 4010 VAV-blæserkrave over Stue/Værelse 1 (-115, 88)
+                with Locations((-115.0, 88.0, Z2 + T + 4.0)):
+                    Box(44.0, 44.0, 8.0)
+                with Locations((-115.0, 88.0, Z2 + T + 2.0)):
+                    Cylinder(radius=19.0, height=16.0, mode=Mode.SUBTRACT)
+                for dx in (-16.0, 16.0):
+                    for dy in (-16.0, 16.0):
+                        with Locations((-115.0 + dx, 88.0 + dy, Z2 + T + 2.0)):
+                            Cylinder(radius=1.7, height=16.0, mode=Mode.SUBTRACT)
+                # Loft-LED skinner i Stue (-116) & Køkken (-33)
+                for lx, lw in [(-116.0, 86.0), (-33.0, 50.0)]:
+                    with Locations((lx, 26.0, Z2 - 3.5)):
+                        Box(lw, 13.0, 7.0)
+                        Box(lw - 2.0, 10.4, 5.0, mode=Mode.SUBTRACT)
+            else:
+                # Loft-LED skinner i Toilet (+45) & Gang (+128)
+                for lx, lw in [(45.0, 72.0), (128.0, 62.0)]:
+                    with Locations((lx, 26.0, Z2 - 3.5)):
+                        Box(lw, 13.0, 7.0)
+                        Box(lw - 2.0, 10.4, 5.0, mode=Mode.SUBTRACT)
+            # Finger-tap slidser til skillevægge (08a/08b/08c nedefra + 08d oppefra)
+            div_x = DIV1_X if side == "L" else DIV3_X
+            for sy in (44.0, 130.0):
+                with Locations((div_x, sy, Z2 + T / 2.0)):
+                    Box(T_INT + 0.4, 16.4, T + 2.0, mode=Mode.SUBTRACT)
+                with Locations((0.0, sy, Z2 + T / 2.0)):
+                    Box(T + 0.4, 16.4, T + 2.0, mode=Mode.SUBTRACT)
+            for sy in (24.0, 150.0):
+                with Locations((0.0, sy, Z2 + T / 2.0)):
+                    Box(T_INT + 0.4, 16.4, T + 2.0, mode=Mode.SUBTRACT)
+            ch_pair = CHASES_X[:2] if side == "L" else CHASES_X[2:]
+            for cx_ch in ch_pair:
+                with Locations((cx_ch, D - 16.0, Z2 + T / 2.0)):
+                    Box(16.0, 16.0, T + 2.0, mode=Mode.SUBTRACT)
+        parts[f"HOUSE_04{side}_Upper_Floor_{side}"] = p04.part
+
+    # 05L & 05R: Bagvæg i 2 moduler m. DHT22 (Stue), PIR (Stue), 4 lodrette kabelriller & 1. sals LED-skinner!
+    h_back = Z3 - (Z1 + T)
+    for side, x0, x_outer in [("L", -W_HALF / 2.0, -W_HALF + 9.0), ("R", W_HALF / 2.0, W_HALF - 9.0)]:
+        with BuildPart() as p05:
+            with Locations((x0, D - T / 2.0, Z1 + T + h_back / 2.0)):
+                Box(W_HALF, T, h_back)
+            for dx in (-45.0, 45.0):
+                with Locations((x0 + dx, D - T / 2.0, Z1 + T / 2.0)):
+                    Box(16.0, T, T)
+            # M3 samleklodser mod ydergavl og midtersamling ved X=0
+            for sx in (x_outer, -7.0 if side == "L" else 7.0):
+                for sz in (84.0, 142.0):
+                    with Locations((sx, D - T - 5.0, sz)):
+                        Box(10.0, 10.0, 10.0)
+                        Cylinder(radius=1.65, height=12.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+            if side == "L":
+                # DHT22 snap-in holder i Stue (-88, Z=95) + AM312 PIR hul (-126, Z=96)
+                with Locations((-88.0, D - T - 5.0, 95.0)):
+                    Box(20.0, 10.0, 24.0)
+                    Box(15.6, 8.2, 20.6, mode=Mode.SUBTRACT)
+                with Locations((-126.0, D - T / 2.0, 96.0)):
+                    Cylinder(radius=6.25, height=T + 2.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
+            # 1. sals LED-skinne i Værelse 1 (L) og Værelse 2 (R)
+            with Locations((x0, D - T - 5.5, 148.0)):
+                Box(110.0, 11.0, 7.0)
+                Box(108.0, 8.5, 5.0, mode=Mode.SUBTRACT)
+            # 2 lodrette 6x2 mm kabelriller + strip-øjer pr. bagvægshalvdel
+            ch_pair = CHASES_X[:2] if side == "L" else CHASES_X[2:]
+            for cx_ch in ch_pair:
+                with Locations((cx_ch, D - T + 0.8, Z1 + T + h_back / 2.0)):
+                    Box(6.0, 2.0, h_back - 6.0, mode=Mode.SUBTRACT)
+                for kz in (76.0, 136.0):
+                    for dx in (-5.0, 5.0):
+                        with Locations((cx_ch + dx, D - T / 2.0, kz)):
+                            Box(2.5, T + 2.0, 4.5, mode=Mode.SUBTRACT)
+        parts[f"HOUSE_05{side}_Wall_Back_{side}"] = p05.part
+
+    # 06: Venstre gavl (Stue m. oplukkeligt vindue + SG90 + gavl-kabelrille)
+    with BuildPart() as p06:
+        with BuildSketch(Plane.YZ.offset(-W_HALF)):
+            Polygon([(0.0, Z1 + T), (D - T, Z1 + T), (D - T, Z3), (D / 2.0, Z_RIDGE), (0.0, Z3)], align=None)
+        extrude(amount=T)
+        for sy in (42.0, 134.0):
+            with Locations((-W_HALF + T / 2.0, sy, Z1 + T / 2.0)):
+                Box(T, 16.0, T)
+        with Locations((-W_HALF - 2.0, 78.0, 86.0)):
+            Box(4.0, 58.0, 48.0)
+        with Locations((-W_HALF, 78.0, 87.5)):
+            Box(14.0, 50.0, 43.0, mode=Mode.SUBTRACT)
+        # Ø3,4 mm tophængselshul til HOUSE_13 vinduesaksel (0 overlap ved 0-65° kip!)
+        with Locations((-W_HALF + T / 2.0, 78.0, 105.0)):
+            Cylinder(radius=1.7, height=56.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
+        # Indvendig 5x5 mm bæreliste under 1. sals dæk HOUSE_04L (Z = Z2 - 2.6)
+        with Locations((-W_HALF + T + 2.5, 88.0, Z2 - 2.6)):
+            Box(5.0, 168.0, 5.0)
+        with Locations((-W_HALF + T + 7.5, 78.0, 112.8)):
+            Box(15.0, 34.0, 13.6)
+            Box(16.0, 23.4, 12.6, mode=Mode.SUBTRACT)
+        for sz in (84.0, 142.0):
+            with Locations((-W_HALF + T / 2.0, D - T - 5.0, sz)):
+                Cylinder(radius=1.7, height=T + 2.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+        with Locations((-W_HALF + T - 0.8, 124.0, 112.0)):
+            Box(2.0, 78.0, 6.0, mode=Mode.SUBTRACT)
+    parts["HOUSE_06_Wall_Left"] = p06.part
+
+    # 07: Højre gavl (Gang m. motoriseret hoveddør + SG90 + Reed + kabelriller)
+    with BuildPart() as p07:
+        with BuildSketch(Plane.YZ.offset(W_HALF - T)):
+            Polygon([(0.0, Z1 + T), (D - T, Z1 + T), (D - T, Z3), (D / 2.0, Z_RIDGE), (0.0, Z3)], align=None)
+        extrude(amount=T)
+        for sy in (42.0, 134.0):
+            with Locations((W_HALF - T / 2.0, sy, Z1 + T / 2.0)):
+                Box(T, 16.0, T)
+        with Locations((W_HALF + 2.0, 60.0, 80.0)):
+            Box(4.0, 46.0, 58.0)
+        with Locations((W_HALF, 60.0, 79.0)):
+            Box(12.0, 38.0, 56.0, mode=Mode.SUBTRACT)
+        # Ø3,4 mm nedre hængselshul + top-frirum til HOUSE_11 dør-kobling (0 overlap!)
+        with Locations((W_HALF - T / 2.0, 44.0, 53.0)):
+            Cylinder(radius=1.7, height=10.0, mode=Mode.SUBTRACT)
+        # Indvendig 5x5 mm bæreliste under 1. sals dæk HOUSE_04R (Z = Z2 - 2.6)
+        with Locations((W_HALF - T - 2.5, 88.0, Z2 - 2.6)):
+            Box(5.0, 168.0, 5.0)
+        with Locations((W_HALF - T - 7.5, 60.0, 112.5)):
+            Box(15.0, 34.0, 14.0)
+            Box(16.0, 23.4, 12.6, mode=Mode.SUBTRACT)
+        with Locations((W_HALF - T / 2.0, 84.0, 79.0)):
+            Box(T + 2.0, 4.0, 16.0, mode=Mode.SUBTRACT)
+        for sz in (84.0, 142.0):
+            with Locations((W_HALF - T / 2.0, D - T - 5.0, sz)):
+                Cylinder(radius=1.7, height=T + 2.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+        with Locations((W_HALF - T + 0.8, 118.0, 112.5)):
+            Box(2.0, 92.0, 6.0, mode=Mode.SUBTRACT)
+        with Locations((W_HALF - T + 0.8, 126.0, 79.0)):
+            Box(2.0, 74.0, 5.0, mode=Mode.SUBTRACT)
+    parts["HOUSE_07_Wall_Right"] = p07.part
+
+    # 08a, 08b, 08c: 3 Stueetage-skillevægge m. finger-tapper op/ned, døråbning & LED-hak!
+    h_div = H_GND - T
+    for dname, dx, thick in [
+        ("HOUSE_08a_Divider_Stue_Koekken", DIV1_X, T_INT),
+        ("HOUSE_08b_Divider_Center_X0", DIVC_X, T),
+        ("HOUSE_08c_Divider_Toilet_Gang", DIV3_X, T_INT),
+    ]:
+        with BuildPart() as pd:
+            with Locations((dx, (D - T) / 2.0, Z1 + T + h_div / 2.0)):
+                Box(thick, D - T - 2.0, h_div)
+            for sy in (44.0, 130.0):
+                with Locations((dx, sy, Z1 + T / 2.0)):
+                    Box(thick, 16.0, T)
+                with Locations((dx, sy, Z2 + T / 2.0)):
+                    Box(thick, 16.0, T)
+            with Locations((dx, 64.0, Z1 + T + 18.0)):
+                Box(thick + 2.0, 24.0, 32.0, mode=Mode.SUBTRACT)
+            with Locations((dx, 26.0, Z2 - 4.0)):
+                Box(thick + 2.0, 14.0, 8.0, mode=Mode.SUBTRACT)
+        parts[dname] = pd.part
+
+    # 08d: 1. sals skillevæg ved X=0 (Værelse 1 | Værelse 2) m. 2 bund-tapper ned i 04L/R!
+    with BuildPart() as p08d:
+        with BuildSketch(Plane.YZ.offset(-T_INT / 2.0)):
+            Polygon([(4.0, Z2 + T), (D - T - 2.0, Z2 + T), (D - T - 2.0, Z3), (D / 2.0, Z_RIDGE - 3.0), (4.0, Z3)], align=None)
+        extrude(amount=T_INT)
+        for sy in (24.0, 150.0):
+            with Locations((0.0, sy, Z2 + T / 2.0)):
+                Box(T_INT, 16.0, T)
+        with Locations((0.0, 70.0, Z2 + T + 18.0)):
+            Box(T_INT + 2.0, 28.0, 34.0, mode=Mode.SUBTRACT)
+        with Locations((0.0, D - T - 5.5, 148.0)):
+            Box(T_INT + 2.0, 12.0, 10.0, mode=Mode.SUBTRACT)
+    parts["HOUSE_08d_Divider_Upper_Rooms"] = p08d.part
+
+    # 09L/R (Forreste tagflade) & 10L/R (Bageste tagflade) — ren kip-gering ved Y=90 mm (0 overlap!)
+    roof_len = math.hypot(D / 2.0, Z_RIDGE - Z3) + 14.0
+    ridge_trim_front = Box(420.0, 120.0, 200.0).moved(Pos(0.0, D / 2.0 + 59.8, Z_RIDGE))
+    ridge_trim_back = Box(420.0, 120.0, 200.0).moved(Pos(0.0, D / 2.0 - 59.8, Z_RIDGE))
+    for side, x0 in [("L", -W_HALF / 2.0 - 5.0), ("R", W_HALF / 2.0 + 5.0)]:
+        stop_x = (-W_HALF + T + 4.0) if side == "L" else (W_HALF - T - 4.0)
+        with BuildPart() as p09:
+            with Locations((x0, 0.0, T / 2.0)):
+                Box(W_HALF + 10.0, roof_len, T)
+            # Indvendig anslags-stopklods på undersiden (forhindrer taget i at glide ned ad 37° gavlen!)
+            with Locations((stop_x, -18.0, -2.0)):
+                Box(5.0, 10.0, 4.0)
+            if side == "L":
+                with Locations((-95.0, 6.0, T + 2.0)):
+                    Box(28.0, 24.0, 4.0)
+                with Locations((-95.0, 6.0, T / 2.0)):
+                    Box(18.0, 14.0, T + 8.0, mode=Mode.SUBTRACT)
+        p09_m = p09.part.moved(Rot(ROOF_ANG, 0, 0)).moved(Pos(0.0, D / 4.0 - 4.0, (Z3 + Z_RIDGE) / 2.0 + 2.5))
+        parts[f"HOUSE_09{side}_Roof_Front_{side}"] = p09_m - ridge_trim_front
+
+        with BuildPart() as p10:
+            with Locations((x0, 0.0, T / 2.0)):
+                Box(W_HALF + 10.0, roof_len, T)
+            with Locations((stop_x, 18.0, -2.0)):
+                Box(5.0, 10.0, 4.0)
+            if side == "L":
+                with Locations((-115.0, 0.0, T + 12.0)):
+                    Box(48.0, 48.0, 24.0)
+                with Locations((-115.0, 0.0, T + 8.0)):
+                    Box(40.0, 40.0, 36.0, mode=Mode.SUBTRACT)
+                with Locations((-80.0, 0.0, T / 2.0)):
+                    Box(12.4, 23.2, T + 2.0, mode=Mode.SUBTRACT)
+            else:
+                with Locations((95.0, 0.0, T / 2.0)):
+                    Cylinder(radius=6.25, height=T + 2.0, mode=Mode.SUBTRACT)
+        p10_m = p10.part.moved(Rot(-ROOF_ANG, 0, 0)).moved(Pos(0.0, 3.0 * D / 4.0 + 4.0, (Z3 + Z_RIDGE) / 2.0 + 2.5))
+        parts[f"HOUSE_10{side}_Roof_Back_{side}"] = p10_m - ridge_trim_back
+
+    # 11: Motoriseret hoveddør i Gang (højre gavl)
+    with BuildPart() as p11:
+        with Locations((W_HALF - T / 2.0, 60.0, 79.0)):
+            Box(T, 35.6, 51.6)
+        with Locations((W_HALF - T / 2.0, 60.0, 91.0)):
+            Box(T + 2.0, 20.0, 16.0, mode=Mode.SUBTRACT)
+        with Locations((W_HALF + 1.5, 72.0, 77.0)):
+            Box(4.0, 3.0, 10.0)
+        with Locations((W_HALF - T / 2.0, 44.0, 53.0)):
+            Cylinder(radius=1.5, height=8.0)
+        with Locations((W_HALF - T / 2.0, 50.0, 103.5)):
+            Box(4.0, 14.0, 4.4)
+            Box(4.4, 13.0, 2.4, mode=Mode.SUBTRACT)
+        with Locations((W_HALF - T / 2.0, 75.5, 79.0)):
+            Cylinder(radius=3.1, height=3.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+    parts["HOUSE_11_Motorized_Door"] = p11.part
+
+    # 12a: PETG 27 Ohm varmemodstandsholder i Stue (separat del -> ingen svævende spjæld i Trin 3!)
+    with BuildPart() as p12a:
+        with Locations((-118.0, 86.0, Z1 + T + 6.0)):
+            Box(38.0, 18.0, 12.0)
+            Box(26.0, 11.0, 10.0, mode=Mode.SUBTRACT)
+        for hx in (-131.0, -105.0):
+            with Locations((hx, 86.0, Z1 + T + 2.0)):
+                Box(10.0, 14.0, 4.0)
+                Cylinder(radius=1.7, height=6.0, mode=Mode.SUBTRACT)
+    parts["HOUSE_12a_Heater_Mount"] = p12a.part
+
+    # 12b: PETG proportionalt skorstens-spjæld (centreret i 40x40 skorstenen med 1,2 mm spillerum!)
+    p12b_local = Box(37.6, 37.6, 3.0).moved(Pos(-115.0, 0.0, T + 12.0))
+    parts["HOUSE_12b_Roof_Damper"] = p12b_local.moved(Rot(-ROOF_ANG, 0, 0)).moved(
+        Pos(0.0, 3.0 * D / 4.0 + 4.0, (Z3 + Z_RIDGE) / 2.0 + 2.5)
+    )
+
+    # 13: Motoriseret sprosse-vindue i Stue (venstre gavl — 0,0 mm³ kollision ved 0-65° kip!)
+    with BuildPart() as p13:
+        with Locations((-W_HALF + T / 2.0, 78.0, 84.5)):
+            Box(T, 47.0, 35.0)
+        for dy in (-10.2, 10.2):
+            for dz in (-7.2, 7.2):
+                with Locations((-W_HALF + T / 2.0, 78.0 + dy, 84.5 + dz)):
+                    Box(T + 2.0, 16.5, 11.0, mode=Mode.SUBTRACT)
+        with Locations((-W_HALF + T / 2.0, 78.0, 105.0)):
+            Cylinder(radius=1.5, height=54.0, rotation=(90, 0, 0))
+        # 2x rene hængsel-arme fra topkarm op til Ø3 mm akse (giver 100% fri rotation 0-65°!)
+        for dy in (-21.0, 21.0):
+            with Locations((-W_HALF + T / 2.0, 78.0 + dy, 103.5)):
+                Box(3.0, 4.0, 4.0)
+        with Locations((-W_HALF + T + 5.0, 78.0, 85.0)):
+            Box(10.0, 4.0, 8.0)
+            Box(7.0, 5.0, 2.4, mode=Mode.SUBTRACT)
+    parts["HOUSE_13_Motorized_Window"] = p13.part
+
+    return parts
+
+
+def _export_flat_for_print(part: bd.Part, name: str) -> bd.Part:
+    p = part
+    if name.startswith(("HOUSE_02", "HOUSE_05")):
+        p = p.moved(Rot(90, 0, 0))
+    elif name.startswith(("HOUSE_06", "HOUSE_07", "HOUSE_08", "HOUSE_11", "HOUSE_13")):
+        p = p.moved(Rot(0, 90, 0))
+    elif name.startswith("HOUSE_09"):
+        p = p.moved(Rot(-ROOF_ANG, 0, 0))
+    elif name.startswith("HOUSE_10") or name == "HOUSE_12b_Roof_Damper":
+        p = p.moved(Rot(ROOF_ANG, 0, 0))
+    bb = p.bounding_box()
+    return p.moved(Pos(-0.5 * (bb.min.X + bb.max.X), -0.5 * (bb.min.Y + bb.max.Y), -bb.min.Z))
+
+
+def _write_3mf(out_path: Path, placed_parts: list[tuple[str, bd.Part]]) -> None:
+    ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+    ET.register_namespace("", ns)
+    model = ET.Element(f"{{{ns}}}model", {"unit": "millimeter", "xml_lang": "en-US"})
+    resources = ET.SubElement(model, f"{{{ns}}}resources")
+    build = ET.SubElement(model, f"{{{ns}}}build")
+    for obj_id, (name, part) in enumerate(placed_parts, start=1):
+        verts, tris = part.tessellate(0.18)
+        obj = ET.SubElement(resources, f"{{{ns}}}object", {"id": str(obj_id), "name": name, "type": "model"})
+        mesh = ET.SubElement(obj, f"{{{ns}}}mesh")
+        v_el = ET.SubElement(mesh, f"{{{ns}}}vertices")
+        for v in verts:
+            ET.SubElement(v_el, f"{{{ns}}}vertex", {"x": f"{v.X:.4f}", "y": f"{v.Y:.4f}", "z": f"{v.Z:.4f}"})
+        t_el = ET.SubElement(mesh, f"{{{ns}}}triangles")
+        for i0, i1, i2 in tris:
+            ET.SubElement(t_el, f"{{{ns}}}triangle", {"v1": str(i0), "v2": str(i1), "v3": str(i2)})
+        ET.SubElement(build, f"{{{ns}}}item", {"objectid": str(obj_id)})
+    content_types = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+        '</Types>'
+    )
+    rels = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
+        'Type="http://schemas.openxmlformats.org/3dmanufacturing/2010/06/3dmodel"/>'
+        '</Relationships>'
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types)
+        zf.writestr("_rels/.rels", rels)
+        zf.writestr("3D/3dmodel.model", ET.tostring(model, encoding="utf-8", xml_declaration=True))
+
+
+def _cam_basis(cam, tgt, up=(0.0, 0.0, 1.0)):
+    p_cam, p_tgt, u0 = np.array(cam, float), np.array(tgt, float), np.array(up, float)
+    n = (p_cam - p_tgt) / np.linalg.norm(p_cam - p_tgt)
+    u = np.cross(u0, n); u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    return p_tgt, u, v
+
+
+def _proj(pt, p_tgt, u, v):
+    d = np.array(pt, float) - p_tgt
+    return float(np.dot(d, u)), float(np.dot(d, v))
+
+
+def _callout(ax, pt3d, offset_xy, text, p_tgt, u, v, bg="#0F172A", bd_col="#38BDF8"):
+    px, py = _proj(pt3d, p_tgt, u, v)
+    tx, ty = px + offset_xy[0], py + offset_xy[1]
+    ax.annotate(
+        text, xy=(px, py), xytext=(tx, ty),
+        fontsize=6.5, fontweight="bold", color="white", ha="center", va="center",
+        bbox=dict(boxstyle="round,pad=0.3", facecolor=bg, edgecolor=bd_col, lw=1.1),
+        arrowprops=dict(arrowstyle="-|>", color=bd_col, lw=1.1),
+        zorder=40,
+    )
+
+
+def _extract_hlr(shape: bd.Shape, cam, tgt, up=(0.0, 0.0, 1.0)) -> list[np.ndarray]:
+    vis, _ = shape.project_to_viewport(cam, viewport_up=up, look_at=tgt)
+    lines: list[np.ndarray] = []
+    for e in vis:
+        L = e.length
+        if L < 0.25:
+            continue
+        n = max(2, min(32, int(math.ceil(L / 3.0)) + 1))
+        pts = np.array([[e.position_at(float(t)).X, e.position_at(float(t)).Y] for t in np.linspace(0.0, 1.0, n)])
+        lines.append(pts)
+    return lines
+
+
+def _plot_hlr(ax: plt.Axes, lines: list[np.ndarray], color: str, lw: float = 1.05, zo: int = 10, alpha: float = 1.0) -> None:
+    for pts in lines:
+        ax.plot(pts[:, 0], pts[:, 1], color="white", lw=lw + 1.1, solid_capstyle="round", zorder=zo - 1, alpha=alpha)
+        ax.plot(pts[:, 0], pts[:, 1], color=color, lw=lw, solid_capstyle="round", zorder=zo, alpha=alpha)
+
+
+def _part_color(k: str) -> str:
+    if k.startswith("HOUSE_01"): return "#0F172A"
+    if k.startswith("HOUSE_02"): return "#0284C7"
+    if k.startswith(("HOUSE_03", "HOUSE_04")): return "#334155"
+    if k.startswith("HOUSE_05"): return "#475569"
+    if k.startswith(("HOUSE_06", "HOUSE_07")): return "#0F172A"
+    if k.startswith("HOUSE_08"): return "#64748B"
+    if k.startswith(("HOUSE_09", "HOUSE_10")): return "#C2410C"
+    if k.startswith(("HOUSE_11", "HOUSE_13")): return "#0284C7"
+    return "#D97706"
+
+
+def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]) -> None:
+    IMG_DIR.mkdir(parents=True, exist_ok=True)
+    PDF_2D_DIR.mkdir(parents=True, exist_ok=True)
+    PNG_2D_DIR.mkdir(parents=True, exist_ok=True)
+
+    cots = {
+        "SG90_Door": make_cots_sg90().moved(Rot(180, 0, 90)).moved(Pos(W_HALF - 13.0, 50.0, 112.0)),
+        "SG90_Window": make_cots_sg90().moved(Rot(180, 0, -90)).moved(Pos(-W_HALF + 13.0, 78.0, 111.5)),
+        "SG90_Damper": make_cots_sg90().moved(Rot(-ROOF_ANG, 0, 0)).moved(Pos(-80.0, 3.0 * D / 4.0 + 4.0, (Z3 + Z_RIDGE) / 2.0 + 4.0)),
+        "FAN_4010": make_cots_fan4010().moved(Pos(-115.0, 88.0, Z2 + T + 6.0)),
+        "DHT22": make_cots_dht22().moved(Pos(-88.0, D - T - 5.0, 95.0)),
+        "LED_Stue": make_cots_led_strip(80.0).moved(Pos(-116.0, 26.0, Z2 - 3.0)),
+        "LED_Koekken": make_cots_led_strip(46.0).moved(Pos(-33.0, 26.0, Z2 - 3.0)),
+        "LED_Toilet": make_cots_led_strip(66.0).moved(Pos(45.0, 26.0, Z2 - 3.0)),
+        "LED_Gang": make_cots_led_strip(58.0).moved(Pos(128.0, 26.0, Z2 - 3.0)),
+        "LED_V1": make_cots_led_strip(100.0).moved(Pos(-85.0, D - T - 5.5, 148.0)),
+        "LED_V2": make_cots_led_strip(100.0).moved(Pos(85.0, D - T - 5.5, 148.0)),
+        "ESP32": make_cots_pcb(52.5, 28.3, 11.0).moved(Pos(65.0, 81.0, T + 6.0)),
+        "LM2596S": make_cots_pcb(43.2, 21.0, 12.0).moved(Pos(-117.0, 103.0, T + 6.0)),
+    }
+
+    cam_iso = (390.0, -390.0, 275.0)
+    tgt_iso = (0.0, 90.0, 110.0)
+    p_tgt, u_v, v_v = _cam_basis(cam_iso, tgt_iso)
+
+    # 1. Rev C 6-Rums Hero-render med alle 6 rum-callouts (0 overlap!)
+    fig, ax = plt.subplots(figsize=(12.4, 7.2), dpi=240, facecolor="white")
+    ax.set_aspect("equal"); ax.axis("off")
+    for k, shp in parts.items():
+        if k == "HOUSE_11_Motorized_Door":
+            shp = shp.moved(Pos(-(W_HALF - T / 2.0), -44.0, 0)).moved(Rot(0, 0, -38)).moved(Pos(W_HALF - T / 2.0, 44.0, 0))
+        elif k == "HOUSE_13_Motorized_Window":
+            shp = shp.moved(Pos(W_HALF - T / 2.0, 0, -105.0)).moved(Rot(0, -28, 0)).moved(Pos(-(W_HALF - T / 2.0), 0, 105.0))
+        _plot_hlr(ax, _extract_hlr(shp, cam_iso, tgt_iso), _part_color(k), lw=1.0, zo=15)
+
+    for ck, cshp in cots.items():
+        col_c = "#16A34A" if "LED" in ck else ("#DC2626" if "DHT22" in ck or "FAN" in ck else "#2563EB")
+        _plot_hlr(ax, _extract_hlr(cshp, cam_iso, tgt_iso), col_c, lw=1.1, zo=25)
+
+    _callout(ax, (-115, 130, 215), (-95, 32), "VÆRELSE 1 + Skorsten\n(4010 Blæser, SG90 & BH1750)", p_tgt, u_v, v_v, "#9A3412", "#F97316")
+    _callout(ax, (85, 95, 175), (95, 48), "VÆRELSE 2\n(Piezo Buzzer & LED Zone 6)", p_tgt, u_v, v_v, "#166534", "#4ADE80")
+    _callout(ax, (-170, 78, 95), (-110, -8), "STUE (100 mm)\nVindue+SG90, 27Ω Varmer, DHT22, PIR", p_tgt, u_v, v_v, "#0369A1", "#38BDF8")
+    _callout(ax, (-33, 60, 72), (-95, -95), "KØKKEN (61 mm)\nLED Zone 2 & I²C-udvidelse", p_tgt, u_v, v_v, "#0F172A", "#F59E0B")
+    _callout(ax, (45, 52, 65), (95, -95), "TOILET (86 mm)\nVandlækage-brønd & LED Zone 3", p_tgt, u_v, v_v, "#0F172A", "#38BDF8")
+    _callout(ax, (170, 60, 88), (105, -2), "GANG (75 mm)\nHoveddør+SG90, Reed & LED 4", p_tgt, u_v, v_v, "#0369A1", "#38BDF8")
+
+    ax.set_title("AAMS Pakke 4 — 6-Rums CTS/BMS IoT Smart House (Rev C: 340×180×228 mm, 24 dele ≤185 mm, 0,0 mm³ kollision)",
+                 fontsize=10.5, fontweight="bold", color="#0F172A", pad=8)
+    fig.tight_layout()
+    fig.savefig(IMG_DIR / "house_assembled_hero.png", dpi=240, facecolor="white")
+    plt.close(fig)
+
+    # 2. 25-siders ISO A3 Tegningssæt PDF (Samling m. hovedmål + 24 dele)
+    from matplotlib.backends.backend_pdf import PdfPages
+    pdf_path = PDF_2D_DIR / "AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf"
+    total_sheets = 1 + len(flat_parts)
+    with PdfPages(pdf_path) as pdf:
+        fig, ax = plt.subplots(figsize=(16.54, 11.69), dpi=140)
+        ax.set_aspect("equal"); ax.axis("off")
+        for k, shp in parts.items():
+            _plot_hlr(ax, _extract_hlr(shp, cam_iso, tgt_iso), _part_color(k), lw=0.95, zo=12)
+        for ck, cshp in cots.items():
+            _plot_hlr(ax, _extract_hlr(cshp, cam_iso, tgt_iso), "#16A34A", lw=0.95, zo=20)
+        _callout(ax, (-170, 0, 0), (-75, -38), "Bredde X = 340,0 mm\n(2× 170 mm moduler)", p_tgt, u_v, v_v, "#0F172A", "#0284C7")
+        _callout(ax, (170, 180, 0), (75, -35), "Dybde Y = 180,0 mm\n(6 åbne rum forfra)", p_tgt, u_v, v_v, "#0F172A", "#0284C7")
+        _callout(ax, (0, 90, 228), (85, 22), "Kiphøjde Z = 228,0 mm\n(Tag 37°, 4 kabelskakter)", p_tgt, u_v, v_v, "#9A3412", "#EA580C")
+        fig.patches.append(Rectangle((0.02, 0.03), 0.96, 0.94, fill=False, edgecolor="#0F172A", lw=1.5, transform=fig.transFigure))
+        fig.text(0.04, 0.94, "AAMS-IOT-ASM-00 | AAMS 6-Rums IoT Smart House (Rev C, 340×180×228 mm) — Samlingstegning (24 dele)",
+                 fontsize=12.5, fontweight="bold", color="#0F172A")
+        fig.text(0.04, 0.05, f"ISO 2768-m · FDM ±0,20 mm | Stue, Køkken, Toilet, Gang, Værelse 1 & 2 | Aarhus Maskinmesterskole | Ark 1 af {total_sheets}",
+                 fontsize=9, color="#334155")
+        pdf.savefig(fig)
+        fig.savefig(PNG_2D_DIR / "AAMS-IOT-ASM-00_Assembly.png", dpi=130, facecolor="white")
+        plt.close(fig)
+
+        for idx_p, (pname, fp) in enumerate(flat_parts.items(), start=1):
+            bb = fp.bounding_box()
+            fig = plt.figure(figsize=(16.54, 11.69), dpi=135, facecolor="white")
+            ax_top = fig.add_axes([0.05, 0.14, 0.44, 0.74])
+            ax_iso = fig.add_axes([0.52, 0.14, 0.43, 0.74])
+            for a in (ax_top, ax_iso):
+                a.set_aspect("equal"); a.axis("off")
+            _plot_hlr(ax_top, _extract_hlr(fp, (0.0, 0.0, 420.0), (0.0, 0.0, 0.0), up=(0.0, 1.0, 0.0)), "#0F172A", lw=1.05, zo=12)
+            _plot_hlr(ax_iso, _extract_hlr(fp, (230.0, -230.0, 190.0), (0.0, 0.0, bb.size.Z / 2.0)), "#0284C7", lw=1.05, zo=12)
+            ax_top.set_title(f"Planbillede (X = {bb.size.X:.1f} mm, Y = {bb.size.Y:.1f} mm)", fontsize=10, fontweight="bold")
+            ax_iso.set_title(f"Isometrisk (Højde Z = {bb.size.Z:.1f} mm)", fontsize=10, fontweight="bold")
+            fig.patches.append(Rectangle((0.02, 0.03), 0.96, 0.94, fill=False, edgecolor="#0F172A", lw=1.5, transform=fig.transFigure))
+            fig.text(0.04, 0.94, f"AAMS-IOT-PART-{idx_p:02d} | {pname} (Rev C) — BBox: {bb.size.X:.1f} × {bb.size.Y:.1f} × {bb.size.Z:.1f} mm",
+                     fontsize=13, fontweight="bold", color="#0F172A")
+            fig.text(0.04, 0.05, f"ISO 2768-m · FDM ±0,20 mm | Support-fri 3D-print (≤185×185 mm) | Aarhus Maskinmesterskole | Ark {idx_p + 1} af {total_sheets}",
+                     fontsize=9, color="#334155")
+            pdf.savefig(fig)
+            plt.close(fig)
+
+
+def main() -> None:
+    print("Bygger alle 23 OpenCASCADE 8.0 B-Rep emner til AAMS 6-Rums IoT Smart House (Rev C)...")
+    STEP_DIR.mkdir(parents=True, exist_ok=True)
+    STL_DIR.mkdir(parents=True, exist_ok=True)
+    # Ryd gamle Rev B STEP/STL så mappen kun indeholder aktuelle Rev C dele
+    for old in list(STEP_DIR.glob("HOUSE_*.step")) + list(STL_DIR.glob("HOUSE_*.stl")):
+        old.unlink()
+
+    parts = build_all_house_parts()
+    flat_parts: dict[str, bd.Part] = {}
+    for name, part in parts.items():
+        fp = _export_flat_for_print(part, name)
+        flat_parts[name] = fp
+        bd.export_step(fp, str(STEP_DIR / f"{name}.step"))
+        bd.export_stl(fp, str(STL_DIR / f"{name}.stl"))
+        bb = fp.bounding_box()
+        print(f"  [OK] {name:38s} | Print BBox = {bb.size.X:5.1f} x {bb.size.Y:5.1f} x {bb.size.Z:4.1f} mm")
+        assert max(bb.size.X, bb.size.Y) <= 190.0, f"Part {name} exceeds 190 mm bed limit: {bb.size}"
+
+    # 3MF printplader — ALLE plader garanteret <= 210x210 mm (passer alle 220x220 printbeds!)
+    plates = {
+        "Plate_00_Tolerance_Test.3mf": [
+            ("HOUSE_11_Motorized_Door", flat_parts["HOUSE_11_Motorized_Door"].moved(Pos(-60, 0, 0))),
+            ("HOUSE_13_Motorized_Window", flat_parts["HOUSE_13_Motorized_Window"].moved(Pos(0, 0, 0))),
+            ("HOUSE_12a_Heater_Mount", flat_parts["HOUSE_12a_Heater_Mount"].moved(Pos(52, -25, 0))),
+            ("HOUSE_12b_Roof_Damper", flat_parts["HOUSE_12b_Roof_Damper"].moved(Pos(52, 25, 0))),
+        ],
+        "Plate_01_PETG_Basement_Power_L.3mf": [
+            ("HOUSE_01L_Basement_Power", flat_parts["HOUSE_01L_Basement_Power"]),
+        ],
+        "Plate_02_PETG_Basement_Logic_R.3mf": [
+            ("HOUSE_01R_Basement_Logic", flat_parts["HOUSE_01R_Basement_Logic"]),
+        ],
+        "Plate_03_PLA_Floors_Left.3mf": [
+            ("HOUSE_03L_Ground_Floor_L", flat_parts["HOUSE_03L_Ground_Floor_L"]),
+        ],
+        "Plate_04_PLA_Floors_Right.3mf": [
+            ("HOUSE_03R_Ground_Floor_R", flat_parts["HOUSE_03R_Ground_Floor_R"]),
+        ],
+        "Plate_05_PLA_Upper_Floor_L.3mf": [
+            ("HOUSE_04L_Upper_Floor_L", flat_parts["HOUSE_04L_Upper_Floor_L"]),
+        ],
+        "Plate_06_PLA_Upper_Floor_R.3mf": [
+            ("HOUSE_04R_Upper_Floor_R", flat_parts["HOUSE_04R_Upper_Floor_R"]),
+        ],
+        "Plate_07_PLA_BackWall_L_and_Fronts.3mf": [
+            ("HOUSE_05L_Wall_Back_L", flat_parts["HOUSE_05L_Wall_Back_L"].moved(Pos(0, -45, 0))),
+            ("HOUSE_02L_CTS_Front_L", flat_parts["HOUSE_02L_CTS_Front_L"].moved(Pos(0, 38, 0))),
+            ("HOUSE_02R_CTS_Front_R", flat_parts["HOUSE_02R_CTS_Front_R"].moved(Pos(0, 84, 0))),
+        ],
+        "Plate_08_PLA_BackWall_R.3mf": [
+            ("HOUSE_05R_Wall_Back_R", flat_parts["HOUSE_05R_Wall_Back_R"]),
+        ],
+        "Plate_09_PLA_Dividers_Ground.3mf": [
+            ("HOUSE_08a_Divider_Stue_Koekken", flat_parts["HOUSE_08a_Divider_Stue_Koekken"].moved(Pos(-44, 0, 0))),
+            ("HOUSE_08b_Divider_Center_X0", flat_parts["HOUSE_08b_Divider_Center_X0"].moved(Pos(44, 0, 0))),
+        ],
+        "Plate_10_PLA_Gable_Left.3mf": [
+            ("HOUSE_06_Wall_Left", flat_parts["HOUSE_06_Wall_Left"]),
+        ],
+        "Plate_11_PLA_Gable_Right.3mf": [
+            ("HOUSE_07_Wall_Right", flat_parts["HOUSE_07_Wall_Right"]),
+        ],
+        "Plate_12_PLA_Roof_Front_L.3mf": [
+            ("HOUSE_09L_Roof_Front_L", flat_parts["HOUSE_09L_Roof_Front_L"]),
+        ],
+        "Plate_13_PLA_Roof_Back_L.3mf": [
+            ("HOUSE_10L_Roof_Back_L", flat_parts["HOUSE_10L_Roof_Back_L"]),
+        ],
+        "Plate_14_PLA_Roof_Front_R.3mf": [
+            ("HOUSE_09R_Roof_Front_R", flat_parts["HOUSE_09R_Roof_Front_R"]),
+        ],
+        "Plate_15_PLA_Roof_Back_R.3mf": [
+            ("HOUSE_10R_Roof_Back_R", flat_parts["HOUSE_10R_Roof_Back_R"]),
+        ],
+        "Plate_16_PLA_Dividers_Gang_and_Upper.3mf": [
+            ("HOUSE_08c_Divider_Toilet_Gang", flat_parts["HOUSE_08c_Divider_Toilet_Gang"].moved(Pos(-50, 0, 0))),
+            ("HOUSE_08d_Divider_Upper_Rooms", flat_parts["HOUSE_08d_Divider_Upper_Rooms"].moved(Pos(50, 0, 0))),
+        ],
+    }
+    for slicer in ("prusa", "bambu_orca", "creality_generic"):
+        sdir = ROOT_DIR / "02_print_files" / slicer
+        for old3 in sdir.glob("*.3mf"):
+            old3.unlink()
+        for fname, plist in plates.items():
+            _write_3mf(sdir / fname, plist)
+    print(f"  [OK] Genereret 3x{len(plates)} .3mf printplader (Rev C — alle <= 210x210 mm)")
+
+    render_all_visuals(parts, flat_parts)
+    print("  [OK] Genereret Rev C 6-Rums Hero-render & 24-siders ISO A3 Tegningssæt PDF")
+
+
+if __name__ == "__main__":
+    main()

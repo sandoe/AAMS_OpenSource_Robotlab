@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Read-only Zero-Overspring checker for AAMS Pakke 3 (Delta_PickAndPlace_Robot).
+
+Four active stages (working tree: 3D, verification & 2D drawings):
+CAD -> STEP/STL -> verification + fastener audit -> 2D PDF/SVG.
+(G-code & manual deferred until 3D freeze.)
+
+Exit codes: 0 = all stages pass, 1 = pipeline blocked, 2 = configuration error.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+from dataclasses import dataclass, field
+from pathlib import Path
+import re
+import sys
+
+
+@dataclass
+class Stage:
+    name: str
+    outputs: list[Path]
+    inputs: list[Path] = field(default_factory=list)
+    dependencies: tuple[int, ...] = ()
+    markers: dict[Path, tuple[str, ...]] = field(default_factory=dict)
+
+
+def source_tree(path: Path) -> ast.Module:
+    return ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+
+
+def extract_cad_names(cad_path: Path) -> list[str]:
+    tree = source_tree(cad_path)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "parts" and isinstance(node.value, ast.Dict):
+                    names = [k.value for k in node.value.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)]
+                    if names:
+                        return sorted(names)
+    raise ValueError("Kunne ikke finde 'parts = {...}' i generate_delta_occt_cad.py")
+
+
+def extract_sheet_stems(drawing_path: Path) -> list[str]:
+    stems = sorted({
+        node.args[2].value for node in ast.walk(source_tree(drawing_path))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        and node.func.id == "SheetSpec" and len(node.args) > 2
+        and isinstance(node.args[2], ast.Constant)
+        and isinstance(node.args[2].value, str)
+    })
+    if len(stems) != 18:
+        raise ValueError(f"Forventede 18 Delta 2D-ark; fandt {len(stems)}")
+    return stems
+
+
+def build_pipeline(root: Path) -> list[Stage]:
+    gen = root / "_generator"
+    params = gen / "delta_params.yaml"
+    cad = gen / "generate_delta_occt_cad.py"
+    drawing = gen / "generate_all_delta_installation_drawings.py"
+
+    names = extract_cad_names(cad)
+    stems = extract_sheet_stems(drawing)
+
+    models = [root / "03_cad_and_drawings/step" / f"{name}.step" for name in names]
+    models += [root / "02_print_files/stl" / f"{name}.stl" for name in names]
+    split_stls = [
+        root / "02_print_files/stl/DELTA_01A_Top_Motor_Plate_PartA.stl",
+        root / "02_print_files/stl/DELTA_01B_Top_Motor_Plate_PartB.stl",
+        root / "02_print_files/stl/DELTA_02A_Base_Sorting_Tray_PartA.stl",
+        root / "02_print_files/stl/DELTA_02B_Base_Sorting_Tray_PartB.stl",
+    ]
+    verify = gen / "verify_delta_report.txt"
+    audit = gen / "audit_delta_fasteners_report.txt"
+
+    sheets = [root / "03_cad_and_drawings/2d_pdf" / f"{stem}.pdf" for stem in stems]
+    sheets += [root / "03_cad_and_drawings/2d_pdf" / f"{stem}.png" for stem in stems]
+    sheets += [root / "03_cad_and_drawings/2d_vector/svg" / f"{stem}.svg" for stem in stems]
+    sheets += [root / "03_cad_and_drawings/2d_pdf/AAMS_Delta_Robot_Tegningssaet_Komplet.pdf"]
+
+    return [
+        Stage("CAD-kilde", [cad], [params]),
+        Stage("STEP/STL (11 hoveddele)", models, dependencies=(0,)),
+        Stage("Verifikation + Skrue-audit", [verify, audit], [
+            gen / "verify_delta_interferences.py",
+            gen / "audit_delta_fasteners.py",
+        ] + split_stls, (1,), {
+            verify: ("RESULTAT: ALLE 5 GATES BESTÅET",),
+            audit: ("ALL DELTA FASTENER & FIT GROUPS PASSED WITH ZERO INTERFERENCE & ZERO BOTTOM-OUT!",),
+        }),
+        Stage("2D PDF/SVG (18 ark)", sheets, [drawing], (1,)),
+    ]
+
+
+def content_errors(path: Path, markers: tuple[str, ...]) -> list[str]:
+    errors = []
+    with path.open("rb") as handle:
+        head = handle.read(131072)
+        handle.seek(max(0, path.stat().st_size - 131072))
+        tail = handle.read()
+    if markers:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if any(marker not in text for marker in markers):
+            errors.append(f"PASS-slutmarkør mangler: {path.name}")
+        if re.search(r"\b(?:FAIL(?:ED|URE)?|ERROR|Traceback)\b", text, re.IGNORECASE):
+            errors.append(f"Fejlmarkør i rapport: {path.name}")
+    if path.suffix == ".pdf" and not (head.startswith(b"%PDF-") and b"%%EOF" in tail):
+        errors.append(f"Ufuldstændig PDF: {path.name}")
+    if path.suffix == ".svg" and not (b"<svg" in head and b"</svg>" in tail):
+        errors.append(f"Ufuldstændig SVG: {path.name}")
+    if path.suffix == ".step" and not (b"ISO-10303-21;" in head and b"END-ISO-10303-21;" in tail):
+        errors.append(f"Ufuldstændig STEP: {path.name}")
+    if path.suffix == ".gcode":
+        if not (b"generated by PrusaSlicer" in head
+                and re.search(rb"; printer_model = MK4\s", tail)
+                and b"; prusaslicer_config = end" in tail):
+            errors.append(f"Prusa MK4-slutmetadata mangler: {path.name}")
+    return errors
+
+
+def check_pipeline(stages: list[Stage]) -> list[tuple[bool, list[str]]]:
+    results = []
+    for index, stage in enumerate(stages):
+        if any(dep >= index or dep < 0 for dep in stage.dependencies):
+            raise ValueError("DAG-afhængigheder skal pege på tidligere trin")
+        errors = []
+        for dep in stage.dependencies:
+            if not results[dep][0]:
+                errors.append(f"Blokeret af trin {dep + 1}: {stages[dep].name}")
+        inputs = stage.inputs + [p for dep in stage.dependencies for p in stages[dep].outputs]
+        for path in dict.fromkeys(inputs + stage.outputs):
+            if not path.is_file() or path.stat().st_size == 0:
+                errors.append(f"Mangler eller tom: {path}")
+        available_inputs = [p for p in inputs if p.is_file() and p.stat().st_size]
+        newest = max(available_inputs, key=lambda p: p.stat().st_mtime_ns, default=None)
+        for path in stage.outputs:
+            if not path.is_file() or not path.stat().st_size:
+                continue
+            if newest and path.stat().st_mtime_ns < newest.stat().st_mtime_ns:
+                errors.append(f"Forældet: {path.name} < {newest.name}")
+            errors.extend(content_errors(path, stage.markers.get(path, ())))
+        results.append((not errors, errors))
+    return results
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent,
+                        help="Projektrod (standard: maskinmappen)")
+    args = parser.parse_args()
+    try:
+        stages = build_pipeline(args.root.resolve())
+        results = check_pipeline(stages)
+    except (OSError, ValueError, SyntaxError) as exc:
+        print(f"KONFIGURATIONSFEJL: {exc}", file=sys.stderr)
+        return 2
+    total = len(stages)
+    for number, (stage, (passed, errors)) in enumerate(zip(stages, results), 1):
+        print(f"[{number}/{total}] {'PASS' if passed else 'BLOCKED'} {stage.name}")
+        for error in errors:
+            print(f"  - {error}")
+    passed = all(ok for ok, _ in results)
+    print("Zero-Overspring: " + ("ALLE TRIN BESTÅET" if passed else "BLOKERET; genbyg fra første fejl"))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

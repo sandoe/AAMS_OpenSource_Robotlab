@@ -1,0 +1,11 @@
+=== DETERMINISTIC STL RAY-CAST AUDIT OF DELTA ROBOT FASTENERS & FITS ===
+[01/08] DELTA_01 625ZZ Seat (3x): center_bore=clear, stop_shoulder=[-12.2, -9.6] (~2.60 mm) [PASS]
+[02/08] DELTA_01 MG996R M3x12 Holes (12x): all 4 bores per cradle clear [PASS]
+[03/08] DELTA_04 Bicep (3x): hex_bore=clear, clevis_gaps=(8.00, 8.00) mm, M3_axle=clear [PASS]
+[04/08] DELTA_05 Forearm Rods (6x, 12x M3x5x4): span=[16.0, 164.0] mm, blind_bores=[27.25, 152.75] (11.25 mm deep) [PASS]
+[05/08] DELTA_07/08 Parallel Gripper: watertight STL (Vol=12269/1802 mm3) [PASS]
+[06/08] DELTA_10 Control Box (4-Zone PCBs + 4x M3 Lid Bosses): zero bottom-out [PASS]
+[07/08] DELTA_11 Control Box Lid (4x M3x10): all 4 corner bores clear [PASS]
+[08/08] BOM TOTALS: 12x M3x5x4 inserts | 12x M3x16 | 12x M3x12 | 19x M4x10 | 8x M3x10 | 10x M3x6 | 14x M2x6 + 2x M2x8 [PASS]
+----------------------------------------------------------------------
+ALL DELTA FASTENER & FIT GROUPS PASSED WITH ZERO INTERFERENCE & ZERO BOTTOM-OUT!

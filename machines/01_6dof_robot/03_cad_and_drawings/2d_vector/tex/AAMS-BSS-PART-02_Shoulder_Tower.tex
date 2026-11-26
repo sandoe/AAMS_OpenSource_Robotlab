@@ -1,0 +1,172 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,graphicx,array}
+\graphicspath{{./}{../3d_models/}}
+\usepackage[margin=0mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,calc,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\noindent\begin{tikzpicture}[
+    remember picture, overlay, shift={(current page.south west)},
+    x=1mm, y=1mm,
+    font=\fontsize{6pt}{7.2pt}\selectfont\sffamily,
+    dimline/.style={<->, >={Latex[length=1.8mm,width=0.8mm]}, line width=0.22mm, color=blue!75!black},
+    dimtext/.style={font=\fontsize{5.2pt}{6.2pt}\selectfont\bfseries, fill=white, inner sep=0.7pt, text=blue!75!black},
+    extline/.style={line width=0.16mm, color=blue!55!black},
+    centerline/.style={dash pattern=on 3.5mm off 1mm on 0.8mm off 1mm, line width=0.20mm, color=red!80!black},
+    outline/.style={line width=0.45mm, color=black},
+    thinoutline/.style={line width=0.24mm, color=black!80}
+]
+
+% 1. ISO 5457 RAMME & GITTER (A4 Landscape: 297 x 210 mm)
+\draw[line width=0.35mm] (5,5) rectangle (292,205);
+\draw[line width=0.70mm] (20,10) rectangle (287,200);
+
+\foreach \x/\num in {42.25/1, 86.75/2, 131.25/3, 175.75/4, 220.25/5, 264.75/6} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 7.5) {\num};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (\x, 202.5) {\num};
+}
+\foreach \y/\lettr in {33.75/D, 81.25/C, 128.75/B, 176.25/A} {
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (12.5, \y) {\lettr};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries] at (289.5, \y) {\lettr};
+}
+
+% 2. REVISIONSBLOK (Øverst til højre: X=167, Y=176)
+\begin{scope}[shift={(167, 176)}]
+    \draw[line width=0.35mm, fill=white] (0,0) rectangle (120, 24);
+    \draw[line width=0.20mm] (0, 18) -- (120, 18);
+    \draw[line width=0.20mm] (0, 12) -- (120, 12);
+    \draw[line width=0.20mm] (0, 6) -- (120, 6);
+    \draw[line width=0.20mm] (10, 0) -- (10, 24);
+    \draw[line width=0.20mm] (28, 0) -- (28, 24);
+    \draw[line width=0.20mm] (104, 0) -- (104, 24);
+
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (5, 21) {REV};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (19, 21) {DATO};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (66, 21) {REVISIONSBESKRIVELSE};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries] at (112, 21) {GODK.};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 15) {F};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 15) {2026-10-16};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 15) {AAMS OpenCASCADE B-Rep 27 STEP/STL + 200 Hz Deterministisk RT};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 15) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (5, 9) {H};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (19, 9) {2026-11-13};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (29, 9) {OpenCASCADE 8.0 5-Gate (6704ZZ + 625ZZ Stållejer + Universal MB2)};
+    \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 9) {AS};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Size-L Rinnegan skulderkrans (Dual-Mode 1:1 / 50:1, 14x kuglelommer) på B1/B2};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
+\end{scope}
+
+% 3. 2D ORTOGRAFISK CAD-MÅLSÆTNING (Venstre hovedfelt: X=23..162, Y=58..196)
+\begin{scope}[shift={(23, 58)}]
+    \draw[line width=0.30mm, color=black!40] (0, 0) rectangle (140, 138);
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, fill=blue!10, inner sep=1.2mm, anchor=north west] at (0.5, 137.5) {2D ORTOGRAFISK \& KINEMATISK CAD-SPECIFIKATION (SIZE-L RINNEGAN)};
+    \begin{scope}[shift={(18, 18)}]
+        % Sidevisning af B1/B2 Turret m. Size-L R=19 mm krans (87.0 x 51.5 mm)
+        \draw[outline, fill=black!14] (10, 15) -- (10, 68) arc (180:0:28.3) -- (66.6, 15) -- cycle;
+        \draw[thinoutline, dashed, color=orange!80!black] (38.3, 68) circle (19.0);
+        \draw[thinoutline, dashed] (22, 22) rectangle (54, 62);
+        \fill[red!80!black] (38.3, 68) circle (2.2);
+        \draw[centerline] (2, 68) -- (75, 68);
+        \draw[centerline] (38.3, 8) -- (38.3, 102);
+        \node[font=\fontsize{4.8pt}{5.8pt}\selectfont, color=blue!70!black, fill=white, inner sep=0.5mm] at (38.3, 45) {20kg DS3218 (J2)};
+        \node[font=\fontsize{4.3pt}{5.3pt}\selectfont, color=blue!70!black, fill=white, inner sep=0.5mm] at (38.3, 36) {Size-L Rinnegan + Strip-øje};
+
+        \draw[dimline] (10, 8) -- (66.6, 8) node[midway, below, dimtext] {$87.0\text{ mm}$ (\texttt{B1/B2} bundflange)};
+        \draw[dimline] (3, 15) -- (3, 96.3) node[midway, left, dimtext] {$51.5\text{ mm}$};
+
+        % Støttefod S1/S2 og NS1/NS2 til højre
+        \draw[outline, fill=black!20] (86, 55) -- (121.5, 55) -- (115, 90.5) -- (86, 90.5) -- cycle;
+        \draw[thinoutline, fill=white] (93, 62) circle (3.5);
+        \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries] at (103, 48) {\texttt{S1 / S2.step} ($35.5 \times 5.0 \times 38.5\text{ mm}$)};
+
+        \draw[outline, fill=black!25] (102, 24) circle (7.0);
+        \draw[thinoutline, fill=white] (102, 24) circle (2.2);
+        \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries] at (102, 12) {\texttt{NS1 / NS2.step} ($11.0 \times 4.0 \times 11.0\text{ mm}$)};
+    \end{scope}
+\end{scope}
+
+% 4. AUTENTISK 3D BLENDER STL-RENDERING (Højre midterfelt: X=167..285, Y=102..173)
+\begin{scope}[shift={(167, 102)}]
+    \draw[line width=0.35mm, fill=black!90] (0, 0) rectangle (118, 71);
+    \node[anchor=center, inner sep=0pt] at (59, 35.5) {\includegraphics[width=116mm,height=69mm,keepaspectratio]{cad_sheet_02.png}};
+    \node[font=\fontsize{5.5pt}{6.5pt}\selectfont\bfseries, fill=white, inner sep=1.0mm, anchor=north west] at (1.5, 69.5) {3D CAD-VISNING AF STEP/STL-PARTER (AAMS-BSS-PART-02)};
+\end{scope}
+
+% 5. STL-SPORBARHEDSTABEL FOR DETTE MODUL (X=167..285, Y=54..99)
+\begin{scope}[shift={(167, 54)}]
+    \draw[line width=0.30mm, fill=white] (0, 0) rectangle (118, 45);
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, fill=black!10, inner sep=1mm, anchor=north west] at (0.5, 44.5) {STEP/STL-FILER \& GEOMETRISKE BOUNDING-BOX MÅL I DETTE MODUL};
+    \node[anchor=north west, inner sep=0pt] at (1.5, 37.5) {
+        \resizebox{114.5mm}{!}{
+        \fontsize{5.2pt}{6.4pt}\selectfont
+        \begin{tabular}{|c|l|c|l|}
+        \hline
+        \textbf{Pos} & \textbf{STEP / STL-fil} & \textbf{Bounding Box ($X \times Y \times Z$)} & \textbf{Mekanisk Funktion / Pasning (Rev I)} \\
+        \hline
+        06 & \texttt{B1.step / .stl} & $87.0 \times 51.5 \times 32.3\text{ mm}$ & $+Z$ tårnskal m. $R=19\text{ mm}$ Size-L Rinnegan (14x kuglelommer), \texttt{625ZZ}-tap \\
+        07 & \texttt{B2.step / .stl} & $87.0 \times 51.5 \times 26.6\text{ mm}$ & $-Z$ tårnskal m. Size-L krans, $\varnothing 27.10\text{ mm}$ \texttt{6704ZZ}-sæde \& J2 DS3218 \\
+        08 & \texttt{S1.step / .stl} & $35.5 \times 5.0 \times 38.5\text{ mm}$ & Udsvingbar støttefod venstre side af \texttt{MB1} ($\text{M3}\times 20\text{ mm}$) \\
+        09 & \texttt{S2.step / .stl} & $35.5 \times 5.0 \times 38.5\text{ mm}$ & Udsvingbar støttefod højre (spejlet om $Z=-182.5\text{ mm}$) \\
+        10--11 & \texttt{NS1, NS2.step / .stl} & $11.0 \times 4.0 \times 11.0\text{ mm}$ & Afstandsbøsninger (2 stk.) for støttefødder \\
+        \hline
+        \end{tabular}
+        }
+    };
+\end{scope}
+
+% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=12..54)
+\begin{scope}[shift={(23, 12)}]
+    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 42);
+    \node[anchor=north west, inner sep=2mm] at (0, 41.5) {
+        \parbox{131mm}{
+            \fontsize{5.2pt}{6.4pt}\selectfont
+            \textbf{TEKNISKE SPECIFIKATIONER \& SIZE-L RINNEGAN SKULDERLED (REV I):}\\[1mm]
+            1. \textbf{J2 Skulderhøjde ($L_{\text{base}} = 76.0\text{ mm}$) \& Size-L Rinnegan Krans:} \texttt{B1} og \texttt{B2} ($87.0\times 51.5\text{ mm}$) rummer J2-servoen (\texttt{DS3218}) og danner en $\varnothing 38.0\text{ mm}$ Size-L Rinnegan krans ($50{:}1$ harmonisk koncept m. $14\times\varnothing 2.8\text{ mm}$ kuglelommer), $\varnothing 4.90\text{ mm}$ \texttt{625ZZ}-tap på \texttt{B1} og $\varnothing 27.10\text{ mm}$ \texttt{6704ZZ}-sæde på \texttt{B2}.\\
+            2. \textbf{Åben 3-Pin Dupont-Udgang ($9.0 \times 10.0\text{ mm}$):} Bag på J2-servolommen i \texttt{B1} er udskåret en åben port til Dupont-stikket samt en $\varnothing 16\text{ mm}$ centerkanal ned gennem J1-navet.\\
+            3. \textbf{Forsænket Strip-Øje ($4.5 \times 2.4\text{ mm}$):} Indbygget på $+Z$-siden af \texttt{B1} ved $(X=-190, Y=-18, Z=-156.5)$ med indvendig returbro til trækaflastning.
+        }
+    };
+\end{scope}
+
+% 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
+\begin{scope}[shift={(162, 10)}]
+    \draw[line width=0.50mm, fill=white] (0,0) rectangle (125, 40);
+    \draw[line width=0.22mm] (0, 31) -- (125, 31);
+    \draw[line width=0.22mm] (0, 21) -- (125, 21);
+    \draw[line width=0.22mm] (0, 10) -- (125, 10);
+    \draw[line width=0.22mm] (78, 0) -- (78, 40);
+
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (2.5, 36.5) {AARHUS MASKINMESTERSKOLE (AAMS)};
+    \node[font=\fontsize{5.2pt}{6.2pt}\selectfont, color=black!70, anchor=west] at (2.5, 32.8) {Automationsteknolog 3. sem. --- Industrielt Netværk};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 37.5) {KILDE / REFERENCE:};
+    \node[font=\fontsize{6pt}{7pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 33.5) {100\% AAMS OpenCASCADE B-Rep};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (2.5, 28) {TEGNINGSTITEL:};
+    \node[font=\fontsize{7.2pt}{8.2pt}\selectfont\bfseries, anchor=west] at (2.5, 23.8) {Drejetårn (Size-L Rinnegan, 6704ZZ/625ZZ) \& Støttefødder};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
+    \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 06--11: B1/B2 \& S1/S2};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} \quad $|$ \quad 3D-PRINT: \textbf{PLA/PETG, 0.20mm, 3 vægge}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
+    \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-02};
+
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 6.2) {KONSTRUKTØR: \textbf{Anders Sandø (AAMS OpenCASCADE CAD --- Rev I)}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-15} \quad $|$ \quad MÅLESTOK: \textbf{1:1.2}};
+    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 5.0) {ARK 3 / 7 --- REV I};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

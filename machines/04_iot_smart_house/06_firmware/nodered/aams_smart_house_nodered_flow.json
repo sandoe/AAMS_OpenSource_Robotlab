@@ -1,0 +1,337 @@
+[
+  {
+    "id": "tab_aams_house",
+    "type": "tab",
+    "label": "AAMS CTS/BMS Smart House",
+    "disabled": false,
+    "info": "Node-RED CTS/BMS dashboard flow for AAMS IoT Smart House (Rev A). Subscribes to aams/house/# and publishes setpoints & alarm acks."
+  },
+  {
+    "id": "mqtt_broker_aams",
+    "type": "mqtt-broker",
+    "name": "AAMS Local MQTT Broker",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "nodered_aams_house",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "ui_tab_house",
+    "type": "ui_tab",
+    "name": "AAMS Smart House CTS",
+    "icon": "home",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "ui_grp_telemetry",
+    "type": "ui_group",
+    "name": "Live Telemetry (BME280 / BH1750 / INA219)",
+    "tab": "ui_tab_house",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "ui_grp_control",
+    "type": "ui_group",
+    "name": "Setpoints, Actuators & Safety",
+    "tab": "ui_tab_house",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "mqtt_in_house",
+    "type": "mqtt in",
+    "z": "tab_aams_house",
+    "name": "Subscribe aams/house/#",
+    "topic": "aams/house/#",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker_aams",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 180,
+    "wires": [
+      [
+        "fn_parse_telemetry"
+      ]
+    ]
+  },
+  {
+    "id": "fn_parse_telemetry",
+    "type": "function",
+    "z": "tab_aams_house",
+    "name": "Split Telemetry JSON",
+    "func": "if (msg.topic !== 'aams/house/telemetry') return null;\nconst d = (typeof msg.payload === 'string') ? JSON.parse(msg.payload) : msg.payload;\nif (!d) return null;\n\nconst alarmTxt = d.failsafe\n  ? (d.alarm_overtemp ? 'FAILSAFE: OVERTEMP (>55 C)' : 'FAILSAFE: WATER LEAK')\n  : 'NORMAL (SELV 12V OK)';\n\nreturn [\n  { payload: Number(d.temp_c) },\n  { payload: Number(d.rh_pct) },\n  { payload: Number(d.lux) },\n  { payload: Number(d.power_w) },\n  { payload: alarmTxt }\n];",
+    "outputs": 5,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 180,
+    "wires": [
+      [
+        "ui_gauge_temp"
+      ],
+      [
+        "ui_gauge_rh"
+      ],
+      [
+        "ui_gauge_lux"
+      ],
+      [
+        "ui_gauge_watts"
+      ],
+      [
+        "ui_text_alarm"
+      ]
+    ]
+  },
+  {
+    "id": "ui_gauge_temp",
+    "type": "ui_gauge",
+    "z": "tab_aams_house",
+    "name": "Temperature",
+    "group": "ui_grp_telemetry",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Temperatur (BME280)",
+    "label": "°C",
+    "format": "{{value | number:1}}",
+    "min": 10,
+    "max": 60,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": 35,
+    "seg2": 50,
+    "x": 650,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "ui_gauge_rh",
+    "type": "ui_gauge",
+    "z": "tab_aams_house",
+    "name": "Humidity",
+    "group": "ui_grp_telemetry",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Luftfugtighed (RH)",
+    "label": "%",
+    "format": "{{value | number:0}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#3399ff",
+      "#00b500",
+      "#ca3838"
+    ],
+    "seg1": 35,
+    "seg2": 70,
+    "x": 640,
+    "y": 130,
+    "wires": []
+  },
+  {
+    "id": "ui_gauge_lux",
+    "type": "ui_gauge",
+    "z": "tab_aams_house",
+    "name": "Illuminance",
+    "group": "ui_grp_telemetry",
+    "order": 3,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Dagslys (BH1750)",
+    "label": "lx",
+    "format": "{{value | number:0}}",
+    "min": 0,
+    "max": 1500,
+    "colors": [
+      "#3366cc",
+      "#00b500",
+      "#e6e600"
+    ],
+    "seg1": 250,
+    "seg2": 800,
+    "x": 650,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "ui_gauge_watts",
+    "type": "ui_gauge",
+    "z": "tab_aams_house",
+    "name": "Power",
+    "group": "ui_grp_telemetry",
+    "order": 4,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Effektforbrug (INA219)",
+    "label": "W",
+    "format": "{{value | number:2}}",
+    "min": 0,
+    "max": 15,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": 6,
+    "seg2": 11,
+    "x": 640,
+    "y": 230,
+    "wires": []
+  },
+  {
+    "id": "ui_text_alarm",
+    "type": "ui_text",
+    "z": "tab_aams_house",
+    "group": "ui_grp_control",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "name": "Safety Status",
+    "label": "Failsafe Status",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "x": 650,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "ui_slider_temp_sp",
+    "type": "ui_slider",
+    "z": "tab_aams_house",
+    "name": "Temp Setpoint",
+    "label": "Temperatur Setpunkt (°C)",
+    "tooltip": "PID setpunkt 18-40 C",
+    "group": "ui_grp_control",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "outs": "end",
+    "topic": "aams/house/cmd/temp_setpoint",
+    "min": 18,
+    "max": 40,
+    "step": 0.5,
+    "x": 160,
+    "y": 360,
+    "wires": [
+      [
+        "mqtt_out_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "ui_slider_lux_sp",
+    "type": "ui_slider",
+    "z": "tab_aams_house",
+    "name": "Lux Setpoint",
+    "label": "Dagslys Setpunkt (lx)",
+    "tooltip": "Auto-belysning tærskel",
+    "group": "ui_grp_control",
+    "order": 3,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "outs": "end",
+    "topic": "aams/house/cmd/lux_setpoint",
+    "min": 50,
+    "max": 1000,
+    "step": 25,
+    "x": 150,
+    "y": 410,
+    "wires": [
+      [
+        "mqtt_out_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "ui_switch_door",
+    "type": "ui_switch",
+    "z": "tab_aams_house",
+    "name": "Front Door",
+    "label": "Motoriseret Hoveddør (Åben/Luk)",
+    "tooltip": "SG90 Dør-servo (0° / 95°)",
+    "group": "ui_grp_control",
+    "order": 4,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "topic": "aams/house/cmd/door_angle",
+    "onvalue": "95",
+    "onvalueType": "str",
+    "offvalue": "0",
+    "offvalueType": "str",
+    "x": 150,
+    "y": 460,
+    "wires": [
+      [
+        "mqtt_out_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "ui_btn_alarm_ack",
+    "type": "ui_button",
+    "z": "tab_aams_house",
+    "name": "Alarm Ack",
+    "group": "ui_grp_control",
+    "order": 5,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "label": "Kvittér Alarm / Nulstil Failsafe",
+    "tooltip": "Nulstiller låst failsafe når temp < 55 C og ingen vandlækage",
+    "color": "#ffffff",
+    "bgcolor": "#cc3300",
+    "icon": "warning",
+    "payload": "1",
+    "payloadType": "str",
+    "topic": "aams/house/cmd/alarm_ack",
+    "x": 150,
+    "y": 510,
+    "wires": [
+      [
+        "mqtt_out_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt_out_cmd",
+    "type": "mqtt out",
+    "z": "tab_aams_house",
+    "name": "Publish aams/house/cmd/*",
+    "topic": "",
+    "qos": "0",
+    "retain": "false",
+    "broker": "mqtt_broker_aams",
+    "x": 450,
+    "y": 430,
+    "wires": []
+  }
+]
