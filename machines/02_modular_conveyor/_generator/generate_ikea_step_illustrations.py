@@ -1060,13 +1060,13 @@ def generate_all_ikea_steps() -> None:
     draw_info_header(ax_i, "KRITISK TRIN 9A: INDSTIL LM2596S TIL EKSAKT 5,00 V DC!", "Fabriksnye LM2596S står ofte til 12-20 V -> brænder ESP32 af!")
     ax_i.add_patch(FancyBboxPatch((8, 50), 84, 32, boxstyle="round,pad=0.3,rounding_size=2.0", facecolor="#FEF2F2", edgecolor="#DC2626", lw=1.4, zorder=3))
     ax_i.text(50, 74, "1. Monter KUN LM2596S i Zone 3 (uden ESP32/W5500!).", fontsize=6.4, fontweight="bold", color="#991B1B", ha="center", zorder=4)
-    ax_i.text(50, 65, "2. Tilslut 12-24 V DC til WAGO 221 og mål OUT+/OUT-.", fontsize=6.4, fontweight="bold", color="#0F172A", ha="center", zorder=4)
+    ax_i.text(50, 65, "2. Tilslut 12-24 V DC til 2× WAGO 221-415 og mål OUT+/OUT-.", fontsize=6.4, fontweight="bold", color="#0F172A", ha="center", zorder=4)
     ax_i.text(50, 56, "3. Drej trimmer til 5,00 V DC (±0,05 V) -> sluk strøm!", fontsize=6.5, fontweight="bold", color="#047857", ha="center", zorder=4)
 
     draw_ok_not_ok_box(
         ax_i, 4.0, 38.0,
         "5,00 V + GPIO 35 Diode",
-        ["LM2596S målt til 5,00 V før ESP32", "10kΩ + 1N4148 på GPIO 35 (M12)", "CONV_13 skruet med 4x M3x8"],
+        ["LM2596S målt til 5,00 V før ESP32", "10kΩ + Schottky BAT85/1N5819", "CONV_13 skruet med 4x M3x8"],
         "Ukalibreret LM2596S",
         ["ESP32 tilsluttet før 5,00 V tjek", "M12 direkte på GPIO 35 (>3,6 V!)", "Mangler køleprofil på TMC2209"],
     )

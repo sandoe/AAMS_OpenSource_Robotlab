@@ -74,8 +74,8 @@
     \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, fill=blue!10, inner sep=1.2mm, anchor=north west] at (0.5, 137.5) {2D ORTOGRAFISK \& 6-DOF RINNEGAN KINEMATIK (OPENCASCADE 8.0)};
 
     % Eksakt eksploderet visning (nederst t.v.)
-    \node[anchor=south west, inner sep=0pt] at (3, 4) {\includegraphics[width=72mm,height=56mm,keepaspectratio]{cad_sheet_00_exploded.png}};
-    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, fill=white, inner sep=0.8mm] at (39, 62) {EXPLODED VIEW (ALLE 27 STEP/STL-DELE — REV I)};
+    \node[anchor=south west, inner sep=0pt] at (3, 4) {\includegraphics[width=59mm,height=54mm,keepaspectratio]{cad_sheet_00_exploded.png}};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, fill=white, inner sep=0.8mm] at (32.5, 56) {EXPLODED VIEW (ALLE 27 STEP/STL-DELE — REV I)};
 
     % 6-DOF Rinnegan kinematisk kæde (øverst/højre i feltet, helt fri af billede)
     \begin{scope}[shift={(98, 16)}]
@@ -85,26 +85,26 @@
         \draw[outline, fill=black!12] (-16, 0) rectangle (30, 21.5);
         \draw[outline, fill=cyan!20] (7, 4) rectangle (25, 15);
         \node[font=\fontsize{4.3pt}{5.3pt}\selectfont] at (16, 9.5) {Akryl+MB2};
-        \fill[red!80!black] (0, 21.5) circle (1.3);
-        \node[font=\fontsize{4.5pt}{5.5pt}\selectfont\bfseries, anchor=west] at (3, 24) {J1 Base Yaw};
 
         % Turret B1/B2 op til J2 (Y=38)
         \draw[outline, fill=blue!18] (-10, 21.5) -- (-10, 38) arc (180:0:10) -- (10, 21.5) -- cycle;
+        \fill[red!80!black] (0, 21.5) circle (1.3);
+        \node[font=\fontsize{4.5pt}{5.5pt}\selectfont\bfseries, anchor=west] at (11.5, 24) {J1 Base Yaw};
         \fill[red!80!black] (0, 38) circle (1.6);
-        \node[font=\fontsize{4.8pt}{5.8pt}\selectfont\bfseries, anchor=east] at (-12, 38) {J2 ($+76.0\text{ mm}$)};
+        \node[font=\fontsize{4.8pt}{5.8pt}\selectfont\bfseries, anchor=east] at (-11, 42.5) {J2 ($+76{,}0\text{ mm}$)};
 
-        % Overarm L1 = 90.0 mm (45 mm i 1:2)
+        % Overarm L1 = 90,0 mm (45 mm i 1:2)
         \draw[outline, fill=blue!12] (-5.5, 38) [rounded corners=2.5mm] rectangle (5.5, 83);
         \fill[red!80!black] (0, 83) circle (1.6);
         \node[font=\fontsize{4.8pt}{5.8pt}\selectfont\bfseries, anchor=west] at (7, 83) {J3 Albue};
-        \draw[dimline] (9, 38) -- (9, 83) node[midway, right, dimtext] {$L_1 = 90.0\text{ mm}$};
+        \draw[dimline] (9, 38) -- (9, 83) node[midway, right, dimtext] {$L_1 = 90{,}0\text{ mm}$};
 
-        % Underarm F1/F2 (-52.0, +35.5) -> J4 Rinnegan Roll -> J5 Wrist Pitch -> J6 QC -> TCP
+        % Underarm F1/F2 (-52,0, +35,5) -> J4 Rinnegan Roll -> J5 Wrist Pitch -> J6 QC -> TCP
         \draw[outline, fill=blue!22] (-22, 91) [rounded corners=2mm] rectangle (4, 102);
         \fill[orange!85!black] (-22, 96.5) circle (1.6);
         \node[font=\fontsize{4.4pt}{5.4pt}\selectfont\bfseries, anchor=south] at (-22, 103) {J4 Roll};
 
-        % J4 -> J5 (30.7 mm -> 13 mm) -> J6 (53.3 mm -> 22 mm) -> TCP (74.0 mm -> 26 mm)
+        % J4 -> J5 (30,7 mm -> 13 mm) -> J6 (53,3 mm -> 22 mm) -> TCP (74,0 mm -> 26 mm)
         \draw[outline, fill=orange!35] (-35, 92) rectangle (-22, 101);
         \fill[red!80!black] (-35, 96.5) circle (1.5);
         \node[font=\fontsize{4.4pt}{5.4pt}\selectfont\bfseries, anchor=south] at (-35, 103) {J5 Pitch};
@@ -117,10 +117,12 @@
         \fill[cyan!70!black] (-82, 96.5) circle (1.3);
         \node[font=\fontsize{4.4pt}{5.4pt}\selectfont\bfseries, anchor=south] at (-74, 103) {G1..G4 TCP};
 
-        \draw[dimline] (-22, 85) -- (0, 85) node[midway, below, dimtext] {$\Delta X=-52.0, \Delta Y=+35.5$};
-        \draw[dimline] (-56, 77) -- (-22, 77) node[midway, below, dimtext] {$30.7+53.3=84.0$};
-        \draw[dimline] (-82, 68) -- (-56, 68) node[midway, below, dimtext] {$L_{\text{tool}}=74.0\text{ mm}$};
-        \draw[dimline] (-20, 0) -- (-20, 38) node[midway, left, dimtext] {$L_{\text{base}}=76.0$};
+        \draw[dimline] (-22, 85) -- (0, 85) node[midway, below, dimtext] {$\Delta X=-52{,}0,\ \Delta Y=+35{,}5$};
+        \draw[dimline] (-56, 77) -- (-22, 77) node[midway, below, dimtext] {$30{,}7+53{,}3=84{,}0$};
+        \draw[dimline] (-82, 68) -- (-56, 68) node[midway, below, dimtext] {$L_{\text{tool}}=74{,}0\text{ mm}$};
+        \draw[extline] (-16, 0) -- (-20.5, 0);
+        \draw[extline] (-10, 38) -- (-20.5, 38);
+        \draw[dimline] (-19, 0) -- (-19, 38) node[midway, left=1.6mm, dimtext] {$L_{\text{base}}=76{,}0$};
     \end{scope}
 \end{scope}
 
@@ -142,32 +144,46 @@
         \hline
         \textbf{Pos} & \textbf{STEP / STL-fil (27 unikke)} & \textbf{Bounding Box ($X \times Y \times Z$)} & \textbf{Mekanisk Funktion / Pasning (Rev I)} \\
         \hline
-        01--05 & \texttt{MB1, MB1R, MB2, MB3, MB4} & $174.9 \times 43.0 \times 98.0\text{ mm}$ & Base, universal \texttt{MB2}-skuffe \& $45^\circ$ frontpanel \\
-        06--11 & \texttt{B1, B2, S1, S2, NS1, NS2} & $87.0 \times 51.5 \times 32.3/26.6\text{ mm}$ & Drejetårn m. Size-L Rinnegan (Dual-Mode), \texttt{6704ZZ} \& \texttt{625ZZ} \\
-        12--13 & \texttt{M1, M2} & $128.0 \times 38.0 \times 19.5/46.0\text{ mm}$ & Overarm ($L_1 = 90.0\text{ mm}$) m. 2x Size-L Rinnegan \& 20x20 V-Slot \\
-        14--15 & \texttt{F1, F2} & $75.0 \times 80.5 \times 32.3/26.6\text{ mm}$ & Gearløs underarm m. Size-S J4-stator ($-152.0$) \& \texttt{6704ZZ} \\
-        16,26,27 & \texttt{J4\_RINNEGAN\_ROLL, J5\_WRIST, J6\_QC} & $47.7 / 67.8 / 23.0\text{ mm}$ & Size-S J4--J6 Rinnegan (1:1 / valgfri $30{:}1$) + J6 Bajonet (M3x6) \\
-        17--20 & \texttt{G1, G2, G3, G4} & $41.25 \times 30.0 \times 41.0\text{ mm}$ (\texttt{G1}) & Quick-Change griber ($L_{\text{tool}}=74.0$) \& Scotch-Yoke ($4.0\text{ mm}$) \\
-        21--25 & \texttt{POT\_B, RB, MA\_2, FA, G} & $55.0 \times 46.4 \times 20.4\text{ mm}$ (\texttt{POT\_B}) & Z-trindelt Master-Robot (4x WH148 B10K + M7 møtrik) \\
+        01--05 & \texttt{MB1, MB1R, MB2, MB3, MB4} & $174{,}9 \times 43{,}0 \times 98{,}0\text{ mm}$ & Base (PLA+), universal \texttt{MB2}-skuffe (\textbf{PETG}) \& $45^\circ$ frontpanel \\
+        06--11 & \texttt{B1, B2, S1, S2, NS1, NS2} & $87{,}0 \times 51{,}5 \times 32{,}3/26{,}6\text{ mm}$ & Drejetårn (\textbf{PETG} \texttt{B1/B2}) m. Size-L Rinnegan, \texttt{6704ZZ} \& \texttt{625ZZ} \\
+        12--13 & \texttt{M1, M2} & $128{,}0 \times 38{,}0 \times 19{,}5/46{,}0\text{ mm}$ & Overarm (\textbf{PETG}, $L_1 = 90{,}0\text{ mm}$) m. 2x Size-L Rinnegan \& 20x20 V-Slot \\
+        14--15 & \texttt{F1, F2} & $75{,}0 \times 80{,}5 \times 32{,}3/26{,}6\text{ mm}$ & Gearløs underarm m. Size-S J4-stator ($-152{,}0$) \& \texttt{6704ZZ} \\
+        16,26,27 & \texttt{J4\_RINNEGAN\_ROLL, J5\_WRIST, J6\_QC} & $47{,}7 / 67{,}8 / 23{,}0\text{ mm}$ & Size-S J4--J6 Rinnegan (1:1 / valgfri $30{:}1$) + J6 Bajonet (M3x6) \\
+        17--20 & \texttt{G1, G2, G3, G4} & $41{,}25 \times 30{,}0 \times 41{,}0\text{ mm}$ (\texttt{G1}) & Quick-Change griber (PLA+, $L_{\text{tool}}=74{,}0$) \& Scotch-Yoke ($4{,}0\text{ mm}$) \\
+        21--25 & \texttt{POT\_B, RB, MA\_2, FA, G} & $55{,}0 \times 46{,}4 \times 20{,}4\text{ mm}$ (\texttt{POT\_B}) & Z-trindelt Master-Robot (PLA+, 4x WH148 B10K + M7 møtrik) \\
         \hline
         \end{tabular}
         }
     };
 \end{scope}
 
-% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=12..54)
-\begin{scope}[shift={(23, 12)}]
-    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 42);
-    \node[anchor=north west, inner sep=2mm] at (0, 41.5) {
-        \parbox{131mm}{
-            \fontsize{5.1pt}{6.2pt}\selectfont
-            \textbf{TEKNISKE SPECIFIKATIONER \& OPENCASCADE 8.0 5-GATE VERIFIKATION (REV I):}\\[1mm]
-            1. \textbf{Dual-Mode 6-DOF Rinnegan Kinematik (Size L / Size S):} $L_{\text{base}} = 76.0\text{ mm}$, $L_1 = 90.0\text{ mm}$, underarm \texttt{F1/F2} offset $(-52.0, +35.5)\text{ mm}$ til J4 Roll ($-152.0$), $L_{2,\text{roll}} = 30.7\text{ mm}$ til J5 Pitch ($-182.703$), $L_3 = 53.3\text{ mm}$ til J6 Bajonet ($-236.0$) og $L_{\text{tool}} = 74.0\text{ mm}$ til TCP ($-310.0\text{ mm}$, max rækkevidde $300.0\text{ mm}$, masse $235.0\text{ g}$, 1:1 basiskit eller valgfri $50{:}1/30{:}1$ bølgegenerator).\\
-            2. \textbf{27 STEP/STL-Filer \& 0,000 $\text{mm}^3$ Overlap:} Verificeret i 5-Gate OCCT (241 par: 231 hovedrobot + 10 master). Drives af $1\times\text{DS3218}$ (J2) + $2\times\text{MG996R}$ (J1, J3) + $4\times\text{MG90S/SG90}$ (J4, J5, J6, G1), $2\times\text{6704ZZ}$, $2\times\text{625ZZ}$ og $\varnothing 2.8/\varnothing 3.0\text{ mm}$ kromstålkugler.\\
-            3. \textbf{Deterministisk 200 Hz Serial-RT \& PWM:} USB-C UART @ 921600 baud (20B \texttt{int16[7]} + CRC-16/CCITT, $217.0\ \mu\text{s}$) + ESP32 16-bit \texttt{LEDC} (\texttt{GPIO 16,17,18,19,27,14,23}) / \texttt{PCA9685} CH 0--6.\\
-            4. \textbf{Hule Kabelrør \& Quarter-Turn Bajonet:} $\varnothing 8.0/\varnothing 6.0\text{ mm}$ gennemboring i \texttt{J4..J6} (af-crimpede ledere / JST-GH til 6-pin pad) samt bajonetskift sikret m. radial $\text{M3}\times 6$ låseskrue.
+% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=17..54)
+\begin{scope}[shift={(23, 17)}]
+    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 37);
+    \node[anchor=north west, inner sep=1.8mm] at (0, 36.5) {
+        \parbox{132mm}{
+            \fontsize{5.0pt}{6.0pt}\selectfont
+            \textbf{TEKNISKE SPECIFIKATIONER \& OPENCASCADE 8.0 5-GATE VERIFIKATION (REV I):}\\[0.8mm]
+            1. \textbf{Dual-Mode 6-DOF Rinnegan Kinematik (Size L / Size S):} $L_{\text{base}} = 76{,}0\text{ mm}$, $L_1 = 90{,}0\text{ mm}$, underarm \texttt{F1/F2} offset $(-52{,}0,\ +35{,}5)\text{ mm}$ til J4 Roll ($-152{,}0$), $L_{2,\text{roll}} = 30{,}7\text{ mm}$ til J5 Pitch ($-182{,}703$), $L_3 = 53{,}3\text{ mm}$ til J6 Bajonet ($-236{,}0$) og $L_{\text{tool}} = 74{,}0\text{ mm}$ til TCP ($-310{,}0\text{ mm}$, max rækkevidde $300{,}0\text{ mm}$, masse $235{,}0\text{ g}$, 1:1 basiskit eller valgfri $50{:}1/30{:}1$ bølgegenerator).\\
+            2. \textbf{27 STEP/STL-Filer \& 0,000 $\text{mm}^3$ Overlap:} Verificeret i 5-Gate OCCT (241 par: 231 hovedrobot + 10 master). Drives af $1\times\text{DS3218}$ (J2) + $2\times\text{MG996R}$ (J1, J3) + $4\times\text{MG90S/SG90}$ (J4, J5, J6, G1), $2\times\text{6704ZZ}$, $2\times\text{625ZZ}$ og $\varnothing 2{,}8/\varnothing 3{,}0\text{ mm}$ kromstålkugler.\\
+            3. \textbf{Deterministisk 200 Hz Serial-RT \& PWM:} USB-C UART @ 921600 baud (20B \texttt{int16[7]} + CRC-16/CCITT, $217{,}0\ \mu\text{s}$) + ESP32 16-bit \texttt{LEDC} (\texttt{GPIO 16,17,18,19,27,14,23}) / \texttt{PCA9685} CH 0--6.\\
+            4. \textbf{Hule Kabelrør \& Quarter-Turn Bajonet:} $\varnothing 8{,}0/\varnothing 6{,}0\text{ mm}$ gennemboring i \texttt{J4..J6} (af-crimpede ledere / JST-GH til 6-pin pad) samt bajonetskift sikret m. radial $\text{M3}\times 6$ låseskrue.
         }
     };
+\end{scope}
+
+% 6B. 50,0 mm PRINT-KONTROLSTREG (Nederst i rammen: X=23..159, Y=10.5..16)
+\begin{scope}[shift={(25, 11.8)}]
+    \draw[line width=0.22mm] (0, 0) rectangle (50, 1.8);
+    \fill[black] (0, 0) rectangle (10, 1.8);
+    \fill[black] (20, 0) rectangle (30, 1.8);
+    \fill[black] (40, 0) rectangle (50, 1.8);
+    \draw[line width=0.22mm] (0, -0.6) -- (0, 2.5);
+    \draw[line width=0.22mm] (50, -0.6) -- (50, 2.5);
+    \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (0, 2.3) {0};
+    \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (25, 2.3) {25};
+    \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (50, 2.3) {50 mm};
+    \node[font=\fontsize{4.6pt}{5.4pt}\selectfont\bfseries, anchor=west, color=black!80] at (53, 1.2) {PRINT-KONTROLSTREG: 50,0 mm (100\% SKALAKONTROL)};
 \end{scope}
 
 % 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
@@ -177,6 +193,7 @@
     \draw[line width=0.22mm] (0, 21) -- (125, 21);
     \draw[line width=0.22mm] (0, 10) -- (125, 10);
     \draw[line width=0.22mm] (78, 0) -- (78, 40);
+    \draw[line width=0.22mm] (105, 0) -- (105, 10);
 
     \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (2.5, 36.5) {AARHUS MASKINMESTERSKOLE (AAMS)};
     \node[font=\fontsize{5.2pt}{6.2pt}\selectfont, color=black!70, anchor=west] at (2.5, 32.8) {Automationsteknolog 3. sem. --- Industrielt Netværk};
@@ -188,14 +205,21 @@
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
     \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {6-DOF + Quick-Change \& Master};
 
-    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} \quad $|$ \quad 3D-PRINT: \textbf{PLA/PETG, 0.20mm, 3 vægge}};
+    \node[font=\fontsize{4.7pt}{5.7pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} $|$ 3D-PRINT: \textbf{PETG (MB2, B1/B2, M1/M2) / PLA+, 0,20 mm}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
     \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-ASM-00};
 
     \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 6.2) {KONSTRUKTØR: \textbf{Anders Sandø (AAMS OpenCASCADE CAD --- Rev I)}};
-    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-15} \quad $|$ \quad MÅLESTOK: \textbf{1:2.0}};
-    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 5.0) {ARK 1 / 7 --- REV I};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-27} \quad $|$ \quad MÅLESTOK: \textbf{NTS (Ikke i skala)}};
+    \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (79.5, 5.0) {ARK 1 / 7 --- REV I};
+
+    % ISO 128 1.-vinkel projektionssymbol (Konus t.v. + koncentriske cirkler t.h.)
+    \draw[centerline, line width=0.14mm] (106.8, 5.0) -- (123.5, 5.0);
+    \draw[centerline, line width=0.14mm] (119.5, 1.3) -- (119.5, 8.7);
+    \draw[line width=0.28mm] (108.5, 3.5) -- (114.5, 2.2) -- (114.5, 7.8) -- (108.5, 6.5) -- cycle;
+    \draw[line width=0.28mm] (119.5, 5.0) circle (2.8);
+    \draw[line width=0.28mm] (119.5, 5.0) circle (1.5);
 \end{scope}
 
 \end{tikzpicture}

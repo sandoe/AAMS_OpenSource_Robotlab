@@ -64,7 +64,7 @@
 
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
-    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Quick-Change Griber G1 (41.25 mm) m. Bajonet-krave + Z-Trindelt Master};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Quick-Change Griber G1 (41,25 mm) m. Bajonet-krave + Z-Trindelt Master};
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
 \end{scope}
 
@@ -73,7 +73,7 @@
     \draw[line width=0.30mm, color=black!40] (0, 0) rectangle (140, 138);
     \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, fill=blue!10, inner sep=1.2mm, anchor=north west] at (0.5, 137.5) {2D ORTOGRAFISK \& KINEMATISK CAD-SPECIFIKATION (QUICK-CHANGE GRIBER)};
     \begin{scope}[shift={(12, 18)}]
-        % Venstre: Bajonet interface (-236) -> G1 (41.25 mm) + G2 (1.5 mm) + G3/G4 (TCP -310.0 mm => L_tool=74.0)
+        % Venstre: Bajonet interface (-236) -> G1 (41,25 mm) + G2 (1,5 mm) + G3/G4 (TCP -310,0 mm => L_tool=74,0)
         \draw[thinoutline, dashed, color=orange!80!black] (-2, 36) rectangle (10, 70);
         \node[font=\fontsize{4.1pt}{5.1pt}\selectfont\bfseries, color=orange!80!black] at (4, 75) {J6 QC};
         \draw[outline, fill=black!15] (10, 30) rectangle (46, 76);
@@ -81,20 +81,20 @@
         \node[font=\fontsize{4.0pt}{5.0pt}\selectfont\bfseries, rotate=90] at (14, 53) {Bajonet};
         \node[font=\fontsize{4.3pt}{5.3pt}\selectfont\bfseries] at (32, 53) {G1 SG90};
         \fill[red!80!black] (20, 76) circle (1.3);
-        \node[font=\fontsize{4.0pt}{5.0pt}\selectfont\bfseries, anchor=south] at (22, 82) {M3x6 lås + $\varnothing 6.4$ spotface};
+        \node[font=\fontsize{4.0pt}{5.0pt}\selectfont\bfseries, anchor=south] at (22, 82) {M3x6 lås + $\varnothing 6{,}4$ spotface};
         \draw[outline, fill=black!45] (46, 34) rectangle (48, 72);
 
         \draw[outline, fill=blue!15] (48, 60) rectangle (72, 72);
         \draw[outline, fill=blue!15] (48, 34) rectangle (72, 46);
         \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries] at (60, 66) {\texttt{G3.step}};
         \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries] at (60, 40) {\texttt{G4.step}};
-        \draw[dimline] (10, 18) -- (72, 18) node[midway, below, dimtext] {$L_{\text{tool}} = 74.0\text{ mm}$ ($41.25\text{ mm}$ \texttt{G1} + $4.0\text{ mm}$ slag)};
+        \draw[dimline] (10, 18) -- (72, 18) node[midway, below, dimtext] {$L_{\text{tool}} = 74{,}0\text{ mm}$ ($41{,}25\text{ mm}$ \texttt{G1} + $4{,}0\text{ mm}$ slag)};
 
         % Højre: Mimic Controller POT_B .. POT_G
         \draw[outline, fill=black!12] (84, 20) [rounded corners=3mm] rectangle (126, 42);
         \draw[outline, fill=black!22] (97, 42) rectangle (113, 66);
         \draw[outline, fill=blue!12] (99, 66) -- (124, 86) -- (128, 80) -- (103, 60) -- cycle;
-        \node[font=\fontsize{4.6pt}{5.6pt}\selectfont\bfseries] at (105, 31) {\texttt{POT\_B} ($55.0 \times 46.4 \times 20.4$)};
+        \node[font=\fontsize{4.6pt}{5.6pt}\selectfont\bfseries] at (105, 31) {\texttt{POT\_B} ($55{,}0 \times 46{,}4 \times 20{,}4$)};
         \node[font=\fontsize{4.4pt}{5.4pt}\selectfont, color=blue!80!black] at (105, 94) {4x WH148 B10K (\texttt{GPIO 32--35}) + M7};
     \end{scope}
 \end{scope}
@@ -117,28 +117,42 @@
         \hline
         \textbf{Pos} & \textbf{STEP / STL-fil} & \textbf{Bounding Box ($X \times Y \times Z$)} & \textbf{Mekanisk Funktion / Pasning (Rev I)} \\
         \hline
-        17 & \texttt{G1.step / .stl} & $41.25 \times 30.0 \times 41.0\text{ mm}$ & Quick-Change griberhus m. bajonetkrave ($-245.0$), $3.5\text{ mm}$ skot \& M3x6 spotface \\
-        18 & \texttt{G2.step / .stl} & $1.5 \times 23.6 \times 41.0\text{ mm}$ & Front-styringsplade m. $8.0\times 31.0\text{ mm}$ udskæring ($2\times\text{M3}\times 10$) \\
-        19--20 & \texttt{G3, G4.step / .stl} & $27.4 \times 30.0 \times 13.3/14.0\text{ mm}$ & Scotch-Yoke kæber ($2.0\text{ mm}$ slag/kæbe, $L_{\text{tool}}=74.0\text{ mm}$) \\
-        21--25 & \texttt{POT\_B, RB, MA\_2, FA, G} & $55.0 \times 46.4 \times 20.4\text{ mm}$ (\texttt{POT\_B}) & Z-trindelt Master-Robot (4x WH148 B10K, M7 møtrik \& 3x strip-øjer) \\
+        17 & \texttt{G1.step / .stl} & $41{,}25 \times 30{,}0 \times 41{,}0\text{ mm}$ & Quick-Change griberhus (PLA+) m. bajonetkrave ($-245{,}0$), $3{,}5\text{ mm}$ skot \& M3x6 spotface \\
+        18 & \texttt{G2.step / .stl} & $1{,}5 \times 23{,}6 \times 41{,}0\text{ mm}$ & Front-styringsplade (PLA+) m. $8{,}0\times 31{,}0\text{ mm}$ udskæring ($2\times\text{M3}\times 10$) \\
+        19--20 & \texttt{G3, G4.step / .stl} & $27{,}4 \times 30{,}0 \times 13{,}3/14{,}0\text{ mm}$ & Scotch-Yoke kæber (PLA+, $2{,}0\text{ mm}$ slag/kæbe, $L_{\text{tool}}=74{,}0\text{ mm}$) \\
+        21--25 & \texttt{POT\_B, RB, MA\_2, FA, G} & $55{,}0 \times 46{,}4 \times 20{,}4\text{ mm}$ (\texttt{POT\_B}) & Z-trindelt Master-Robot (PLA+, 4x WH148 B10K, M7 møtrik \& 3x strip-øjer) \\
         \hline
         \end{tabular}
         }
     };
 \end{scope}
 
-% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=12..54)
-\begin{scope}[shift={(23, 12)}]
-    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 42);
-    \node[anchor=north west, inner sep=2mm] at (0, 41.5) {
-        \parbox{131mm}{
-            \fontsize{5.2pt}{6.4pt}\selectfont
-            \textbf{TEKNISKE SPECIFIKATIONER FOR QUICK-CHANGE GRIBER \& MASTER-ROBOT (REV I):}\\[1mm]
-            1. \textbf{Quick-Change Bajonet-Griber (\texttt{G1..G4}, $L_{\text{tool}} = 74.0\text{ mm}$):} \texttt{G1} ($41.25\times 30.0\times 41.0\text{ mm}$) skubbes på \texttt{J6\_QUICK\_CHANGE} ved $X=-245.0\text{ mm}$, drejes $90^\circ$ i $R=12.75\times 3.4\text{ mm}$ kammer bag $3.5\text{ mm}$ skotvæg og sikres med radial $\text{ISO 4762 M3}\times 6$ gennem $\varnothing 6.4\text{ mm}$ spotface ($Y=50.0, X=-248.0$). $9.5\times 10.5\text{ mm}$ Dupont-exit og $4.0\text{ mm}$ Scotch-Yoke vandring ($65.2^\circ\to 39.0^\circ$).\\
-            2. \textbf{Z-Trindelt Master-Robot (\texttt{POT\_B..POT\_G}):} Opbygget med 1:1 indkapslede \texttt{WH148 B10K} kopper ($\varnothing 16.4\text{ mm}$), $\varnothing 7.2\text{ mm}$ gennemboring i \texttt{POT\_RB}/\texttt{MA\_2}/\texttt{FA} og $SW=11.2\times 5.5\text{ mm}$ sekskantlomme til M7-møtrik.\\
-            3. \textbf{Kabelføring på Master-Arm:} \texttt{POT\_B} har en åben $14\times 7\text{ mm}$ kabelkanal til bordet, og \texttt{POT\_MA\_2}/\texttt{FA} har 3 forsænkede $4.5\times 2.4\text{ mm}$ strip-øjer på $+Z$-siden.
+% 6. TEKNISKE & DETERMINISTISKE NOTER (Nederst til venstre: X=23..159, Y=17..54)
+\begin{scope}[shift={(23, 17)}]
+    \draw[line width=0.30mm, fill=blue!3] (0, 0) rectangle (136, 37);
+    \node[anchor=north west, inner sep=1.8mm] at (0, 36.5) {
+        \parbox{132mm}{
+            \fontsize{5.1pt}{6.1pt}\selectfont
+            \textbf{TEKNISKE SPECIFIKATIONER FOR QUICK-CHANGE GRIBER \& MASTER-ROBOT (REV I):}\\[0.8mm]
+            1. \textbf{Quick-Change Bajonet-Griber (\texttt{G1..G4}, $L_{\text{tool}} = 74{,}0\text{ mm}$):} \texttt{G1} ($41{,}25\times 30{,}0\times 41{,}0\text{ mm}$) skubbes på \texttt{J6\_QUICK\_CHANGE} ved $X=-245{,}0\text{ mm}$, drejes $90^\circ$ i $R=12{,}75\times 3{,}4\text{ mm}$ kammer bag $3{,}5\text{ mm}$ skotvæg og sikres med radial $\text{ISO 4762 M3}\times 6$ gennem $\varnothing 6{,}4\text{ mm}$ spotface ($Y=50{,}0,\ X=-248{,}0$). $9{,}5\times 10{,}5\text{ mm}$ Dupont-exit og $4{,}0\text{ mm}$ Scotch-Yoke vandring ($65{,}2^\circ\to 39{,}0^\circ$).\\
+            2. \textbf{Z-Trindelt Master-Robot (\texttt{POT\_B..POT\_G}):} Opbygget med 1:1 indkapslede \texttt{WH148 B10K} kopper ($\varnothing 16{,}4\text{ mm}$), $\varnothing 7{,}2\text{ mm}$ gennemboring i \texttt{POT\_RB}/\texttt{MA\_2}/\texttt{FA} og $SW=11{,}2\times 5{,}5\text{ mm}$ sekskantlomme til M7-møtrik.\\
+            3. \textbf{Kabelføring på Master-Arm:} \texttt{POT\_B} har en åben $14\times 7\text{ mm}$ kabelkanal til bordet, og \texttt{POT\_MA\_2}/\texttt{FA} har 3 forsænkede $4{,}5\times 2{,}4\text{ mm}$ strip-øjer på $+Z$-siden.
         }
     };
+\end{scope}
+
+% 6B. 50,0 mm PRINT-KONTROLSTREG (Nederst i rammen: X=23..159, Y=10.5..16)
+\begin{scope}[shift={(25, 11.8)}]
+    \draw[line width=0.22mm] (0, 0) rectangle (50, 1.8);
+    \fill[black] (0, 0) rectangle (10, 1.8);
+    \fill[black] (20, 0) rectangle (30, 1.8);
+    \fill[black] (40, 0) rectangle (50, 1.8);
+    \draw[line width=0.22mm] (0, -0.6) -- (0, 2.5);
+    \draw[line width=0.22mm] (50, -0.6) -- (50, 2.5);
+    \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (0, 2.3) {0};
+    \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (25, 2.3) {25};
+    \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (50, 2.3) {50 mm};
+    \node[font=\fontsize{4.6pt}{5.4pt}\selectfont\bfseries, anchor=west, color=black!80] at (53, 1.2) {PRINT-KONTROLSTREG: 50,0 mm (100\% SKALAKONTROL)};
 \end{scope}
 
 % 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
@@ -148,6 +162,7 @@
     \draw[line width=0.22mm] (0, 21) -- (125, 21);
     \draw[line width=0.22mm] (0, 10) -- (125, 10);
     \draw[line width=0.22mm] (78, 0) -- (78, 40);
+    \draw[line width=0.22mm] (105, 0) -- (105, 10);
 
     \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (2.5, 36.5) {AARHUS MASKINMESTERSKOLE (AAMS)};
     \node[font=\fontsize{5.2pt}{6.2pt}\selectfont, color=black!70, anchor=west] at (2.5, 32.8) {Automationsteknolog 3. sem. --- Industrielt Netværk};
@@ -159,14 +174,21 @@
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
     \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 17--25: G1..G4 \& Master};
 
-    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} \quad $|$ \quad 3D-PRINT: \textbf{PLA/PETG, 0.20mm, 3 vægge}};
+    \node[font=\fontsize{4.7pt}{5.7pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} $|$ 3D-PRINT: \textbf{PLA+ (G1--G4 \& Master), 0,20 mm, 3 vægge}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
     \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-06};
 
     \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 6.2) {KONSTRUKTØR: \textbf{Anders Sandø (AAMS OpenCASCADE CAD --- Rev I)}};
-    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-15} \quad $|$ \quad MÅLESTOK: \textbf{1:1.2}};
-    \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (80, 5.0) {ARK 7 / 7 --- REV I};
+    \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 2.2) {DATO: \textbf{2026-11-27} \quad $|$ \quad MÅLESTOK: \textbf{NTS (Ikke i skala)}};
+    \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=blue!80!black, anchor=west] at (79.5, 5.0) {ARK 7 / 7 --- REV I};
+
+    % ISO 128 1.-vinkel projektionssymbol (Konus t.v. + koncentriske cirkler t.h.)
+    \draw[centerline, line width=0.14mm] (106.8, 5.0) -- (123.5, 5.0);
+    \draw[centerline, line width=0.14mm] (119.5, 1.3) -- (119.5, 8.7);
+    \draw[line width=0.28mm] (108.5, 3.5) -- (114.5, 2.2) -- (114.5, 7.8) -- (108.5, 6.5) -- cycle;
+    \draw[line width=0.28mm] (119.5, 5.0) circle (2.8);
+    \draw[line width=0.28mm] (119.5, 5.0) circle (1.5);
 \end{scope}
 
 \end{tikzpicture}

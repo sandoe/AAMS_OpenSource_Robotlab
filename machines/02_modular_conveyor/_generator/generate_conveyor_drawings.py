@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import math
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
@@ -19,13 +18,12 @@ import build123d as bd
 
 THIS_DIR = Path(__file__).resolve().parent
 ROOT_DIR = THIS_DIR.parent
-STEP_DIR = ROOT_DIR / "3d_models" / "step"
-SVG_DIR = THIS_DIR / "svg"
-DXF_DIR = THIS_DIR / "dxf"
-ART_DIR = Path("/home/aso/.gemini/antigravity/brain/7dbc3cd6-dfb5-4ebc-b9fe-7a35a8026d3a")
+STEP_DIR = ROOT_DIR / "03_cad_and_drawings" / "step"
+OUT_PDF_DIR = ROOT_DIR / "03_cad_and_drawings" / "2d_pdf"
+SVG_DIR = ROOT_DIR / "03_cad_and_drawings" / "2d_vector" / "svg"
+DXF_DIR = ROOT_DIR / "03_cad_and_drawings" / "2d_vector" / "dxf"
 
 sys.path.insert(0, str(THIS_DIR))
-sys.path.insert(0, str(ROOT_DIR / "3d_models"))
 
 from drawing_kit import (  # noqa: E402
     AngDim,
@@ -723,12 +721,12 @@ def _build_sheets() -> list[SheetSpec]:
             "CONV_14_Tensioner_Slider_x2 · 32,6 × 7,0 × 26,8 mm",
             "CONV_14_Tensioner_Slider_x2",
             qty_str="2 / 2 / 2 stk.",
-            material="PLA+ (PETG valgfri)",
+            material="PETG",
             print_info="Uden støtte · møtriklomme op",
             dims=[
                 LinDim("Z1", Ext("X", "min", -12.8), Ext("X", "max", 19.8), "H", offset=9.0),
                 LinDim("Z1", Ext("Z", "min", -13.4), Ext("Z", "max", 13.4), "V", offset=-8.5),
-                DiaDim("Z1", Ax(0.0, 0.0, 0.0, 11.075), angle_deg=-130.0, leader_len=24.0, shelf_dir=-1, tol_str=" (±0,10)"),
+                DiaDim("Z1", Ax(0.0, 0.0, 0.0, 11.075), angle_deg=-42.0, leader_len=24.0, shelf_dir=1, tol_str=" (±0,10)"),
                 LinDim("Z2", Ext("Y", "min", -3.5), Ext("Y", "max", 3.5), "V", offset=-9.0),
                 DiaDim("Z3", Ax(10.85, 0.0, 0.0, 1.7), angle_deg=35.0, leader_len=8.5, shelf_dir=1, tol_str=" (M3)"),
                 LinDim("Z4", Ext("Y", "min", -3.5), Ext("Y", "max", 3.5), "V", offset=-8.5),
@@ -1064,7 +1062,7 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
                 LinDim("Z1", Ax(0.0, 0.0, 82.0, 4.0), Ax(240.0, 0.0, 82.0, 4.0), "H", offset=-8.5, prefix="C = "),
                 LinDim("Z1", Ext("Z", "min", 0.0), Ax(0.0, 0.0, 82.0, 4.0), "V", offset=-8.5, prefix="DECK_Z "),
                 LinDim("Z2", Pt(120.0, -36.0, 64.2), Pt(120.0, 36.0, 64.2), "V", offset=-9.5, tol_str=" (V-Slot)"),
-                LinDim("Z3", Ext("Z", "min", 0.0), Pt(120.0, -27.8, 56.0), "V", offset=-13.0, prefix="V-Slot Z "),
+                LinDim("Z3", Ext("Z", "min", 0.0), Pt(120.0, -27.8, 56.0), "V", offset=-13.0, prefix="Z "),
                 LinDim("Z4", Ext("Z", "min", 0.0), Ax(0.0, 0.0, 82.0, 4.0), "V", offset=-9.5),
                 LinDim("Z5", Ax(240.0, 0.0, 82.0, 4.0), Ext("X", "max", 318.666), "H", offset=9.0, tol_str=" (udløb)"),
             ],
@@ -1116,7 +1114,7 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
                         ["08", "CONV_08_Encoder_Wheel_20Slot", "16", "1", "1", "1", "PLA+ (Ø19,4 mm krave)"],
                         ["09 / 13", "CONV_09 Styreboks + CONV_13 Låg", "17, 21", "1+1", "1+1", "1+1", "PETG boks / PLA+ låg"],
                         ["10 / 11", "CONV_10 Sliske + CONV_11 Støtteben", "18, 19", "1+2", "1+2", "1+2", "PLA+ (ben løfter t. DECK_Z 82)"],
-                        ["12 / 14", "CONV_12 Pucks Ø35 + CONV_14 Slæder", "20, 22", "5+2", "5+2", "5+2", "Mat PLA (M601 skiver) + slæder"],
+                        ["12 / 14", "CONV_12 Pucks Ø35 + CONV_14 Slæder", "20, 22", "5+2", "5+2", "5+2", "Mat PLA (M601 skiver) / PETG slæder"],
                         ["C1..C7", "NEMA17, 2020 V-Slot, 608ZZ, Aksler, Sensor, El", "25..31", "1 sæt", "1 sæt", "1 sæt", "2020 L=188 / 338 / 488; 58 skruer"],
                     ],
                     [16.0, 58.0, 14.0, 12.0, 12.0, 12.0, 62.0],
@@ -1432,11 +1430,11 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
                     "SENSOR-ELEKTRIK & MEKANISK INDFANG",
                     ["Sensor", "Position X", "Mekanik / Indstik", "Elektrisk interface (ESP32)"],
                     [
-                        ["TCS34725 RGB", "110,0", "~7,0 mm skørt", "I2C adr. 0x29, 2× M2,5×6"],
-                        ["LJ12A3-4-Z/BX M12", "135,0", "Sn 4,0 mm (Z_tip 133,59)", "NPN -> GPIO 35 (10 kΩ + diode)"],
+                        ["TCS34725 RGB", "110,0", "~7,0 mm skørt", "I2C 0x29 (3,3 V), 2× M2,5×6"],
+                        ["LJ12A3-4-Z/BX M12", "135,0", "Sn 4,0 mm (Z_tip 133,59)", "NPN -> GPIO 35 (10 kΩ + Schottky BAT85/1N5819)"],
                     ],
-                    [34.0, 18.0, 32.0, 40.0],
-                    x=64.0, y_top=-4.0, row_h=5.6, font_size=1.8,
+                    [30.0, 16.0, 30.0, 50.0],
+                    x=64.0, y_top=-4.0, row_h=5.6, font_size=1.75,
                 ),
             ],
             balloons=[
@@ -1518,22 +1516,37 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
                     "4-ZONE ELEKTRONIK (CONV_09) & SIKKERHEDSGRÆNSEFLADE (< 24 V SELV)",
                     ["Zone / Ben", "Komponent", "Funktion & Beskyttelse"],
                     [
-                        ["Zone 1 (-49; +1)", "ESP32 DevKit V1", "Snap-vugge i Z = 18,0 (16 mm bundrum til DuPont)"],
-                        ["Zone 2 (-17; -4)", "W5500 SPI-LAN", "4× M3×6; VSPI GPIO 18/19/23/5/4 reserveret LAN"],
-                        ["Zone 3 (+11,5; 0)", "LM2596S HW-411", "2× M3×6; nedstepper 12–24 V til stabil 5 V"],
-                        ["Zone 4 (+46,5; 0)", "TMC2209 (42×42)", "4× M3×6 + 9×9×10 køleprofil; GPIO 25/26/27"],
-                        ["GPIO 35 (M12 ind.)", "10 kΩ + 1N4148/BAT85", "Anode v. GPIO 35 / katode mod M12 sort + fælles GND"],
-                        ["GPIO 33 (SAFE_01)", "NC 2-kreds E-STOP", "Fail-safe fra opstart -> åben kreds = STATE_ESTOP"],
+                        ["Zone 1 (-49; +1)", "ESP32 DevKit V1", "Snap-vugge i Z = 18,0 (5,00 V kun på VIN; sensorer på 3,3 V)"],
+                        ["Zone 2 (-17; -4)", "W5500 SPI-LAN", "4× M3×6; VSPI GPIO 18/19/23/5/4 reserveret LAN (3,3 V)"],
+                        ["Zone 3 (+11,5; 0)", "LM2596S HW-411", "2× M3×6; 12–24 V -> kalibreret 5,00 V (kun ESP32 VIN)"],
+                        ["Zone 4 (+46,5; 0)", "TMC2209 (42×42)", "4× M3×6 + 9×9×10 køler; STEP=25, DIR=26, EN=27"],
+                        ["GPIO 35 (M12 ind.)", "10 kΩ + Schottky BAT85/1N5819", "Anode v. GPIO 35 / katode mod M12 sort + fælles GND"],
+                        ["GPIO 33 (SAFE_01)", "Firmwarebaseret NC-stop", "Ikke ISO 13849-1; VMOT forbliver forsynet (åben = STATE_ESTOP)"],
                         ["GPIO 21/22/32/34/2", "I2C + IO (ESP32)", "SDA/SCL=21/22 (TCS 0x29), ENC=34, OVERRIDE=32, LED=2"],
                     ],
-                    [34.0, 38.0, 114.0],
-                    x=-185.0, y_top=-14.0, row_h=4.9, font_size=1.8,
+                    [32.0, 44.0, 110.0],
+                    x=-185.0, y_top=-14.0, row_h=4.9, font_size=1.75,
+                ),
+                TableCellSpec(
+                    "STRØMFORDELING & SIKKERHEDSKRAV",
+                    ["Kreds / Element", "Specifikation", "Krav & Verifikation"],
+                    [
+                        ["WAGO #1 (+12/24 V, 4/5)", "2× separate WAGO 221-415", "PSU +V (efter sikr./afbr.), LM2596 IN+, TMC VMOT, M12 brun (1 fri)"],
+                        ["WAGO #2 (0 V/GND, 5/5)", "2× separate WAGO 221-415", "PSU 0 V, LM2596 IN-, TMC GND, M12 blå, ESP32 GND (fælles 0 V)"],
+                        ["3 A sikring + hovedafbryder", "Indgang 12–24 V DC", "Monteret i serie på +V før WAGO #1; overstrøms- og frakoblingssikring"],
+                        ["LM2596S 5,00 V kalibrering", "5,00 V ±0,05 V ubelastet", "Måles FØR ESP32; 5,00 V kun til ESP32 VIN (alle sensorer på 3,3 V)"],
+                        ["GPIO 35 Schottky", "10 kΩ + BAT85/1N5819", "10 kΩ pull-up til 3,3 V; anode v. GPIO 35 / katode mod M12 sort"],
+                        ["SAFE_01 (GPIO 33)", "Firmwarebaseret NC-stop", "Ikke ISO 13849-1; VMOT forbliver forsynet; STATE_ESTOP + genstartslås"],
+                        ["TMC2209 styresignaler", "STEP=25, DIR=26, EN=27", "Aktiv-lav EN=27; 3,3 V logik fra ESP32; 9×9×10 køleprofil påkrævet"],
+                    ],
+                    [44.0, 40.0, 102.0],
+                    x=10.0, y_top=124.0, row_h=5.6, font_size=1.75,
                 ),
             ],
             notes=[
                 "Skruesæt i 300 mm kit: 54× ISO 4762 + 4× DIN 916 = 58 skruer, 19 møtrikker (8× M4 + 11× M3) og 20 T-møtrikker.",
                 "450 mm (+1 modulpar): 66 skruer, 23 møtr., 24 T-møtr.; 600 mm (+2 modulpar): 74 skruer, 27 møtr., 28 T-møtr. (+15 % res.).",
-                "GPIO 35 beskyttes mod 12–24 V fra M12 sensor med 10 kΩ pull-up til 3,3 V + spærrediode mod M12 sort.",
+                "GPIO 35 beskyttes mod 12–24 V fra M12 med 10 kΩ pull-up til 3,3 V + Schottky BAT85/1N5819; 2× separate WAGO 221-415.",
                 "USB-C Serial (921600 baud, CRC-16) er aktiv styrekanal; W5500 SPI er klargjort til Ethernet-lab.",
             ],
         ),
@@ -1562,12 +1575,10 @@ def compile_typst_pdf_and_png(svg_path: Path, pdf_path: Path, png_stem: Path) ->
     subprocess.run(["typst", "compile", str(typ_path), str(pdf_path)], check=True)
     typ_path.unlink(missing_ok=True)
     subprocess.run(["pdftoppm", "-png", "-r", "150", "-singlefile", str(pdf_path), str(png_stem)], check=True)
-    if ART_DIR.is_dir():
-        shutil.copy2(f"{png_stem}.png", ART_DIR / f"{png_stem.name}.png")
 
 
 def clean_stale_outputs(active_stems: set[str]) -> None:
-    for d, ext in ((THIS_DIR, ".pdf"), (THIS_DIR, ".png"), (SVG_DIR, ".svg"), (DXF_DIR, ".dxf"), (ART_DIR, ".png")):
+    for d, ext in ((OUT_PDF_DIR, ".pdf"), (OUT_PDF_DIR, ".png"), (SVG_DIR, ".svg"), (DXF_DIR, ".dxf")):
         if not d.is_dir():
             continue
         for p in d.glob(f"AAMS-CONV-*{ext}"):
@@ -1589,6 +1600,7 @@ def main() -> None:
     if len({s.filename_stem for s in SHEETS}) != len(SHEETS) or len({s.code for s in SHEETS}) != len(SHEETS):
         raise ValueError("QA(c) dubleret filnavn eller tegningskode fundet i SHEETS!")
 
+    OUT_PDF_DIR.mkdir(parents=True, exist_ok=True)
     SVG_DIR.mkdir(parents=True, exist_ok=True)
     DXF_DIR.mkdir(parents=True, exist_ok=True)
     if args.clean_stale and not args.qa_only:
@@ -1607,9 +1619,9 @@ def main() -> None:
         if args.qa_only:
             print(f"  [QA-OK] Ark {spec.sheet_num:02d}/{len(SHEETS)}: {spec.code}")
             continue
-        svg_path, _ = export_canvas_to_files(canvas, SVG_DIR, DXF_DIR, THIS_DIR)
-        pdf_path = THIS_DIR / f"{spec.filename_stem}.pdf"
-        compile_typst_pdf_and_png(svg_path, pdf_path, THIS_DIR / spec.filename_stem)
+        svg_path, _ = export_canvas_to_files(canvas, SVG_DIR, DXF_DIR, OUT_PDF_DIR)
+        pdf_path = OUT_PDF_DIR / f"{spec.filename_stem}.pdf"
+        compile_typst_pdf_and_png(svg_path, pdf_path, OUT_PDF_DIR / spec.filename_stem)
         svg_names.append(svg_path.name)
         print(f"  [OK] Ark {spec.sheet_num:02d}/{len(SHEETS)}: {pdf_path.name}")
 
@@ -1624,15 +1636,13 @@ def main() -> None:
             pages.append("#pagebreak()\n")
         pages.append(f'#image("{s_name}", width: 100%, height: 100%, fit: "contain")\n')
     combined_typ.write_text("".join(pages), encoding="utf-8")
-    combined_pdf = THIS_DIR / "AAMS_Conveyor_300mm_Tegningssaet_Komplet.pdf"
+    combined_pdf = OUT_PDF_DIR / "AAMS_Conveyor_300mm_Tegningssaet_Komplet.pdf"
     subprocess.run(["typst", "compile", str(combined_typ), str(combined_pdf)], check=True)
     combined_typ.unlink(missing_ok=True)
     from pypdf import PdfReader
     pdf_pages = len(PdfReader(str(combined_pdf)).pages)
     if pdf_pages != args.expected_sheets:
         raise ValueError(f"QA(c) samlet PDF har {pdf_pages} sider, forventede {args.expected_sheets}!")
-    if ART_DIR.is_dir():
-        shutil.copy2(combined_pdf, ART_DIR / combined_pdf.name)
     print(f"Færdig! {len(SHEETS)} ark samlet i: {combined_pdf}")
 
 

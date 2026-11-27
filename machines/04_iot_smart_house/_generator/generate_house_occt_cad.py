@@ -6,11 +6,11 @@ Modulær 2-halvdel skandinavisk Smart House (340 x 180 mm, boltet ved X=0):
   - 6 åbne rum mod fronten (Y=0) med fuld fingeradgang:
       Stueetage: Stue (100 mm) | Køkken (61 mm) | Toilet (86 mm) | Gang (75 mm)
       1. sal:    Værelse 1 (164 mm) | Værelse 2 (164 mm)
-  - Alle 23 unikke printdele er flad-printbare, support-fri og <= 185 x 185 mm!
+  - Alle 24 unikke printdele er flad-printbare, support-fri og <= 185 x 185 mm!
   - 4 bageste kabelskakter (16x16 mm) — én i hvert stuerum — + gavl-riller & gulvhuller
   - 3x SG90 (Dør i Gang, Vindue i Stue, Tagspjæld over Værelse 1) + 4010 VAV-blæser
   - 20x WS2812B LEDs på 1 GPIO (6 uafhængige lyszoner!), DHT22, PIR, BH1750, Reed, Vandlækage
-  - Eksporterer STEP, STL, 3MF-plader (Prusa/Bambu/Creality), 24-siders ISO A3 PDF & Hero-render!
+  - Eksporterer STEP, STL, 3MF-plader (Prusa/Bambu/Creality), 25-siders ISO A3 PDF & Hero-render!
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ from build123d import (
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Rectangle
+from matplotlib.patches import Circle, FancyBboxPatch, Polygon as MplPolygon, Rectangle
 import numpy as np
 
 GEN_DIR = Path(__file__).resolve().parent
@@ -135,7 +135,7 @@ def make_cots_pcb(w: float, d: float, h: float = 10.0) -> bd.Part:
 
 
 # ==============================================================================
-# BYG ALLE 23 UNIKKE OPENCASCADE 8.0 B-REP DELE (REV C — 6 RUM!)
+# BYG ALLE 24 UNIKKE OPENCASCADE 8.0 B-REP DELE (REV C — 6 RUM!)
 # ==============================================================================
 def build_all_house_parts() -> dict[str, bd.Part]:
     parts: dict[str, bd.Part] = {}
@@ -609,9 +609,13 @@ def _extract_hlr(shape: bd.Shape, cam, tgt, up=(0.0, 0.0, 1.0)) -> list[np.ndarr
     lines: list[np.ndarray] = []
     for e in vis:
         L = e.length
-        if L < 0.25:
+        if L < 0.15:
             continue
-        n = max(2, min(32, int(math.ceil(L / 3.0)) + 1))
+        if e.geom_type == bd.GeomType.LINE:
+            n = 2
+        else:
+            # Fin bue-/cirkel-tesselering så M3-boringer og Ø-huller er helt runde
+            n = max(36, min(96, int(math.ceil(L / 0.4)) + 1))
         pts = np.array([[e.position_at(float(t)).X, e.position_at(float(t)).Y] for t in np.linspace(0.0, 1.0, n)])
         lines.append(pts)
     return lines
@@ -619,8 +623,271 @@ def _extract_hlr(shape: bd.Shape, cam, tgt, up=(0.0, 0.0, 1.0)) -> list[np.ndarr
 
 def _plot_hlr(ax: plt.Axes, lines: list[np.ndarray], color: str, lw: float = 1.05, zo: int = 10, alpha: float = 1.0) -> None:
     for pts in lines:
-        ax.plot(pts[:, 0], pts[:, 1], color="white", lw=lw + 1.1, solid_capstyle="round", zorder=zo - 1, alpha=alpha)
+        ax.plot(pts[:, 0], pts[:, 1], color="white", lw=lw + 1.0, solid_capstyle="round", zorder=zo - 1, alpha=alpha)
         ax.plot(pts[:, 0], pts[:, 1], color=color, lw=lw, solid_capstyle="round", zorder=zo, alpha=alpha)
+
+
+PETG_PREFIXES = ("HOUSE_01L", "HOUSE_01R", "HOUSE_02L", "HOUSE_02R", "HOUSE_12a")
+A3_W_MM = 420.0
+A3_H_MM = 297.0
+DRAWING_DATE = "2026-11-27"
+
+
+def _part_material(pname: str) -> tuple[str, bool]:
+    if pname.startswith(PETG_PREFIXES):
+        return "PETG (OBLIGATORISK)", True
+    return "PLA+", False
+
+
+def _draw_iso_first_angle_symbol(ax: plt.Axes, cx: float, cy: float, h: float = 7.5) -> None:
+    """Tegner ISO 128 1.-vinkel (europæisk) projektionssymbol i mm-koordinater."""
+    r_big = h * 0.46
+    r_small = h * 0.23
+    # Venstre: afkortet kegle (smal ende til venstre, bred ende til højre)
+    x_left = cx - 12.5
+    x_right = cx - 3.5
+    trap = MplPolygon(
+        [(x_left, cy - r_small), (x_right, cy - r_big), (x_right, cy + r_big), (x_left, cy + r_small)],
+        closed=True, fill=False, edgecolor="#0F172A", lw=0.85, zorder=50,
+    )
+    ax.add_patch(trap)
+    # Højre: koncentriske cirkler
+    ccx = cx + 6.5
+    ax.add_patch(Circle((ccx, cy), r_big, fill=False, edgecolor="#0F172A", lw=0.85, zorder=50))
+    ax.add_patch(Circle((ccx, cy), r_small, fill=False, edgecolor="#0F172A", lw=0.85, zorder=50))
+    # Centerlinjer (streg-prik)
+    ax.plot([x_left - 2.0, ccx + r_big + 2.0], [cy, cy], color="#475569", lw=0.5, ls=(0, (6, 2, 1.5, 2)), zorder=49)
+    ax.plot([ccx, ccx], [cy - r_big - 1.6, cy + r_big + 1.6], color="#475569", lw=0.5, ls=(0, (6, 2, 1.5, 2)), zorder=49)
+
+
+def _draw_50mm_control_bar(ax: plt.Axes, x0: float = 22.0, y0: float = 14.0) -> None:
+    """Tegner eksakt 50,0 mm kontrolstreg i mm på A3-arket (1:1 printverifikation)."""
+    bar_h = 2.4
+    for i in range(5):
+        fc = "#0F172A" if i % 2 == 0 else "white"
+        ax.add_patch(Rectangle((x0 + i * 10.0, y0), 10.0, bar_h, facecolor=fc, edgecolor="#0F172A", lw=0.75, zorder=50))
+    for i in range(6):
+        tx = x0 + i * 10.0
+        ax.plot([tx, tx], [y0 - 0.8, y0 + bar_h + 0.8], color="#0F172A", lw=0.7, zorder=51)
+        ax.text(tx, y0 - 1.3, f"{i * 10}", fontsize=5.8, color="#334155", ha="center", va="top", zorder=51)
+    ax.text(x0 + 25.0, y0 + bar_h + 1.6, "50 mm KONTROLSTREG (1:1 A3 PRINT-TJEK)",
+            fontsize=6.2, fontweight="bold", color="#0F172A", ha="center", va="bottom", zorder=51)
+
+
+def _draw_a3_frame_and_titleblock(
+    fig: plt.Figure,
+    part_id: str,
+    part_name: str,
+    material: str,
+    is_petg: bool,
+    print_orient: str,
+    scale_label: str,
+    sheet_num: int,
+    total_sheets: int,
+    subtitle: str = "",
+) -> plt.Axes:
+    """Tegner ISO 5457 A3-ramme, 50 mm kontrolstreg og ISO 7200 titelfelt i eksakte mm."""
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], zorder=40)
+    ax.set_xlim(0.0, A3_W_MM)
+    ax.set_ylim(0.0, A3_H_MM)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.patch.set_alpha(0.0)
+
+    # ISO 5457 A3 tegningsramme (15 mm venstre margen, 10 mm øvrige)
+    ax.add_patch(Rectangle((15.0, 10.0), 395.0, 277.0, fill=False, edgecolor="#0F172A", lw=1.6, zorder=45))
+    ax.add_patch(Rectangle((16.2, 11.2), 392.6, 274.6, fill=False, edgecolor="#CBD5E1", lw=0.45, zorder=44))
+
+    # Top-venstre ark-identifikation
+    top_txt = f"{part_id}  |  {part_name}" + (f"  —  {subtitle}" if subtitle else "")
+    ax.text(20.0, 282.5, top_txt, fontsize=10.5, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
+
+    # 50 mm kontrolstreg nederst til venstre
+    _draw_50mm_control_bar(ax, x0=22.0, y0=14.0)
+
+    # ISO 7200 Titelfelt nederst til højre: x in [230, 410] (180 mm), y in [10, 62] (52 mm)
+    tx0, ty0, tw, th = 230.0, 10.0, 180.0, 52.0
+    ax.add_patch(Rectangle((tx0, ty0), tw, th, facecolor="white", edgecolor="#0F172A", lw=1.4, zorder=46))
+
+    # Vandrette skillelinjer: y = 22, 35, 48
+    for ry in (22.0, 35.0, 48.0):
+        ax.plot([tx0, tx0 + tw], [ry, ry], color="#0F172A", lw=0.8, zorder=48)
+
+    # Lodrette skillelinjer pr. række
+    ax.plot([352.0, 352.0], [48.0, 62.0], color="#0F172A", lw=0.8, zorder=48)  # Række 1
+    ax.plot([322.0, 322.0], [35.0, 48.0], color="#0F172A", lw=0.8, zorder=48)  # Række 2
+    ax.plot([322.0, 322.0], [22.0, 35.0], color="#0F172A", lw=0.8, zorder=48)  # Række 3a
+    ax.plot([362.0, 362.0], [22.0, 35.0], color="#0F172A", lw=0.8, zorder=48)  # Række 3b
+    ax.plot([352.0, 352.0], [10.0, 22.0], color="#0F172A", lw=0.8, zorder=48)  # Række 4
+
+    # Række 1 (y = 48..62): Del-ID + Delnavn | Rev + Dato
+    ax.text(tx0 + 2.5, 59.8, "DEL-ID / BENÆVNELSE", fontsize=5.2, color="#64748B", ha="left", va="top", zorder=50)
+    ax.text(tx0 + 2.5, 55.2, part_id, fontsize=8.2, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
+    ax.text(tx0 + 2.5, 50.6, part_name, fontsize=7.0, color="#334155", ha="left", va="center", zorder=50)
+
+    ax.text(354.5, 59.8, "PROJEKT / REV / DATO", fontsize=5.2, color="#64748B", ha="left", va="top", zorder=50)
+    ax.text(354.5, 55.2, "AAMS Pakke 4 · Rev C", fontsize=7.2, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
+    ax.text(354.5, 50.6, f"Dato: {DRAWING_DATE}", fontsize=6.8, color="#334155", ha="left", va="center", zorder=50)
+
+    # Række 2 (y = 35..48): Materiale (fremhævet for PETG!) | Printretning
+    if is_petg:
+        ax.add_patch(Rectangle((tx0 + 0.5, 35.5), 91.0, 12.0, facecolor="#FEF2F2", edgecolor="none", zorder=47))
+    ax.text(tx0 + 2.5, 46.2, "MATERIALE", fontsize=5.2, color="#64748B", ha="left", va="top", zorder=50)
+    ax.text(
+        tx0 + 2.5, 39.8, material,
+        fontsize=8.2 if is_petg else 8.0,
+        fontweight="bold",
+        color="#B91C1C" if is_petg else "#0F172A",
+        ha="left", va="center", zorder=50,
+    )
+
+    ax.text(324.5, 46.2, "PRINTRETNING / FREMS.", fontsize=5.2, color="#64748B", ha="left", va="top", zorder=50)
+    ax.text(324.5, 39.8, print_orient, fontsize=7.0, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
+
+    # Række 3 (y = 22..35): Tolerancer | Målestok | ISO 128 1.-vinkel symbol
+    ax.text(tx0 + 2.5, 33.2, "GENEREL TOLERANCE (ALLE MÅL I mm)", fontsize=5.0, color="#64748B", ha="left", va="top", zorder=50)
+    ax.text(tx0 + 2.5, 26.8, "ISO 2768-m · FDM ±0,20 mm", fontsize=7.4, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
+
+    ax.text(324.5, 33.2, "MÅLESTOK", fontsize=5.0, color="#64748B", ha="left", va="top", zorder=50)
+    ax.text(342.0, 26.8, scale_label, fontsize=8.8, fontweight="bold", color="#0369A1", ha="center", va="center", zorder=50)
+
+    ax.text(364.0, 33.6, "ISO 128 (1.-VINKEL)", fontsize=4.6, color="#64748B", ha="left", va="top", zorder=50)
+    _draw_iso_first_angle_symbol(ax, cx=387.5, cy=26.6, h=6.4)
+
+    # Række 4 (y = 10..22): Institution | Ark X / 25
+    ax.text(tx0 + 2.5, 20.2, "INSTITUTION", fontsize=5.0, color="#64748B", ha="left", va="top", zorder=50)
+    ax.text(tx0 + 2.5, 14.5, "Aarhus Maskinmesterskole (AAMS) · IoT Smart House", fontsize=6.6, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
+
+    ax.text(354.5, 20.2, "ARK", fontsize=5.0, color="#64748B", ha="left", va="top", zorder=50)
+    ax.text(381.0, 14.5, f"Ark {sheet_num} / {total_sheets}", fontsize=8.8, fontweight="bold", color="#0F172A", ha="center", va="center", zorder=50)
+
+    return ax
+
+
+def _draw_iso_dim(
+    ax: plt.Axes,
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+    value_mm: float,
+    scale: float,
+    orientation: str = "h",
+    offset_paper_mm: float = 7.5,
+) -> None:
+    """Tegner ISO 129 mållinje i blå med hjælpelinjer, pile og mm-tal."""
+    dim_col = "#0369A1"
+    gap = 1.4 / scale
+    ext = 2.0 / scale
+    off = offset_paper_mm / scale
+    label = f"{value_mm:.1f}"
+
+    if orientation == "h":
+        span_paper = abs(x1 - x0) * scale
+        y_dim = y0 - off
+        # Hjælpelinjer ned fra emnet
+        ax.plot([x0, x0], [y0 - gap, y_dim - ext], color=dim_col, lw=0.65, zorder=25)
+        ax.plot([x1, x1], [y0 - gap, y_dim - ext], color=dim_col, lw=0.65, zorder=25)
+        if span_paper >= 14.0:
+            ax.annotate(
+                "", xy=(x0, y_dim), xytext=(x1, y_dim),
+                arrowprops=dict(arrowstyle="<|-|>", color=dim_col, lw=0.85, mutation_scale=8.5, shrinkA=0, shrinkB=0),
+                zorder=26,
+            )
+            ax.text(
+                0.5 * (x0 + x1), y_dim, label,
+                fontsize=7.2, fontweight="bold", color=dim_col, ha="center", va="center",
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.2), zorder=27,
+            )
+        else:
+            stub = 6.0 / scale
+            ax.plot([x0, x1], [y_dim, y_dim], color=dim_col, lw=0.75, zorder=25)
+            ax.annotate("", xy=(x0, y_dim), xytext=(x0 - stub, y_dim),
+                        arrowprops=dict(arrowstyle="-|>", color=dim_col, lw=0.85, mutation_scale=8.0, shrinkA=0, shrinkB=0), zorder=26)
+            ax.annotate("", xy=(x1, y_dim), xytext=(x1 + stub, y_dim),
+                        arrowprops=dict(arrowstyle="-|>", color=dim_col, lw=0.85, mutation_scale=8.0, shrinkA=0, shrinkB=0), zorder=26)
+            ax.text(
+                x1 + stub + 1.5 / scale, y_dim, label,
+                fontsize=7.0, fontweight="bold", color=dim_col, ha="left", va="center",
+                bbox=dict(facecolor="white", edgecolor="none", pad=0.8), zorder=27,
+            )
+    else:
+        span_paper = abs(y1 - y0) * scale
+        x_dim = x1 + off
+        # Hjælpelinjer ud til højre fra emnet
+        ax.plot([x1 + gap, x_dim + ext], [y0, y0], color=dim_col, lw=0.65, zorder=25)
+        ax.plot([x1 + gap, x_dim + ext], [y1, y1], color=dim_col, lw=0.65, zorder=25)
+        if span_paper >= 12.0:
+            ax.annotate(
+                "", xy=(x_dim, y0), xytext=(x_dim, y1),
+                arrowprops=dict(arrowstyle="<|-|>", color=dim_col, lw=0.85, mutation_scale=8.5, shrinkA=0, shrinkB=0),
+                zorder=26,
+            )
+            ax.text(
+                x_dim, 0.5 * (y0 + y1), label,
+                fontsize=7.2, fontweight="bold", color=dim_col, ha="center", va="center", rotation=90,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.2), zorder=27,
+            )
+        else:
+            stub = 5.5 / scale
+            ax.plot([x_dim, x_dim], [y0, y1], color=dim_col, lw=0.75, zorder=25)
+            ax.annotate("", xy=(x_dim, y0), xytext=(x_dim, y0 - stub),
+                        arrowprops=dict(arrowstyle="-|>", color=dim_col, lw=0.85, mutation_scale=8.0, shrinkA=0, shrinkB=0), zorder=26)
+            ax.annotate("", xy=(x_dim, y1), xytext=(x_dim, y1 + stub),
+                        arrowprops=dict(arrowstyle="-|>", color=dim_col, lw=0.85, mutation_scale=8.0, shrinkA=0, shrinkB=0), zorder=26)
+            ax.text(
+                x_dim + 2.2 / scale, y1 + stub * 0.5, label,
+                fontsize=7.0, fontweight="bold", color=dim_col, ha="left", va="center",
+                bbox=dict(facecolor="white", edgecolor="none", pad=0.8), zorder=27,
+            )
+
+
+def _choose_iso_scale(sx: float, sy: float, sz: float) -> tuple[float, str]:
+    """Vælger største ISO-målestok som passer rent i alle 3 ortografiske visninger."""
+    for sc, lbl in [(2.0, "2:1"), (1.0, "1:1"), (0.5, "1:2"), (0.4, "1:2,5"), (0.25, "1:4")]:
+        if sx * sc <= 140.0 and sy * sc <= 94.0 and sz * sc <= 72.0:
+            return sc, lbl
+    return 0.25, "1:4"
+
+
+def _setup_ortho_view(
+    fig: plt.Figure,
+    rect_mm: tuple[float, float, float, float],
+    lines: list[np.ndarray],
+    scale: float,
+    title: str,
+    h_val: float,
+    v_val: float,
+    color: str = "#0F172A",
+) -> None:
+    """Tegner en skalatro ortografisk visning med direkte X/Y/Z ISO 129 mållinjer."""
+    rx, ry, rw, rh = rect_mm
+    ax = fig.add_axes([rx / A3_W_MM, ry / A3_H_MM, rw / A3_W_MM, rh / A3_H_MM])
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+    _plot_hlr(ax, lines, color, lw=0.95, zo=12)
+
+    if lines:
+        all_pts = np.vstack(lines)
+        xmin, ymin = float(all_pts[:, 0].min()), float(all_pts[:, 1].min())
+        xmax, ymax = float(all_pts[:, 0].max()), float(all_pts[:, 1].max())
+    else:
+        xmin, xmax, ymin, ymax = -10.0, 10.0, -10.0, 10.0
+
+    # Forskyd centrum en anelse så plads til højre mållinje + bund-mållinje + top-titel balanceres
+    cx = 0.5 * (xmin + xmax) + 6.0 / scale
+    cy = 0.5 * (ymin + ymax) - 1.5 / scale
+    half_w = (rw / scale) * 0.5
+    half_h = (rh / scale) * 0.5
+    ax.set_xlim(cx - half_w, cx + half_w)
+    ax.set_ylim(cy - half_h, cy + half_h)
+
+    # Direkte ISO 129 mållinjer (vandret nederst, lodret til højre)
+    _draw_iso_dim(ax, xmin, ymin, xmax, ymin, h_val, scale, orientation="h", offset_paper_mm=7.5)
+    _draw_iso_dim(ax, xmax, ymin, xmax, ymax, v_val, scale, orientation="v", offset_paper_mm=7.5)
+
+    ax.text(0.01, 0.98, title, transform=ax.transAxes, fontsize=8.2, fontweight="bold", color="#0F172A", ha="left", va="top")
 
 
 def _part_color(k: str) -> str:
@@ -687,51 +954,114 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
     fig.savefig(IMG_DIR / "house_assembled_hero.png", dpi=240, facecolor="white")
     plt.close(fig)
 
-    # 2. 25-siders ISO A3 Tegningssæt PDF (Samling m. hovedmål + 24 dele)
+    # 2. 25-siders ISO 128 / ISO 7200 A3 Tegningssæt PDF (Samling + 24 unikke dele)
     from matplotlib.backends.backend_pdf import PdfPages
     pdf_path = PDF_2D_DIR / "AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf"
     total_sheets = 1 + len(flat_parts)
+    a3_figsize = (A3_W_MM / 25.4, A3_H_MM / 25.4)
+
     with PdfPages(pdf_path) as pdf:
-        fig, ax = plt.subplots(figsize=(16.54, 11.69), dpi=140)
-        ax.set_aspect("equal"); ax.axis("off")
+        # Side 1: Samlingstegning (AAMS-IOT-ASM-00) med ISO 7200 titelfelt, 1.-vinkel & 50 mm kontrolstreg
+        fig = plt.figure(figsize=a3_figsize, dpi=150, facecolor="white")
+        ax_asm = fig.add_axes([18.0 / A3_W_MM, 64.0 / A3_H_MM, 386.0 / A3_W_MM, 210.0 / A3_H_MM])
+        ax_asm.set_aspect("equal")
+        ax_asm.axis("off")
         for k, shp in parts.items():
-            _plot_hlr(ax, _extract_hlr(shp, cam_iso, tgt_iso), _part_color(k), lw=0.95, zo=12)
+            _plot_hlr(ax_asm, _extract_hlr(shp, cam_iso, tgt_iso), _part_color(k), lw=0.9, zo=12)
         for ck, cshp in cots.items():
-            _plot_hlr(ax, _extract_hlr(cshp, cam_iso, tgt_iso), "#16A34A", lw=0.95, zo=20)
-        _callout(ax, (-170, 0, 0), (-75, -38), "Bredde X = 340,0 mm\n(2× 170 mm moduler)", p_tgt, u_v, v_v, "#0F172A", "#0284C7")
-        _callout(ax, (170, 180, 0), (75, -35), "Dybde Y = 180,0 mm\n(6 åbne rum forfra)", p_tgt, u_v, v_v, "#0F172A", "#0284C7")
-        _callout(ax, (0, 90, 228), (85, 22), "Kiphøjde Z = 228,0 mm\n(Tag 37°, 4 kabelskakter)", p_tgt, u_v, v_v, "#9A3412", "#EA580C")
-        fig.patches.append(Rectangle((0.02, 0.03), 0.96, 0.94, fill=False, edgecolor="#0F172A", lw=1.5, transform=fig.transFigure))
-        fig.text(0.04, 0.94, "AAMS-IOT-ASM-00 | AAMS 6-Rums IoT Smart House (Rev C, 340×180×228 mm) — Samlingstegning (24 dele)",
-                 fontsize=12.5, fontweight="bold", color="#0F172A")
-        fig.text(0.04, 0.05, f"ISO 2768-m · FDM ±0,20 mm | Stue, Køkken, Toilet, Gang, Værelse 1 & 2 | Aarhus Maskinmesterskole | Ark 1 af {total_sheets}",
-                 fontsize=9, color="#334155")
+            _plot_hlr(ax_asm, _extract_hlr(cshp, cam_iso, tgt_iso), "#16A34A", lw=0.9, zo=20)
+        _callout(ax_asm, (-170, 0, 0), (-75, -38), "Bredde X = 340,0 mm\n(2× 170 mm moduler)", p_tgt, u_v, v_v, "#0F172A", "#0284C7")
+        _callout(ax_asm, (170, 180, 0), (75, -35), "Dybde Y = 180,0 mm\n(6 åbne rum forfra)", p_tgt, u_v, v_v, "#0F172A", "#0284C7")
+        _callout(ax_asm, (0, 90, 228), (85, 22), "Kiphøjde Z = 228,0 mm\n(Tag 37°, 4 kabelskakter)", p_tgt, u_v, v_v, "#9A3412", "#EA580C")
+
+        ax_sheet = _draw_a3_frame_and_titleblock(
+            fig,
+            part_id="AAMS-IOT-ASM-00",
+            part_name="6-Rums IoT Smart House — Samlingstegning",
+            material="PETG (Kælder/Varmer) + PLA+",
+            is_petg=False,
+            print_orient="24 unikke dele · ≤185×185 mm",
+            scale_label="ISO (NTS)",
+            sheet_num=1,
+            total_sheets=total_sheets,
+            subtitle="340 × 180 × 228 mm · 24 unikke dele · 0,0 mm³ kollision",
+        )
+        # Kort rum-oversigt nederst til venstre over 50 mm kontrolstreg
+        ax_sheet.add_patch(Rectangle((22.0, 25.5), 196.0, 31.0, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.7, zorder=46))
+        ax_sheet.text(25.0, 53.5, "6 ÅBNE RUM (12 V DC SELV · 20× WS2812B · 3× SG90 · 4010 VAV · DHT22 · PIR)",
+                      fontsize=6.4, fontweight="bold", color="#0F172A", ha="left", va="top", zorder=50)
+        ax_sheet.text(
+            25.0, 47.0,
+            "Stueetage:  Stue (100 mm)  |  Køkken (61 mm)  |  Toilet (86 mm)  |  Gang (75 mm)\n"
+            "1. sal:     Værelse 1 (164 mm, 4010 VAV & skorsten)  |  Værelse 2 (164 mm, piezo)\n"
+            "PETG (OBLIGATORISK): HOUSE_01L/R, HOUSE_02L/R, HOUSE_12a  ·  Øvrige dele: PLA+",
+            fontsize=6.1, color="#334155", ha="left", va="top", linespacing=1.45, zorder=50,
+        )
         pdf.savefig(fig)
-        fig.savefig(PNG_2D_DIR / "AAMS-IOT-ASM-00_Assembly.png", dpi=130, facecolor="white")
+        fig.savefig(PNG_2D_DIR / "AAMS-IOT-ASM-00_Assembly.png", dpi=140, facecolor="white")
         plt.close(fig)
 
+        # Side 2..25: 24 unikke dele i 1.-vinkel ortografisk (Opstalt + Plan + Side) + Isometri
         for idx_p, (pname, fp) in enumerate(flat_parts.items(), start=1):
             bb = fp.bounding_box()
-            fig = plt.figure(figsize=(16.54, 11.69), dpi=135, facecolor="white")
-            ax_top = fig.add_axes([0.05, 0.14, 0.44, 0.74])
-            ax_iso = fig.add_axes([0.52, 0.14, 0.43, 0.74])
-            for a in (ax_top, ax_iso):
-                a.set_aspect("equal"); a.axis("off")
-            _plot_hlr(ax_top, _extract_hlr(fp, (0.0, 0.0, 420.0), (0.0, 0.0, 0.0), up=(0.0, 1.0, 0.0)), "#0F172A", lw=1.05, zo=12)
-            _plot_hlr(ax_iso, _extract_hlr(fp, (230.0, -230.0, 190.0), (0.0, 0.0, bb.size.Z / 2.0)), "#0284C7", lw=1.05, zo=12)
-            ax_top.set_title(f"Planbillede (X = {bb.size.X:.1f} mm, Y = {bb.size.Y:.1f} mm)", fontsize=10, fontweight="bold")
-            ax_iso.set_title(f"Isometrisk (Højde Z = {bb.size.Z:.1f} mm)", fontsize=10, fontweight="bold")
-            fig.patches.append(Rectangle((0.02, 0.03), 0.96, 0.94, fill=False, edgecolor="#0F172A", lw=1.5, transform=fig.transFigure))
-            fig.text(0.04, 0.94, f"AAMS-IOT-PART-{idx_p:02d} | {pname} (Rev C) — BBox: {bb.size.X:.1f} × {bb.size.Y:.1f} × {bb.size.Z:.1f} mm",
-                     fontsize=13, fontweight="bold", color="#0F172A")
-            fig.text(0.04, 0.05, f"ISO 2768-m · FDM ±0,20 mm | Support-fri 3D-print (≤185×185 mm) | Aarhus Maskinmesterskole | Ark {idx_p + 1} af {total_sheets}",
-                     fontsize=9, color="#334155")
+            z_mid = bb.size.Z / 2.0
+            scale, scale_lbl = _choose_iso_scale(bb.size.X, bb.size.Y, bb.size.Z)
+            mat_str, is_petg = _part_material(pname)
+
+            fig = plt.figure(figsize=a3_figsize, dpi=145, facecolor="white")
+
+            # 1. Øverst til venstre: Opstalt (Front, X–Z)
+            front_lines = _extract_hlr(fp, (0.0, -500.0, z_mid), (0.0, 0.0, z_mid), up=(0.0, 0.0, 1.0))
+            _setup_ortho_view(
+                fig, (20.0, 158.0, 192.0, 118.0), front_lines, scale,
+                title=f"Opstalt (Front, X–Z)  [{scale_lbl}]",
+                h_val=bb.size.X, v_val=bb.size.Z,
+            )
+
+            # 2. Nederst til venstre: Planbillede (Top, X–Y)
+            top_lines = _extract_hlr(fp, (0.0, 0.0, 500.0), (0.0, 0.0, 0.0), up=(0.0, 1.0, 0.0))
+            _setup_ortho_view(
+                fig, (20.0, 24.0, 192.0, 128.0), top_lines, scale,
+                title=f"Planbillede (Top, X–Y)  [{scale_lbl}]",
+                h_val=bb.size.X, v_val=bb.size.Y,
+            )
+
+            # 3. Øverst i midten/højre: Sidebillede (Venstre→Højre, Y–Z)
+            side_lines = _extract_hlr(fp, (-500.0, 0.0, z_mid), (0.0, 0.0, z_mid), up=(0.0, 0.0, 1.0))
+            _setup_ortho_view(
+                fig, (220.0, 158.0, 184.0, 118.0), side_lines, scale,
+                title=f"Sidebillede (Venstre→Højre, Y–Z)  [{scale_lbl}]",
+                h_val=bb.size.Y, v_val=bb.size.Z,
+            )
+
+            # 4. Nederst til højre (over titelfeltet): Isometri (3D) i blå kontur
+            ax_iso = fig.add_axes([224.0 / A3_W_MM, 66.0 / A3_H_MM, 180.0 / A3_W_MM, 88.0 / A3_H_MM])
+            ax_iso.set_aspect("equal")
+            ax_iso.axis("off")
+            iso_lines = _extract_hlr(fp, (240.0, -240.0, 195.0), (0.0, 0.0, z_mid), up=(0.0, 0.0, 1.0))
+            _plot_hlr(ax_iso, iso_lines, "#0284C7", lw=0.95, zo=12)
+            ax_iso.margins(0.10)
+            ax_iso.text(0.02, 0.97, f"Isometri (3D) — BBox {bb.size.X:.1f} × {bb.size.Y:.1f} × {bb.size.Z:.1f} mm",
+                        transform=ax_iso.transAxes, fontsize=8.0, fontweight="bold", color="#0284C7", ha="left", va="top")
+
+            _draw_a3_frame_and_titleblock(
+                fig,
+                part_id=f"AAMS-IOT-PART-{idx_p:02d}",
+                part_name=pname,
+                material=mat_str,
+                is_petg=is_petg,
+                print_orient="Liggende i XY, support-fri",
+                scale_label=scale_lbl,
+                sheet_num=idx_p + 1,
+                total_sheets=total_sheets,
+                subtitle=f"BBox: {bb.size.X:.1f} × {bb.size.Y:.1f} × {bb.size.Z:.1f} mm",
+            )
             pdf.savefig(fig)
             plt.close(fig)
 
 
 def main() -> None:
-    print("Bygger alle 23 OpenCASCADE 8.0 B-Rep emner til AAMS 6-Rums IoT Smart House (Rev C)...")
+    print("Bygger alle 24 OpenCASCADE 8.0 B-Rep emner til AAMS 6-Rums IoT Smart House (Rev C)...")
     STEP_DIR.mkdir(parents=True, exist_ok=True)
     STL_DIR.mkdir(parents=True, exist_ok=True)
     # Ryd gamle Rev B STEP/STL så mappen kun indeholder aktuelle Rev C dele
@@ -819,7 +1149,7 @@ def main() -> None:
     print(f"  [OK] Genereret 3x{len(plates)} .3mf printplader (Rev C — alle <= 210x210 mm)")
 
     render_all_visuals(parts, flat_parts)
-    print("  [OK] Genereret Rev C 6-Rums Hero-render & 24-siders ISO A3 Tegningssæt PDF")
+    print("  [OK] Genereret Rev C 6-Rums Hero-render & 25-siders ISO A3 Tegningssæt PDF")
 
 
 if __name__ == "__main__":

@@ -324,7 +324,7 @@ def build_delta_bicep():
           engaging the outside-in COTS 625ZZ_Ball_Bearing (ID = 5.00 mm at y_t in [-17.4, -12.4] mm),
           plus a central Ø2.60 mm (r = 1.30 mm) hex-key access bore through the trunnion for tightening Futaba_Horn_Bolt!
       - Reinforced 13.0 x 13.0 mm beam with top blind Ø7.20 mm calibration socket at x = 26.0 mm (R = 101.0 mm for DELTA_09),
-        3 horizontal Y-windows (Ø6.0 mm at x = 26, 46, 66 mm) preserving full top/bottom flange section modulus (SF = 10.8 at 2.0 Nm!),
+        3 horizontal Y-windows (Ø6.0 mm at x = 26, 46, 66 mm) preserving full top/bottom flange section modulus (SF = 12.8 dyn. / 7.0 MG996R / 3.30 DS3218),
         and 2 integrated 4.5 x 2.4 mm zip-tie cable slots (x = 36, 56 mm).
       - Reinforced elbow clevis yoke at x = 90.0 mm (D_YOKE = 36.0 mm -> y = +-18.0 mm):
         * Enlarged Ø12.8 mm (r = 6.4 mm) clevis ear bosses at y = +-18.0 +- 5.2 mm (thickness 2.4 mm -> 8.00 mm inner gap for PHS3).
@@ -396,7 +396,7 @@ def build_delta_forearm_rod():
     DELTA_05_Forearm_Rod_x6 (Rev H):
       - Parallel carbon/PETG link rod (z in [16.0, 164.0] mm for L_FOREARM = 180.0 mm),
         giving 0.2 mm axial clearance to the PHS3 M3 jam nuts at z = 15.8 mm and 164.2 mm!
-      - Reinforced central Ø8.0 mm shaft (r = 4.0 mm, +71% buckling stiffness I = 201.1 mm^4, SF = 9.5!)
+      - Reinforced central Ø7.0 mm PETG shaft (r = 3.5 mm, I = 117.9 mm^4, Euler SF = 14.3 dyn. / 7.9 MG996R)
         + dual Ø9.0 mm reinforced end ferrules (z in [16, 29] and [151, 164] mm)
       - Stepped internal M3 fastening bores at both ends:
         * Outer Ø4.00 mm x 5.0 mm counterbores (z in [16.0, 21.0] and [159.0, 164.0] mm) for
@@ -484,7 +484,7 @@ def build_delta_gripper_body():
       - True T-Slot Linear Guide Rails on underside (x_g in [-21.0, +21.0] mm):
         * Vertical outer rail walls at |y_g| in [8.30, 12.50] mm, z_g in [-25.50, -19.50] mm.
         * Inward T-slot retaining lips at |y_g| in [6.20, 8.30] mm, z_g in [-25.50, -23.70] mm,
-          positively locking both DELTA_08 fingers against gravity and jaw tipping moment (SF = 32.6) with 0.30 mm clearance!
+          positively locking both DELTA_08 fingers against gravity and jaw tipping moment (SF = 11.5 PETG Z-layer) with 0.30 mm clearance!
     """
     with BuildPart() as p:
         # 1. Top mounting plate (44.0 x 28.0 x 4.5 mm, z_g in [-4.5, 0.0], filleted R3.5) + rear SG90 ear support bridge (y_g in [+14.0, +22.5])
