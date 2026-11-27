@@ -63,7 +63,7 @@
     \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 9) {AS};
 
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
-    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-27};
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Universal MB2-skuffe + 8x26x52 kabelport til 7x 6-DOF kabler};
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
 \end{scope}
@@ -72,12 +72,12 @@
 \begin{scope}[shift={(23, 58)}]
     \draw[line width=0.30mm, color=black!40] (0, 0) rectangle (140, 138);
     \node[font=\fontsize{6.5pt}{7.5pt}\selectfont\bfseries, fill=blue!10, inner sep=1.2mm, anchor=north west] at (0.5, 137.5) {2D ORTOGRAFISK \& KINEMATISK CAD-SPECIFIKATION (OPENCASCADE 8.0 B-REP)};
-    \begin{scope}[shift={(16, 18)}]
+    \begin{scope}[shift={(8, 18)}]
         % Topvisning af MB1 + MB1R (174.9 x 98.0 mm i skala 1:1.6 -> 109.3 x 61.25 mm)
         \draw[outline, fill=black!10] (0, 38) [rounded corners=18mm] -- (0, 100) -- (45, 100) [rounded corners=2mm] -- (110, 94) -- (110, 44) -- (45, 38) -- cycle;
         \draw[outline, fill=black!22] (25, 69) circle (22.8);
         \draw[thinoutline, fill=white] (25, 69) circle (15.5);
-        \draw[centerline] (-4, 69) -- (114, 69);
+        \draw[centerline] (-4, 69) -- (112, 69);
         \draw[centerline] (25, 35) -- (25, 104);
 
         \draw[thinoutline, dashed, color=blue!70!black] (42, 46) rectangle (106, 92);
@@ -85,9 +85,9 @@
         \node[font=\fontsize{4.4pt}{5.4pt}\selectfont, color=blue!70!black] at (74, 64) {PCA9685 + ESP32 + LM2596S / RPi 4B/5};
 
         \draw[dimline] (0, 107) -- (110, 107) node[midway, above, dimtext] {$174{,}9\text{ mm}$ (\texttt{MB1} totallængde)};
-        \draw[dimline] (117, 38) -- (117, 100) node[midway, right, dimtext] {$98{,}0\text{ mm}$};
+        \draw[dimline] (114, 38) -- (114, 100) node[midway, right=0.5mm, dimtext] {$98{,}0\text{ mm}$};
         \draw[dimline] (2.2, 28) -- (47.8, 28) node[midway, below, dimtext] {$\varnothing 60{,}0\text{ mm}$ (\texttt{MB1R})};
-        \node[font=\fontsize{4.8pt}{5.8pt}\selectfont] at (60, 10) {\textbf{Snit \& Bund:} Højde $43{,}0\text{ mm}$ ($Y \in [-76,\ -33]\text{ mm}$), kabelport $8 \times 26 \times 52\text{ mm}$ ml. J1-brønd og \texttt{MB2}.};
+        \node[font=\fontsize{4.8pt}{5.8pt}\selectfont] at (62, 10) {\textbf{Snit \& Bund:} Højde $43{,}0\text{ mm}$ ($Y \in [-76,\ -33]\text{ mm}$), kabelport $8 \times 26 \times 52\text{ mm}$ ml. J1-brønd og \texttt{MB2}.};
     \end{scope}
 \end{scope}
 
@@ -146,7 +146,7 @@
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (0, 2.3) {0};
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (25, 2.3) {25};
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (50, 2.3) {50 mm};
-    \node[font=\fontsize{4.6pt}{5.4pt}\selectfont\bfseries, anchor=west, color=black!80] at (53, 1.2) {PRINT-KONTROLSTREG: 50,0 mm (100\% SKALAKONTROL)};
+    \node[font=\fontsize{4.6pt}{5.4pt}\selectfont\bfseries, anchor=west, color=black!80] at (53, 1.2) {50,0 mm REFERENCESTREG (ARKFORMAT)};
 \end{scope}
 
 % 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
@@ -168,7 +168,7 @@
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
     \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 01--05: MB1..MB4 Base};
 
-    \node[font=\fontsize{4.7pt}{5.7pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} $|$ 3D-PRINT: \textbf{PETG (MB2) / PLA+ (MB1, MB3/4), 0,20 mm}};
+    \node[font=\fontsize{4.5pt}{5.5pt}\selectfont, anchor=west] at (2.5, 16.5) {TOL.: \textbf{ISO 2768-m} $|$ \textbf{\color{red!75!black}PETG (OBLIGATORISK til MB2)} / PLA+ (MB1, MB3/4), 0,20 mm};
     \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
     \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-01};

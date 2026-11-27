@@ -40,11 +40,19 @@ DESIGN_DATE = date(2026, 11, 27)
 ISO_5455_SCALES: list[tuple[float, str]] = [
     (0.1, "1:10"),
     (0.2, "1:5"),
-    (0.4, "1:2.5"),
+    (0.25, "1:4"),
+    (0.4, "1:2,5"),
     (0.5, "1:2"),
     (1.0, "1:1"),
     (2.0, "2:1"),
 ]
+
+NARROW_DIM_SPAN_MM = 18.0
+
+
+def fmt_dk(val: float, dec: int = 1) -> str:
+    """Formaterer decimaltal med dansk decimalkomma."""
+    return f"{val:.{dec}f}".replace(".", ",")
 
 sys.path.insert(0, str(GEN_DIR))
 import verify_delta_interferences as vdi  # noqa: E402
@@ -219,9 +227,9 @@ SHEETS: list[SheetSpec] = [
         "ASM_00: Komplet 3-Armet Clavel Delta Pick & Place Robot",
         "R_BASE=75 | R_EFF=32 | L_BICEP=90 | L_FOREARM=180 mm | Rev H",
         None,
-        material="PETG (DELTA_04/05/07/08/10) + PLA+ (øvrige) + COTS | ISO 2768-mK",
+        material="PETG (DELTA_04/05/07/08/10) + PLA+ (øvrige) + COTS | ISO 2768-m (FDM ±0,20 mm)",
         custom_builder="ASM_00",
-        extra_top_dims=[(-86.6, -158.1, 86.6, -158.1, 8.5, "173.2 mm")],
+        extra_top_dims=[(-86.6, -158.1, 86.6, -158.1, 8.5, "173,2 mm")],
         cad_notes=[
             "SAMLET 3-ARMET CLAVEL DELTA PICK & PLACE ROBOT MED LUKKET ELEKTRONIKBOKS (REV H):",
             "1. Kinematik: R_BASE=75,0 mm (0/120/240°), R_EFF=32,0 mm, L_BICEP=90,0 mm, L_FOREARM=180,0 mm (12× POS3 SA3T/K)",
@@ -237,7 +245,7 @@ SHEETS: list[SheetSpec] = [
         "BBox: 247,0 x 228,3 x 30,0 mm | R_BASE=75,0 & R_PILLAR=100,0 mm | Rev H",
         "DELTA_01_Top_Motor_Plate",
         material="PLA+ | Printretning: Fladt i XY (bund på plade, lag ⊥ Z)",
-        extra_top_dims=[(-75.0, -114.15, 75.0, -114.15, 16.0, "150.0 mm C-C")],
+        extra_top_dims=[(-75.0, -114.15, 75.0, -114.15, 16.0, "150,0 mm C-C")],
         cad_notes=[
             "SEKSKANTET TOP-MOTORPLADE MED UDEFRA-INDSKUDTE 625ZZ KONTRALEJESÆDER (REV H):",
             "1. Servolommer (+y_t): 3× 40,9×20,2 mm udskæringer ved 0/120/240° m. 4× Ø3,4 mm M3 huller (48,7×10,0 mm C-C)",
@@ -252,7 +260,7 @@ SHEETS: list[SheetSpec] = [
         "BBox: 252,0 x 225,1 x 21,0 mm | 3x Ø36 mm Skåle & 100% Fri Bund | Rev H",
         "DELTA_02_Base_Sorting_Tray",
         material="PLA+ | Printretning: Fladt i XY (bund på plade, lag ⊥ Z)",
-        extra_top_dims=[(-28.0, -112.55, 40.0, -112.55, 8.5, "68.0 mm")],
+        extra_top_dims=[(-28.0, -112.55, 40.0, -112.55, 8.5, "68,0 mm")],
         cad_notes=[
             "SEKSKANTET BUNDPLADE MED 3 SORTERINGSSKÅLE & 100% FRIT ARBEJDSOMRÅDE (REV H):",
             "1. Sorteringsskåle: 3× Ø36,0 mm skåle ved (-28,-8), (+6,-23) og (+40,-8) mm (Z_gulv = 6,0 mm til Ø35 mm pucks)",
@@ -282,10 +290,10 @@ SHEETS: list[SheetSpec] = [
         "BBox: 109,5 x 48,8 x 27,0 mm | L_BICEP=90,0 & D_YOKE=36,0 mm | Rev H",
         "DELTA_04_Bicep_Arm_x3",
         material="PETG | Printretning: Fladt i XY (sideflade på plade, bøjning i XY)",
-        extra_top_dims=[(0.0, -24.4, 90.0, -24.4, 10.0, "L_BICEP = 90.0 mm (Skulder til Albue C-C)")],
+        extra_top_dims=[(0.0, -24.4, 90.0, -24.4, 10.0, "L_BICEP = 90,0 mm (Skulder til Albue C-C)")],
         cad_notes=[
             "FORSTÆRKET CLAVEL OVERARM (3 STK. — L_BICEP = 90,0 MM, D_YOKE = 36,0 MM — REV H):",
-            "1. Bjælke-Styrke: 13,0×12,0 mm massiv flange -> SF = 12,8 dyn. / 7,0 (MG996R) / 3,30 (DS3218)",
+            "1. Bjælke-Styrke: 13,0×12,0 mm massiv flange → SF = 12,8 dyn. / 7,0 (MG996R) / 3,30 (DS3218)",
             "2. Kontratap (-Y): Ø4,90 ±0,05 × 7,6 mm (SF = 12,0 dyn. / 6,6 MG996R / 3,11 DS3218) + Ø2,60 mm unbrako-hul",
             "3. Futaba-Lomme (+Y): Ø22,0×6,1 mm lomme til 25T horn + 4× Ø2,4 mm skruehuller (r=7,0 mm) + Ø6,2 mm centerlomme",
             "4. Albue-Gafler: 4× Ø12,0 mm ører (8,00 +0,2/-0,0 mm gab, ⫽ 0,2 parallelitet) til POS3 (SA3T/K, M3 han) + ISO 4032 M3",
@@ -301,8 +309,8 @@ SHEETS: list[SheetSpec] = [
         cad_notes=[
             "PARALLEL-UNDERARMSSTANG MED M3×5×4 MESSING-SMELTEINDSATSE (6 STK. — ROTERET 90° — REV H):",
             "1. Kinematisk Længde: Printet stang 148,0 mm + 2× 16,0 mm POS3 (SA3T/K, M3 han-gevind) + 12× ISO 4032 M3 kontramøtrikker = 180,0 mm C-C",
-            "2. Smelteindsats: Ø9,0×13,0 mm ferruler om Ø4,0×5,0 mm M3×5×4 -> 282,7 N (SF = 53,5 dyn. / 29,5 MG996R)",
-            "3. Knæk-Stabilitet: Ø7,0 mm PETG-skaft (I = 117,9 mm^4) -> Euler F_cr = 75,4 N (SF = 14,3 dyn. / 7,9 MG996R)",
+            "2. Smelteindsats: Ø9,0×13,0 mm ferruler om Ø4,0×5,0 mm M3×5×4 → 282,7 N (SF = 53,5 dyn. / 29,5 MG996R)",
+            "3. Knæk-Stabilitet: Ø7,0 mm PETG-skaft (I = 117,9 mm^4) → Euler F_cr = 75,4 N (SF = 14,3 dyn. / 7,9 MG996R)",
             "4. Fri Bevægelighed: Separate enkeltstænger uden tværbro sikrer 100% fri parallelogram-vinkling i hele arbejdsrummet",
         ],
     ),
@@ -312,7 +320,7 @@ SHEETS: list[SheetSpec] = [
         "BBox: 78,1 x 90,2 x 12,0 mm | R_EFF=32,0 & D_YOKE=36,0 mm | Rev H",
         "DELTA_06_End_Effector_Platform",
         material="PLA+ | Printretning: Fladt i XY (bund på plade, lag ⊥ Z)",
-        extra_top_dims=[(-16.0, -45.1, 16.0, -45.1, 9.5, "32.0")],
+        extra_top_dims=[(-16.0, -45.1, 16.0, -45.1, 9.5, "32,0 mm")],
         cad_notes=[
             "BEVÆGELIG SEKSKANTET TCP HÅNDLEDSPLATFORM (R_EFF = 32,0 MM, D_YOKE = 36,0 MM — REV H):",
             "1. Håndleds-Gafler: 3 par Ø12,0 mm clevis-ører (8,00 +0,2/-0,0 mm gab, ⫽ 0,2 parallelitet, 0/120/240°, Y_t = ±18,0 mm)",
@@ -327,7 +335,7 @@ SHEETS: list[SheetSpec] = [
         "BBox: 44,0 x 36,5 x 25,5 mm | Indv. 16,6/12,4 mm T-Spor | Rev H",
         "DELTA_07_Mini_Parallel_Gripper_Body",
         material="PETG | Printretning: Topflange ned i XY (T-not bærelæber i Z-lag)",
-        extra_top_dims=[(-16.0, -18.2, 16.0, -18.2, 9.5, "32.0 C-C")],
+        extra_top_dims=[(-16.0, -18.2, 16.0, -18.2, 9.5, "32,0 mm C-C")],
         cad_notes=[
             "PRÆCISIONS SG90/MG90S PARALLELGRIBER-HUS MED BÆRENDE T-NOT FØRING (REV H):",
             "1. Ægte T-Not Spor: Indv. bredde 16,60 mm (|y_g| ≤ 8,30 mm) m. 2× 2,10×1,80 mm bundlæber (|y_g| ∈ [6,2; 8,3])",
@@ -370,7 +378,7 @@ SHEETS: list[SheetSpec] = [
         "BBox: 148,0 x 107,8 x 36,0 mm | Monteret ved Pos(0, +170, 0) mm | Rev H",
         "DELTA_10_Control_Box_Base",
         material="PETG | Printretning: Fladt i XY (bund nedad, termisk stabil)",
-        extra_top_dims=[(-67.0, -59.8, 67.0, -59.8, 8.5, "134.0 mm C-C (M3 Låg-Bolte)")],
+        extra_top_dims=[(-67.0, -59.8, 67.0, -59.8, 8.5, "134,0 mm C-C (M3 Låg-Bolte)")],
         cad_notes=[
             "DEDIKERET LUKKET 4-ZONERS ELEKTRONIKBOKS BUND MONTERET BAG BAGSØJLE PILLAR 1 (REV H):",
             "1. Søjle-Befæstelse (-Y): Integreret V-Slot beslag (y_b til -59,8 mm) boltes direkte i Pillar 1 (90°) med M4×10 + T-Nut",
@@ -385,7 +393,7 @@ SHEETS: list[SheetSpec] = [
         "BBox: 148,0 x 96,0 x 4,5 mm | 4x Ø3,4 mm M3 Hjørnehuller | Rev H",
         "DELTA_11_Control_Box_Lid",
         material="PLA+ | Printretning: Fladt i XY (overside på plade, lag ⊥ Z)",
-        extra_top_dims=[(-67.0, -41.0, 67.0, -41.0, 10.0, "134.0 mm C-C (M3 Låg-Bolte)")],
+        extra_top_dims=[(-67.0, -41.0, 67.0, -41.0, 10.0, "134,0 mm C-C (M3 Låg-Bolte)")],
         cad_notes=[
             "BESKYTTENDE VENTILERET TOP-LÅG TIL ELEKTRONIKBOKS (MONTERET VED Z = 36,2 MM — REV H):",
             "1. Beskyttelse: Lukker de 4 printplader (ESP32, W5500, PCA9685, LM2596S) 100% inde mod tabte emner og berøring",
@@ -489,25 +497,22 @@ SHEETS: list[SheetSpec] = [
 ]
 
 
-def compute_optimal_scales(dx: float, dy: float, dz: float) -> tuple[float, float, float, str]:
-    """Beregner ensartet ISO 5455 standard-visningsskala for alle 3 ortografiske views + isometrisk visning på A3."""
-    s_ortho = min(150.0 / max(dx, 1.0), 54.0 / max(dy, dz, 1.0), 68.0 / max(dy, 1.0), 44.0 / max(dz, 1.0))
+def compute_optimal_scales(dx: float, dy: float, dz: float) -> tuple[float, float, str]:
+    """Beregner ensartet ISO 5455 standard-visningsskala for alle 3 ortografiske views på A3 uden overflow."""
+    s_ortho = min(150.0 / max(dx, 1.0), 68.0 / max(dy, 1.0), 58.0 / max(dz, 1.0))
     chosen_scale, scale_str = ISO_5455_SCALES[0]
     for ns, lbl in ISO_5455_SCALES:
-        if ns <= s_ortho * 1.02:
+        if ns <= s_ortho:
             chosen_scale, scale_str = ns, lbl
     s_side = chosen_scale
-    s_iso = min(chosen_scale * 0.95, 126.0 / max(math.hypot(dx, dy), 1.0), 58.0 / max(dz + 0.35 * max(dx, dy), 1.0))
-    return chosen_scale, s_side, s_iso, scale_str
+    return chosen_scale, s_side, scale_str
 
 
 def _dim_label(val_mm: float, span_paper_mm: float) -> str:
-    """Viser kun 'mm' på mållinjen når der er plads mellem pilene på papiret (>= 20 mm)."""
-    if span_paper_mm >= 20.0:
-        return f"{val_mm:.1f} mm"
-    if span_paper_mm >= 10.5:
-        return f"{val_mm:.1f}"
-    return " "  # Smalle spænd (< 10,5 mm på papir) sættes rent uden for pilen (ISO 129-1)
+    """Viser altid dansk decimalkomma + 'mm' når der er plads mellem pilene (>= NARROW_DIM_SPAN_MM)."""
+    if span_paper_mm >= NARROW_DIM_SPAN_MM:
+        return f"{fmt_dk(val_mm)} mm"
+    return " "  # Smalle spænd (< NARROW_DIM_SPAN_MM på papir) sættes rent uden for pilen med 'mm' (ISO 129-1)
 
 
 def build_a3_title_block(
@@ -689,7 +694,7 @@ def generate_single_sheet(spec: SheetSpec) -> Path:
     dx, dy, dz = bb.size.X, bb.size.Y, bb.size.Z
     centered = bd.Pos(-bb.center().X, -bb.center().Y, -bb.center().Z) * raw_shape
 
-    s_ortho, s_side, s_iso, scale_str = compute_optimal_scales(dx, dy, dz)
+    s_ortho, s_side, scale_str = compute_optimal_scales(dx, dy, dz)
 
     td = build_a3_title_block(spec, scale_str=scale_str)
     draft = bd.Draft(font_size=3.2, decimal_precision=1, display_units=False)
@@ -699,6 +704,15 @@ def generate_single_sheet(spec: SheetSpec) -> Path:
     v_frt, h_frt = centered.project_to_viewport((0, -1000, 0), viewport_up=(0, 0, 1), look_at=(0, 0, 0))
     v_sid, h_sid = centered.project_to_viewport((1000, 0, 0), viewport_up=(0, 0, 1), look_at=(0, 0, 0))
     v_iso, _ = centered.project_to_viewport((800, -800, 620), viewport_up=(0, 0, 1), look_at=(0, 0, 0))
+
+    # Tilpas isometrisk visning uafhængigt til sit eget højre ISO-felt [Ikke i skala]
+    iso_comp = bd.Compound(v_iso)
+    iso_bb = iso_comp.bounding_box()
+    iso_dx = max(iso_bb.size.X, 1.0)
+    iso_dy = max(iso_bb.size.Y, 1.0)
+    iso_w, iso_h = 148.0, 74.0
+    s_iso = min(iso_w / iso_dx, iso_h / iso_dy)
+    iso_centered = bd.Pos(-iso_bb.center().X, -iso_bb.center().Y, 0) * iso_comp
 
     cx_left = -98.0
     cy_top = 68.0
@@ -717,7 +731,7 @@ def generate_single_sheet(spec: SheetSpec) -> Path:
         bd.Pos(cx_left, cy_top, 0) * bd.scale(bd.Compound(v_top), s_ortho),
         bd.Pos(cx_left, cy_frt, 0) * bd.scale(bd.Compound(v_frt), s_ortho),
         bd.Pos(cx_sid, cy_sid, 0) * bd.scale(bd.Compound(v_sid), s_side),
-        bd.Pos(cx_iso, cy_iso, 0) * bd.scale(bd.Compound(v_iso), s_iso),
+        bd.Pos(cx_iso, cy_iso, 0) * bd.scale(iso_centered, s_iso),
         notes_box,
     ]
     hid_shapes = []
@@ -787,46 +801,46 @@ def generate_single_sheet(spec: SheetSpec) -> Path:
             )
         )
 
-    # ISO 129-1 udvendige måltal for smalle spænd (< 10,5 mm på papir) placeret rent UDEN FOR pilspidserne (>= +9,5 mm)
-    frt_title_offset = 17.5 if has_upper_front_dim else (15.0 if 2.0 * hz < 10.5 else 8.5)
-    sid_title_offset = 15.0 if 2.0 * hz_s < 10.5 else 8.5
-    top_title_offset = 18.5 if 2.0 * hy < 10.5 else 16.5
+    # ISO 129-1 udvendige måltal for smalle spænd (< NARROW_DIM_SPAN_MM på papir) placeret rent UDEN FOR pilspidserne (>= +9,5 mm)
+    frt_title_offset = 17.5 if has_upper_front_dim else (15.5 if 2.0 * hz < NARROW_DIM_SPAN_MM else 8.5)
+    sid_title_offset = 15.5 if 2.0 * hz_s < NARROW_DIM_SPAN_MM else 8.5
+    top_title_offset = 18.5 if 2.0 * hy < NARROW_DIM_SPAN_MM else 16.5
 
     labels: list[bd.Shape] = [
         bd.Pos(cx_left, cy_top + hy + top_title_offset, 0) * bd.Text(f"PLANBILLEDE (TOP X-Y)  [Skala {scale_str} | Alle mål i mm]", font_size=3.4),
-        bd.Pos(cx_left, cy_frt + hz + frt_title_offset, 0) * bd.Text(f"OPSTALT (FRONT X-Z)  [Skala {scale_str} | ISO 2768-mK]", font_size=3.4),
+        bd.Pos(cx_left, cy_frt + hz + frt_title_offset, 0) * bd.Text(f"OPSTALT (FRONT X-Z)  [Skala {scale_str} | ISO 2768-m (FDM ±0,20 mm)]", font_size=3.4),
         bd.Pos(cx_sid, cy_sid + hz_s + sid_title_offset, 0) * bd.Text(f"SIDEBILLEDE (Y-Z)  [Skala {scale_str}]", font_size=3.4),
-        bd.Pos(cx_iso, cy_iso + 44.0, 0) * bd.Text("ISOMETRISK 3D B-REP HLR VISNING", font_size=3.4),
+        bd.Pos(cx_iso, cy_iso + 44.0, 0) * bd.Text("ISOMETRISK 3D B-REP HLR VISNING [Ikke i skala]", font_size=3.4),
     ]
 
-    if 2.0 * hx < 10.5:
+    if 2.0 * hx < NARROW_DIM_SPAN_MM:
         labels.append(
             bd.Pos(cx_left + hx + 10.0, cy_top + hy + 9.5, 0)
-            * bd.Text(f"{dx:.1f}", font_size=2.8, align=(bd.Align.MIN, bd.Align.CENTER))
+            * bd.Text(f"{fmt_dk(dx)} mm", font_size=2.8, align=(bd.Align.MIN, bd.Align.CENTER))
         )
         labels.append(
             bd.Pos(cx_left + hx + 10.0, cy_frt - hz - 9.5, 0)
-            * bd.Text(f"{dx:.1f}", font_size=2.8, align=(bd.Align.MIN, bd.Align.CENTER))
+            * bd.Text(f"{fmt_dk(dx)} mm", font_size=2.8, align=(bd.Align.MIN, bd.Align.CENTER))
         )
-    if 2.0 * hy < 10.5:
+    if 2.0 * hy < NARROW_DIM_SPAN_MM:
         labels.append(
             bd.Pos(cx_left - hx - 11.5, cy_top + hy + 9.5, 0)
-            * bd.Text(f"{dy:.1f}", font_size=2.8, align=(bd.Align.CENTER, bd.Align.MIN))
+            * bd.Text(f"{fmt_dk(dy)} mm", font_size=2.8, align=(bd.Align.CENTER, bd.Align.MIN))
         )
-    if 2.0 * hz < 10.5:
+    if 2.0 * hz < NARROW_DIM_SPAN_MM:
         labels.append(
             bd.Pos(cx_left - hx - 11.5, cy_frt + hz + 9.5, 0)
-            * bd.Text(f"{dz:.1f}", font_size=2.8, align=(bd.Align.CENTER, bd.Align.MIN))
+            * bd.Text(f"{fmt_dk(dz)} mm", font_size=2.8, align=(bd.Align.CENTER, bd.Align.MIN))
         )
-    if 2.0 * hy_s < 10.5:
+    if 2.0 * hy_s < NARROW_DIM_SPAN_MM:
         labels.append(
             bd.Pos(cx_sid + hy_s + 10.0, cy_sid - hz_s - 9.5, 0)
-            * bd.Text(f"{dy:.1f}", font_size=2.8, align=(bd.Align.MIN, bd.Align.CENTER))
+            * bd.Text(f"{fmt_dk(dy)} mm", font_size=2.8, align=(bd.Align.MIN, bd.Align.CENTER))
         )
-    if 2.0 * hz_s < 10.5:
+    if 2.0 * hz_s < NARROW_DIM_SPAN_MM:
         labels.append(
             bd.Pos(cx_sid + hy_s + 9.5, cy_sid + hz_s + 9.5, 0)
-            * bd.Text(f"{dz:.1f}", font_size=2.8, align=(bd.Align.CENTER, bd.Align.MIN))
+            * bd.Text(f"{fmt_dk(dz)} mm", font_size=2.8, align=(bd.Align.CENTER, bd.Align.MIN))
         )
 
     # Tydelige positionsbobler på COTS-06 (Z1..Z4) og ASM-00 (hovedkomponenter)
@@ -939,7 +953,7 @@ def generate_single_sheet(spec: SheetSpec) -> Path:
 
     print(
         f"  [OK] Ark {spec.sheet_num:02d}/{TOTAL_SHEETS}: {pdf_path.name} "
-        f"[Skala {scale_str} | {dx:.1f} x {dy:.1f} x {dz:.1f} mm]"
+        f"[Skala {scale_str} | {fmt_dk(dx)} × {fmt_dk(dy)} × {fmt_dk(dz)} mm]"
     )
     return pdf_path
 

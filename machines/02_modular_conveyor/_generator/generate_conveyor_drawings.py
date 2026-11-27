@@ -388,11 +388,11 @@ def _build_sheets() -> list[SheetSpec]:
             material="PETG (varmekrav)",
             print_info="Organisk støtte · Plade 2",
             dims=[
-                LinDim("Z1", Ext("X", "min", -30.0), Ext("X", "max", 30.0), "H", offset=9.0),
-                LinDim("Z1", Ax(-25.0, 18.0, 0.0, 2.1), Ax(25.0, 18.0, 0.0, 2.1), "H", offset=-8.5),
+                LinDim("Z1", Ext("X", "min", -30.0), Ext("X", "max", 30.0), "H", offset=15.5),
+                LinDim("Z1", Ax(-25.0, 18.0, 0.0, 2.1), Ax(25.0, 18.0, 0.0, 2.1), "H", offset=8.5),
                 LinDim("Z1", Ext("Z", "min", -23.0), Ext("Z", "max", 23.0), "V", offset=-8.5),
-                DiaDim("Z1", Ax(0.0, -17.75, 0.0, 11.5), angle_deg=-40.0, leader_len=26.0, shelf_dir=1, tol_str=" (NEMA)"),
-                DiaDim("Z1", Ax(15.5, -17.25, 15.5, 1.7), angle_deg=42.0, leader_len=14.0, shelf_dir=1, prefix="4× "),
+                DiaDim("Z1", Ax(0.0, -17.75, 0.0, 11.5), angle_deg=-60.0, leader_len=21.0, shelf_dir=1, tol_str=" (NEMA)"),
+                DiaDim("Z1", Ax(15.5, -17.25, -15.5, 1.7), angle_deg=-25.0, leader_len=16.0, shelf_dir=1, prefix="4× "),
                 # Z2 Plan
                 LinDim("Z2", Ext("Y", "min", -20.5), Ext("Y", "max", 26.5), "V", offset=-8.5),
                 # Z3 Side
@@ -424,7 +424,7 @@ def _build_sheets() -> list[SheetSpec]:
             print_info="Organisk støtte · Plade 2",
             dims=[
                 LinDim("Z1", Ext("X", "min", -30.0), Ext("X", "max", 30.0), "H", offset=9.0),
-                DiaDim("Z1", Ax(0.0, 0.0, 0.0, 4.08), angle_deg=140.0, leader_len=32.0, shelf_dir=-1, tol_str=" (+0,15/-0,05)"),
+                DiaDim("Z1", Ax(0.0, 0.0, 0.0, 4.08), angle_deg=-45.0, leader_len=35.0, shelf_dir=1, tol_str=" (+0,15/-0,05)"),
                 DiaDim("Z1", Ax(15.65, 0.0, 4.19, 3.5), angle_deg=35.0, leader_len=15.0, shelf_dir=1, prefix="6× "),
                 LinDim("Z2", Ext("Y", "min", -25.2), Ext("Y", "max", 25.2), "V", offset=-8.5),
                 DiaDim("Z3", Ax(0.0, 25.2, 0.0, 5.6), angle_deg=135.0, leader_len=36.0, shelf_dir=-1),
@@ -438,7 +438,7 @@ def _build_sheets() -> list[SheetSpec]:
                 SectionSpec("Z4", "A", "Z1", bd.Plane.YZ, title="SNIT A-A · NAV & NÆSER (SKALA 1:1)", scale=1.0, keep_side="BOTTOM"),
             ],
             details=[
-                DetailSpec("Z5", "B", "Z1", center_3d=(0.0, -12.8, 12.0), box_size=(18.0, 14.0, 22.0), view="top", scale=2.0, circle_r_parent=7.0, title="DETALJE B · PINOLHUL (SKALA 2:1)", label_offset_mm=(-24.0, -24.0)),
+                DetailSpec("Z5", "B", "Z1", center_3d=(0.0, -12.8, 12.0), box_size=(18.0, 14.0, 22.0), view="top", scale=2.0, circle_r_parent=7.0, title="DETALJE B · PINOLHUL (SKALA 2:1)", label_offset_mm=(-42.0, -20.0)),
             ],
             notes=[
                 "12 tænder ved p = 15,0 mm giver 180,0 mm/omdr. og delecirkel D = 57,96 mm.",
@@ -593,7 +593,7 @@ def _build_sheets() -> list[SheetSpec]:
                 LinDim("Z1", Ext("Z", "min", 0.0), Ext("Z", "max", 47.5), "V", offset=-8.5),
                 LinDim("Z2", Ext("Y", "min", -42.0), Ext("Y", "max", 42.0), "V", offset=-9.0),
                 LinDim("Z2", Ax(-65.0, -36.0, 43.6, 2.1), Ax(65.0, -36.0, 43.6, 2.1), "H", offset=8.5),
-                LinDim("Z2", Ax(-66.5, -22.0, 30.05, 1.6), Ax(-66.5, 22.0, 30.05, 1.6), "V", offset=9.0),
+                LinDim("Z2", Ax(-66.5, -22.0, 30.05, 1.6), Ax(-66.5, 22.0, 30.05, 1.6), "V", offset=14.0),
                 DiaDim("Z3", Ax(22.0, 33.5, 15.0, 5.75), angle_deg=45.0, leader_len=22.0, shelf_dir=1, tol_str=" (DC-jack)"),
                 # Z4 Snit A-A: indre højde Z=2..31,5
                 LinDim("Z4", Pl("Z", 2.0), Pl("Z", 31.5), "V", offset=9.5),
@@ -611,7 +611,7 @@ def _build_sheets() -> list[SheetSpec]:
                 "SKAL printes i PETG pga. varmeudvikling fra TMC2209-køleprofil og LM2596S.",
                 "4 tårne ved (±65; ±36) skrues op i V-Slot bundspor med 4× M4×10 og T-møtrikker.",
                 "PCB-huller (Ø2,76×5,0): W5500 X=-28,5/-5,5 Y=-25/+17; LM2596S (+3,9;-14,95)/(+19,1;+14,2); TMC X=+28,75/+64,25 Y=±17,75.",
-                "Alle 10× Ø2,76 × 5,0 blindboringer: ISO 4762 M3×6 skærer gevind direkte i PETG/PLA+ (maks. 0,4 Nm, 1,5 mm bundhud).",
+                "Alle 10× Ø2,76 × 5,0 blindboringer: ISO 4762 M3×6 skærer gevind direkte i PETG (maks. 0,4 Nm, 1,5 mm bundhud).",
             ],
         ),
         SheetSpec(
@@ -1071,16 +1071,16 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
                 DetailSpec("Z5", "B", "Z1", center_3d=(265.0, 0.0, 80.0), box_size=(95.0, 115.0, 90.0), view="front", scale=0.5, circle_r_parent=10.0, title="DETALJE B · UDLØB & ENCODER (SKALA 1:2)", label_offset_mm=(10.0, 11.0)),
             ],
             balloons=[
-                BalloonSpec("Z1", "1A", (50.0, -29.0, 102.0), (-8.0, 14.0)),
+                BalloonSpec("Z1", "1A", (50.0, -29.0, 102.0), (4.0, 11.0)),
                 BalloonSpec("Z1", "1B", (190.0, -29.0, 102.0), (-6.0, 14.0)),
                 BalloonSpec("Z1", "7", (120.0, 0.0, 150.0), (14.0, 10.0)),
-                BalloonSpec("Z1", "12", (35.0, 0.0, 128.0), (-12.0, 10.0)),
+                BalloonSpec("Z1", "12", (35.0, 0.0, 128.0), (-3.0, 12.0)),
                 BalloonSpec("Z2", "3", (0.0, -53.0, 82.0), (-12.0, -10.0)),
                 BalloonSpec("Z2", "8", (240.0, 52.5, 82.0), (10.0, 12.0)),
                 BalloonSpec("Z4", "9", (80.0, 0.0, 18.0), (14.0, -8.0)),
                 BalloonSpec("Z4", "11", (35.0, 0.0, 20.0), (-14.0, -8.0)),
                 BalloonSpec("Z5", "10", (295.0, 0.0, 90.0), (10.0, -10.0)),
-                BalloonSpec("Z5", "14", (240.0, -29.0, 82.0), (-12.0, -12.0)),
+                BalloonSpec("Z5", "14", (240.0, -29.0, 82.0), (-22.0, -18.0)),
             ],
             notes=[
                 "Viser standard 300 mm MK4-udgave m. delte vanger (01A/01B & 02A/02B) samt 3 af 5 pucks.",

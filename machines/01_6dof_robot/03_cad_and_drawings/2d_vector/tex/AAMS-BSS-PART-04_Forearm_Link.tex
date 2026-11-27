@@ -63,7 +63,7 @@
     \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 9) {AS};
 
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
-    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-27};
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Gearløs F1/F2 (75,0x80,5 mm) m. Size-S J4 Rinnegan stator (-152,0 mm)};
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
 \end{scope}
@@ -86,13 +86,13 @@
 
         % Size-S Rinnegan J4 statorring (X=-152,0, Ø36,0 mm) + J4 SG90 lomme
         \draw[outline, fill=orange!30] (18, 46) rectangle (26, 82);
-        \node[font=\fontsize{4.5pt}{5.5pt}\selectfont\bfseries, anchor=east] at (16, 64) {J4 Stator $\varnothing 36$};
+        \node[font=\fontsize{4.5pt}{5.5pt}\selectfont\bfseries, anchor=east] at (16, 64) {J4 Stator $\varnothing 36\text{ mm}$};
         \draw[thinoutline, dashed, color=blue!80!black] (32, 54) rectangle (60, 74);
         \node[font=\fontsize{4.3pt}{5.3pt}\selectfont\bfseries, color=blue!80!black, fill=white, inner sep=0.4mm] at (46, 64) {J4 SG90};
-        \node[font=\fontsize{4.4pt}{5.4pt}\selectfont, color=blue!80!black, fill=white, inner sep=0.5mm] at (45, 47) {Åben J3/J4 Dupont-port ($10\times 9\text{ mm}$)};
+        \node[font=\fontsize{4.4pt}{5.4pt}\selectfont, color=blue!80!black, fill=white, inner sep=0.5mm] at (46, 80) {Åben J3/J4 Dupont-port ($10\times 9\text{ mm}$)};
 
         \draw[dimline] (22, 6) -- (85, 6) node[midway, below, dimtext] {$|\Delta X| = 52{,}0\text{ mm}$ (Fra J3 $-100{,}0$ til J4 stator $-152{,}0$)};
-        \draw[dimline] (2, 28) -- (2, 64) node[midway, left, dimtext] {$\Delta Y = 35{,}5$};
+        \draw[dimline] (2, 28) -- (2, 64) node[midway, left, dimtext] {$\Delta Y = 35{,}5\text{ mm}$};
         \draw[dimline] (18, 94) -- (100, 94) node[midway, above, dimtext] {$75{,}0 \times 80{,}5\text{ mm}$ (\texttt{F1/F2.step} ydre mål)};
     \end{scope}
 \end{scope}
@@ -148,7 +148,7 @@
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (0, 2.3) {0};
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (25, 2.3) {25};
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (50, 2.3) {50 mm};
-    \node[font=\fontsize{4.6pt}{5.4pt}\selectfont\bfseries, anchor=west, color=black!80] at (53, 1.2) {PRINT-KONTROLSTREG: 50,0 mm (100\% SKALAKONTROL)};
+    \node[font=\fontsize{4.6pt}{5.4pt}\selectfont\bfseries, anchor=west, color=black!80] at (53, 1.2) {50,0 mm REFERENCESTREG (ARKFORMAT)};
 \end{scope}
 
 % 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
@@ -170,7 +170,7 @@
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
     \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 14--15: F1 \& F2 Link};
 
-    \node[font=\fontsize{4.7pt}{5.7pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} $|$ 3D-PRINT: \textbf{PLA+ / PETG (F1/F2), 0,20 mm, 3 vægge}};
+    \node[font=\fontsize{4.7pt}{5.7pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-m} $|$ 3D-PRINT: \textbf{PLA+ / PETG (F1/F2), 0,20 mm, 3 vægge}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
     \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-04};

@@ -488,15 +488,15 @@ def build_all_house_parts() -> dict[str, bd.Part]:
             Cylinder(radius=3.1, height=3.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
     parts["HOUSE_11_Motorized_Door"] = p11.part
 
-    # 12a: PETG 27 Ohm varmemodstandsholder i Stue (separat del -> ingen svævende spjæld i Trin 3!)
+    # 12a: PETG 27 Ohm varmemodstandsholder i Stue (åben top-lomme 26x11x9,5 mm + 2x gennemgående M3)
     with BuildPart() as p12a:
         with Locations((-118.0, 86.0, Z1 + T + 6.0)):
             Box(38.0, 18.0, 12.0)
+        with Locations((-118.0, 86.0, Z1 + T + 7.5)):
             Box(26.0, 11.0, 10.0, mode=Mode.SUBTRACT)
         for hx in (-131.0, -105.0):
-            with Locations((hx, 86.0, Z1 + T + 2.0)):
-                Box(10.0, 14.0, 4.0)
-                Cylinder(radius=1.7, height=6.0, mode=Mode.SUBTRACT)
+            with Locations((hx, 86.0, Z1 + T + 6.0)):
+                Cylinder(radius=1.7, height=14.0, mode=Mode.SUBTRACT)
     parts["HOUSE_12a_Heater_Mount"] = p12a.part
 
     # 12b: PETG proportionalt skorstens-spjæld (centreret i 40x40 skorstenen med 1,2 mm spillerum!)
@@ -633,6 +633,10 @@ A3_H_MM = 297.0
 DRAWING_DATE = "2026-11-27"
 
 
+def _fmt_dk(v: float, dec: int = 1) -> str:
+    return f"{v:.{dec}f}".replace(".", ",")
+
+
 def _part_material(pname: str) -> tuple[str, bool]:
     if pname.startswith(PETG_PREFIXES):
         return "PETG (OBLIGATORISK)", True
@@ -685,6 +689,8 @@ def _draw_a3_frame_and_titleblock(
     sheet_num: int,
     total_sheets: int,
     subtitle: str = "",
+    petg_partial: bool = False,
+    note: str = "",
 ) -> plt.Axes:
     """Tegner ISO 5457 A3-ramme, 50 mm kontrolstreg og ISO 7200 titelfelt i eksakte mm."""
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], zorder=40)
@@ -730,16 +736,26 @@ def _draw_a3_frame_and_titleblock(
     ax.text(354.5, 50.6, f"Dato: {DRAWING_DATE}", fontsize=6.8, color="#334155", ha="left", va="center", zorder=50)
 
     # Række 2 (y = 35..48): Materiale (fremhævet for PETG!) | Printretning
-    if is_petg:
+    if is_petg or petg_partial:
         ax.add_patch(Rectangle((tx0 + 0.5, 35.5), 91.0, 12.0, facecolor="#FEF2F2", edgecolor="none", zorder=47))
     ax.text(tx0 + 2.5, 46.2, "MATERIALE", fontsize=5.2, color="#64748B", ha="left", va="top", zorder=50)
-    ax.text(
-        tx0 + 2.5, 39.8, material,
-        fontsize=8.2 if is_petg else 8.0,
-        fontweight="bold",
-        color="#B91C1C" if is_petg else "#0F172A",
-        ha="left", va="center", zorder=50,
-    )
+    if petg_partial:
+        ax.text(
+            tx0 + 2.5, 41.3, "PETG (Kælder/Varmer)",
+            fontsize=7.3, fontweight="bold", color="#B91C1C", ha="left", va="center", zorder=50,
+        )
+        ax.text(
+            tx0 + 2.5, 37.3, "+ PLA+ (øvrige 19 dele)",
+            fontsize=6.4, fontweight="bold", color="#334155", ha="left", va="center", zorder=50,
+        )
+    else:
+        ax.text(
+            tx0 + 2.5, 39.8, material,
+            fontsize=8.2 if is_petg else 8.0,
+            fontweight="bold",
+            color="#B91C1C" if is_petg else "#0F172A",
+            ha="left", va="center", zorder=50,
+        )
 
     ax.text(324.5, 46.2, "PRINTRETNING / FREMS.", fontsize=5.2, color="#64748B", ha="left", va="top", zorder=50)
     ax.text(324.5, 39.8, print_orient, fontsize=7.0, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
@@ -761,6 +777,13 @@ def _draw_a3_frame_and_titleblock(
     ax.text(354.5, 20.2, "ARK", fontsize=5.0, color="#64748B", ha="left", va="top", zorder=50)
     ax.text(381.0, 14.5, f"Ark {sheet_num} / {total_sheets}", fontsize=8.8, fontweight="bold", color="#0F172A", ha="center", va="center", zorder=50)
 
+    if note:
+        bg_n = "#FEF2F2" if (is_petg or petg_partial) else "#F8FAFC"
+        ed_n = "#FECACA" if (is_petg or petg_partial) else "#CBD5E1"
+        fg_n = "#991B1B" if (is_petg or petg_partial) else "#0F172A"
+        ax.add_patch(Rectangle((80.0, 12.0), 146.0, 9.0, facecolor=bg_n, edgecolor=ed_n, lw=0.75, zorder=46))
+        ax.text(82.5, 16.5, note, fontsize=5.6, fontweight="bold", color=fg_n, ha="left", va="center", zorder=50)
+
     return ax
 
 
@@ -780,7 +803,7 @@ def _draw_iso_dim(
     gap = 1.4 / scale
     ext = 2.0 / scale
     off = offset_paper_mm / scale
-    label = f"{value_mm:.1f}"
+    label = _fmt_dk(value_mm, 1)
 
     if orientation == "h":
         span_paper = abs(x1 - x0) * scale
@@ -980,6 +1003,7 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
             part_name="6-Rums IoT Smart House — Samlingstegning",
             material="PETG (Kælder/Varmer) + PLA+",
             is_petg=False,
+            petg_partial=True,
             print_orient="24 unikke dele · ≤185×185 mm",
             scale_label="ISO (NTS)",
             sheet_num=1,
@@ -988,14 +1012,25 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
         )
         # Kort rum-oversigt nederst til venstre over 50 mm kontrolstreg
         ax_sheet.add_patch(Rectangle((22.0, 25.5), 196.0, 31.0, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.7, zorder=46))
-        ax_sheet.text(25.0, 53.5, "6 ÅBNE RUM (12 V DC SELV · 20× WS2812B · 3× SG90 · 4010 VAV · DHT22 · PIR)",
+        ax_sheet.text(25.0, 54.0, "6 ÅBNE RUM (12 V DC SELV · 20× WS2812B · 3× SG90 · 4010 VAV · DHT22 · PIR)",
                       fontsize=6.4, fontweight="bold", color="#0F172A", ha="left", va="top", zorder=50)
         ax_sheet.text(
-            25.0, 47.0,
+            25.0, 48.0,
             "Stueetage:  Stue (100 mm)  |  Køkken (61 mm)  |  Toilet (86 mm)  |  Gang (75 mm)\n"
-            "1. sal:     Værelse 1 (164 mm, 4010 VAV & skorsten)  |  Værelse 2 (164 mm, piezo)\n"
-            "PETG (OBLIGATORISK): HOUSE_01L/R, HOUSE_02L/R, HOUSE_12a  ·  Øvrige dele: PLA+",
+            "1. sal:     Værelse 1 (164 mm, 4010 VAV & skorsten)  |  Værelse 2 (164 mm, piezo)",
             fontsize=6.1, color="#334155", ha="left", va="top", linespacing=1.45, zorder=50,
+        )
+        # Rød PETG-fremhævningslinje i bunden af oversigtsboksen
+        ax_sheet.add_patch(Rectangle((24.0, 27.0), 192.0, 7.6, facecolor="#FEF2F2", edgecolor="#FECACA", lw=0.7, zorder=47))
+        ax_sheet.text(
+            26.0, 30.8,
+            "PETG (OBLIGATORISK): HOUSE_01L/R, HOUSE_02L/R, HOUSE_12a",
+            fontsize=6.2, fontweight="bold", color="#B91C1C", ha="left", va="center", zorder=50,
+        )
+        ax_sheet.text(
+            214.0, 30.8,
+            "Øvrige 19 dele: PLA+",
+            fontsize=6.0, fontweight="bold", color="#334155", ha="right", va="center", zorder=50,
         )
         pdf.savefig(fig)
         fig.savefig(PNG_2D_DIR / "AAMS-IOT-ASM-00_Assembly.png", dpi=140, facecolor="white")
@@ -1034,15 +1069,32 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
                 h_val=bb.size.Y, v_val=bb.size.Z,
             )
 
-            # 4. Nederst til højre (over titelfeltet): Isometri (3D) i blå kontur
+            # 4. Nederst til højre (over titelfeltet): Isometri (3D) [Ikke i skala] i blå kontur
             ax_iso = fig.add_axes([224.0 / A3_W_MM, 66.0 / A3_H_MM, 180.0 / A3_W_MM, 88.0 / A3_H_MM])
-            ax_iso.set_aspect("equal")
+            ax_iso.set_aspect("equal", adjustable="datalim")
             ax_iso.axis("off")
             iso_lines = _extract_hlr(fp, (240.0, -240.0, 195.0), (0.0, 0.0, z_mid), up=(0.0, 0.0, 1.0))
             _plot_hlr(ax_iso, iso_lines, "#0284C7", lw=0.95, zo=12)
-            ax_iso.margins(0.10)
-            ax_iso.text(0.02, 0.97, f"Isometri (3D) — BBox {bb.size.X:.1f} × {bb.size.Y:.1f} × {bb.size.Z:.1f} mm",
-                        transform=ax_iso.transAxes, fontsize=8.0, fontweight="bold", color="#0284C7", ha="left", va="top")
+            if iso_lines:
+                iso_pts = np.vstack(iso_lines)
+                ix0, iy0 = float(iso_pts[:, 0].min()), float(iso_pts[:, 1].min())
+                ix1, iy1 = float(iso_pts[:, 0].max()), float(iso_pts[:, 1].max())
+                dx_i = max(ix1 - ix0, 1.0)
+                dy_i = max(iy1 - iy0, 1.0)
+                ax_iso.set_xlim(ix0 - 0.10 * dx_i, ix1 + 0.10 * dx_i)
+                ax_iso.set_ylim(iy0 - 0.08 * dy_i, iy1 + 0.24 * dy_i)
+            else:
+                ax_iso.margins(0.14)
+            bbox_dk = f"{_fmt_dk(bb.size.X)} × {_fmt_dk(bb.size.Y)} × {_fmt_dk(bb.size.Z)} mm"
+            ax_iso.text(
+                0.02, 0.98,
+                f"Isometri (3D) [Ikke i skala] — BBox {bbox_dk}",
+                transform=ax_iso.transAxes, fontsize=7.4, fontweight="bold", color="#0284C7", ha="left", va="top",
+            )
+
+            part_note = ""
+            if pname == "HOUSE_12a_Heater_Mount":
+                part_note = "NOTE: Åben 26×11 mm lomme til 27 Ω 10W modstand · 2× Ø3,4 mm M3 (cc 26,0 mm) til HOUSE_03L · Print i PETG"
 
             _draw_a3_frame_and_titleblock(
                 fig,
@@ -1054,7 +1106,8 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
                 scale_label=scale_lbl,
                 sheet_num=idx_p + 1,
                 total_sheets=total_sheets,
-                subtitle=f"BBox: {bb.size.X:.1f} × {bb.size.Y:.1f} × {bb.size.Z:.1f} mm",
+                subtitle=f"BBox: {bbox_dk}",
+                note=part_note,
             )
             pdf.savefig(fig)
             plt.close(fig)

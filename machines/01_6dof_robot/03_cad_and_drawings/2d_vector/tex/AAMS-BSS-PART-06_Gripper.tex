@@ -63,7 +63,7 @@
     \node[font=\fontsize{5pt}{6pt}\selectfont] at (112, 9) {AS};
 
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (5, 3) {I};
-    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-15};
+    \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (19, 3) {2026-11-27};
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, anchor=west, color=blue!80!black] at (29, 3) {Quick-Change Griber G1 (41,25 mm) m. Bajonet-krave + Z-Trindelt Master};
     \node[font=\fontsize{5pt}{6pt}\selectfont\bfseries, color=blue!80!black] at (112, 3) {AS};
 \end{scope}
@@ -91,11 +91,11 @@
         \draw[dimline] (10, 18) -- (72, 18) node[midway, below, dimtext] {$L_{\text{tool}} = 74{,}0\text{ mm}$ ($41{,}25\text{ mm}$ \texttt{G1} + $4{,}0\text{ mm}$ slag)};
 
         % Højre: Mimic Controller POT_B .. POT_G
-        \draw[outline, fill=black!12] (84, 20) [rounded corners=3mm] rectangle (126, 42);
-        \draw[outline, fill=black!22] (97, 42) rectangle (113, 66);
-        \draw[outline, fill=blue!12] (99, 66) -- (124, 86) -- (128, 80) -- (103, 60) -- cycle;
-        \node[font=\fontsize{4.6pt}{5.6pt}\selectfont\bfseries] at (105, 31) {\texttt{POT\_B} ($55{,}0 \times 46{,}4 \times 20{,}4$)};
-        \node[font=\fontsize{4.4pt}{5.4pt}\selectfont, color=blue!80!black] at (105, 94) {4x WH148 B10K (\texttt{GPIO 32--35}) + M7};
+        \draw[outline, fill=black!12] (79, 20) [rounded corners=3mm] rectangle (120, 40);
+        \draw[outline, fill=black!22] (92, 40) rectangle (107, 62);
+        \draw[outline, fill=blue!12] (94, 62) -- (115, 79) -- (119, 74) -- (98, 57) -- cycle;
+        \node[font=\fontsize{4.2pt}{5.2pt}\selectfont\bfseries] at (99.5, 30) {\texttt{POT\_B} ($55{,}0 \times 46{,}4 \times 20{,}4\text{ mm}$)};
+        \node[font=\fontsize{4.4pt}{5.4pt}\selectfont, color=blue!80!black] at (99.5, 89) {4x WH148 B10K (\texttt{GPIO 32--35}) + M7};
     \end{scope}
 \end{scope}
 
@@ -152,7 +152,7 @@
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (0, 2.3) {0};
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (25, 2.3) {25};
     \node[font=\fontsize{4.3pt}{5.0pt}\selectfont\bfseries, anchor=south] at (50, 2.3) {50 mm};
-    \node[font=\fontsize{4.6pt}{5.4pt}\selectfont\bfseries, anchor=west, color=black!80] at (53, 1.2) {PRINT-KONTROLSTREG: 50,0 mm (100\% SKALAKONTROL)};
+    \node[font=\fontsize{4.6pt}{5.4pt}\selectfont\bfseries, anchor=west, color=black!80] at (53, 1.2) {50,0 mm REFERENCESTREG (ARKFORMAT)};
 \end{scope}
 
 % 7. ISO 7200 TITELBLOK (Nederst til højre: X=162..287, Y=10..50)
@@ -174,7 +174,7 @@
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 28) {MODUL / DELSYSTEM:};
     \node[font=\fontsize{6.2pt}{7.2pt}\selectfont\bfseries, color=red!75!black, anchor=west] at (80, 23.8) {Pos. 17--25: G1..G4 \& Master};
 
-    \node[font=\fontsize{4.7pt}{5.7pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-mK} $|$ 3D-PRINT: \textbf{PLA+ (G1--G4 \& Master), 0,20 mm, 3 vægge}};
+    \node[font=\fontsize{4.7pt}{5.7pt}\selectfont, anchor=west] at (2.5, 16.5) {TOLERANCE: \textbf{ISO 2768-m} $|$ 3D-PRINT: \textbf{PLA+ (G1--G4 \& Master), 0,20 mm, 3 vægge}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, anchor=west] at (2.5, 12.2) {KOMMUNIKATION: \textbf{921600 Baud 20B CRC-16/CCITT (217 $\mu$s, 7 ch) + HW-PWM}};
     \node[font=\fontsize{5pt}{6pt}\selectfont, color=black!60, anchor=west] at (80, 17.5) {TEGNINGSNR:};
     \node[font=\fontsize{8pt}{9pt}\selectfont\bfseries, anchor=west] at (80, 13.0) {AAMS-BSS-PART-06};
