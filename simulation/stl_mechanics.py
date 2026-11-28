@@ -349,6 +349,8 @@ class ExactSTLCollisionEngine:
     ) -> Dict[str, Any]:
         """Returnerer alle 15 rigtige Delta STL-dele i eksakt Clavel IK-pose + FCL kollisionstjek."""
         thetas, elbows, wrists = solve_delta_ik_pose(x_mm, y_mm, z_eff_mm)
+        thetas_deg = [math.degrees(t) for t in thetas]
+        out_of_limits = any(t < -5.0 or t > 82.0 for t in thetas_deg) or math.hypot(x_mm, y_mm) > 75.0
 
         static_parts: List[Tuple[str, str, np.ndarray, str]] = [
             ("DELTA_01_TopPlate", "DELTA_01_Top_Motor_Plate", _trans(0.0, 0.0, Z_TOP), "#1d4ed8"),
@@ -455,7 +457,8 @@ class ExactSTLCollisionEngine:
         return {
             "machine": "delta",
             "xyz_mm": [round(x_mm, 1), round(y_mm, 1), round(z_eff_mm, 1)],
-            "thetas_deg": [round(math.degrees(t), 2) for t in thetas],
+            "thetas_deg": [round(t, 2) for t in thetas_deg],
+            "out_of_firmware_limits": out_of_limits,
             "grip_open_mm": round(grip_open_mm, 1),
             "collisions": collisions,
             "instances": instances,

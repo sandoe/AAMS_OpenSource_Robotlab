@@ -89,8 +89,8 @@
           <input type="range" id="sl-dy" min="-75" max="75" step="2" value="0" oninput="updateDelta()" />
         </div>
         <div class="slider-row">
-          <label><span>TCP Z_eff (mm)</span><b id="v-dz">229 mm</b></label>
-          <input type="range" id="sl-dz" min="150" max="265" step="2" value="229" oninput="updateDelta()" />
+          <label><span>TCP Z_eff (mm)</span><b id="v-dz">205 mm</b></label>
+          <input type="range" id="sl-dz" min="150" max="232" step="2" value="205" oninput="updateDelta()" />
         </div>
         <div class="slider-row">
           <label><span>Griber-åbning (mm)</span><b id="v-dg">16 mm</b></label>
@@ -281,7 +281,8 @@
         const res = await fetch(`/api/stl_scene/delta?x_mm=${x}&y_mm=${y}&z_eff_mm=${z}&grip_open_mm=${g}&check=true`);
         if (res.ok) {
           const data = await res.json();
-          document.getElementById('v-thetas').textContent = data.thetas_deg.map(v => v.toFixed(1)+'°').join(' ');
+          const limNote = data.out_of_firmware_limits ? ' (UDEN FOR [-5°, +82°]!)' : '';
+          document.getElementById('v-thetas').textContent = data.thetas_deg.map(v => v.toFixed(1)+'°').join(' ') + limNote;
           await renderSTLScene(data);
         }
       } finally { busy = false; }

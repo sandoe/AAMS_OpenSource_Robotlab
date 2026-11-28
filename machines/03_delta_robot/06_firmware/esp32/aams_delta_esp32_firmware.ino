@@ -52,7 +52,7 @@ static constexpr float DEG2RAD_F       = 0.0174532925f;
 static const float ARM_ALPHA_DEG[3]    = { 0.0f, 120.0f, 240.0f };
 
 // Servogrænser for de 3 skulderservoer (theta_i = 0° er vandret udad i DELTA_09 jig = 1500 us)
-static constexpr float THETA_MIN_DEG   =  -8.0f; // Kollisionsfri øvre grænse under DELTA_01 (verificeret i FCL 3D STL)
+static constexpr float THETA_MIN_DEG   =  -5.0f; // 100 % kollisionsfri øvre grænse under DELTA_01 (180/180 FCL STL)
 static constexpr float THETA_MAX_DEG   =  82.0f; // Overarm skråt nedad (2320 us)
 static constexpr float GRIP_OPEN_DEG   =  25.0f; // DELTA_08 kæber åbne (omkring Ø35 mm puck)
 static constexpr float GRIP_CLOSE_DEG  =  85.0f; // DELTA_08 kæber lukkede omkring Ø35 mm puck
