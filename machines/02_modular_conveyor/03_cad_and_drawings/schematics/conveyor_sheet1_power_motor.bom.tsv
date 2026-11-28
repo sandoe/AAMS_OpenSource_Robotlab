@@ -1,0 +1,14 @@
+Id	Description	Qty	Unit	Designators
+1	Cable, 1 x 22 AWG	1	m	W_BUCK_OUT, W_ESP_GND, W_FUSE_WAGO, W_PWR_NEG, W_PWR_POS
+2	Cable, 2 x 22 AWG	0.3	m	W_BUCK_IN, W_CAP_TMC, W_TMC_VMOT
+3	Cable, 4 x 22 AWG	0.35	m	W_MOTOR
+4	Cable, 5 x 26 AWG	0.15	m	W_TMC_SIG
+5	Connector, 100 µF Elektrolyt, min. 35V (anbef. 50V) Lav-ESR, 2 pins	1		C_VMOT
+6	Connector, 12-24V DC SELV (min 2A), Laboratorie-PSU, 2 pins	1		PSU
+7	Connector, 3A Sikring + Afbryder, Serie på +V, 2 pins	1		FUSE_SW
+8	Connector, ESP32 DevKit V1 (Zone 1), Power + Stepper-styring, 7 pins	1		ESP32
+9	Connector, LM2596S Buck (Zone 3), 12-24V til 5,00V DC, 4 pins	1		LM2596S
+10	Connector, NEMA 17 (17HS4401), 1,7A Stepper (CONV_03), 4 pins	1		NEMA17
+11	Connector, TMC2209 v1.2 (Zone 4), 16x Microstep (Vref=1,0V), 13 pins	1		TMC2209
+12	Connector, WAGO 221-415 (5-polet), WAGO #1 — KUN +12/24V (4/5), 5 pins	1		WAGO_V
+13	Connector, WAGO 221-415 (5-polet), WAGO #2 — KUN 0V/GND (5/5), 5 pins	1		WAGO_GND

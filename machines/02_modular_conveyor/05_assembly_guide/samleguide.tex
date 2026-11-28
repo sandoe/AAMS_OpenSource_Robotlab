@@ -4,6 +4,7 @@
 }{%
   \usepackage{../../../_shared/latex/aams_engineering}%
 }
+\usepackage{pdflscape}
 
 % --- Dokument-metadata ---
 \aamsmachine{Pakke 2: Modulært Kæde-Transportbånd}
@@ -570,7 +571,7 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{LM2596S-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
     \pin{IN+} / \pin{IN-} & Rød / Sort & \texttt{WAGO \#1 (+V)} / \texttt{WAGO \#2 (GND)} & 12--24 V DC indgang \\
-    \pin{OUT+} / \pin{OUT-} & Orange / Sort & \texttt{ESP32 VIN} / \texttt{WAGO \#2 (GND)} & \textbf{SKAL måles til 5,00 V $\pm$ 0,05 V FØR ESP32 tilsluttes!} \\
+    \pin{OUT+} / \pin{OUT-} & Orange / (Intern) & \texttt{ESP32 VIN} / \emph{Internt fælles m.\ IN-} & \textbf{SKAL måles til 5,00 V $\pm$ 0,05 V (mellem OUT+ og OUT-) FØR ESP32 tilsluttes!} Mål gennemgang mellem \pin{IN-} og \pin{OUT-}; ingen 6.\ leder i WAGO \#2. \\
   \end{tabularx}
 }{%
   \textbf{OBLIGATORISK STOP-REGEL:} Kalibrér altid \texttt{LM2596S} alene uden ESP32/W5500 tilsluttet!
@@ -587,19 +588,19 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
     \pin{3V3} & 3,3 V logik & \texttt{W5500, TMC2209 VIO, TCS34725, FC-03, 10k$\Omega$} & Brug \textbf{kun 3,3 V} på alle sensorer og logik! \\
   \end{tabularx}
 }{%
-  Test USB-forbindelsen og Serial Monitor (\texttt{921600 baud}), før motorstrømmen tændes.
+  Test USB-forbindelsen og Serial Monitor (\texttt{921600 baud}), før motorstrømmen tændes. \textbf{Vigtigt:} Sluk hovedafbryderen (PSU fra), når USB-C tilsluttes PC, så ekstern 5\,V på \pin{VIN} ikke føres baglæns i PC'ens USB-port.
 }
 
 \komponentkort{4}{TMC2209 Stepper-Driver (42$\times$42 Sokkel m.\ Køleprofil --- Zone 4)}{%
   Skrues i Zone 4 i \partid{CONV\_09} med 4$\times$ \texttt{M3$\times$6}. Lim aluminiums-køleprofilen midt på TMC2209-chippen (må \emph{ikke} røre benene!). Sæt microstepping-jumpere til \textbf{16$\times$ microstep} (\pin{MS1=HIGH, MS2=HIGH}).
 }{%
-  \pin{VMOT}/\pin{GND} fra \texttt{WAGO +12/24V} (Zone 3, 22 AWG). \pin{STEP/DIR/EN} og \pin{VIO (3,3 V)} fra \texttt{ESP32} (Zone 1). 4-leder motorkabel ud til \texttt{NEMA 17}.
+  \pin{VMOT} fra \texttt{WAGO \#1 (+12/24V)} og \pin{GND\_MOT} fra \texttt{WAGO \#2 (0 V / GND)} (Zone 3, 22 AWG). \pin{STEP/DIR/EN}, \pin{VIO (3,3 V)} og \pin{GND\_IO} fra \texttt{ESP32} (Zone 1). 4-leder motorkabel ud til \texttt{NEMA 17}.
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{TMC2209-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Indstilling} \\ \hline
     \pin{STEP} / \pin{DIR} / \pin{EN} & Gul / Blå / Hvid & \texttt{ESP32 GPIO 25} / \pin{26} / \pin{27} & \pin{EN=LOW} aktiv; \pin{EN=HIGH} ved \texttt{STATE\_ESTOP} \\
-    \pin{VIO} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{ESP32 GND} & 3,3 V logikreference \\
-    \pin{VMOT} / \pin{GND} & Rød / Sort (22 AWG) & \texttt{WAGO \#1 (+12/24V)} / \texttt{WAGO \#2 (GND)} & \textbf{Sæt 100 $\mu$F} elektrolyt tæt på \pin{VMOT/GND}! \\
+    \pin{VIO} / \pin{GND\_IO} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{ESP32 GND} & 3,3 V logikreference (\pin{MS1=MS2=VIO} for 16$\times$) \\
+    \pin{VMOT} / \pin{GND\_MOT} & Rød / Sort (22 AWG) & \texttt{WAGO \#1 (+12/24V)} / \texttt{WAGO \#2 (GND)} & \textbf{Sæt 100 $\mu$F ($\ge 35\text{ V}$, anbef.\ 50\,V lav-ESR)} elektrolyt tæt på driver: \pin{(+)} til \pin{VMOT}, \pin{(-)} til \pin{GND\_MOT}! \\
   \end{tabularx}
 }{%
   Mål $V_{\text{ref}}$ mellem potentiometer-skrue og \pin{GND} med multimeter: indstil til \textbf{0,95--1,05 V} ($\approx 0{,}7\text{--}0{,}8\text{ A RMS}$).
@@ -693,8 +694,28 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
 % ELEKTRONIK, GPIO 35 TIKZ-KREDSLØB & ESP32 PINOUT
 % =============================================================================
 \clearpage
-\section{Elektronik, \pin{GPIO 35} Beskyttelseskredsløb \& ESP32 Pinout}
+\begin{landscape}
+\section{Elektronik, Komplet Ledningsplan (WireViz) \& ESP32 Pinout}
 \label{sec:elektronik}
+
+De to farvekodede ledningsplaner nedenfor er genereret direkte fra open-source YAML-specifikationer med \textbf{WireViz i Docker} (\texttt{render\_wiring\_docker.sh} i \texttt{03\_cad\_and\_drawings/schematics/}) og er 100\,\% synkroniseret med firmwaren (\texttt{aams\_conveyor\_esp32\_firmware.ino}).
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \includegraphics[width=0.98\linewidth, height=74mm, keepaspectratio]{images/conveyor_wiring_sheet1.png}%
+  }
+  \caption{\textbf{Ledningsplan Ark 1 (Strøm, WAGO, Buck \& Stepper):} 12--24\,V SELV PSU $\rightarrow$ 3\,A sikring/afbryder $\rightarrow$ WAGO \#1 (+V, 4/5) \& WAGO \#2 (0\,V, 5/5) $\rightarrow$ LM2596S (5,00\,V), 100\,$\mu$F ($\ge 35\text{ V}$/50\,V) afkobling, TMC2209 (\pin{MS1=MS2=VIO}, \pin{STEP=25, DIR=26, EN=27}) og NEMA 17.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \includegraphics[width=0.98\linewidth, height=74mm, keepaspectratio]{images/conveyor_wiring_sheet2.png}%
+  }
+  \caption{\textbf{Ledningsplan Ark 2 (Sensorer, GPIO 35 Beskyttelse \& Frontpanel):} M12 induktiv sensor via Schottky \texttt{BAT85/1N5819} + 10\,k$\Omega$ pull-up til \pin{GPIO 35}, \texttt{TCS34725} RGB (\pin{SDA=21, SCL=22}), \texttt{FC-03} encoder (\textbf{KUN 3,3\,V!}, \pin{DO=34}) og \texttt{SAFE\_01} NC (\pin{33}) + Jog NO (\pin{32}).}
+\end{figure}
+\end{landscape}
 
 \subsection{Beskyttelseskredsløb for M12 induktiv sensor på \pin{GPIO 35}}
 
@@ -724,7 +745,7 @@ Den induktive sensor \texttt{LJ12A3-4-Z/BX} forsynes med 12--24 V DC og har en \
     \draw[aamsorange, line width=1.0pt] (48,48) -- (62,48) -- (62,71) -- (84,71);
     \node[anchor=west, font=\scriptsize\bfseries, color=aamsorange, fill=white, draw=aamsorange, rounded corners=1pt, inner sep=2pt] at (84,71) {+12--24 V DC (WAGO 221 / Lab-PSU)};
 
-    % --- SPÆRREDIODE 1N4148 / BAT85 (Katode mod M12 SORT, Anode mod GPIO 35) ---
+    % --- SPÆRREDIODE SCHOTTKY BAT85 / 1N5819 (Katode mod M12 SORT, Anode mod GPIO 35) ---
     \draw[black, line width=1.1pt] (48,38) -- (70,38);
     % Katode-streg ved x=70 (MOD M12 SORT!)
     \draw[aamsnavy, line width=1.6pt] (70,33.5) -- (70,42.5);

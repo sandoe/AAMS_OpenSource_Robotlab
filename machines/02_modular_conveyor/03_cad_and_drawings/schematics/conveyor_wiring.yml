@@ -1,0 +1,202 @@
+# =============================================================================
+# AAMS Pakke 2: Modulært Kæde-Transportbånd (Rev K1) — Samlet Oversigt (1-ark)
+# Genereres med WireViz i Docker via ./render_wiring_docker.sh
+# Til A4-print anbefales Ark 1 (conveyor_sheet1_power_motor.yml) og Ark 2
+# (conveyor_sheet2_sensors_io.yml).
+# =============================================================================
+
+metadata:
+  title: AAMS Pakke 2 — Transportbånd (Rev K1) Komplet Ledningsplan (Samlet)
+  pn: AAMS-CONV-WIR-01
+  revision: Rev K1
+  company: Aarhus Maskinmesterskole (AAMS Open-Source Robotlab)
+  author: AAMS Robotlab
+  notes: |
+    1) Kalibrér LM2596S til 5,00 V ± 0,05 V (mellem OUT+ og OUT-) FØR ESP32 tilsluttes!
+    2) WAGO #1 = KUN +12/24 V (4/5), WAGO #2 = KUN 0 V/GND (5/5). LM2596S OUT- er internt fælles m. IN-.
+    3) Monter 100 µF (min. 35 V, anbef. 50 V lav-ESR) tæt på TMC2209 VMOT/GND_MOT. MS1=MS2=VIO (16x).
+    4) Alle 3,3 V-sensorer (TCS34725, FC-03) forsynes fra ESP32 3V3 (ALDRIG 5 V på FC-03!).
+    5) SAFE_01 på GPIO 33 er et firmwarebaseret NC-stop (ikke ISO 13849-1 hardware fail-safe; VMOT forsynet).
+
+options:
+  fontname: DejaVu Sans
+  bgcolor: '#FFFFFF'
+  bgcolor_node: '#F8FAFC'
+  bgcolor_connector: '#EFF6FF'
+  bgcolor_cable: '#FFFFFF'
+  mini_bom_mode: false
+
+connectors:
+  PSU:
+    type: 12-24V DC SELV (min 2A)
+    subtype: Laboratorie-PSU
+    pinlabels: ['+12/24V', '0V (GND)']
+    notes: Kun SELV (maks. 24 V DC)
+
+  FUSE_SW:
+    type: 3A Sikring + Hovedafbryder
+    subtype: Serie på +V
+    pinlabels: [IN, OUT]
+    notes: 3 A rørsikring + fysisk afbryder
+
+  WAGO_V:
+    type: WAGO 221-415 (5-polet)
+    subtype: 'WAGO #1 — KUN +12/24V (4/5)'
+    pinlabels: ['1: PSU +V', '2: LM2596S IN+', '3: TMC2209 VMOT', '4: M12 Brun', '5: (Ledig)']
+    notes: ALDRIG 0 V i denne klemme!
+
+  WAGO_GND:
+    type: WAGO 221-415 (5-polet)
+    subtype: 'WAGO #2 — KUN 0V/GND (5/5)'
+    pinlabels: ['1: PSU 0V', '2: LM2596S IN-', '3: TMC2209 GND_MOT', '4: M12 Blå', '5: ESP32 GND']
+    notes: Fælles stjerne-GND (5/5 pladser)
+
+  LM2596S:
+    type: LM2596S Buck (Zone 3)
+    subtype: 12-24V til 5,00V DC
+    pinlabels: ['IN+', 'IN-', 'OUT+ (5,00V)', 'OUT- (Internt fælles m. IN-)']
+    notes: MÅL 5,00V ± 0,05V FØR ESP32!
+
+  C_VMOT:
+    type: 100 µF Elektrolyt
+    subtype: min. 35V (anbef. 50V) Lav-ESR
+    pinlabels: ['+ (VMOT)', '- (GND_MOT)']
+    notes: Direkte ved TMC2209!
+
+  ESP32:
+    type: ESP32 DevKit V1 (Zone 1)
+    subtype: 30-pin (USB-C 921600 baud)
+    pinlabels:
+      - 'VIN (5,00V)'
+      - 'GND (Power)'
+      - '3V3 (Logik)'
+      - 'GND (Logik)'
+      - 'GPIO 25 (STEP)'
+      - 'GPIO 26 (DIR)'
+      - 'GPIO 27 (EN)'
+      - 'GPIO 21 (SDA)'
+      - 'GPIO 22 (SCL)'
+      - 'GPIO 34 (FC-03 DO)'
+      - 'GPIO 35 (M12 IN)'
+      - 'GPIO 33 (SAFE_01 NC)'
+      - 'GPIO 32 (JOG NO)'
+    notes: Firmware Rev K1 (200 Hz) | Sluk PSU ved USB!
+
+  TMC2209:
+    type: TMC2209 v1.2 (Zone 4)
+    subtype: 16x Microstep (Vref=1,0V)
+    pinlabels: [VMOT, GND_MOT, VIO, GND_IO, 'MS1 (VIO)', 'MS2 (VIO)', STEP, DIR, EN, 1A, 1B, 2A, 2B]
+    notes: MS1=MS2=HIGH (3,3V) = 16x
+
+  NEMA17:
+    type: NEMA 17 (17HS4401)
+    subtype: 1,7A Stepper (CONV_03)
+    pinlabels: ['1A (Spole A+)', '1B (Spole A-)', '2A (Spole B+)', '2B (Spole B-)']
+    notes: JST-stik nedad (-Z)
+
+  BAT85_NET:
+    type: GPIO 35 Beskyttelse
+    subtype: Schottky BAT85/1N5819 + 10kΩ
+    pinlabels: ['Katode-streg (mod M12 Sort)', 'Knudepunkt: Anode + 10kΩ (GP35)', '10kΩ Pull-up top (3V3)']
+    notes: V_LOW under 0,55 V (Schottky BAT85/1N5819)
+
+  M12_LJ12A3:
+    type: LJ12A3-4-Z/BX (M12)
+    subtype: Induktiv NPN NO (CONV_07)
+    pinlabels: ['Brun (+12-24V)', 'Blå (0V)', 'Sort (NPN OUT)']
+    notes: X = 135 mm (1,5-2,0 mm spalte)
+
+  TCS34725:
+    type: TCS34725 RGB (I2C 0x29)
+    subtype: Farvesensor (CONV_07)
+    pinlabels: [VIN_3V3, GND, SDA, SCL]
+    notes: X = 110 mm (25 mm før M12)
+
+  FC03:
+    type: FC-03 Optisk Gaffel
+    subtype: 20-slids Encoder (CONV_08)
+    pinlabels: ['VCC (KUN 3,3V!)', GND, DO]
+    notes: 9,00 mm/spalte (ALDRIG 5V!)
+
+  SAFE_JOG:
+    type: SAFE_01 + Manuel Jog
+    subtype: Frontpanel / Bordkant
+    pinlabels: ['SAFE_01 NC (1)', 'SAFE_01 NC (2)', 'JOG NO (1)', 'JOG NO (2)']
+    notes: Firmwarebaseret NC-stop (ej ISO 13849)
+
+cables:
+  W_PWR_POS: { gauge: 22 AWG, length: 0.25, colors: [RD] }
+  W_FUSE_WAGO: { gauge: 22 AWG, length: 0.15, colors: [RD] }
+  W_PWR_NEG: { gauge: 22 AWG, length: 0.30, colors: [BK] }
+  W_BUCK_IN: { gauge: 22 AWG, length: 0.12, colors: [RD, BK] }
+  W_BUCK_OUT: { gauge: 22 AWG, length: 0.15, colors: [OG], notes: '5,00 V DC' }
+  W_ESP_GND: { gauge: 22 AWG, length: 0.15, colors: [BK] }
+  W_TMC_VMOT: { gauge: 22 AWG, length: 0.15, colors: [RD, BK] }
+  W_CAP_TMC: { gauge: 22 AWG, length: 0.03, colors: [RD, BK] }
+  W_TMC_SIG: { gauge: 26 AWG, length: 0.15, colors: [RD, BK, YE, BU, WH] }
+  W_MOTOR: { gauge: 22 AWG, length: 0.35, colors: [BK, GN, RD, BU] }
+  W_M12_PWR: { gauge: 24 AWG, length: 0.35, colors: [BN, BU] }
+  W_M12_SIG: { gauge: 24 AWG, length: 0.35, colors: [BK] }
+  W_BAT85_ESP: { gauge: 26 AWG, length: 0.10, colors: [VT, RD] }
+  W_RGB: { gauge: 26 AWG, length: 0.35, colors: [RD, BK, BU, YE] }
+  W_FC03: { gauge: 26 AWG, length: 0.40, colors: [RD, BK, GN] }
+  W_SAFE_JOG: { gauge: 26 AWG, length: 0.40, colors: [OG, BK, GN, BK] }
+
+connections:
+  - - PSU: [1]
+    - W_PWR_POS: [1]
+    - FUSE_SW: [1]
+  - - FUSE_SW: [2]
+    - W_FUSE_WAGO: [1]
+    - WAGO_V: [1]
+  - - PSU: [2]
+    - W_PWR_NEG: [1]
+    - WAGO_GND: [1]
+  - - WAGO_V: [2]
+    - W_BUCK_IN: [1]
+    - LM2596S: [1]
+  - - WAGO_GND: [2]
+    - W_BUCK_IN: [2]
+    - LM2596S: [2]
+  - - LM2596S: [3]
+    - W_BUCK_OUT: [1]
+    - ESP32: [1]
+  - - WAGO_GND: [5]
+    - W_ESP_GND: [1]
+    - ESP32: [2]
+  - - WAGO_V: [3]
+    - W_TMC_VMOT: [1]
+    - C_VMOT: [1]
+  - - WAGO_GND: [3]
+    - W_TMC_VMOT: [2]
+    - C_VMOT: [2]
+  - - C_VMOT: [1, 2]
+    - W_CAP_TMC: [1, 2]
+    - TMC2209: [1, 2]
+  - - ESP32: [3, 4, 5, 6, 7]
+    - W_TMC_SIG: [1, 2, 3, 4, 5]
+    - TMC2209: [3, 4, 7, 8, 9]
+  - - TMC2209: [10, 11, 12, 13]
+    - W_MOTOR: [1, 2, 3, 4]
+    - NEMA17: [1, 2, 3, 4]
+  - - WAGO_V: [4]
+    - W_M12_PWR: [1]
+    - M12_LJ12A3: [1]
+  - - WAGO_GND: [4]
+    - W_M12_PWR: [2]
+    - M12_LJ12A3: [2]
+  - - M12_LJ12A3: [3]
+    - W_M12_SIG: [1]
+    - BAT85_NET: [1]
+  - - BAT85_NET: [2, 3]
+    - W_BAT85_ESP: [1, 2]
+    - ESP32: [11, 3]
+  - - ESP32: [3, 4, 8, 9]
+    - W_RGB: [1, 2, 3, 4]
+    - TCS34725: [1, 2, 3, 4]
+  - - ESP32: [3, 4, 10]
+    - W_FC03: [1, 2, 3]
+    - FC03: [1, 2, 3]
+  - - ESP32: [12, 4, 13, 4]
+    - W_SAFE_JOG: [1, 2, 3, 4]
+    - SAFE_JOG: [1, 2, 3, 4]

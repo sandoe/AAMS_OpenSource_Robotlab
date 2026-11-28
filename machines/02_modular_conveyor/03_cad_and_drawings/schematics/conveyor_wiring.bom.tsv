@@ -1,0 +1,24 @@
+Id	Description	Qty	Unit	Designators
+1	Cable, 1 x 22 AWG	1	m	W_BUCK_OUT, W_ESP_GND, W_FUSE_WAGO, W_PWR_NEG, W_PWR_POS
+2	Cable, 1 x 24 AWG	0.35	m	W_M12_SIG
+3	Cable, 2 x 22 AWG	0.3	m	W_BUCK_IN, W_CAP_TMC, W_TMC_VMOT
+4	Cable, 2 x 24 AWG	0.35	m	W_M12_PWR
+5	Cable, 2 x 26 AWG	0.1	m	W_BAT85_ESP
+6	Cable, 3 x 26 AWG	0.4	m	W_FC03
+7	Cable, 4 x 22 AWG	0.35	m	W_MOTOR
+8	Cable, 4 x 26 AWG	0.75	m	W_RGB, W_SAFE_JOG
+9	Cable, 5 x 26 AWG	0.15	m	W_TMC_SIG
+10	Connector, 100 µF Elektrolyt, min. 35V (anbef. 50V) Lav-ESR, 2 pins	1		C_VMOT
+11	Connector, 12-24V DC SELV (min 2A), Laboratorie-PSU, 2 pins	1		PSU
+12	Connector, 3A Sikring + Hovedafbryder, Serie på +V, 2 pins	1		FUSE_SW
+13	Connector, ESP32 DevKit V1 (Zone 1), 30-pin (USB-C 921600 baud), 13 pins	1		ESP32
+14	Connector, FC-03 Optisk Gaffel, 20-slids Encoder (CONV_08), 3 pins	1		FC03
+15	Connector, GPIO 35 Beskyttelse, Schottky BAT85/1N5819 + 10kΩ, 3 pins	1		BAT85_NET
+16	Connector, LJ12A3-4-Z/BX (M12), Induktiv NPN NO (CONV_07), 3 pins	1		M12_LJ12A3
+17	Connector, LM2596S Buck (Zone 3), 12-24V til 5,00V DC, 4 pins	1		LM2596S
+18	Connector, NEMA 17 (17HS4401), 1,7A Stepper (CONV_03), 4 pins	1		NEMA17
+19	Connector, SAFE_01 + Manuel Jog, Frontpanel / Bordkant, 4 pins	1		SAFE_JOG
+20	Connector, TCS34725 RGB (I2C 0x29), Farvesensor (CONV_07), 4 pins	1		TCS34725
+21	Connector, TMC2209 v1.2 (Zone 4), 16x Microstep (Vref=1,0V), 13 pins	1		TMC2209
+22	Connector, WAGO 221-415 (5-polet), WAGO #1 — KUN +12/24V (4/5), 5 pins	1		WAGO_V
+23	Connector, WAGO 221-415 (5-polet), WAGO #2 — KUN 0V/GND (5/5), 5 pins	1		WAGO_GND

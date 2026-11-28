@@ -1,0 +1,134 @@
+# =============================================================================
+# AAMS Pakke 2: Transportbånd (Rev K1) — Ark 2: Sensorer, GPIO 35 & Frontpanel
+# Genereres med WireViz i Docker via ./render_wiring_docker.sh
+# 100 % synkroniseret med aams_conveyor_esp32_firmware.ino & samleguide.tex
+# =============================================================================
+
+metadata:
+  title: 'AAMS Pakke 2 (Rev K1) — Ark 2: Sensorer, GPIO 35 Beskyttelse og Frontpanel'
+  pn: AAMS-CONV-WIR-01B
+  revision: Rev K1
+  company: Aarhus Maskinmesterskole (AAMS Open-Source Robotlab)
+  author: AAMS Robotlab
+  notes: |
+    1) Alle 3,3 V-sensorer (TCS34725, FC-03) og 10 kΩ pull-up forsynes fra ESP32 3V3/GND (ALDRIG 5 V på FC-03!).
+    2) GPIO 34 og GPIO 35 er Input-Only UDEN intern pull-up. GPIO 35 skal bruge 10 kΩ til 3V3 + Schottky BAT85/1N5819.
+    3) SAFE_01 (GPIO 33, NC) og JOG (GPIO 32, NO) bruger intern INPUT_PULLUP og slutter til GND.
+    4) Valgfri W5500 (Zone 2): VSPI SCLK=18, MISO=19, MOSI=23, CS=5, RST=4, 3V3/GND (INT fri). GPIO 2 = Status-LED.
+
+options:
+  fontname: DejaVu Sans
+  bgcolor: '#FFFFFF'
+  bgcolor_node: '#F8FAFC'
+  bgcolor_connector: '#EFF6FF'
+  bgcolor_cable: '#FFFFFF'
+  mini_bom_mode: false
+
+connectors:
+  WAGO_REF:
+    type: WAGO #1 og #2 (fra Ark 1)
+    subtype: 12-24V og 0V til M12
+    pinlabels: ['WAGO #1 plads 4 (+12-24V)', 'WAGO #2 plads 4 (0V/GND)']
+    notes: Kun til M12 induktiv sensor
+
+  M12_LJ12A3:
+    type: LJ12A3-4-Z/BX (M12)
+    subtype: Induktiv NPN NO (CONV_07)
+    pinlabels: ['Brun (+12-24V)', 'Blå (0V)', 'Sort (NPN OUT)']
+    notes: X = 135 mm (1,5-2,0 mm spalte)
+
+  GPIO35_PROT:
+    type: GPIO 35 Beskyttelseskredsløb
+    subtype: Schottky BAT85/1N5819 + 10kΩ
+    pinlabels:
+      - 'Diode Katode-streg (mod M12 Sort)'
+      - 'Knudepunkt: Anode + 10kΩ (til GP35)'
+      - '10kΩ Pull-up top (til 3V3)'
+    notes: 'Mål GP35: ej metal=3,30V / metal under 0,55V'
+
+  ESP32:
+    type: ESP32 DevKit V1 (Zone 1)
+    subtype: 3,3 V Sensorer og Frontpanel
+    pinlabels:
+      - '3V3 (Logik-forsyning)'
+      - 'GND (Logik-stjerne)'
+      - 'GPIO 35 (M12 IN, ej pull-up)'
+      - 'GPIO 21 (I2C SDA)'
+      - 'GPIO 22 (I2C SCL)'
+      - 'GPIO 34 (FC-03 DO, ej pull-up)'
+      - 'GPIO 33 (SAFE_01 NC, PULLUP)'
+      - 'GPIO 32 (JOG NO, PULLUP)'
+    notes: Firmware Rev K1 (200 Hz) | GP2 = LED
+
+  TCS34725:
+    type: TCS34725 RGB (I2C 0x29)
+    subtype: Farvesensor (CONV_07)
+    pinlabels: ['VIN (3,3V)', 'GND', 'SDA', 'SCL']
+    notes: X = 110 mm (25 mm før M12)
+
+  FC03:
+    type: FC-03 Optisk Gaffel
+    subtype: 20-slids Encoder (CONV_08)
+    pinlabels: ['VCC (KUN 3,3V!)', 'GND', 'DO (RISING)']
+    notes: 9,00 mm/spalte — ALDRIG 5 V!
+
+  SAFE_JOG:
+    type: SAFE_01 + Manuel Jog
+    subtype: Frontpanel / Bordkant
+    pinlabels: ['SAFE_01 NC (1)', 'SAFE_01 NC (2 til GND)', 'JOG NO (1)', 'JOG NO (2 til GND)']
+    notes: Firmwarebaseret NC-stop (ej ISO 13849)
+
+cables:
+  W_M12_PWR:
+    gauge: 24 AWG
+    length: 0.35
+    colors: [BN, BU]
+    notes: M12 12-24 V forsyning
+  W_M12_SIG:
+    gauge: 24 AWG
+    length: 0.35
+    colors: [BK]
+    notes: M12 NPN til diode katode
+  W_BAT85_ESP:
+    gauge: 26 AWG
+    length: 0.10
+    colors: [VT, RD]
+    notes: Beskyttet 3,3 V til GPIO 35
+  W_RGB:
+    gauge: 26 AWG
+    length: 0.35
+    colors: [RD, BK, BU, YE]
+    notes: 400 kHz I2C (3,3 V)
+  W_FC03:
+    gauge: 26 AWG
+    length: 0.40
+    colors: [RD, BK, GN]
+    notes: KUN 3,3 V forsyning!
+  W_SAFE_JOG:
+    gauge: 26 AWG
+    length: 0.40
+    colors: [OG, BK, GN, BK]
+    notes: NC-stop (GP33) + Jog (GP32)
+
+connections:
+  # 1. M12 Induktiv -> Schottky BAT85/1N5819 + 10kΩ -> ESP32 GPIO 35
+  - - WAGO_REF: [1, 2]
+    - W_M12_PWR: [1, 2]
+    - M12_LJ12A3: [1, 2]
+  - - M12_LJ12A3: [3]
+    - W_M12_SIG: [1]
+    - GPIO35_PROT: [1]
+  - - GPIO35_PROT: [2, 3]
+    - W_BAT85_ESP: [1, 2]
+    - ESP32: [3, 1]
+
+  # 2. ESP32 -> TCS34725 RGB (I2C), FC-03 Encoder (3,3V), SAFE_01 + Jog
+  - - ESP32: [1, 2, 4, 5]
+    - W_RGB: [1, 2, 3, 4]
+    - TCS34725: [1, 2, 3, 4]
+  - - ESP32: [1, 2, 6]
+    - W_FC03: [1, 2, 3]
+    - FC03: [1, 2, 3]
+  - - ESP32: [7, 2, 8, 2]
+    - W_SAFE_JOG: [1, 2, 3, 4]
+    - SAFE_JOG: [1, 2, 3, 4]
