@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1188" height="840" viewBox="0 0 1188 840">
+<defs>
+  <style>
+    text { font-family: "DejaVu Sans", Arial, sans-serif; }
+    .hdr-title { font-size: 19px; font-weight: 700; fill: #FFFFFF; }
+    .hdr-sub { font-size: 12px; fill: #DBEAFE; }
+    .hdr-id { font-size: 13px; font-weight: 700; fill: #FDE68A; }
+    .mod-title { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+    .mod-sub { font-size: 11px; fill: #475569; }
+    .pin { font-size: 12.5px; font-weight: 700; fill: #0F172A; }
+    .pin-sm { font-size: 11px; font-weight: 700; fill: #0F172A; }
+    .lbl { font-size: 12px; font-weight: 700; }
+    .note { font-size: 11.5px; fill: #1E293B; }
+    .warn { font-size: 11.5px; font-weight: 700; fill: #991B1B; }
+    .sym-lbl { font-size: 12px; font-weight: 700; fill: #0F294A; }
+  </style>
+</defs>
+<rect x="0" y="0" width="1188" height="840" fill="#FFFFFF"/>
+<rect x="10" y="10" width="1168" height="820" rx="6" fill="none" stroke="#0F294A" stroke-width="2.5"/>
+<rect x="10" y="10" width="1168" height="52" rx="4" fill="#0F294A"/>
+<text x="26" y="34" class="hdr-title">ARK 1: Strømforsyning, WAGO 221-415, LM2596S Buck, TMC2209 &amp; NEMA 17</text>
+<text x="26" y="52" class="hdr-sub">Pakke 2: Modulært Kæde-Transportbånd — Strøm, motor og 5,00 V forsyning (1:1 A4-skema)</text>
+<text x="1162" y="34" text-anchor="end" class="hdr-id">AAMS-CONV-WIR-01A</text>
+<text x="1162" y="52" text-anchor="end" class="hdr-sub">AAMS Open-Source Robotlab · Rev K1 · 100 % Firmware-synkroniseret</text>
+<rect x="24" y="96" width="178" height="175" rx="6" fill="#FFFFFF" stroke="#0F294A" stroke-width="2"/>
+<rect x="24" y="96" width="178" height="28" rx="5" fill="#1E293B"/>
+<text x="113.0" y="115" text-anchor="middle" class="mod-title">Lab-PSU (SELV)</text>
+<text x="113.0" y="140" text-anchor="middle" class="mod-sub">12–24 V DC · min. 2 A</text>
+<rect x="40" y="152" width="146" height="36" rx="4" fill="#0F172A"/>
+<text x="113" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#4ADE80">24.0 V  2.0 A</text>
+<circle cx="186" cy="214" r="7.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="2"/>
+<text x="170" y="219" text-anchor="end" class="pin">+12–24 V</text>
+<circle cx="186" cy="248" r="7.5" fill="#111827" stroke="#475569" stroke-width="2"/>
+<text x="170" y="253" text-anchor="end" class="pin">0 V (GND)</text>
+<rect x="24" y="298" width="178" height="114" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+<rect x="24" y="298" width="178" height="28" rx="5" fill="#B45309"/>
+<text x="113.0" y="317" text-anchor="middle" class="mod-title">Sikring + Afbryder</text>
+<text x="113.0" y="342" text-anchor="middle" class="mod-sub">Serie på +12–24 V</text>
+<rect x="46" y="362" width="44" height="20" fill="#FEF08A" stroke="#0F294A" stroke-width="2"/>
+<path d="M 34.0 372.0 L 102.0 372.0" fill="none" stroke="#0F294A" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="68" y="398" text-anchor="middle" font-size="11" font-weight="700" fill="#0F294A">3 A</text>
+<circle cx="122" cy="372" r="4" fill="#0F294A"/>
+<line x1="122" y1="372" x2="156" y2="355" stroke="#0F294A" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="160" cy="372" r="4" fill="#0F294A"/>
+<path d="M 102.0 372.0 L 122.0 372.0" fill="none" stroke="#DC2626" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 160.0 372.0 L 190.0 372.0" fill="none" stroke="#DC2626" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="142" y="398" text-anchor="middle" font-size="11" font-weight="700" fill="#0F294A">Afbryder</text>
+<path d="M 194.0 214.0 L 218.0 214.0 L 218.0 286.0 L 14.0 286.0 L 14.0 372.0 L 34.0 372.0" fill="none" stroke="#DC2626" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="244" y="78" width="228" height="198" rx="7" fill="#F8FAFC" stroke="#B91C1C" stroke-width="2.5"/>
+<rect x="244" y="78" width="228" height="30" rx="5" fill="#B91C1C"/>
+<text x="254" y="98" class="mod-title">WAGO #1 (+V)</text>
+<text x="462" y="98" text-anchor="end" font-size="11.5" font-weight="700" fill="#FEF08A">4/5</text>
+<rect x="256" y="120" width="8" height="142" rx="2" fill="#D97706" opacity="0.85"/>
+<rect x="268" y="123" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+<text x="298" y="136" class="pin">PSU +V (via 3 A)</text>
+<rect x="268" y="152" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+<text x="298" y="165" class="pin">LM2596S IN+</text>
+<rect x="268" y="181" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">3</text>
+<text x="298" y="194" class="pin">TMC2209 VMOT</text>
+<rect x="268" y="210" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="223" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">4</text>
+<text x="298" y="223" class="pin">M12 Brun (Ark 2)</text>
+<rect x="268" y="239" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="252" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">5</text>
+<text x="298" y="252" class="pin">(Plads 5: Ledig)</text>
+<rect x="244" y="296" width="228" height="198" rx="7" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.5"/>
+<rect x="244" y="296" width="228" height="30" rx="5" fill="#1E293B"/>
+<text x="254" y="316" class="mod-title">WAGO #2 (0 V)</text>
+<text x="462" y="316" text-anchor="end" font-size="11.5" font-weight="700" fill="#FEF08A">5/5</text>
+<rect x="256" y="338" width="8" height="142" rx="2" fill="#D97706" opacity="0.85"/>
+<rect x="268" y="341" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="354" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+<text x="298" y="354" class="pin">PSU 0 V (GND)</text>
+<rect x="268" y="370" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="383" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+<text x="298" y="383" class="pin">LM2596S IN-</text>
+<rect x="268" y="399" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="412" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">3</text>
+<text x="298" y="412" class="pin">TMC2209 GND_MOT</text>
+<rect x="268" y="428" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="441" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">4</text>
+<text x="298" y="441" class="pin">M12 Blå (Ark 2)</text>
+<rect x="268" y="457" width="22" height="18" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="1.2"/>
+<text x="279" y="470" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">5</text>
+<text x="298" y="470" class="pin">ESP32 GND (Power)</text>
+<path d="M 190.0 372.0 L 222.0 372.0 L 222.0 132.0 L 244.0 132.0" fill="none" stroke="#DC2626" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 194.0 248.0 L 212.0 248.0 L 212.0 350.0 L 244.0 350.0" fill="none" stroke="#111827" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="244" y="518" width="228" height="194" rx="6" fill="#F0F9FF" stroke="#0369A1" stroke-width="2"/>
+<rect x="244" y="518" width="228" height="28" rx="5" fill="#0369A1"/>
+<text x="358.0" y="537" text-anchor="middle" class="mod-title">LM2596S Buck (Zone 3)</text>
+<text x="358.0" y="562" text-anchor="middle" class="mod-sub">12–24 V → 5,00 V ± 0,05 V</text>
+<rect x="336" y="570" width="24" height="24" rx="2" fill="#0284C7" stroke="#0C4A6E" stroke-width="1.5"/>
+<circle cx="348" cy="582" r="6" fill="#FACC15" stroke="#854D0E" stroke-width="1.2"/>
+<line x1="344" y1="582" x2="352" y2="582" stroke="#854D0E" stroke-width="1.5"/>
+<text x="348" y="608" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0C4A6E">Trim 5,00 V</text>
+<text x="256" y="586" class="pin">IN+</text>
+<text x="256" y="618" class="pin">IN−</text>
+<text x="460" y="652" text-anchor="end" class="pin" fill="#EA580C">OUT+ (5,00 V)</text>
+<text x="460" y="678" text-anchor="end" font-size="11" font-weight="700" fill="#475569">OUT− (internt fælles m. IN−)</text>
+<text x="358" y="700" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">Mål 5,00 V (OUT+/OUT−) FØR ESP32!</text>
+<path d="M 472.0 161.0 L 492.0 161.0 L 492.0 502.0 L 226.0 502.0 L 226.0 582.0 L 244.0 582.0" fill="none" stroke="#DC2626" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 472.0 379.0 L 504.0 379.0 L 504.0 509.0 L 234.0 509.0 L 234.0 614.0 L 244.0 614.0" fill="none" stroke="#111827" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="660" y="78" width="236" height="310" rx="6" fill="#FAF5FF" stroke="#5B21B6" stroke-width="2"/>
+<rect x="660" y="78" width="236" height="28" rx="5" fill="#5B21B6"/>
+<text x="778.0" y="97" text-anchor="middle" class="mod-title">TMC2209 v1.2 (Zone 4)</text>
+<text x="778.0" y="122" text-anchor="middle" class="mod-sub">16× Microstep · Vref ≈ 1,0 V</text>
+<rect x="752" y="138" width="52" height="52" rx="3" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+<line x1="758" y1="140" x2="758" y2="188" stroke="#64748B" stroke-width="1.5"/>
+<line x1="765" y1="140" x2="765" y2="188" stroke="#64748B" stroke-width="1.5"/>
+<line x1="772" y1="140" x2="772" y2="188" stroke="#64748B" stroke-width="1.5"/>
+<line x1="779" y1="140" x2="779" y2="188" stroke="#64748B" stroke-width="1.5"/>
+<line x1="786" y1="140" x2="786" y2="188" stroke="#64748B" stroke-width="1.5"/>
+<line x1="793" y1="140" x2="793" y2="188" stroke="#64748B" stroke-width="1.5"/>
+<line x1="800" y1="140" x2="800" y2="188" stroke="#64748B" stroke-width="1.5"/>
+<text x="778" y="206" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">Køleprofil</text>
+<rect x="750" y="216" width="136" height="44" rx="4" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="818" y="234" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5B21B6">MS1 = MS2 = VIO (3,3V)</text>
+<text x="818" y="251" text-anchor="middle" font-size="10" fill="#5B21B6">→ 16× (3.200 p/omdr.)</text>
+<circle cx="660.0" cy="136.0" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="140" class="pin">VMOT</text>
+<circle cx="660.0" cy="168.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="172" class="pin">GND_MOT</text>
+<circle cx="660.0" cy="218.0" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="222" class="pin">VIO (3,3V)</text>
+<circle cx="660.0" cy="246.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="250" class="pin">GND_IO</text>
+<circle cx="660.0" cy="282.0" r="4.2" fill="#CA8A04" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="286" class="pin">STEP</text>
+<circle cx="660.0" cy="314.0" r="4.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="318" class="pin">DIR</text>
+<circle cx="660.0" cy="346.0" r="4.2" fill="#475569" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="350" class="pin">EN (LOW)</text>
+<circle cx="896.0" cy="282.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="886" y="286" text-anchor="end" class="pin">1A</text>
+<circle cx="896.0" cy="310.0" r="4.2" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="886" y="314" text-anchor="end" class="pin">1B</text>
+<circle cx="896.0" cy="338.0" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="886" y="342" text-anchor="end" class="pin">2A</text>
+<circle cx="896.0" cy="366.0" r="4.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="886" y="370" text-anchor="end" class="pin">2B</text>
+<path d="M 472.0 190.0 L 534.0 190.0 L 534.0 136.0 L 660.0 136.0" fill="none" stroke="#DC2626" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 472.0 408.0 L 546.0 408.0 L 546.0 168.0 L 660.0 168.0" fill="none" stroke="#111827" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="528" y="78" width="122" height="42" rx="4" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4"/>
+<text x="589" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="#854D0E">100 µF Lav-ESR</text>
+<text x="589" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#854D0E">≥35V (anb. 50V)</text>
+<path d="M 578.0 136.0 L 578.0 186.0" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="578.0" cy="136.0" r="4.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="564" y="186" width="28" height="6" fill="#FFFFFF" stroke="#0F294A" stroke-width="2"/>
+<rect x="564" y="199" width="28" height="6" fill="#0F294A"/>
+<text x="558" y="194" text-anchor="end" font-size="13" font-weight="700" fill="#DC2626">+</text>
+<text x="558" y="208" text-anchor="end" font-size="14" font-weight="700" fill="#0F172A">−</text>
+<path d="M 578.0 205.0 L 578.0 222.0 L 546.0 222.0" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="546.0" cy="222.0" r="4.5" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="660" y="424" width="236" height="288" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<rect x="660" y="424" width="236" height="28" rx="5" fill="#1D4ED8"/>
+<text x="778.0" y="443" text-anchor="middle" class="mod-title">ESP32 DevKit V1 (Zone 1)</text>
+<text x="778.0" y="468" text-anchor="middle" class="mod-sub">Power + Stepper-styring (Rev K1)</text>
+<rect x="786" y="662" width="96" height="36" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="1.5"/>
+<text x="834" y="678" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">USB-C (921600)</text>
+<text x="834" y="692" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FDE047">Sluk PSU v/ USB!</text>
+<circle cx="660.0" cy="480.0" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="484" class="pin">3V3 (Logik)</text>
+<circle cx="660.0" cy="508.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="512" class="pin">GND (Logik)</text>
+<circle cx="660.0" cy="542.0" r="4.2" fill="#CA8A04" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="546" class="pin">GPIO 25 (STEP)</text>
+<circle cx="660.0" cy="572.0" r="4.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="576" class="pin">GPIO 26 (DIR)</text>
+<circle cx="660.0" cy="602.0" r="4.2" fill="#475569" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="606" class="pin">GPIO 27 (EN)</text>
+<circle cx="660.0" cy="648.0" r="4.2" fill="#EA580C" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="652" class="pin">VIN (5,00 V)</text>
+<circle cx="660.0" cy="680.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="670" y="684" class="pin">GND (Power)</text>
+<path d="M 472.0 648.0 L 660.0 648.0" fill="none" stroke="#EA580C" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="517.2" y="627.0" width="141.6" height="17" rx="3" fill="#FFFFFF" stroke="#EA580C" stroke-width="1"/><text x="588.0" y="639.0" text-anchor="middle" class="lbl" fill="#EA580C">5,00 V DC (Orange)</text>
+<path d="M 472.0 466.0 L 512.0 466.0 L 512.0 680.0 L 660.0 680.0" fill="none" stroke="#111827" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="510.0" y="661.0" width="156.0" height="17" rx="3" fill="#FFFFFF" stroke="#111827" stroke-width="1"/><text x="588.0" y="673.0" text-anchor="middle" class="lbl" fill="#111827">Stjerne-GND (22 AWG)</text>
+<path d="M 660.0 480.0 L 642.0 480.0 L 642.0 218.0 L 660.0 218.0" fill="none" stroke="#DC2626" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 660.0 508.0 L 630.0 508.0 L 630.0 246.0 L 660.0 246.0" fill="none" stroke="#111827" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 660.0 542.0 L 616.0 542.0 L 616.0 282.0 L 660.0 282.0" fill="none" stroke="#CA8A04" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 660.0 572.0 L 602.0 572.0 L 602.0 314.0 L 660.0 314.0" fill="none" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 660.0 602.0 L 588.0 602.0 L 588.0 346.0 L 660.0 346.0" fill="none" stroke="#475569" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="509.2" y="393.0" width="177.6" height="17" rx="3" fill="#EFF6FF" stroke="#0F294A" stroke-width="1"/><text x="598.0" y="405.0" text-anchor="middle" class="lbl" fill="#0F294A">26 AWG Signaler (3,3 V)</text>
+<rect x="956" y="210" width="208" height="250" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+<rect x="956" y="210" width="208" height="28" rx="5" fill="#0F766E"/>
+<text x="1060.0" y="229" text-anchor="middle" class="mod-title">NEMA 17 (17HS4401)</text>
+<text x="1060.0" y="254" text-anchor="middle" class="mod-sub">1,7 A · CONV_03 (PETG)</text>
+<rect x="1012" y="274" width="142" height="44" rx="4" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="1083" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">Spole A (1,5–2,5 Ω)</text>
+<text x="1083" y="310" text-anchor="middle" font-size="10.5" fill="#475569">Sort (1A) + Grøn (1B)</text>
+<rect x="1012" y="330" width="142" height="44" rx="4" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="1083" y="350" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">Spole B (1,5–2,5 Ω)</text>
+<text x="1083" y="366" text-anchor="middle" font-size="10.5" fill="#475569">Rød (2A) + Blå (2B)</text>
+<text x="1060" y="404" text-anchor="middle" font-size="11" font-weight="700" fill="#0F294A">JST-PH stik nedad (−Z)</text>
+<text x="1060" y="424" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">ALDRIG afbryd motor</text>
+<text x="1060" y="440" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">mens VMOT er tændt!</text>
+<path d="M 896.0 282.0 L 956.0 282.0" fill="none" stroke="#111827" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="956.0" cy="282.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="966" y="286" class="pin">1A</text>
+<path d="M 896.0 310.0 L 956.0 310.0" fill="none" stroke="#16A34A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="956.0" cy="310.0" r="4.2" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="966" y="314" class="pin">1B</text>
+<path d="M 896.0 338.0 L 956.0 338.0" fill="none" stroke="#DC2626" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="956.0" cy="338.0" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="966" y="342" class="pin">2A</text>
+<path d="M 896.0 366.0 L 956.0 366.0" fill="none" stroke="#2563EB" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="956.0" cy="366.0" r="4.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="966" y="370" class="pin">2B</text>
+<rect x="898.4" y="248.0" width="55.2" height="17" rx="3" fill="#F0FDFA" stroke="#0F294A" stroke-width="1"/><text x="926.0" y="260.0" text-anchor="middle" class="lbl" fill="#0F294A">22 AWG</text>
+<rect x="956" y="488" width="208" height="224" rx="6" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+<rect x="956" y="488" width="208" height="28" rx="5" fill="#334155"/>
+<text x="1060.0" y="507" text-anchor="middle" class="mod-title">Målepunkter (Før Drift)</text>
+<text x="1060.0" y="532" text-anchor="middle" class="mod-sub">Multimeter-tjek</text>
+<text x="968" y="556" font-size="11.5" fill="#0F172A">1. Gennemgang IN− ↔ OUT−</text>
+<text x="968" y="575" font-size="11.5" fill="#0F172A">   på LM2596S (fælles 0 V).</text>
+<text x="968" y="594" font-size="11.5" fill="#0F172A">2. OUT+ / OUT− = 5,00 V</text>
+<text x="968" y="613" font-size="11.5" fill="#0F172A">   ± 0,05 V (UDEN ESP32!).</text>
+<text x="968" y="632" font-size="11.5" fill="#0F172A">3. TMC2209 Vref = 0,95–1,05 V</text>
+<text x="968" y="651" font-size="11.5" fill="#0F172A">   (målt pot.-skrue til GND).</text>
+<text x="968" y="670" font-size="11.5" fill="#0F172A">4. Spole A (1A/1B) &amp; B (2A/2B)</text>
+<text x="968" y="689" font-size="11.5" fill="#0F172A">   = 1,5–2,5 Ω hver.</text>
+<rect x="24" y="732" width="1140" height="86" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+<rect x="24" y="732" width="175" height="24" rx="4" fill="#DC2626"/>
+<text x="34" y="748" font-size="12" font-weight="700" fill="#FFFFFF">VIGTIGE BÆNK-REGLER</text>
+<text x="36" y="772" class="note">1) OBLIGATORISK: Kalibrér LM2596S til 5,00 V ± 0,05 V (målt mellem OUT+ og OUT−) FØR ESP32 tilsluttes! WAGO #1 (+V, 4/5) og WAGO #2 (0 V, 5/5) må ALDRIG blandes.</text>
+<text x="36" y="791" class="note">2) LM2596S IN− og OUT− er internt forbundet på standardmodulet (mål gennemgang!). Der skal derfor IKKE trækkes en 6. leder til WAGO #2.</text>
+<text x="36" y="810" class="note">3) Sluk altid hovedafbryderen (PSU fra), når USB-C tilsluttes PC, så ekstern 5 V på ESP32 VIN ikke føres baglæns i PC'ens USB-port.</text>
+</svg>

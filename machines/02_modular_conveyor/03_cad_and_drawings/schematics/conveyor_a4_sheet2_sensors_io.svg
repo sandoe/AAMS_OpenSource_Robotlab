@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1188" height="840" viewBox="0 0 1188 840">
+<defs>
+  <style>
+    text { font-family: "DejaVu Sans", Arial, sans-serif; }
+    .hdr-title { font-size: 19px; font-weight: 700; fill: #FFFFFF; }
+    .hdr-sub { font-size: 12px; fill: #DBEAFE; }
+    .hdr-id { font-size: 13px; font-weight: 700; fill: #FDE68A; }
+    .mod-title { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+    .mod-sub { font-size: 11px; fill: #475569; }
+    .pin { font-size: 12.5px; font-weight: 700; fill: #0F172A; }
+    .pin-sm { font-size: 11px; font-weight: 700; fill: #0F172A; }
+    .lbl { font-size: 12px; font-weight: 700; }
+    .note { font-size: 11.5px; fill: #1E293B; }
+    .warn { font-size: 11.5px; font-weight: 700; fill: #991B1B; }
+    .sym-lbl { font-size: 12px; font-weight: 700; fill: #0F294A; }
+  </style>
+</defs>
+<rect x="0" y="0" width="1188" height="840" fill="#FFFFFF"/>
+<rect x="10" y="10" width="1168" height="820" rx="6" fill="none" stroke="#0F294A" stroke-width="2.5"/>
+<rect x="10" y="10" width="1168" height="52" rx="4" fill="#0F294A"/>
+<text x="26" y="34" class="hdr-title">ARK 2: Sensorer, GPIO 35 Schottky-beskyttelse &amp; Frontpanel (3,3 V Logik)</text>
+<text x="26" y="52" class="hdr-sub">Pakke 2: Modulært Kæde-Transportbånd — M12 Induktiv, TCS34725 RGB, FC-03 Encoder &amp; SAFE_01 (1:1 A4-skema)</text>
+<text x="1162" y="34" text-anchor="end" class="hdr-id">AAMS-CONV-WIR-01B</text>
+<text x="1162" y="52" text-anchor="end" class="hdr-sub">AAMS Open-Source Robotlab · Rev K1 · 100 % Firmware-synkroniseret</text>
+<rect x="24" y="84" width="210" height="114" rx="6" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+<rect x="24" y="84" width="210" height="28" rx="5" fill="#334155"/>
+<text x="129.0" y="103" text-anchor="middle" class="mod-title">Fra Ark 1 (WAGO)</text>
+<text x="129.0" y="128" text-anchor="middle" class="mod-sub">Kun til M12-forsyning</text>
+<text x="34" y="148" font-size="11.5" font-weight="700" fill="#B91C1C">WAGO #1 plads 4 (+12–24V)</text>
+<text x="34" y="178" font-size="11.5" font-weight="700" fill="#0F172A">WAGO #2 plads 4 (0V/GND)</text>
+<circle cx="234.0" cy="144.0" r="4.2" fill="#92400E" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="234.0" cy="174.0" r="4.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="24" y="236" width="210" height="200" rx="6" fill="#F8FAFC" stroke="#0F294A" stroke-width="2"/>
+<rect x="24" y="236" width="210" height="28" rx="5" fill="#0F294A"/>
+<text x="129.0" y="255" text-anchor="middle" class="mod-title">M12 LJ12A3-4-Z/BX</text>
+<text x="129.0" y="280" text-anchor="middle" class="mod-sub">Induktiv NPN NO · X = 135 mm</text>
+<rect x="44" y="294" width="84" height="24" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="1.5"/>
+<rect x="128" y="296" width="14" height="20" rx="2" fill="#F97316" stroke="#9A3412" stroke-width="1.3"/>
+<circle cx="54" cy="306" r="4.5" fill="#EF4444" stroke="#7F1D1D" stroke-width="1"/>
+<text x="150" y="310" font-size="11" font-weight="700" fill="#475569">1,5–2,0 mm</text>
+<text x="222" y="352" text-anchor="end" class="pin" fill="#92400E">BRUN (+12–24 V)</text>
+<text x="222" y="384" text-anchor="end" class="pin" fill="#2563EB">BLÅ (0 V / GND)</text>
+<text x="222" y="416" text-anchor="end" class="pin">SORT (NPN OUT)</text>
+<circle cx="234.0" cy="348.0" r="4.2" fill="#92400E" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="234.0" cy="380.0" r="4.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="234.0" cy="412.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<path d="M 234.0 144.0 L 272.0 144.0 L 272.0 348.0 L 234.0 348.0" fill="none" stroke="#92400E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 234.0 174.0 L 258.0 174.0 L 258.0 380.0 L 234.0 380.0" fill="none" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="288" y="236" width="212" height="248" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="394" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">GPIO 35 Beskyttelse</text>
+<text x="394" y="275" text-anchor="middle" font-size="11" fill="#92400E">Schottky BAT85/1N5819 + 10 kΩ</text>
+<path d="M 234.0 412.0 L 332.0 412.0" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 326 396 L 332 396 L 332 428 L 338 428" fill="none" stroke="#0F294A" stroke-width="3"/>
+<polygon points="364,398 364,426 332,412" fill="#DBEAFE" stroke="#0F294A" stroke-width="2.2"/>
+<text x="348" y="388" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F294A">BAT85 / 1N5819</text>
+<text x="328" y="446" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">Katode</text>
+<text x="372" y="446" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">Anode</text>
+<path d="M 364.0 412.0 L 488.0 412.0 L 488.0 444.0 L 526.0 444.0" fill="none" stroke="#7C3AED" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="424.0" cy="412.0" r="5.0" fill="#0F294A" stroke="#FFFFFF" stroke-width="1.2"/>
+<path d="M 424.0 412.0 L 424.0 370.0" fill="none" stroke="#0F294A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="413" y="324" width="22" height="46" fill="#FEF3C7" stroke="#0F294A" stroke-width="2"/>
+<text x="442" y="346" font-size="12" font-weight="700" fill="#0F294A">10 kΩ</text>
+<text x="442" y="362" font-size="10.5" fill="#475569">Pull-up</text>
+<path d="M 424.0 324.0 L 424.0 298.0 L 526.0 298.0" fill="none" stroke="#DC2626" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="446.4" y="278.0" width="55.2" height="17" rx="3" fill="#FFFFFF" stroke="#DC2626" stroke-width="1"/><text x="474.0" y="290.0" text-anchor="middle" class="lbl" fill="#DC2626">+3,3 V</text>
+<text x="394" y="472" text-anchor="middle" font-size="11" font-weight="700" fill="#0F294A">Ej metal: 3,30 V | Metal: &lt; 0,55 V</text>
+<rect x="24" y="506" width="476" height="204" rx="6" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+<rect x="24" y="506" width="476" height="28" rx="5" fill="#475569"/>
+<text x="262.0" y="525" text-anchor="middle" class="mod-title">Valgfri W5500 Ethernet (Zone 2) &amp; Status-LED</text>
+<text x="262.0" y="550" text-anchor="middle" class="mod-sub">Klargjort i firmware til 3. semester Industri-LAN</text>
+<text x="38" y="572" font-size="12" fill="#0F172A">• W5500 VCC / GND  →  ESP32 3V3 / GND (kun 3,3 V logik)</text>
+<text x="38" y="594" font-size="12" fill="#0F172A">• W5500 SCLK / MISO / MOSI  →  ESP32 GPIO 18 / 19 / 23 (VSPI)</text>
+<text x="38" y="616" font-size="12" fill="#0F172A">• W5500 CS (SCS) / RST  →  ESP32 GPIO 5 / GPIO 4 (INT er fri)</text>
+<text x="38" y="638" font-size="12" fill="#0F172A">• Onboard Status-LED på ESP32: GPIO 2 (lyser fast HIGH når firmware kører)</text>
+<text x="38" y="660" font-size="12" fill="#0F172A">• Bemærk: GPIO 34 og GPIO 35 er Input-Only UDEN intern pull-up!</text>
+<text x="38" y="682" font-size="12" fill="#0F172A">• SAFE_01 (GPIO 33) og JOG (GPIO 32) bruger intern INPUT_PULLUP.</text>
+<rect x="526" y="140" width="256" height="540" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<rect x="526" y="140" width="256" height="28" rx="5" fill="#1D4ED8"/>
+<text x="654.0" y="159" text-anchor="middle" class="mod-title">ESP32 DevKit V1 (Zone 1)</text>
+<text x="654.0" y="184" text-anchor="middle" class="mod-sub">3,3 V Logik · Firmware Rev K1 (200 Hz)</text>
+<rect x="612" y="200" width="84" height="68" rx="4" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+<text x="654" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="#E2E8F0">ESP-WROOM</text>
+<text x="654" y="248" text-anchor="middle" font-size="11" fill="#94A3B8">32D</text>
+<circle cx="526.0" cy="298.0" r="4.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="538" y="302" class="pin">3V3 (til 10 kΩ)</text>
+<circle cx="526.0" cy="444.0" r="4.5" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="538" y="448" class="pin" fill="#7C3AED">GPIO 35 (M12 IN)</text>
+<text x="538" y="466" font-size="10.5" fill="#475569">Input-only · ej pull-up</text>
+<circle cx="782.0" cy="298.0" r="4.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="770" y="302" text-anchor="end" class="pin">3V3 (Logik-bus)</text>
+<circle cx="782.0" cy="328.0" r="4.5" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="770" y="332" text-anchor="end" class="pin">GND (Logik-bus)</text>
+<circle cx="782.0" cy="356.0" r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="770" y="360" text-anchor="end" class="pin">GPIO 21 (I2C SDA)</text>
+<circle cx="782.0" cy="384.0" r="4.5" fill="#CA8A04" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="770" y="388" text-anchor="end" class="pin">GPIO 22 (I2C SCL)</text>
+<circle cx="782.0" cy="492.0" r="4.5" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="770" y="496" text-anchor="end" class="pin">GPIO 34 (FC-03 DO)</text>
+<circle cx="782.0" cy="562.0" r="4.5" fill="#EA580C" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="770" y="566" text-anchor="end" class="pin">GPIO 33 (SAFE_01 NC)</text>
+<circle cx="782.0" cy="624.0" r="4.5" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="770" y="628" text-anchor="end" class="pin">GPIO 32 (JOG NO)</text>
+<path d="M 782.0 298.0 L 814.0 298.0" fill="none" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 814.0 138.0 L 814.0 404.0" fill="none" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="814.0" cy="298.0" r="4.8" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<path d="M 782.0 328.0 L 834.0 328.0" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 834.0 166.0 L 834.0 656.0" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="834.0" cy="328.0" r="4.8" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="896" y="84" width="268" height="186" rx="6" fill="#FAF5FF" stroke="#7E22CE" stroke-width="2"/>
+<rect x="896" y="84" width="268" height="28" rx="5" fill="#7E22CE"/>
+<text x="1030.0" y="103" text-anchor="middle" class="mod-title">TCS34725 RGB (I2C 0x29)</text>
+<text x="1030.0" y="128" text-anchor="middle" class="mod-sub">Farvesensor · CONV_07 · X = 110 mm</text>
+<rect x="1096" y="146" width="46" height="46" rx="4" fill="#581C87" stroke="#3B0764" stroke-width="1.5"/>
+<circle cx="1119" cy="169" r="10" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5"/>
+<text x="1119" y="208" text-anchor="middle" font-size="10" font-weight="700" fill="#581C87">Hvid LED</text>
+<circle cx="896.0" cy="138.0" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="908" y="142" class="pin">VIN (3,3 V)</text>
+<circle cx="896.0" cy="166.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="908" y="170" class="pin">GND</text>
+<circle cx="896.0" cy="198.0" r="4.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="908" y="202" class="pin">SDA (I2C)</text>
+<circle cx="896.0" cy="230.0" r="4.2" fill="#CA8A04" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="908" y="234" class="pin">SCL (I2C)</text>
+<path d="M 814.0 138.0 L 896.0 138.0" fill="none" stroke="#DC2626" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 834.0 166.0 L 896.0 166.0" fill="none" stroke="#111827" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 782.0 356.0 L 854.0 356.0 L 854.0 198.0 L 896.0 198.0" fill="none" stroke="#2563EB" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 782.0 384.0 L 868.0 384.0 L 868.0 230.0 L 896.0 230.0" fill="none" stroke="#CA8A04" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="896" y="312" width="268" height="178" rx="6" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+<rect x="896" y="312" width="268" height="28" rx="5" fill="#0F766E"/>
+<text x="1030.0" y="331" text-anchor="middle" class="mod-title">FC-03 Optisk Encoder</text>
+<text x="1030.0" y="356" text-anchor="middle" class="mod-sub">20-slids skive · CONV_08 · 9,00 mm/slids</text>
+<path d="M 1096 376 L 1096 428 L 1146 428 L 1146 376 L 1132 376 L 1132 412 L 1110 412 L 1110 376 Z" fill="#1E293B"/>
+<text x="1121" y="446" text-anchor="middle" font-size="10" font-weight="700" fill="#0F766E">Opto-gaffel</text>
+<text x="908" y="408" class="pin" fill="#DC2626">VCC (KUN 3,3 V!)</text>
+<text x="908" y="434" class="pin">GND</text>
+<text x="908" y="460" class="pin" fill="#16A34A">DO (RISING IRQ)</text>
+<text x="1030" y="481" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">ALDRIG 5 V på FC-03!</text>
+<circle cx="896.0" cy="404.0" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="896.0" cy="430.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="896.0" cy="456.0" r="4.2" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<path d="M 814.0 404.0 L 896.0 404.0" fill="none" stroke="#DC2626" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="814.0" cy="404.0" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2"/>
+<path d="M 834.0 430.0 L 896.0 430.0" fill="none" stroke="#111827" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="834.0" cy="430.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<path d="M 782.0 492.0 L 868.0 492.0 L 868.0 456.0 L 896.0 456.0" fill="none" stroke="#16A34A" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="896" y="508" width="268" height="202" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2"/>
+<rect x="896" y="508" width="268" height="28" rx="5" fill="#B91C1C"/>
+<text x="1030.0" y="527" text-anchor="middle" class="mod-title">SAFE_01 NC + Manuel Jog</text>
+<text x="1030.0" y="552" text-anchor="middle" class="mod-sub">Frontpanel · Firmwarebaseret NC-stop</text>
+<text x="908" y="576" class="pin" fill="#991B1B">SAFE_01</text>
+<path d="M 896.0 562.0 L 1016.0 562.0 L 1016.0 580.0 L 1032.0 580.0" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 896.0 594.0 L 1088.0 594.0 L 1088.0 580.0 L 1076.0 580.0" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1032" cy="580" r="3.5" fill="#0F294A"/>
+<circle cx="1076" cy="580" r="3.5" fill="#0F294A"/>
+<line x1="1032" y1="580" x2="1076" y2="580" stroke="#0F294A" stroke-width="2.5"/>
+<line x1="1072" y1="574" x2="1072" y2="588" stroke="#0F294A" stroke-width="2.2"/>
+<line x1="1054" y1="565" x2="1054" y2="580" stroke="#DC2626" stroke-width="2" stroke-dasharray="3,2"/>
+<path d="M 1044 565 A 10 8 0 0 1 1064 565 Z" fill="#DC2626"/>
+<text x="1126" y="584" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">NC</text>
+<text x="908" y="644" class="pin" fill="#166534">JOG / Reset</text>
+<path d="M 896.0 624.0 L 1016.0 624.0 L 1016.0 646.0 L 1032.0 646.0" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 896.0 656.0 L 1088.0 656.0 L 1088.0 646.0 L 1076.0 646.0" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1032" cy="646" r="3.5" fill="#0F294A"/>
+<circle cx="1076" cy="646" r="3.5" fill="#0F294A"/>
+<line x1="1032" y1="646" x2="1072" y2="632" stroke="#0F294A" stroke-width="2.5"/>
+<rect x="1044" y="622" width="18" height="7" rx="2" fill="#16A34A"/>
+<text x="1126" y="650" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">NO</text>
+<text x="1030" y="697" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">Ej ISO 13849 fail-safe (VMOT forsynet)</text>
+<circle cx="896.0" cy="562.0" r="4.2" fill="#EA580C" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="896.0" cy="594.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="896.0" cy="624.0" r="4.2" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.2"/>
+<circle cx="896.0" cy="656.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<path d="M 782.0 562.0 L 896.0 562.0" fill="none" stroke="#EA580C" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 834.0 594.0 L 896.0 594.0" fill="none" stroke="#111827" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="834.0" cy="594.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<path d="M 782.0 624.0 L 896.0 624.0" fill="none" stroke="#16A34A" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 834.0 656.0 L 896.0 656.0" fill="none" stroke="#111827" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="834.0" cy="656.0" r="4.2" fill="#111827" stroke="#FFFFFF" stroke-width="1.2"/>
+<rect x="24" y="732" width="1140" height="86" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+<rect x="24" y="732" width="175" height="24" rx="4" fill="#DC2626"/>
+<text x="34" y="748" font-size="12" font-weight="700" fill="#FFFFFF">VIGTIGE BÆNK-REGLER</text>
+<text x="36" y="772" class="note">1) ALLE 3,3 V-sensorer (TCS34725, FC-03) og 10 kΩ pull-up forsynes fra ESP32 3V3 / GND. Tilslut ALDRIG 5 V til FC-03, da DO ellers kan overstige 3,6 V på GPIO 34.</text>
+<text x="36" y="791" class="note">2) MÅL GPIO 35 FØR OPSTART: Uden metal = 3,30 V; med kulstofstål-puck (1,5–2,0 mm spalte) = under 0,55 V (Schottky BAT85/1N5819 katode-streg mod M12 Sort).</text>
+<text x="36" y="810" class="note">3) SAFE_01 (GPIO 33) er et firmwarebaseret NC-stop (åben kreds → STATE_ESTOP, EN=HIGH). Slut NC-kreds, slip JOG, hold derefter JOG i 2 s (eller send 'R') for reset.</text>
+</svg>

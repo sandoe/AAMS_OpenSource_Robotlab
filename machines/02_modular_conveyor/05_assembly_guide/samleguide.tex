@@ -695,25 +695,20 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
 % =============================================================================
 \clearpage
 \begin{landscape}
-\section{Elektronik, Komplet Ledningsplan (WireViz) \& ESP32 Pinout}
+\section{Elektronik, Komplet Ledningsplan (A4 El-Skema) \& ESP32 Pinout}
 \label{sec:elektronik}
 
-De to farvekodede ledningsplaner nedenfor er genereret direkte fra open-source YAML-specifikationer med \textbf{WireViz i Docker} (\texttt{render\_wiring\_docker.sh} i \texttt{03\_cad\_and\_drawings/schematics/}) og er 100\,\% synkroniseret med firmwaren (\texttt{aams\_conveyor\_esp32\_firmware.ino}).
-
 \begin{figure}[H]
   \centering
-  \fcolorbox{aamsborder}{white}{%
-    \includegraphics[width=0.98\linewidth, height=74mm, keepaspectratio]{images/conveyor_wiring_sheet1.png}%
-  }
-  \caption{\textbf{Ledningsplan Ark 1 (Strøm, WAGO, Buck \& Stepper):} 12--24\,V SELV PSU $\rightarrow$ 3\,A sikring/afbryder $\rightarrow$ WAGO \#1 (+V, 4/5) \& WAGO \#2 (0\,V, 5/5) $\rightarrow$ LM2596S (5,00\,V), 100\,$\mu$F ($\ge 35\text{ V}$/50\,V) afkobling, TMC2209 (\pin{MS1=MS2=VIO}, \pin{STEP=25, DIR=26, EN=27}) og NEMA 17.}
+  \includegraphics[width=0.98\linewidth, height=150mm, keepaspectratio]{images/conveyor_wiring_sheet1.png}
+  \caption{\textbf{Fuld-side A4 El-skema — Ark 1 (Strømforsyning, WAGO 221-415, LM2596S Buck, 100\,$\mu$F, TMC2209 \& NEMA 17).} Genereret i Docker (\texttt{render\_wiring\_docker.sh} i \texttt{03\_cad\_and\_drawings/schematics/}).}
 \end{figure}
 
+\clearpage
 \begin{figure}[H]
   \centering
-  \fcolorbox{aamsborder}{white}{%
-    \includegraphics[width=0.98\linewidth, height=74mm, keepaspectratio]{images/conveyor_wiring_sheet2.png}%
-  }
-  \caption{\textbf{Ledningsplan Ark 2 (Sensorer, GPIO 35 Beskyttelse \& Frontpanel):} M12 induktiv sensor via Schottky \texttt{BAT85/1N5819} + 10\,k$\Omega$ pull-up til \pin{GPIO 35}, \texttt{TCS34725} RGB (\pin{SDA=21, SCL=22}), \texttt{FC-03} encoder (\textbf{KUN 3,3\,V!}, \pin{DO=34}) og \texttt{SAFE\_01} NC (\pin{33}) + Jog NO (\pin{32}).}
+  \includegraphics[width=0.98\linewidth, height=162mm, keepaspectratio]{images/conveyor_wiring_sheet2.png}
+  \caption{\textbf{Fuld-side A4 El-skema — Ark 2 (M12 Induktiv + Schottky BAT85/1N5819 + 10\,k$\Omega$ pull-up, ESP32 3,3\,V logik, TCS34725 RGB, FC-03 Encoder \& SAFE\_01 NC / Jog NO).}}
 \end{figure}
 \end{landscape}
 
