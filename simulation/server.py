@@ -451,6 +451,8 @@ def api_stl_cell(
     delta_x: float = 0.0, delta_y: float = 0.0, delta_z: float = 205.0,
     j1: float = 0.0, j2: float = 10.0, j3: float = -15.0,
     j4: float = 0.0, j5: float = 10.0, j6: float = 0.0,
+    puck_mode: str = "conveyor",
+    puck_x: float = 25.0, puck_y: float = 0.0, puck_z: float = 114.0,
     check: bool = True,
 ) -> Dict[str, Any]:
     try:
@@ -458,6 +460,7 @@ def api_stl_cell(
             conv_phase_deg=conv_phase_deg,
             delta_x=delta_x, delta_y=delta_y, delta_z=delta_z,
             j1=j1, j2=j2, j3=j3, j4=j4, j5=j5, j6=j6,
+            puck_mode=puck_mode, puck_x=puck_x, puck_y=puck_y, puck_z=puck_z,
             check_collisions=check,
         )
     except ValueError as exc:

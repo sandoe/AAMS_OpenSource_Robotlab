@@ -230,6 +230,7 @@ class ExactSTLCollisionEngine:
             "CONV_09_Electronics_Box_ESP32": "CONV_09_Electronics_Box_ESP32.stl",
             "CONV_10_Sorting_Chute_End": "CONV_10_Sorting_Chute_End.stl",
             "CONV_11_Support_Leg_x2": "CONV_11_Support_Leg_x2.stl",
+            "CONV_12_Workpiece_Puck_35mm": "CONV_12_Workpiece_Puck_35mm.stl",
             "CONV_13_Electronics_Box_Lid": "CONV_13_Electronics_Box_Lid.stl",
             "CONV_14_Tensioner_Slider_x2": "CONV_14_Tensioner_Slider_x2.stl",
         }
@@ -514,7 +515,9 @@ class ExactSTLCollisionEngine:
         for names, T, col in groups:
             for nm in names:
                 out.append((f"DOF6_{nm}", nm, T, col))
-        return out
+        # Beregn 6-DOF TCP (mellem griberfingrene G3/G4 ved CAD (-295, 35.5, -182.5))
+        tcp_world = T6 @ np.array([-295.0, 35.5, -182.5, 1.0])
+        return out, tcp_world[:3]
 
     def full_cell_scene(
         self,
@@ -522,28 +525,41 @@ class ExactSTLCollisionEngine:
         delta_x: float = 0.0, delta_y: float = 0.0, delta_z: float = 205.0,
         j1: float = 0.0, j2: float = 10.0, j3: float = -15.0,
         j4: float = 0.0, j5: float = 10.0, j6: float = 0.0,
+        puck_mode: str = "conveyor",
+        puck_x: float = 25.0,
+        puck_y: float = 0.0,
+        puck_z: float = 114.0,
         check_collisions: bool = True,
     ) -> Dict[str, Any]:
         """
-        Samlet 3-maskine celle med 100 % ÆGTE CAD STL-dele (~96 STL-instanser):
+        Samlet 3-maskine celle med 100 % ÆGTE CAD STL-dele (~96 STL-instanser) + fysisk brik (CONV_12):
           - Conveyor (58 STL-dele) ved X ∈ [0, 240] mm, Y = 0
-          - Clavel Delta (18 STL-dele, 350 mm V-Slot, R_PILLAR=125 mm) placeret ved X = +225 mm, Y = 0,
-            roteret 180° om Z så søjlerne står ved 0°, 120°, 240° -> båndet løber FRIT ind i midten!
-          - 6-DOF Robotarm (20 STL-dele) placeret ved indfødningssiden (X = -155, Y = -110, Z = 0)
+          - Clavel Delta (17 STL-dele, 350 mm V-Slot, R_PILLAR=125 mm) ved X = +225 mm, roteret 180° om Z
+          - 6-DOF Robotarm (20 STL-dele, alle 6 akser J1..J6) ved indfødningssiden (X = -155, Y = -110, Z = 0)
+          - Brik (CONV_12_Workpiece_Puck_35mm.stl): kan sidde i 6-DOF griber ("dof6"), på båndet ("conveyor")
+            eller i Delta-griber ("delta")!
         """
         conv = self.conveyor_scene(phase_deg=conv_phase_deg, dc_mm=0.0, check_collisions=False)
         delta = self.delta_scene(x_mm=delta_x, y_mm=delta_y, z_eff_mm=delta_z, grip_open_mm=16.0, check_collisions=False)
-        dof6_parts = self._dof6_parts(j1, j2, j3, j4, j5, j6)
+        dof6_parts, dof6_tcp = self._dof6_parts(j1, j2, j3, j4, j5, j6)
 
         # Delta placeret ved (225, 0, 0) og roteret 180° om Z så søjler ved 120°/240° giver 216 mm fri indgang til båndet!
         T_delta_world = _trans(225.0, 0.0, 0.0) @ _rot_z(180.0)
+        delta_tcp_world = (T_delta_world @ np.array([delta_x, delta_y, delta_z - 38.0, 1.0]))[:3]
 
-        # Saml instanser + FCL krydskollision mellem de 3 maskiner
+        # Beregn brikkens position (CONV_12_Workpiece_Puck_35mm.stl)
+        if puck_mode == "dof6":
+            px, py, pz = float(dof6_tcp[0]), float(dof6_tcp[1]), max(0.0, float(dof6_tcp[2]) - 9.0)
+        elif puck_mode == "delta":
+            px, py, pz = float(delta_tcp_world[0]), float(delta_tcp_world[1]), max(0.0, float(delta_tcp_world[2]) - 9.0)
+        else:
+            px, py, pz = float(puck_x), float(puck_y), float(puck_z)
+
+        # Saml instanser + FCL kryds- og selvkollision mellem de 3 maskiner
         all_instances: List[Dict[str, Any]] = []
         collisions: List[Dict[str, Any]] = []
         colliding_names = set()
 
-        # Byg eller opdatér FCL managers for krydskollision (Conveyor <-> Delta-bevægelige <-> 6-DOF)
         if check_collisions:
             if self._cell_conv_cm is None:
                 cm = trimesh.collision.CollisionManager()
@@ -557,7 +573,7 @@ class ExactSTLCollisionEngine:
             delta_mov_transforms = []
             for inst in delta["instances"]:
                 if inst["name"] == "DELTA_02_BaseTray":
-                    continue  # Bundbakken udelades når Delta står direkte over transportbåndet
+                    continue
                 key = inst["stl"].split("/")[-1].replace(".stl", "")
                 T_loc = np.array(inst["matrix"]).reshape(4, 4).T
                 T_w = T_delta_world @ T_loc
@@ -596,7 +612,14 @@ class ExactSTLCollisionEngine:
                         colliding_names.add(b)
                         collisions.append({"type": lbl, "part1": a, "part2": b})
 
-        # Eksporter alle 3 maskiners STL-instanser til Three.js
+            # Tjek også om 6-DOF griberen kører ned i bordplanet (Z < 0 mm)
+            if float(dof6_tcp[2]) < 5.0:
+                colliding_names.add("DOF6_G1")
+                colliding_names.add("DOF6_G3")
+                colliding_names.add("DOF6_G4")
+                collisions.append({"type": "6-DOF BORDKOLLISION", "part1": "DOF6_TCP", "part2": "Bordplan (Z=0)"})
+
+        # Eksporter alle 3 maskiners STL-instanser + brik til Three.js
         for inst in conv["instances"]:
             nm = f"CONV_{inst['name']}"
             all_instances.append({**inst, "name": nm, "colliding": nm in colliding_names})
@@ -624,9 +647,20 @@ class ExactSTLCollisionEngine:
                 "colliding": nm in colliding_names,
             })
 
+        # Tilføj den fysiske brik (CONV_12_Workpiece_Puck_35mm.stl)
+        T_puck = _trans(px, py, pz)
+        all_instances.append({
+            "name": "PUCK_ACTIVE",
+            "stl": "/api/stl/conveyor/CONV_12_Workpiece_Puck_35mm.stl",
+            "matrix": [round(float(v), 5) for v in T_puck.T.flatten()],
+            "color": "#ef4444",
+            "colliding": False,
+        })
+
         return {
             "machine": "full_cell",
             "n_stls": len(all_instances),
+            "dof6_tcp_mm": [round(float(v), 1) for v in dof6_tcp],
             "delta_thetas_deg": delta["thetas_deg"],
             "collisions": collisions,
             "instances": all_instances,

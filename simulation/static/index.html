@@ -104,28 +104,42 @@
       </div>
     </div>
 
-    <!-- CELL PANEL (100 % ÆGTE STL FOR ALLE 3 MASKINER) -->
+    <!-- CELL PANEL (100 % ÆGTE STL FOR ALLE 3 MASKINER + FULD PICK & PLACE) -->
     <div id="panel-cell" class="panel">
       <div class="card">
-        <h2>Samlet Celle (95 Ægte CAD STL-dele)</h2>
+        <h2>Samlet Celle (96 Ægte STL + Brik)</h2>
+        <div class="kv"><span>Cyklus-fase</span><b id="v-c-stage">Klar (Manuel)</b></div>
+        <div class="kv"><span>6-DOF TCP (mm)</span><b id="v-c-tcp">-</b></div>
         <div class="slider-row">
-          <label><span>6-DOF Base J1</span><b id="v-c-j1">0°</b></label>
+          <label><span>6-DOF J1 (Base Yaw)</span><b id="v-c-j1">0°</b></label>
           <input type="range" id="sl-c-j1" min="-90" max="90" step="2" value="0" oninput="updateCell()" />
         </div>
         <div class="slider-row">
-          <label><span>6-DOF Skulder J2</span><b id="v-c-j2">10°</b></label>
+          <label><span>6-DOF J2 (Skulder)</span><b id="v-c-j2">10°</b></label>
           <input type="range" id="sl-c-j2" min="-45" max="60" step="2" value="10" oninput="updateCell()" />
         </div>
         <div class="slider-row">
-          <label><span>6-DOF Albue J3</span><b id="v-c-j3">-15°</b></label>
+          <label><span>6-DOF J3 (Albue)</span><b id="v-c-j3">-15°</b></label>
           <input type="range" id="sl-c-j3" min="-70" max="50" step="2" value="-15" oninput="updateCell()" />
+        </div>
+        <div class="slider-row">
+          <label><span>6-DOF J4 (Roll)</span><b id="v-c-j4">0°</b></label>
+          <input type="range" id="sl-c-j4" min="-120" max="120" step="5" value="0" oninput="updateCell()" />
+        </div>
+        <div class="slider-row">
+          <label><span>6-DOF J5 (Håndled Pitch)</span><b id="v-c-j5">10°</b></label>
+          <input type="range" id="sl-c-j5" min="-80" max="80" step="2" value="10" oninput="updateCell()" />
+        </div>
+        <div class="slider-row">
+          <label><span>6-DOF J6 (Tool Roll)</span><b id="v-c-j6">0°</b></label>
+          <input type="range" id="sl-c-j6" min="-180" max="180" step="5" value="0" oninput="updateCell()" />
         </div>
         <div class="slider-row">
           <label><span>Delta Z_eff over bånd</span><b id="v-c-dz">205 mm</b></label>
           <input type="range" id="sl-c-dz" min="155" max="230" step="2" value="205" oninput="updateCell()" />
         </div>
         <div class="btn-row">
-          <button class="act" id="btn-cell-play" onclick="toggleCellPlay()">▶ Kør hele cellen</button>
+          <button class="act" id="btn-cell-play" onclick="toggleCellPlay()">▶ Kør fuld Pick &amp; Place</button>
           <button class="act sec" onclick="setCellReset()">Nulstil</button>
         </div>
       </div>
@@ -269,6 +283,12 @@
       }
     };
 
+    let cellTick = 0;
+    let cellPuckMode = 'conveyor';
+    let cellPuckX = 25;
+    let cellDeltaX = 0;
+    let cellDeltaY = 0;
+
     window.updateCell = async () => {
       if (busy || mode !== 'cell') return;
       busy = true;
@@ -276,27 +296,44 @@
         const j1 = parseFloat(document.getElementById('sl-c-j1').value);
         const j2 = parseFloat(document.getElementById('sl-c-j2').value);
         const j3 = parseFloat(document.getElementById('sl-c-j3').value);
+        const j4 = parseFloat(document.getElementById('sl-c-j4').value);
+        const j5 = parseFloat(document.getElementById('sl-c-j5').value);
+        const j6 = parseFloat(document.getElementById('sl-c-j6').value);
         const dz = parseFloat(document.getElementById('sl-c-dz').value);
         document.getElementById('v-c-j1').textContent = j1 + '°';
         document.getElementById('v-c-j2').textContent = j2 + '°';
         document.getElementById('v-c-j3').textContent = j3 + '°';
+        document.getElementById('v-c-j4').textContent = j4 + '°';
+        document.getElementById('v-c-j5').textContent = j5 + '°';
+        document.getElementById('v-c-j6').textContent = j6 + '°';
         document.getElementById('v-c-dz').textContent = dz + ' mm';
-        const dx = cellPlaying ? Math.round(45 * Math.cos(deltaAngle)) : 0;
-        const dy = cellPlaying ? Math.round(45 * Math.sin(deltaAngle)) : 0;
-        const res = await fetch(`/api/stl_scene/cell?conv_phase_deg=${cellPhase}&delta_x=${dx}&delta_y=${dy}&delta_z=${dz}&j1=${j1}&j2=${j2}&j3=${j3}&check=true`);
-        if (res.ok) await renderSTLScene(await res.json());
+        const res = await fetch(
+          `/api/stl_scene/cell?conv_phase_deg=${cellPhase}&delta_x=${cellDeltaX}&delta_y=${cellDeltaY}&delta_z=${dz}` +
+          `&j1=${j1}&j2=${j2}&j3=${j3}&j4=${j4}&j5=${j5}&j6=${j6}` +
+          `&puck_mode=${cellPuckMode}&puck_x=${cellPuckX}&puck_y=0&puck_z=114&check=true`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('v-c-tcp').textContent = data.dof6_tcp_mm.map(v => v.toFixed(0)).join(', ');
+          await renderSTLScene(data);
+        }
       } finally { busy = false; }
     };
 
     window.toggleCellPlay = () => {
       cellPlaying = !cellPlaying;
-      document.getElementById('btn-cell-play').textContent = cellPlaying ? '⏸ Pause celle' : '▶ Kør hele cellen';
+      document.getElementById('btn-cell-play').textContent = cellPlaying ? '⏸ Pause Pick & Place' : '▶ Kør fuld Pick & Place';
     };
     window.setCellReset = () => {
-      cellPhase = 0; deltaAngle = 0;
+      cellPhase = 0; deltaAngle = 0; cellTick = 0;
+      cellPuckMode = 'conveyor'; cellPuckX = 25; cellDeltaX = 0; cellDeltaY = 0;
+      document.getElementById('v-c-stage').textContent = 'Klar (Manuel)';
       document.getElementById('sl-c-j1').value = 0;
       document.getElementById('sl-c-j2').value = 10;
       document.getElementById('sl-c-j3').value = -15;
+      document.getElementById('sl-c-j4').value = 0;
+      document.getElementById('sl-c-j5').value = 10;
+      document.getElementById('sl-c-j6').value = 0;
       document.getElementById('sl-c-dz').value = 205;
       window.updateCell();
     };
@@ -378,10 +415,65 @@
         window.updateDelta();
       }
       if (cellPlaying && mode === 'cell' && !busy) {
-        cellPhase = (cellPhase + 2) % 360;
-        deltaAngle += 0.07;
-        document.getElementById('sl-c-j1').value = Math.round(35 * Math.sin(deltaAngle * 0.7));
-        document.getElementById('sl-c-dz').value = Math.round(195 + 18 * Math.sin(deltaAngle * 1.4));
+        // Komplet 3-fase Pick & Place cyklus (150 trin i loop):
+        //   0..49  : 6-DOF bevæger alle 6 akser (J1..J6) med brikken ind over transportbåndets start
+        //   50..99 : 6-DOF returnerer + Conveyor kører brikken gennem sensorportalen hen til Delta
+        //   100..149: Delta dykker ned, plukker brikken af båndet og svinger den ud til sorteringsbakke!
+        const lerp = (a, b, u) => a + (b - a) * u;
+        const t = cellTick % 150;
+        cellTick += 1;
+
+        if (t < 50) {
+          const u = t / 49;
+          document.getElementById('v-c-stage').textContent = '1/3: 6-DOF lægger brik på bånd';
+          cellPuckMode = 'dof6';
+          document.getElementById('sl-c-j1').value = Math.round(lerp(-55, 8, u));
+          document.getElementById('sl-c-j2').value = Math.round(lerp(5, 22, u));
+          document.getElementById('sl-c-j3').value = Math.round(lerp(-25, -8, u));
+          document.getElementById('sl-c-j4').value = Math.round(lerp(-35, 35, u));
+          document.getElementById('sl-c-j5').value = Math.round(lerp(20, -15, u));
+          document.getElementById('sl-c-j6').value = Math.round(lerp(0, 90, u));
+          cellDeltaX = 0; cellDeltaY = 0;
+          document.getElementById('sl-c-dz').value = 215;
+        } else if (t < 100) {
+          const u = (t - 50) / 49;
+          document.getElementById('v-c-stage').textContent = '2/3: Bånd kører gennem portal';
+          cellPuckMode = 'conveyor';
+          cellPuckX = Math.round(lerp(20, 215, u));
+          cellPhase = (cellPhase + 4) % 360;
+          // 6-DOF trækker sig pænt tilbage til klar-position
+          document.getElementById('sl-c-j1').value = Math.round(lerp(8, -55, u));
+          document.getElementById('sl-c-j2').value = Math.round(lerp(22, 5, u));
+          document.getElementById('sl-c-j3').value = Math.round(lerp(-8, -25, u));
+          document.getElementById('sl-c-j4').value = Math.round(lerp(35, -35, u));
+          document.getElementById('sl-c-j5').value = Math.round(lerp(-15, 20, u));
+          document.getElementById('sl-c-j6').value = Math.round(lerp(90, 0, u));
+          cellDeltaX = 0; cellDeltaY = 0;
+          document.getElementById('sl-c-dz').value = 215;
+        } else {
+          const u = (t - 100) / 49;
+          document.getElementById('v-c-stage').textContent = '3/3: Delta plukker & sorterer';
+          if (u < 0.35) {
+            // Dyk ned til brikken på båndet
+            cellPuckMode = 'conveyor'; cellPuckX = 215;
+            cellDeltaX = 10; cellDeltaY = 0;
+            document.getElementById('sl-c-dz').value = Math.round(lerp(215, 165, u / 0.35));
+          } else if (u < 0.70) {
+            // Løft brikken op over båndet og sving ud til sorteringsbakke
+            const v = (u - 0.35) / 0.35;
+            cellPuckMode = 'delta';
+            cellDeltaX = Math.round(lerp(10, 0, v));
+            cellDeltaY = Math.round(lerp(0, 62, v));
+            document.getElementById('sl-c-dz').value = Math.round(lerp(165, 210, Math.sin(v * Math.PI * 0.5)));
+          } else {
+            // Returner til klar-position over båndet
+            const v = (u - 0.70) / 0.30;
+            cellPuckMode = 'delta';
+            cellDeltaX = 0;
+            cellDeltaY = Math.round(lerp(62, 0, v));
+            document.getElementById('sl-c-dz').value = 215;
+          }
+        }
         window.updateCell();
       }
     }, 55);
