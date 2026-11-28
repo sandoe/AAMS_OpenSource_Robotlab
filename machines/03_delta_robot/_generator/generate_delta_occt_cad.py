@@ -49,8 +49,10 @@ R_EFF     = 32.0    # Distance from TCP center to the 3 wrist yokes on DELTA_06 
 L_BICEP   = 90.0    # Upper arm length (shoulder shaft center to elbow ball-joint center)
 L_FOREARM = 180.0   # Parallel forearm rod length (ball-joint center to ball-joint center)
 D_YOKE    = 36.0    # Center-to-center spacing between parallel forearm rods per arm (y_t = ±18.0 mm)
-Z_TOP     = 265.0   # Height of shoulder motor shafts above workbench datum
-R_PILLAR  = 100.0   # Radial position of the 3 vertical 2020 V-Slot columns (at 90°, 210°, 330°)
+Z_TOP     = 350.0   # Height of shoulder motor shafts above workbench datum (350 mm standard 2020 V-Slot for Conveyor clearance)
+R_PILLAR  = 125.0   # Radial position of the 3 vertical 2020 V-Slot columns (symmetrical at 60°, 180°, 300°)
+PILLAR_OFFSET_DEG = 60.0  # Symmetrical midway between bicep arms (0°, 120°, 240°)
+R_DECK    = 152.0   # Outer hexagonal radius of DELTA_01 and DELTA_02 (accommodates R_PILLAR = 125 mm)
 
 
 def _rounded_box(cx: float, cy: float, cz: float, dx: float, dy: float, dz: float,
@@ -93,18 +95,16 @@ def build_delta_top_plate():
       - 6x Recessed 4.5 x 2.4 mm zip-tie cable routing eyelets along the inner ring.
     """
     with BuildPart() as p:
-        # 1. Main hexagonal structural deck (z_local in [-4.5, +4.5])
+        # 1. Main hexagonal structural deck (z_local in [-4.5, +4.5], R_DECK = 152.0 mm)
         with BuildSketch(Plane.XY.offset(-4.5)):
-            RegularPolygon(radius=126.0, side_count=6)
+            RegularPolygon(radius=R_DECK, side_count=6)
             RegularPolygon(radius=25.0, side_count=6, mode=Mode.SUBTRACT)
         extrude(amount=9.0)
 
-        # 2. Add structural features at 0°, 120°, 240° (Servo cradles, 625ZZ pillow blocks, outer arch bridges)
+        # 2. Add structural features at 0°, 120°, 240° (Servo cradles & 625ZZ pillow blocks; outer bicep slot left OPEN for full -35°..+82° swing!)
         for i in range(3):
             ang_deg = i * 120.0
             with Locations(Rot(0, 0, ang_deg)):
-                # 2a. Outer perimeter arch bridge over bicep slot (x_r in [110.0, 121.0], y_t in [-15.0, +15.0], z_local in [+4.5, +12.5], filleted Y-axis preserves R=121 hex arch corner & rounds top edge)
-                _rounded_box(115.5, 0.0, 8.5, 11.0, 30.0, 8.0, r=2.5, axis="Y")
                 # 2b. MG996R Servo ear mounting blocks at y_t in [+20.05, +26.5]
                 with Locations((39.9, 23.275, 0.0)):
                     Box(8.8, 6.45, 29.0)
@@ -120,21 +120,19 @@ def build_delta_top_plate():
                 # 2c. Reinforced 625ZZ Counter-Bearing Pillow Block on -y_t side (filleted R2.5)
                 _rounded_box(R_BASE, -13.8, 0.0, 22.0, 8.4, 22.0, r=2.5, axis="Y")
 
-            # 2d. Extended 2020 V-Slot Pillar C-Collar Socket at 90°, 210°, 330° (R_PILLAR = 100.0 mm)
-            pang_deg = i * 120.0 + 90.0
+            # 2d. Extended 2020 V-Slot Pillar C-Collar Socket at 60°, 180°, 300° (R_PILLAR = 125.0 mm)
+            pang_deg = i * 120.0 + PILLAR_OFFSET_DEG
             with Locations(Rot(0, 0, pang_deg)):
-                # C-collar spans u_p in [89.5, 116.0] (length 26.5, center 102.75), v_p in [-16.0, +16.0], z_local in [-15.5, +4.5] (filleted R3.0)
-                _rounded_box(102.75, 0.0, -5.5, 26.5, 32.0, 20.0, r=3.0, axis="Z")
+                # C-collar spans u_p in [114.5, 141.0] (center 127.75), v_p in [-16.0, +16.0], z_local in [-15.5, +4.5]
+                _rounded_box(R_PILLAR + 2.75, 0.0, -5.5, 26.5, 32.0, 20.0, r=3.0, axis="Z")
 
-        # 3. Subtractions at 0°, 120°, 240° (Bicep swing slots, MG996R cutouts, M3 ear holes, 625ZZ bearing seats, zip-tie slots)
+        # 3. Subtractions at 0°, 120°, 240° (Open radial bicep swing slots, MG996R cutouts, M3 ear holes, 625ZZ bearing seats, zip-tie slots)
         for i in range(3):
             ang_deg = i * 120.0
             with Locations(Rot(0, 0, ang_deg)):
-                # 3a. Radial bicep swing slot:
-                with Locations((84.75, 0.0, 0.0)):
-                    Box(50.5, 19.2, 30.0, mode=Mode.SUBTRACT)
-                with Locations((118.5, 0.0, -3.5)):
-                    Box(19.0, 19.2, 23.0, mode=Mode.SUBTRACT)
+                # 3a. Full open radial bicep swing slot (x_r in [59.5, 158.0], y_t in [-10.0, +10.0], full Z) -> 0 collisions across -35°..+82°!
+                with Locations((108.75, 0.0, 0.0)):
+                    Box(98.5, 20.0, 40.0, mode=Mode.SUBTRACT)
 
                 # 3b. MG996R Servo body cutout through deck:
                 with Locations((64.75, 31.3, 0.0)):
@@ -164,45 +162,42 @@ def build_delta_top_plate():
                     with Locations((31.0, yt_zip, 0.0)):
                         Box(2.4, 4.5, 12.0, mode=Mode.SUBTRACT)
 
-            # 3e. 2020 V-Slot Pillar Socket Subtractions at 90°, 210°, 330°
-            pang_deg = i * 120.0 + 90.0
+            # 3e. 2020 V-Slot Pillar Socket Subtractions at 60°, 180°, 300° (R_PILLAR = 125.0 mm)
+            pang_deg = i * 120.0 + PILLAR_OFFSET_DEG
             with Locations(Rot(0, 0, pang_deg)):
-                # 20.2 x 20.2 mm square V-Slot pocket from z_local = -18.0 up to z_local = +0.2 (center -8.9, height 18.2)
+                # 20.2 x 20.2 mm square V-Slot pocket from z_local = -18.0 up to z_local = +0.2
                 with Locations((R_PILLAR, 0.0, -8.9)):
                     Box(20.2, 20.2, 18.2, mode=Mode.SUBTRACT)
-                # Clear inner face below deck (u_p in [75.0, 90.1], v_p in [-16.5, +16.5], z_local in [-18.0, -4.5])
-                with Locations((82.55, 0.0, -11.25)):
+                # Clear inner face below deck
+                with Locations((R_PILLAR - 17.45, 0.0, -11.25)):
                     Box(15.1, 33.0, 13.5, mode=Mode.SUBTRACT)
-                # Alignment slot on underside of deck (z_local in [-4.6, -3.2]) for Corner_Bracket_2020's 1.0 mm tab
-                with Locations((79.55, 0.0, -3.9)):
+                # Alignment slot on underside of deck for Corner_Bracket_2020's 1.0 mm tab
+                with Locations((R_PILLAR - 20.45, 0.0, -3.9)):
                     Box(21.1, 6.6, 1.6, mode=Mode.SUBTRACT)
-                # Vertical Ø4.4 mm M4 bolt hole at u_p = 80.0 mm for horizontal leg of Corner_Bracket_2020
-                with Locations((80.0, 0.0, 0.0)):
+                # Vertical Ø4.4 mm M4 bolt hole for horizontal leg of Corner_Bracket_2020
+                with Locations((R_PILLAR - 20.0, 0.0, 0.0)):
                     Cylinder(radius=2.2, height=14.0, mode=Mode.SUBTRACT)
-                # Outer M4 clamping bolt bore at u_p in [108.0, 118.0], z_local = -8.5 mm (r = 2.2 mm -> 4.80 mm edge distance above z=-15.5!)
-                with Locations(Pos(113.0, 0.0, -8.5) * Rot(0, 90, 0)):
+                # Outer M4 clamping bolt bore at z_local = -8.5 mm
+                with Locations(Pos(R_PILLAR + 13.0, 0.0, -8.5) * Rot(0, 90, 0)):
                     Cylinder(radius=2.2, height=14.0, mode=Mode.SUBTRACT)
-                # Hex-Truss lightening window between center and pillar (u_p = 52.0 mm, r = 9.5 mm)
-                with Locations((52.0, 0.0, 0.0)):
+                # Hex-Truss lightening window between center and pillar
+                with Locations((62.0, 0.0, 0.0)):
                     Cylinder(radius=9.5, height=14.0, mode=Mode.SUBTRACT)
-                # Zip-tie slot near pillar (u_p = 68.0 mm, v_p = 14.0 mm)
-                with Locations((68.0, 14.0, 0.0)):
+                # Zip-tie slot near pillar
+                with Locations((86.0, 14.0, 0.0)):
                     Box(4.5, 2.4, 12.0, mode=Mode.SUBTRACT)
         # AAMS Signatur-DNA: asymmetrisk Poka-Yoke noglingskaerv ved Arm 1 (0 grader)
         with Locations((27.5, 0.0, 4.2)):
             Box(3.0, 1.4, 1.2, mode=Mode.SUBTRACT)
 
-        # AAMS Industrielt Redesign: Præcisionsriller på topbroer, U-vugger & indre søjlekraver
+        # AAMS Industrielt Redesign: Præcisionsriller på U-vugger & indre søjlekraver
         for i in range(3):
             with Locations(Rot(0, 0, i * 120.0)):
-                for yf in (-8.0, 0.0, 8.0):
-                    with Locations((115.5, yf, 12.1)):
-                        Box(6.0, 2.8, 1.2, mode=Mode.SUBTRACT)
                 for xr_f in (49.0, 59.5, 70.0, 80.5):
                     with Locations((xr_f, 23.275, 14.2)):
                         Box(4.0, 3.6, 1.0, mode=Mode.SUBTRACT)
-            with Locations(Rot(0, 0, i * 120.0 + 90.0)):
-                with Locations((36.0, 0.0, 4.2)):
+            with Locations(Rot(0, 0, i * 120.0 + PILLAR_OFFSET_DEG)):
+                with Locations((42.0, 0.0, 4.2)):
                     Box(10.0, 3.2, 1.0, mode=Mode.SUBTRACT)
 
     return p.part
@@ -222,16 +217,16 @@ def build_delta_base_sorting_tray():
         with outer rim (R_out = 19.4 mm / Ø38.8 mm, z in [6.0, 13.0] mm) and flat pocket floor at z = 6.0 mm (R_in = 18.0 mm / Ø36.0 mm).
     """
     with BuildPart() as p:
-        # 1. Hexagonal base deck (z in [0.0, 6.0])
+        # 1. Hexagonal base deck (z in [0.0, 6.0], R_DECK = 152.0 mm)
         with BuildSketch(Plane.XY):
-            RegularPolygon(radius=126.0, side_count=6)
+            RegularPolygon(radius=R_DECK, side_count=6)
         extrude(amount=6.0)
 
-        # 2. 3x 2020 V-Slot Pillar C-Collar Sockets at 90°, 210°, 330° (R_PILLAR = 100.0 mm)
+        # 2. 3x 2020 V-Slot Pillar C-Collar Sockets at 60°, 180°, 300° (R_PILLAR = 125.0 mm)
         for i in range(3):
-            pang_deg = i * 120.0 + 90.0
+            pang_deg = i * 120.0 + PILLAR_OFFSET_DEG
             with Locations(Rot(0, 0, pang_deg)):
-                _rounded_box(102.75, 0.0, 10.5, 26.5, 32.0, 21.0, r=3.0, axis="Z")
+                _rounded_box(R_PILLAR + 2.75, 0.0, 10.5, 26.5, 32.0, 21.0, r=3.0, axis="Z")
 
         # 3. 3x Calibrated Color-Sorting Bowls at (-28, -8), (+6, -23), (+40, -8)
         for bx, by in ((-28.0, -8.0), (6.0, -23.0), (40.0, -8.0)):
@@ -246,18 +241,18 @@ def build_delta_base_sorting_tray():
                 Cylinder(radius=2.1, height=10.0, mode=Mode.SUBTRACT)
 
         for i in range(3):
-            pang_deg = i * 120.0 + 90.0
+            pang_deg = i * 120.0 + PILLAR_OFFSET_DEG
             with Locations(Rot(0, 0, pang_deg)):
                 with Locations((R_PILLAR, 0.0, 11.5)):
                     Box(20.2, 20.2, 25.0, mode=Mode.SUBTRACT)
-                with Locations((82.55, 0.0, 15.0)):
+                with Locations((R_PILLAR - 17.45, 0.0, 15.0)):
                     Box(15.1, 33.0, 18.0, mode=Mode.SUBTRACT)
-                with Locations((79.55, 0.0, 5.4)):
+                with Locations((R_PILLAR - 20.45, 0.0, 5.4)):
                     Box(21.1, 6.6, 1.6, mode=Mode.SUBTRACT)
-                # Vertical Ø4.4 mm M4 bolt hole at u_p = 80.0 mm for horizontal leg of Corner_Bracket_2020
-                with Locations((80.0, 0.0, 3.0)):
+                # Vertical Ø4.4 mm M4 bolt hole for horizontal leg of Corner_Bracket_2020
+                with Locations((R_PILLAR - 20.0, 0.0, 3.0)):
                     Cylinder(radius=2.2, height=10.0, mode=Mode.SUBTRACT)
-                with Locations(Pos(113.0, 0.0, 13.0) * Rot(0, 90, 0)):
+                with Locations(Pos(R_PILLAR + 13.0, 0.0, 13.0) * Rot(0, 90, 0)):
                     Cylinder(radius=2.2, height=14.0, mode=Mode.SUBTRACT)
         # AAMS Signatur-DNA: +X/+Y koordinatkors, 180.0 mm C-C maalerille & AAMS typeskilt-felt
         with Locations((6.0, 0.0, 5.9)):
@@ -274,20 +269,20 @@ def build_delta_base_sorting_tray():
             with Locations((gx, -28.0, 5.8)):
                 Box(22.0, 3.0, 1.0, mode=Mode.SUBTRACT)
         for i in range(3):
-            with Locations(Rot(0, 0, i * 120.0 + 90.0)):
+            with Locations(Rot(0, 0, i * 120.0 + PILLAR_OFFSET_DEG)):
                 for vp in (-10.0, 10.0):
-                    with Locations((112.5, vp, 20.6)):
+                    with Locations((R_PILLAR + 12.5, vp, 20.6)):
                         Box(4.0, 5.0, 1.0, mode=Mode.SUBTRACT)
 
     return p.part
 
 
-def build_delta_pillar(height=265.0):
+def build_delta_pillar(height=Z_TOP):
     """
-    DELTA_03_Frame_Pillar_x3 (Rev H):
-      - Printable 20x20 mm V-Slot / Hex-Truss Structural Column (H = 265.0 mm)
+    DELTA_03_Frame_Pillar_x3 (Rev I):
+      - Printable 20x20 mm V-Slot / Hex-Truss Structural Column (H = 350.0 mm)
       - 4 full-length longitudinal V-slot grooves (6.2 mm wide x 2.8 mm deep) along X and Y faces
-      - 8 through-cut Hex-Truss windows along the column
+      - 11 through-cut Hex-Truss windows along the column
       - Center Ø4.2 mm M4 tapping bore at both ends
     """
     with BuildPart() as p:
@@ -299,7 +294,8 @@ def build_delta_pillar(height=265.0):
         for sy in (-10.0, 10.0):
             with Locations((0.0, sy, 0.5 * height)):
                 Box(6.4, 2.8, height + 2.0, mode=Mode.SUBTRACT)
-        for kz in range(8):
+        n_win = max(8, int((height - 50.0) // 28.5))
+        for kz in range(n_win):
             zc = 32.0 + kz * 28.5
             with Locations(Pos(0.0, 0.0, zc) * Rot(0, 90, 0)):
                 Cylinder(radius=4.8, height=26.0, mode=Mode.SUBTRACT)

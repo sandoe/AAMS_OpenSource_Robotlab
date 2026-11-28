@@ -89,8 +89,8 @@
           <input type="range" id="sl-dy" min="-75" max="75" step="2" value="0" oninput="updateDelta()" />
         </div>
         <div class="slider-row">
-          <label><span>TCP Z_eff (mm)</span><b id="v-dz">144 mm</b></label>
-          <input type="range" id="sl-dz" min="65" max="185" step="2" value="144" oninput="updateDelta()" />
+          <label><span>TCP Z_eff (mm)</span><b id="v-dz">229 mm</b></label>
+          <input type="range" id="sl-dz" min="150" max="265" step="2" value="229" oninput="updateDelta()" />
         </div>
         <div class="slider-row">
           <label><span>Griber-åbning (mm)</span><b id="v-dg">16 mm</b></label>
@@ -99,7 +99,7 @@
         <div class="kv"><span>Armvinkler (T1..T3)</span><b id="v-thetas">-</b></div>
         <div class="btn-row">
           <button class="act" id="btn-delta-play" onclick="toggleDeltaPlay()">▶ Cirkel-sweep</button>
-          <button class="act sec" onclick="setDeltaReset()">Hjem (0,0,144)</button>
+          <button class="act sec" onclick="setDeltaReset()">Hjem (0,0,229)</button>
         </div>
       </div>
     </div>
@@ -303,7 +303,7 @@
     window.setDeltaReset = () => {
       document.getElementById('sl-dx').value = 0;
       document.getElementById('sl-dy').value = 0;
-      document.getElementById('sl-dz').value = 144;
+      document.getElementById('sl-dz').value = 229;
       document.getElementById('sl-dg').value = 16;
       window.updateDelta();
     };
@@ -352,9 +352,9 @@
       }
       if (deltaPlaying && mode === 'delta' && !busy) {
         deltaAngle += 0.14;
-        document.getElementById('sl-dx').value = Math.round(55 * Math.cos(deltaAngle));
-        document.getElementById('sl-dy').value = Math.round(55 * Math.sin(deltaAngle));
-        document.getElementById('sl-dz').value = Math.round(135 + 25 * Math.sin(deltaAngle * 2));
+        document.getElementById('sl-dx').value = Math.round(60 * Math.cos(deltaAngle));
+        document.getElementById('sl-dy').value = Math.round(60 * Math.sin(deltaAngle));
+        document.getElementById('sl-dz').value = Math.round(210 + 30 * Math.sin(deltaAngle * 2));
         window.updateDelta();
       }
     }, 90);

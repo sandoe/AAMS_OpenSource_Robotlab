@@ -52,7 +52,7 @@
   \textbf{Forventet tidsforbrug} & Ca.\ 2,5--3,5 timer (inkl.\ 12$\times$ smelteindsatse, 180,0 mm stangkalibrering, elektronik og \partid{DELTA\_09} 0,00$^\circ$ nulpunkt). \\
   \textbf{Tegningssæt (18 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_Delta\_Robot\_Tegningssaet\_Komplet.pdf} \\
   \textbf{Firmware \& Master} & \texttt{06\_firmware/esp32/aams\_delta\_esp32\_firmware.ino} $|$ \texttt{06\_firmware/python/delta\_serial\_master.py} \\
-  \textbf{Kinematisk nøgle} & $R_{\text{base}} = 75{,}0\text{ mm}$, $R_{\text{eff}} = 32{,}0\text{ mm}$, $L_{\text{bicep}} = 90{,}0\text{ mm}$, $L_{\text{forearm}} = 180{,}0\text{ mm}$, $Z_{\text{top}} = 265{,}0\text{ mm}$ $\Rightarrow$ $Z_{\text{eff}}(0^\circ) = 143{,}71\text{ mm}$. \\
+  \textbf{Kinematisk nøgle} & $R_{\text{base}} = 75{,}0\text{ mm}$, $R_{\text{eff}} = 32{,}0\text{ mm}$, $L_{\text{bicep}} = 90{,}0\text{ mm}$, $L_{\text{forearm}} = 180{,}0\text{ mm}$, $Z_{\text{top}} = 350{,}0\text{ mm}$ $\Rightarrow$ $Z_{\text{eff}}(0^\circ) = 228{,}71\text{ mm}$ ($Z_{\text{TCP}} = 190{,}71\text{ mm}$). \\
   \bottomrule
 \end{tabularx}}
 
@@ -259,7 +259,7 @@
     1 & Skulder-drivlinje & \texttt{DS3218} (anbefalet til \textbf{1,0 kg-udgave}) el.\ \texttt{MG996R} (180$^\circ$ PWM) + \texttt{25T} alu-horn \& M3 bolt & 3 & 135,00 kr. \\
     2 & Kontra-lejring & \texttt{625ZZ} præcisions-kuglelejer ($\varnothing 5\times\varnothing 16\times 5\text{ mm}$, dobbeltskærmet) & 3 & 24,00 kr. \\
     3 & Parallel-kinematik & \texttt{POS3} (\texttt{SA3T/K}) M3 fiskøje-kugleled (\texttt{DIN ISO 12240-4}, udvendigt/han-gevind + M3 kontramøtrik) & 12 & 90,00 kr. \\
-    4 & Ramme \& søjler & 3$\times$ \texttt{2020 V-Slot} ($L = 265{,}0\text{ mm}$) + 6$\times$ hjørnebeslag + 13$\times$ T-møtrikker \emph{(el.\ \partid{DELTA\_03})} & 1 sæt & 65,00 kr. \\
+    4 & Ramme \& søjler & 3$\times$ \texttt{2020 V-Slot} ($L = 350{,}0\text{ mm}$, standard til Conveyor-samspil) + 6$\times$ hjørnebeslag + 13$\times$ T-møtrikker \emph{(el.\ \partid{DELTA\_03})} & 1 sæt & 65,00 kr. \\
     5 & Parallelgriber & \texttt{SG90} / \texttt{MG90S} mikro-servo + 2-arms horn + 2$\times$ M2$\times$6 + 2$\times$ M2$\times$8 Scotch-Yoke & 1 & 25,00 kr. \\
     6 & Styring \& LAN & \texttt{ESP32 DevKit V1} + \texttt{PCA9685} (\texttt{0x40}) + \texttt{W5500} RJ45 Ethernet + \texttt{LM2596S} Buck & 1 sæt & 120,00 kr. \\
     7 & Befæstelse/Kabler & 12$\times$ \texttt{M3$\times$5$\times$4} + 77 skruer + 42 møtr.\ + 20$\times$ 100\,mm \& 5$\times$ 150\,mm strips + \textbf{4$\times$ 22 AWG JR forlængere} & 1 sæt & 25,00 kr. \\
@@ -312,7 +312,7 @@
 \begin{samletrin}{1}{Bundbakke (\partid{DELTA\_02}), 3$\times$ 2020 V-Slot søjler (el.\ \partid{DELTA\_03}) \& 6$\times$ hjørnebeslag}{15 min}
   \ikeapanel[0.88\linewidth]{ikea_step_01.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
-    \item \chk \textbf{For-indfør alle 13$\times$ Series-20 M4 T-møtrikker} i de tre \texttt{2020 V-Slot} søjler ($L = 265{,}0\text{ mm}$, placeret ved $R_{\text{pillar}} = 100{,}0\text{ mm}$ i $90^\circ, 210^\circ, 330^\circ$): \textbf{5 stk.\ i Søjle 1 ($90^\circ$)} inkl.\ 1 ekstra bagudvendt til \partid{DELTA\_10}, samt \textbf{4 stk.\ i Søjle 2 og 3}.
+    \item \chk \textbf{For-indfør alle 13$\times$ Series-20 M4 T-møtrikker} i de tre \texttt{2020 V-Slot} søjler ($L = 350{,}0\text{ mm}$, placeret symmetrisk ved $R_{\text{pillar}} = 125{,}0\text{ mm}$ i $60^\circ, 180^\circ, 300^\circ$ med $216{,}5\text{ mm}$ fri åbning over transportbåndet): \textbf{5 stk.\ i Søjle 1} inkl.\ 1 ekstra bagudvendt til \partid{DELTA\_10}, samt \textbf{4 stk.\ i Søjle 2 og 3}.
     \item \chk \textbf{Fastgør søjler i \partid{DELTA\_02}:} Skub søjlerne helt i bund i de 3 C-sokler (evt.\ \partid{DELTA\_03} printede søjler ved Studenter-Budget). Spænd \textbf{3$\times$ \texttt{M4$\times$10}} udefra gennem soklerne og montér \textbf{3$\times$ 2020 hjørnebeslag} indvendigt med \textbf{6$\times$ \texttt{M4$\times$10}} + \textbf{3$\times$ \texttt{M4} møtrikker}.
   \end{itemize}
   \dwg{AAMS-DLT-UNIT-02, AAMS-DLT-UNIT-03, AAMS-DLT-COTS-03}
@@ -322,7 +322,7 @@
 \begin{samletrin}{2}{Topplade (\partid{DELTA\_01}), 3$\times$ \texttt{MG996R}/\texttt{DS3218} skulderservoer \& 3$\times$ \texttt{625ZZ} lejer}{15 min}
   \ikeapanel[0.88\linewidth]{ikea_step_02.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
-    \item \chk \textbf{Montér toppladen (\partid{DELTA\_01}) ved $Z_{\text{top}} = 265{,}0\text{ mm}$:} Sæt \partid{DELTA\_01} ned over de 3 søjler og fastgør med \textbf{3$\times$ \texttt{M4$\times$10}} i C-soklerne samt de sidste \textbf{3$\times$ 2020 hjørnebeslag} (\textbf{6$\times$ \texttt{M4$\times$10}} + \textbf{3$\times$ \texttt{M4} møtrikker}). Kontrollér at rammen står plant uden vridning.
+    \item \chk \textbf{Montér toppladen (\partid{DELTA\_01}) ved $Z_{\text{top}} = 350{,}0\text{ mm}$:} Sæt \partid{DELTA\_01} ned over de 3 søjler og fastgør med \textbf{3$\times$ \texttt{M4$\times$10}} i C-soklerne samt de sidste \textbf{3$\times$ 2020 hjørnebeslag} (\textbf{6$\times$ \texttt{M4$\times$10}} + \textbf{3$\times$ \texttt{M4} møtrikker}). Kontrollér at rammen står plant uden vridning.
     \item \chk \textbf{Fastgør 3$\times$ skulderservoer ($0^\circ, 120^\circ, 240^\circ$):} Indsæt 3$\times$ \texttt{MG996R}/\texttt{DS3218} i $+y_t$ U-vuggerne med udgangsakslen pegende ind mod overarms-slidsen ved $R_{\text{base}} = 75{,}0\text{ mm}$. Spænd \textbf{12$\times$ \texttt{M3$\times$12} + 12$\times$ \texttt{M3} møtrikker} (4 pr.\ servo).
     \item \chk \textbf{Klargør 3$\times$ \texttt{625ZZ} (outside-in):} Kontrollér at $\varnothing 16{,}2\text{ mm}$ lejesæderne i $-y_t$ bukkene er rene ind til $2{,}60\text{ mm}$ stopskulderen — \emph{pres først selve \texttt{625ZZ}-lejerne i udefra i Trin 4 sammen med \partid{DELTA\_04}!}
   \end{itemize}
@@ -382,7 +382,7 @@
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
     \item \chk \textbf{Fastgør \partid{DELTA\_10} (PETG) bag Søjle 1 ($90^\circ$):} Spænd styreboksen fast i den 5.\ T-møtrik på bagsiden af Søjle 1 ved $(0, +170, 0)\text{ mm}$ med \textbf{1$\times$ \texttt{ISO 4762 M4$\times$10}}.
     \item \chk \textbf{STOP --- OBLIGATORISK \texttt{LM2596S} 5,00 V KALIBRERING:} Montér \emph{kun} \texttt{LM2596S} i Zone 4 (uden ESP32/PCA9685/W5500!). Tilslut 12--24 V DC SELV, mål \texttt{OUT+/OUT-} med multimeter og drej trimmeren til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)}. Sluk strømmen!
-    \item \chk \textbf{Montér øvrige PCB'er (\textbf{10$\times$ \texttt{M3$\times$6}} totalt) \& servoforlængere:} Fastgør \texttt{ESP32} (Zone 1), \texttt{PCA9685} (Zone 2, I$^2$C \texttt{0x40}) og \texttt{W5500} (Zone 3). Brug \textbf{4$\times$ 22 AWG JR servo-forlængere} (\textbf{2$\times$ 30\,cm} til Arm 1/2, \textbf{1$\times$ 50\,cm} til Arm 3, \textbf{1$\times$ 60\,cm} til \texttt{SG90} via Arm 2) — standardkabler kan ikke nå fra $Z=265\text{ mm}$ ned til \partid{DELTA\_10}! Før samlet bundt ned i den frie \textbf{$+X$-rille på Søjle 1} med \textbf{5$\times$ 150\,mm strips} gennem højre $14\times 14\text{ mm}$ kabeltunnel til \texttt{PCA9685} CH0--CH3 (CH0=$0^\circ$, CH1=$120^\circ$, CH2=$240^\circ$, CH3=SG90). Luk først \partid{DELTA\_11} efter bestået FAT!
+    \item \chk \textbf{Montér øvrige PCB'er (\textbf{10$\times$ \texttt{M3$\times$6}} totalt) \& servoforlængere:} Fastgør \texttt{ESP32} (Zone 1), \texttt{PCA9685} (Zone 2, I$^2$C \texttt{0x40}) og \texttt{W5500} (Zone 3). Brug \textbf{4$\times$ 22 AWG JR servo-forlængere} (\textbf{2$\times$ 30\,cm} til Arm 1/2, \textbf{1$\times$ 50\,cm} til Arm 3, \textbf{1$\times$ 60\,cm} til \texttt{SG90} via Arm 2) — standardkabler kan ikke nå fra $Z=350\text{ mm}$ ned til \partid{DELTA\_10}! Før samlet bundt ned i den frie \textbf{$+X$-rille på Søjle 1} med \textbf{5$\times$ 150\,mm strips} gennem højre $14\times 14\text{ mm}$ kabeltunnel til \texttt{PCA9685} CH0--CH3 (CH0=$0^\circ$, CH1=$120^\circ$, CH2=$240^\circ$, CH3=SG90). Luk først \partid{DELTA\_11} efter bestået FAT!
   \end{itemize}
   \dwg{AAMS-DLT-UNIT-10, AAMS-DLT-UNIT-11, AAMS-DLT-COTS-06}
 \end{samletrin}
@@ -517,7 +517,7 @@ For at undgå spændingsdyk (brown-out reset af ESP32) når de tre \texttt{MG996
 \begin{tip}[KABELFØRING OP TIL TOPPLADEN \& 1 KG-KONFIGURATION]
   \footnotesize
   \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=0.5pt]
-    \item \textbf{Topplade (\partid{DELTA\_01}, $Z = 265\text{ mm}$):} Brug de 9 indbyggede $4{,}5\times 2{,}4\text{ mm}$ strip-øjer ($2{,}5\times 100\text{ mm}$ strips) og faststrip samlestikkene til de 4 \texttt{22 AWG JR}-forlængere \textbf{oven på \partid{DELTA\_01}} uden om centerhullet (så \partid{DELTA\_09} stadig passer frit!).
+    \item \textbf{Topplade (\partid{DELTA\_01}, $Z = 350\text{ mm}$):} Brug de 9 indbyggede $4{,}5\times 2{,}4\text{ mm}$ strip-øjer ($2{,}5\times 100\text{ mm}$ strips) og faststrip samlestikkene til de 4 \texttt{22 AWG JR}-forlængere \textbf{oven på \partid{DELTA\_01}} uden om centerhullet (så \partid{DELTA\_09} stadig passer frit!).
     \item \textbf{Søjle 1 ($90^\circ$) $\rightarrow$ \partid{DELTA\_10}:} Før alle 4 kabler ned i den frie \textbf{$+X$-rille} på \texttt{2020}-profilen med \textbf{5$\times$ 150\,mm strips} (100\,mm strips kan ikke nå rundt om 2020-profilen!) og ind gennem højre $14\times 14\text{ mm}$ kabeltunnel til \texttt{PCA9685}.
     \item \textbf{\texttt{SG90} griberkabel (bevægelig TCP):} Før langs \textbf{Arm 2 ($120^\circ$)} gennem øjerne på \partid{DELTA\_06} og \partid{DELTA\_04} med \textbf{3 bløde flex-løkker} (ca.\ 20--25\,mm slæk ved håndled, albue og skulder) — sæt \emph{aldrig} et samlestik midt i et bevægeligt led!
     \item \textbf{1,0 kg-udgave (anbefalet konfiguration):} Monter \textbf{3$\times$ \texttt{DS3218}} ($20\text{ kg}\cdot\text{cm}$, 1:1) + \texttt{2020} alu-søjler, kør rolig acceleration ($a \le 3\text{ m/s}^2$, $S_F \approx 2{,}6$), og erstat \texttt{SG90}-griberen (kun $5{,}2\text{ N}$ til $\le 200\text{ g}$ pucks) med en printet løftekrog/gaffel eller 12/24 V elektromagnet.
@@ -549,7 +549,7 @@ For at undgå spændingsdyk (brown-out reset af ESP32) når de tre \texttt{MG996
   Når alle 3 skulderservoer står i \textbf{1500\,\textmu s} ($\theta_i = 0{,}00^\circ$, overarme vandret i \partid{DELTA\_09} ved $R = 101{,}0\text{ mm}$), er den vandrette afstand fra albue ($75 + 90 = 165\text{ mm}$) til håndled ($32\text{ mm}$) eksakt $133{,}0\text{ mm}$, hvilket giver:
   \begin{align*}
     Z_{\text{eff,cal}} &= Z_{\text{top}} - \sqrt{L_{\text{forearm}}^2 - (R_{\text{base}} + L_{\text{bicep}} - R_{\text{eff}})^2} \\
-    &= 265{,}0 - \sqrt{180{,}0^2 - 133{,}0^2} = \mathbf{143{,}71\text{ mm}}
+    &= 350{,}0 - \sqrt{180{,}0^2 - 133{,}0^2} = \mathbf{228{,}71\text{ mm}}
     \qquad (Z_{\text{tcp}} = \mathbf{105{,}71\text{ mm}}).
   \end{align*}
   Fjern \textbf{altid} \partid{DELTA\_09} før første bevægelse! De 3 forsænkede $\varnothing 36\text{ mm}$ sorteringsskåle i \partid{DELTA\_02} ligger i: \textbf{Rød} $(-28, -8)$, \textbf{Grøn} $(+6, -23)$ og \textbf{Blå} $(+40, -8)\text{ mm}$ ved $Z_{\text{eff,pick}} = 82{,}0\text{ mm}$ ($Z_{\text{tcp}} = 44{,}0\text{ mm}$).

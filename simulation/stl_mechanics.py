@@ -31,14 +31,15 @@ DECK_Z = 82.0
 GANTRY_X = 120.0
 RAIL_Y = 29.0
 
-# --- Eksakte Delta Rev H CAD konstanter (mm) ---
+# --- Eksakte Delta Rev I CAD konstanter (mm — 350 mm V-Slot, R_PILLAR=125 mm @ 60°/180°/300°) ---
 R_BASE = 75.0
 R_EFF = 32.0
 L_BICEP = 90.0
 L_FOREARM = 180.0
 D_YOKE = 36.0
-Z_TOP = 265.0
-R_PILLAR = 100.0
+Z_TOP = 350.0
+R_PILLAR = 125.0
+PILLAR_OFFSET_DEG = 60.0
 
 
 def _rot_x(deg: float) -> np.ndarray:
@@ -324,7 +325,7 @@ class ExactSTLCollisionEngine:
         }
 
     def delta_scene(
-        self, x_mm: float = 0.0, y_mm: float = 0.0, z_eff_mm: float = 143.7,
+        self, x_mm: float = 0.0, y_mm: float = 0.0, z_eff_mm: float = 228.7,
         grip_open_mm: float = 16.0, check_collisions: bool = True
     ) -> Dict[str, Any]:
         """Returnerer alle 15 rigtige Delta STL-dele i eksakt Clavel IK-pose + FCL kollisionstjek."""
@@ -335,7 +336,7 @@ class ExactSTLCollisionEngine:
             ("DELTA_02_BaseTray", "DELTA_02_Base_Sorting_Tray", np.eye(4), "#334155"),
         ]
         for i in range(3):
-            pang = i * 120.0 + 90.0
+            pang = i * 120.0 + PILLAR_OFFSET_DEG
             prad = math.radians(pang)
             px, py = R_PILLAR * math.cos(prad), R_PILLAR * math.sin(prad)
             static_parts.append((f"Pillar_{i+1}", "DELTA_03_Frame_Pillar_x3", _trans(px, py, 0.0) @ _rot_z(pang), "#64748b"))

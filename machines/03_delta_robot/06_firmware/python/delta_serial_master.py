@@ -34,12 +34,12 @@ R_BASE_MM = 75.0
 R_EFF_MM = 32.0
 L_BICEP_MM = 90.0
 L_FOREARM_MM = 180.0
-Z_TOP_MM = 265.0
+Z_TOP_MM = 350.0
 Z_TCP_OFF_MM = 38.0
-Z_EFF_CALIB_MM = Z_TOP_MM - math.sqrt(L_FOREARM_MM**2 - ((R_BASE_MM + L_BICEP_MM) - R_EFF_MM) ** 2)  # 143.711125 mm
-Z_TCP_CALIB_MM = Z_EFF_CALIB_MM - Z_TCP_OFF_MM  # 105.711125 mm
+Z_EFF_CALIB_MM = Z_TOP_MM - math.sqrt(L_FOREARM_MM**2 - ((R_BASE_MM + L_BICEP_MM) - R_EFF_MM) ** 2)  # 228.711125 mm
+Z_TCP_CALIB_MM = Z_EFF_CALIB_MM - Z_TCP_OFF_MM  # 190.711125 mm
 
-THETA_MIN_DEG = -35.0
+THETA_MIN_DEG = -8.0
 THETA_MAX_DEG = 82.0
 GRIP_OPEN_DEG = 25.0
 GRIP_CLOSE_DEG = 85.0
@@ -78,8 +78,8 @@ def solve_delta_ik_deg(x_mm: float, y_mm: float, z_eff_mm: float) -> Tuple[float
     Løser Clavel Delta IK for End-Effector position (x_mm, y_mm, z_eff_mm) med udadpegende overarme.
     Returnerer (theta1_deg, theta2_deg, theta3_deg) hvor 0.00° er vandret udad (1500 us).
     """
-    if z_eff_mm < 45.0 or z_eff_mm > 185.0:
-        raise ValueError(f"Delta z_eff={z_eff_mm:.1f} mm er uden for tilladt højdeinterval [45.0, 185.0] mm")
+    if z_eff_mm < 125.0 or z_eff_mm > 240.0:
+        raise ValueError(f"Delta z_eff={z_eff_mm:.1f} mm er uden for tilladt højdeinterval [125.0, 240.0] mm")
     thetas: list[float] = []
     for i in range(3):
         alpha = math.radians(i * 120.0)
@@ -245,12 +245,12 @@ def run_self_tests() -> None:
         f"Z_eff={Z_EFF_CALIB_MM:.4f} mm, Z_tcp={Z_TCP_CALIB_MM:.4f} mm -> theta=({t1_0:.4f}°, {t2_0:.4f}°, {t3_0:.4f}°)"
     )
 
-    # Test 2: IK <-> FK round-trip på de 3 sorteringsskåle i DELTA_02 og centerløft
+    # Test 2: IK <-> FK round-trip på Conveyor-pluk (Z_eff=167 mm -> Z_TCP=129 mm) og fri løftehøjde (Z_eff=230 mm)
     test_poses = [
-        ("RED_BOWL_PICK", -28.0, -8.0, 82.0),
-        ("GREEN_BOWL_PICK", 6.0, -23.0, 82.0),
-        ("BLUE_BOWL_PICK", 40.0, -8.0, 82.0),
-        ("HIGH_CENTER", 0.0, 0.0, 145.0),
+        ("RED_BOWL_PICK", -28.0, -8.0, 167.0),
+        ("GREEN_BOWL_PICK", 6.0, -23.0, 167.0),
+        ("BLUE_BOWL_PICK", 40.0, -8.0, 167.0),
+        ("HIGH_CENTER", 0.0, 0.0, 230.0),
     ]
     max_err_mm = 0.0
     for name, x, y, z_eff in test_poses:

@@ -16,40 +16,40 @@ project:
   printable_parts_total_assembled: 21  # 21 printdele for selve robotten (24 inkl. 3x Ø35x18 mm pucks): 1x TopPlate + 1x BaseTray + 3x Pillar + 3x Bicep + 6x ForearmRod + 1x Effector + 1x GripBody + 2x Finger + 1x CalibJig + 1x ControlBoxBase + 1x ControlBoxLid
 
 kinematics_and_dimensions:
-  top_plate_hex_radius_mm: 126.0       # Sekskantet top- og bundplade R_out = 126.0 mm (inradius = 109.12 mm)
+  top_plate_hex_radius_mm: 152.0       # Sekskantet top- og bundplade R_out = 152.0 mm (Conveyor-kompatibel ramme)
   shoulder_base_radius_mm: 75.0        # R_BASE = 75.0 mm (center til de 3 skulderaksler ved 0°, 120°, 240°)
   effector_wrist_radius_mm: 32.0       # R_EFF = 32.0 mm (TCP-center til de 3 håndleds-åk ved 0°, 120°, 240°)
   bicep_length_mm: 90.0                # L_BICEP = 90.0 mm (skulderaksel til albue-kugleled, udadpegende, 13x12 mm bjælke)
   forearm_parallel_length_mm: 180.0    # L_FOREARM = 180.0 mm (POS3 kuglecenter til POS3 kuglecenter)
   parallelogram_yoke_spacing_mm: 36.0  # D_YOKE = 36.0 mm (tangentiel afstand y_t = +-18.0 mm mellem parallelstænger)
-  shoulder_axis_height_z_mm: 265.0     # Z_TOP = 265.0 mm over arbejdsbordet (z = 0.0 mm)
+  shoulder_axis_height_z_mm: 350.0     # Z_TOP = 350.0 mm over arbejdsbordet (standard 350 mm 2020 V-Slot til Conveyor-samspil!)
   tcp_offset_below_effector_mm: 38.0   # Z_TCP_OFF = 38.0 mm (SG90 + DELTA_07/08 under DELTA_06)
-  calib_zero_jig_z_eff_mm: 143.7111    # Z_eff ved theta = (0.00°, 0.00°, 0.00°) i DELTA_09 (Z_tcp = 105.7111 mm)
-  vslot_pillar_radius_mm: 100.0        # R_PILLAR = 100.0 mm ved 90°, 210°, 330° (128.0 mm fri korridor Y in [-39, +89] mm over bånd!)
+  calib_zero_jig_z_eff_mm: 228.7111    # Z_eff ved theta = (0.00°, 0.00°, 0.00°) i DELTA_09 (Z_tcp = 190.7111 mm — 58 mm over puck på bånd!)
+  vslot_pillar_radius_mm: 125.0        # R_PILLAR = 125.0 mm symmetrisk ved 60°, 180°, 300° (216.5 mm fri åbning mellem søjler!)
   sorting_bowl_centers_xy_mm:          # 3 kalibrerede Ø35 mm puck-sorteringsbakker (gulv z = 6.0 mm)
     bowl_1_red:   [-28.0,  -8.0]
     bowl_2_green: [  6.0, -23.0]
     bowl_3_blue:  [ 40.0,  -8.0]
-  effector_home_pose_xyz_mm: [0.0, 0.0, 143.71]
-  effector_hero_pose_xyz_mm: [12.0, 15.0, 108.0]
-  effector_pick_z_mm: 82.0             # Z_eff = 82.0 mm -> Z_tcp = 44.0 mm
+  effector_home_pose_xyz_mm: [0.0, 0.0, 228.71]
+  effector_hero_pose_xyz_mm: [12.0, 15.0, 193.0]
+  effector_pick_z_mm: 167.0            # Z_eff = 167.0 mm -> Z_tcp = 129.0 mm (direkte over puck på Conveyor!)
 
 step_and_stl_parts:
   - pos: 1
     id: "DELTA_01_Top_Motor_Plate"
     qty: 1
-    bbox_mm: [247.0, 228.3, 30.0]
-    role: "Sekskantet topramme m. 3x MG996R servolommer (+y_t), 3x udefra-indskudte 625ZZ kontra-lejesæder m. 2.60 mm stopskulder (-y_t), 3x 20 mm dybe 2020 V-Slot C-sokler m. lodrette M4-huller & 9x strip-øjer"
+    bbox_mm: [298.2, 263.3, 30.0]
+    role: "Sekskantet topramme (R=152 mm) m. 3x fuldt åbne skulderslidser, 3x MG996R/DS3218 servolommer, 3x 625ZZ kontra-lejesæder & 3x 2020 V-Slot C-sokler ved 60°, 180°, 300°"
   - pos: 2
     id: "DELTA_02_Base_Sorting_Tray"
     qty: 1
-    bbox_mm: [252.0, 225.1, 21.0]
-    role: "Sekskantet bundramme m. 3x Ø36 mm puck-sorteringsbakker, 100% fri arbejdsoverflade (al styreelektronik flyttet til lukket boks DELTA_10/11 bag Søjle 1) & 3x 2020 C-sokler"
+    bbox_mm: [304.0, 263.3, 21.0]
+    role: "Sekskantet bundramme (R=152 mm) m. 3x Ø36 mm puck-sorteringsbakker, 100% fri arbejdsoverflade & 3x 2020 C-sokler ved 60°, 180°, 300°"
   - pos: 3
     id: "DELTA_03_Frame_Pillar_x3"
     qty: 3
-    bbox_mm: [20.0, 20.0, 265.0]
-    role: "Printbar 20x20x265 mm V-Slot / Hex-Truss søjle m. 4 gennemgående V-spor (til 2020 hjørnebeslag), 8x fagværksvinduer & M4-gevind (SF > 300)"
+    bbox_mm: [20.0, 20.0, 350.0]
+    role: "Printbar 20x20x350 mm V-Slot / Hex-Truss søjle (standardhøjde til Conveyor-samspil) m. 4 V-spor & 10x fagværksvinduer"
   - pos: 4
     id: "DELTA_04_Bicep_Arm_x3"
     qty: 3
