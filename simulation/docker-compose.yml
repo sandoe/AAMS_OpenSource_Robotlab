@@ -4,4 +4,6 @@ services:
     container_name: aams-robotlab-sim
     ports:
       - "8095:8080"
+    volumes:
+      - ../machines:/machines:ro
     restart: unless-stopped

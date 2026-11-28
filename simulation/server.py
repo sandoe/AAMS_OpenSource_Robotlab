@@ -22,6 +22,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from stl_mechanics import CONV_STL_DIR, DELTA_STL_DIR, ExactSTLCollisionEngine
+
 from cell_model import (
     CONV_DECK_Z,
     CONV_M12_X,
@@ -335,8 +337,9 @@ class RobotLabSimEngine:
 
 
 # --- FastAPI App ---
-app = FastAPI(title="AAMS Open-Source Robotlab Simulator (MuJoCo + Three.js)")
+app = FastAPI(title="AAMS Open-Source Robotlab Simulator (MuJoCo + Exact STL FCL + Three.js)")
 sim = RobotLabSimEngine()
+stl_engine = ExactSTLCollisionEngine()
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -425,6 +428,36 @@ def api_estop(active: bool = True) -> Dict[str, Any]:
 def api_reset() -> Dict[str, Any]:
     sim.reset()
     return {"ok": True}
+
+
+# --- Ægte 3D CAD STL-visning & eksakt FCL trekant-kollision ---
+@app.get("/api/stl/{machine}/{filename}")
+def api_get_stl(machine: str, filename: str) -> FileResponse:
+    if "/" in filename or "\\" in filename or ".." in filename or not filename.endswith(".stl"):
+        raise HTTPException(status_code=400, detail="Ugyldigt filnavn")
+    base = CONV_STL_DIR if machine == "conveyor" else (DELTA_STL_DIR if machine == "delta" else None)
+    if base is None:
+        raise HTTPException(status_code=404, detail="Ukendt maskine")
+    path = base / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail=f"STL ikke fundet: {filename}")
+    return FileResponse(str(path), media_type="application/octet-stream")
+
+
+@app.get("/api/stl_scene/conveyor")
+def api_stl_conveyor(phase_deg: float = 0.0, dc_mm: float = 0.0, check: bool = True) -> Dict[str, Any]:
+    return stl_engine.conveyor_scene(phase_deg=phase_deg, dc_mm=dc_mm, check_collisions=check)
+
+
+@app.get("/api/stl_scene/delta")
+def api_stl_delta(
+    x_mm: float = 0.0, y_mm: float = 0.0, z_eff_mm: float = 143.7,
+    grip_open_mm: float = 16.0, check: bool = True
+) -> Dict[str, Any]:
+    try:
+        return stl_engine.delta_scene(x_mm=x_mm, y_mm=y_mm, z_eff_mm=z_eff_mm, grip_open_mm=grip_open_mm, check_collisions=check)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.websocket("/ws")
