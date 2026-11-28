@@ -6,7 +6,7 @@
  * Kursus:      Automationsteknolog 3. semester — Industrielt Netværk (AAMS)
  * Revision:    Rev K (2026-11-19) — 300/450/600 mm (C=240/390/540 mm) OpenCASCADE 8.0 B-Rep
  * Sikkerhed:   SAFE_01 (<= 24V DC SELV, fritaget for LVD): 2-kreds NC Nødstop (GPIO 33).
- *              Fail-safe fra opstart: åben PIN_ESTOP_NC (HIGH) holder STATE_ESTOP fra tick 0
+ *              Firmwarebaseret NC-stop fra opstart (ikke ISO 13849-1 hardware fail-safe): åben PIN_ESTOP_NC (HIGH) holder STATE_ESTOP fra tick 0
  *              (kræver sluttet NC-kontakt eller GND-jumper på testbænk). Frigivelse auto-starter
  *              aldrig båndet; kræver aktiv RESET via CMD_HOME (0x04), ASCII 'R' (STATE_IDLE)
  *              eller ny >= 2000 ms hold på Jog-knap efter sluttet NC-kreds (STATE_IDLE).
@@ -53,7 +53,7 @@ static constexpr uint8_t  PIN_W5500_MOSI        = 23; // W5500 SPI MOSI (Hardwar
 static constexpr uint8_t  PIN_W5500_CS          = 5;  // W5500 SPI Chip Select (SCS)
 static constexpr uint8_t  PIN_W5500_RST         = 4;  // W5500 Hardware Reset
 static constexpr uint8_t  PIN_ENC_OPTICAL       = 34; // FC-03/LM393 Gaffel-Fotodiode mod CONV_08 (20 spalter)
-static constexpr uint8_t  PIN_M12_INDUCT        = 35; // GPIO 35 input-only: 10k til 3.3V + 1N4148/BAT85 anode@GPIO35, katode@M12-sort + fælles GND (VIL<=0.825V)
+static constexpr uint8_t  PIN_M12_INDUCT        = 35; // GPIO 35 input-only: 10k til 3.3V + Schottky BAT85/1N5819 anode@GPIO35, katode@M12-sort + fælles GND (VIL<=0.825V)
 static constexpr uint8_t  PIN_OVERRIDE_BTN      = 32; // Fysisk Manual Override / Jog knap (Aktiv LAV)
 static constexpr uint8_t  PIN_ESTOP_NC          = 33; // Hardware NC Nødstop til GND (Aktiv HIGH ved brudt kreds)
 static constexpr uint8_t  PIN_STATUS_LED        = 2;  // Status-LED
@@ -402,7 +402,7 @@ static void step_motion_control_tick(
   g_loop_jitter_us = abs_jitter_us;
   int32_t cmd_age_us = static_cast<int32_t>(now_us - g_last_cmd_us);
 
-  // Fail-safe NC E-STOP (GPIO 33): ubetinget overvåget fra tick 0; forud-holdt knap kan aldrig nulstille
+  // Firmwarebaseret NC-stop (GPIO 33, ikke ISO 13849-1 hardware fail-safe): ubetinget overvåget fra tick 0; forud-holdt knap kan aldrig nulstille
   if (estop_nc_high) {
     g_state                  = STATE_ESTOP;
     g_current_mm_s           = 0.0f;
@@ -908,12 +908,12 @@ static void SensorAndCommsTask(void* pvParameters) {
 // 8. SETUP & LOOP
 // ============================================================================
 void setup() {
-  Serial.begin(SERIAL_BAUD_RATE);
   Serial.setRxBufferSize(1024);
+  Serial.begin(SERIAL_BAUD_RATE);
 
   pinMode(PIN_DIR, OUTPUT);
+  digitalWrite(PIN_EN, HIGH);
   pinMode(PIN_EN, OUTPUT);
-  digitalWrite(PIN_EN, LOW);
 
   // Krystalstabil hardware-timer til TMC2209 STEP-pulser (ESP32 Core v2.x & v3.x kompatibel)
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)

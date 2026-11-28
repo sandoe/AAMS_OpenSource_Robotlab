@@ -226,11 +226,32 @@ static inline uint16_t delta_angle_to_pulse_us(uint8_t idx, float deg) {
   }
 }
 
+// ESP32 Arduino Core v2.0.14+ / v3.x LEDC-kompatibilitetslag (50 Hz, 16-bit PWM)
+static inline void attachServoPwm(uint8_t ch, uint8_t pin) {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+  (void)ch;
+  ledcAttach(pin, 50, 16);
+#else
+  ledcSetup(ch, 50, 16);
+  ledcAttachPin(pin, ch);
+#endif
+}
+
+static inline void writeServoPwm(uint8_t ch, uint8_t pin, uint32_t duty) {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+  (void)ch;
+  ledcWrite(pin, duty);
+#else
+  (void)pin;
+  ledcWrite(ch, duty);
+#endif
+}
+
 static void write_delta_servos(const float deg[4]) {
   for (uint8_t i = 0; i < 4; ++i) {
     uint16_t pulse_us = delta_angle_to_pulse_us(i, deg[i]);
     uint32_t duty_16  = (static_cast<uint32_t>(pulse_us) * 65536UL) / 20000UL;
-    ledcWrite(SERVO_GPIO[i], duty_16);
+    writeServoPwm(i, SERVO_GPIO[i], duty_16);
     if (g_pca_present) {
       pca9685.writeMicroseconds(i, pulse_us);
     }
@@ -240,7 +261,7 @@ static void write_delta_servos(const float deg[4]) {
 static void disable_delta_servos() {
   // Frakobl både direkte ESP32 LEDC og PCA9685 ved STATE_ESTOP (0x0F), så alle 4 servoer er momentløse
   for (uint8_t i = 0; i < 4; ++i) {
-    ledcWrite(SERVO_GPIO[i], 0);
+    writeServoPwm(i, SERVO_GPIO[i], 0);
     if (g_pca_present) {
       pca9685.setPWM(i, 0, 4096);
     }
@@ -645,8 +666,8 @@ static void SerialAndSequenceTask(void* pvParameters) {
 // 8. SETUP & LOOP
 // ============================================================================
 void setup() {
-  Serial.begin(SERIAL_BAUD_RATE);
   Serial.setRxBufferSize(1024);
+  Serial.begin(SERIAL_BAUD_RATE);
 
   pinMode(PIN_CAL_BTN, INPUT_PULLUP);
   pinMode(PIN_ESTOP_NC, INPUT_PULLUP);
@@ -657,7 +678,7 @@ void setup() {
   digitalWrite(PIN_LED, HIGH);
 
   for (uint8_t i = 0; i < 4; ++i) {
-    ledcAttach(SERVO_GPIO[i], 50, 16);
+    attachServoPwm(i, SERVO_GPIO[i]);
   }
 
   Wire.begin(21, 22);

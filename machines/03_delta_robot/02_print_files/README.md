@@ -21,7 +21,7 @@ Alle 7 byggeplader er pakket til standard-printere (**Prusa MK4 `250×210 mm`**,
 1. **`Pakke3_Testplade0_Tolerance_Indsats_og_Leje.3mf`** *(~40 g / ~2,5 t)* — **Print denne FØRST!** Verificér:
    - `625ZZ` (`Ø5 mm` inderring): Fast glidning over `DELTA_04`'s `Ø4,90 mm` lejetap.
    - `M3×5×4 mm` smelteindsats: Smeltes plant i `DELTA_05` (`Ø4,0×5,0 mm`) med `220–240 °C` loddekolbe uden udbuling.
-   - `PHS3` kugleled: Passer rent i `8,00 mm` clevis-gaflen på `DELTA_04` med `M3×16` + Nyloc.
+   - `POS3 (SA3T/K)` kugleled: Passer rent i `8,00 mm` clevis-gaflen på `DELTA_04` med `M3×16` + Nyloc.
    - `DELTA_08` griberfinger: Glider let i T-noten på `DELTA_07` uden slør.
    - *For stram/løs?* Justér **`XY Hole Compensation`** i sliceren (`±0,05 mm`) — **ændr ikke STL-filerne**.
 2. **`Plade 1A` + `Plade 1B`** (`DELTA_01A` + `01B` topplade — PLA+/PETG, ~105 g, `≤ 228 × 148 mm`)

@@ -50,7 +50,7 @@
 // Sæt til 1 for også at opdatere PCA9685 over 400 kHz Fast-Mode I2C (kanal 0-6 & 15-9)
 #define ENABLE_PCA9685_FALLBACK 1
 
-// Sæt til 0 KUN ved midlertidig bordtest uden fysisk NC-jumper/switch (Default 1 = fail-safe E-STOP ved boot)
+// Sæt til 0 KUN ved midlertidig bordtest uden fysisk NC-jumper/switch (Default 1 = firmwarebaseret NC-stop ved boot; ikke ISO 13849-1 hardware fail-safe)
 #ifndef REQUIRE_HW_ESTOP_AT_BOOT
 #define REQUIRE_HW_ESTOP_AT_BOOT 1
 #endif
@@ -885,6 +885,26 @@ static bool solve_inverse_kinematics(
 // 6. DIREKTE HARDWARE-PWM SKRIVNING (< 2 us REGISTER-OPDATERING) + PCA9685 AUTO-FALLBACK
 // ============================================================================
 // angle_to_pulse_us(), pulse_to_ledc_duty() og pulse_to_pca_tick() er defineret i sektion 2
+static inline void attachServoPwm(uint8_t ch, uint8_t pin) {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+  (void)ch;
+  ledcAttach(pin, 50, 16);
+#else
+  ledcSetup(ch, 50, 16);
+  ledcAttachPin(pin, ch);
+#endif
+}
+
+static inline void writeServoPwm(uint8_t ch, uint8_t pin, uint32_t duty) {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+  (void)ch;
+  ledcWrite(pin, duty);
+#else
+  (void)pin;
+  ledcWrite(ch, duty);
+#endif
+}
+
 #if ENABLE_PCA9685_FALLBACK
 static int16_t g_last_pca_tick[NUM_ACTUATORS] = { -1, -1, -1, -1, -1, -1, -1 };
 static bool    g_pca_all_off = false;
@@ -894,7 +914,7 @@ static void inhibit_pwm_immediately() {
   portENTER_CRITICAL(&g_hw_out_mux);
   g_output_inhibit = true;
   for (uint8_t i = 0; i < NUM_ACTUATORS; ++i) {
-    ledcWrite(SERVO_PWM_GPIO[i], 0);
+    writeServoPwm(i, SERVO_PWM_GPIO[i], 0);
   }
   portEXIT_CRITICAL(&g_hw_out_mux);
 }
@@ -918,7 +938,7 @@ static bool disable_actuators_hardware(bool require_inhibit = false) {
   } else {
     g_output_inhibit = true;
     for (uint8_t i = 0; i < NUM_ACTUATORS; ++i) {
-      ledcWrite(SERVO_PWM_GPIO[i], 0);
+      writeServoPwm(i, SERVO_PWM_GPIO[i], 0);
     }
   }
   portEXIT_CRITICAL(&g_hw_out_mux);
@@ -976,11 +996,11 @@ static void write_actuators_hardware(const float angles_deg[NUM_ACTUATORS]) {
   if (g_output_inhibit) {
     inhibited = true;
     for (uint8_t i = 0; i < NUM_ACTUATORS; ++i) {
-      ledcWrite(SERVO_PWM_GPIO[i], 0);
+      writeServoPwm(i, SERVO_PWM_GPIO[i], 0);
     }
   } else {
     for (uint8_t i = 0; i < NUM_ACTUATORS; ++i) {
-      ledcWrite(SERVO_PWM_GPIO[i], duties[i]);
+      writeServoPwm(i, SERVO_PWM_GPIO[i], duties[i]);
     }
   }
   portEXIT_CRITICAL(&g_hw_out_mux);
@@ -1488,7 +1508,7 @@ static bool process_command_frame(const CommandFrame20B& frame) {
   portENTER_CRITICAL(&g_state_mux);
   uint32_t now_us = micros();
 
-  // Fail-safe PRIORITET 1 (før duplikat-seq og MANUAL_OVERRIDE): CMD_ESTOP (0xFF) eller ukendt/korrupt opcode
+  // Firmwarebaseret NC-stop PRIORITET 1 (ikke ISO 13849-1 hardware fail-safe; før duplikat-seq og MANUAL_OVERRIDE): CMD_ESTOP (0xFF) eller ukendt/korrupt opcode
   if (frame.mode_cmd == CMD_ESTOP || !is_valid_cmd) {
     g_error_flags &= ~ERR_CRC_MISMATCH;
     g_last_seq = frame.seq;
@@ -1863,7 +1883,7 @@ void setup() {
 
   // Initialisér direkte ESP32 16-bit Hardware-PWM @ 50 Hz på alle 7 servo-pins (J1..J6 + G1)
   for (uint8_t i = 0; i < NUM_ACTUATORS; ++i) {
-    ledcAttach(SERVO_PWM_GPIO[i], 50, 16);
+    attachServoPwm(i, SERVO_PWM_GPIO[i]);
   }
 
 #if ENABLE_PCA9685_FALLBACK

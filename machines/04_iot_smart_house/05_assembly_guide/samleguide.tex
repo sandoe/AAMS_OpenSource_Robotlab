@@ -73,7 +73,7 @@
 \begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
   \toprule
   \textbf{Forventet tidsforbrug} & Ca.\ 3--4 timer (2-modul samling ved $X=0$, 6 rum, 4 kabelskakter, firmware og 7-punkts FAT). \\
-  \textbf{Tegningssæt (24 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_IoT\_Smart\_House\_Tegningssaet\_Komplet.pdf} \\
+  \textbf{Tegningssæt (25 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_IoT\_Smart\_House\_Tegningssaet\_Komplet.pdf} \\
   \textbf{3D-Print \& Materiale} & 24 unikke dele ($\le 185 \times \qty{185}{mm}$, inkl.\ \texttt{HOUSE\_12a/12b} \& \texttt{Plate\_00}): \textbf{PETG} til kælder/spjæld/varmer, \textbf{PLA+} til 6 rum. \\
   \textbf{Effekt- \& Termisk nøgle} & \qty{12}{V} DC SELV (maks.\ \qty{1{,}32}{A} / \qty{15{,}8}{W} peak), varme \qty{5{,}33}{W}, blæser \qty{1{,}20}{W}, stue \qty{1{,}35}{L} ($\tau \approx \qty{105}{s}$), 6 LED-zoner. \\
   \textbf{Økonomi (BOM-overslag)} & Klassesæt (10+ stk.): \textbf{396,00 kr.}\ ekskl.\ moms (\textbf{495,00 kr.}\ inkl.\ moms) $|$ Enkeltstk.: \textbf{672,00 / 840,00 kr.} \\
@@ -137,7 +137,7 @@
   \node[anchor=west, font=\scriptsize, align=left, color=gray!85!black] at (8.5,52.5) {%
     $\bullet$ \textbf{6$\times$ SG90 skruer} (3 servoer, M2$\times$6/8 selvsk.)\\
     $\bullet$ \textbf{4$\times$ M3 fingerskruer} (\partid{HOUSE\_02L/02R} frontpl.)\\
-    $\bullet$ \textbf{2$\times$ WAGO 221-415} (5-leder, 12V/5V/GND)\\
+    $\bullet$ \textbf{3$\times$ separate WAGO 221-415} (+12V / +5V / GND)\\
     $\bullet$ \textbf{30$\times$ Kabelstrips} ($2{,}5 \times \qty{100}{mm}$, 4 skakter)\\
     $\bullet$ \textbf{1$\times$ \qty{470}{\mu F} kond.} + \textbf{\qty{330}{\Omega}} (20$\times$ WS2812B)
   };
@@ -232,7 +232,7 @@
     $\bullet$ \textbf{40$\times$ M3} (6/8/10/12/16) + \textbf{4$\times$ M3 fingerskruer}\\
     $\bullet$ \textbf{24 unikke printdele} (\texttt{12a} varmer + \texttt{12b} spjæld)\\
     $\bullet$ \textbf{3$\times$ SG90} (6 skr.) + \textbf{4010} + \textbf{DHT22} + \textbf{20$\times$ WS2812B}\\
-    $\bullet$ \textbf{2$\times$ WAGO} + \textbf{\qty{330}{\Omega}} + \textbf{\qty{470}{\mu F}} + \textbf{30$\times$ strips}
+    $\bullet$ \textbf{3$\times$ WAGO} + \textbf{\qty{330}{\Omega}} + \textbf{\qty{470}{\mu F}} + \textbf{30$\times$ strips}
   };
 \end{tikzpicture}
 
@@ -248,7 +248,7 @@
   \ikeapanel[0.90\linewidth]{house_ikea_step_01.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
     \item \chk \textbf{Bolt \partid{HOUSE\_01L} (Power) + \partid{HOUSE\_01R} (Logik) ved $X=0$:} Saml de to PETG-kældermoduler med \textbf{2$\times$ \texttt{M3$\times$12}} + møtrikker, og læg \textbf{12$\times$ M3-møtrikker} i alle kælderklodserne til stuegulvet.
-    \item \chk \textbf{STOP --- OBLIGATORISK \texttt{LM2596S} \qty{5{,}00}{V} KALIBRERING \& \texttt{INA219}:} Fastgør \texttt{LM2596S} (\textbf{2$\times$ \texttt{M3$\times$6}}), tilslut \qty{12}{V} SELV, trim \texttt{OUT+/OUT-} til eksakt \textbf{\qty{5{,}00}{V} DC ($\pm \qty{0{,}05}{V}$)} og sluk strømmen! Montér \texttt{INA219} (\texttt{0x40}, \textbf{2$\times$ \texttt{M3$\times$6}}) i serie på \qty{+12}{V} og \textbf{2$\times$ \texttt{WAGO 221-415}} (12V/5V + fælles stjerne-\pin{GND}).
+    \item \chk \textbf{STOP --- OBLIGATORISK \texttt{LM2596S} \qty{5{,}00}{V} KALIBRERING \& \texttt{INA219}:} Fastgør \texttt{LM2596S} (\textbf{2$\times$ \texttt{M3$\times$6}}), tilslut \qty{12}{V} SELV, trim \texttt{OUT+/OUT-} til eksakt \textbf{\qty{5{,}00}{V} DC ($\pm \qty{0{,}05}{V}$)} og sluk strømmen! Montér \texttt{INA219} (\texttt{0x40}, \textbf{2$\times$ \texttt{M3$\times$6}}) i serie på \qty{+12}{V} og \textbf{3$\times$ separate \texttt{WAGO 221-415}} (\textbf{\#1 KUN \qty{+12}{V}}, \textbf{\#2 KUN \qty{+5{,}00}{V}}, \textbf{\#3 KUN 0 V/Power-\pin{GND}} --- \emph{ALDRIG} \qty{+12}{V} og \qty{+5}{V} i samme klemme!).
   \end{itemize}
   \dwg{AAMS-IOT-PART-01L, AAMS-IOT-PART-01R}
 \end{samletrin}
@@ -257,8 +257,8 @@
 \begin{samletrin}{2}{Kælder (\partid{HOUSE\_01L/01R}): \texttt{ESP32 DevKit V1} (Logik) \& \texttt{AOD4184 MOSFET} (Power)}{15 min}
   \ikeapanel[0.90\linewidth]{house_ikea_step_02.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
-    \item \chk \textbf{Montér \texttt{ESP32 DevKit V1} i \partid{HOUSE\_01R} (Logik, 4$\times$ \texttt{M3$\times$6}):} Placér ESP32 med USB-porten ud mod bagudskæringen. Forbind \pin{VIN} til \textbf{\qty{5{,}00}{V}} fra \texttt{LM2596S}, \pin{GND} til \texttt{WAGO}, og \pin{SDA/SCL} (\pin{GPIO 21/22}) til \texttt{INA219}. Hold \texttt{VSPI} (\pin{18/19/23/5}) 100\,\% fri til valgfri \texttt{W5500}!
-    \item \chk \textbf{Montér \texttt{2-Ch AOD4184 MOSFET} i \partid{HOUSE\_01L} (Power, 4$\times$ \texttt{M3$\times$6}):} Forbind \qty{12}{V}-indgangen fra \texttt{WAGO 12V-skinne}, \texttt{Ch1} styresignal til \pin{GPIO 25} (4010 VAV-blæser) og \texttt{Ch2} styresignal til \pin{GPIO 26} (\qty{27}{\Omega} PID-varmer).
+    \item \chk \textbf{Montér \texttt{ESP32 DevKit V1} i \partid{HOUSE\_01R} (Logik, 4$\times$ \texttt{M3$\times$6}):} Placér ESP32 med USB-porten ud mod bagudskæringen. Forbind \pin{VIN} til \texttt{WAGO \#2 (\qty{+5{,}00}{V})}, \pin{GND} til \texttt{WAGO \#3 (Power-GND)}, og \pin{SDA/SCL} (\pin{GPIO 21/22}) til \texttt{INA219}. Hold \texttt{VSPI} (\pin{18/19/23/5}) 100\,\% fri til valgfri \texttt{W5500}!
+    \item \chk \textbf{Montér \texttt{2-Ch AOD4184 MOSFET} i \partid{HOUSE\_01L} (Power, 4$\times$ \texttt{M3$\times$6}):} Forbind \qty{12}{V}-indgangen fra \texttt{WAGO \#1 (\qty{+12}{V})} og \texttt{WAGO \#3 (Power-GND)}, \texttt{Ch1} styresignal til \pin{GPIO 25} (4010 VAV-blæser) og \texttt{Ch2} styresignal til \pin{GPIO 26} (\qty{27}{\Omega} PID-varmer).
   \end{itemize}
   \dwg{AAMS-IOT-PART-01L, AAMS-IOT-PART-01R}
 \end{samletrin}
@@ -332,7 +332,7 @@
   \ikeapanel[0.90\linewidth]{house_ikea_step_09.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
     \item \chk \textbf{Montér skorstens-\texttt{SG90} (\pin{GPIO 32}) \& PETG-spjæld (\partid{HOUSE\_12b}) i \partid{HOUSE\_10L}:} Skru den 3.\ nulstillede \texttt{SG90} ($0^\circ$ lukket) i sædet ved skorstenen på \partid{HOUSE\_10L} (2$\times$ \texttt{M2$\times$6}) og fastgør \texttt{HOUSE\_12b\_Roof\_Damper} (PETG, $0^\circ\text{--}90^\circ$) på servohornet.
-    \item \chk \textbf{Montér endestop (\pin{GPIO 13}) \& piezo alarm-buzzer (\pin{GPIO 17}) i \partid{HOUSE\_10R}:} Montér mikroswitchen (\texttt{COM/NO} til \pin{GPIO 13} \& \pin{GND}) og klik den aktive \qty{3{,}3}{V} buzzer i $\varnothing \qty{12{,}5}{mm}$ hullet i \partid{HOUSE\_10R}; strip alle ledninger ned i bagskakterne.
+    \item \chk \textbf{Montér spjæld-endestop (\pin{GPIO 13}) i \partid{HOUSE\_10L} \& buzzer (\pin{GPIO 17}) i \partid{HOUSE\_10R}:} Montér mikroswitchen i \partid{HOUSE\_10L} ved skorstenen (\texttt{COM/NO} til \pin{ESP32 GND} \& \pin{GPIO 13}, statusinput for lukket spjæld) og klik den aktive \qty{3{,}3}{V} piezo alarm-buzzer i $\varnothing \qty{12{,}5}{mm}$ hullet i \partid{HOUSE\_10R}; strip alle ledninger ned i bagskakterne.
   \end{itemize}
   \dwg{AAMS-IOT-PART-10L, AAMS-IOT-PART-10R, AAMS-IOT-PART-12b}
 \end{samletrin}
@@ -342,7 +342,7 @@
   \ikeapanel[0.90\linewidth]{house_ikea_step_10.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
     \item \chk \textbf{Spændings-, kortslutnings- \& \texttt{INA219}-kontrol:} Mål modstand mellem \qty{12}{V} og \pin{GND} før opstart, tænd \qty{12}{V} DC / \qty{2}{A} SELV, bekræft \texttt{LM2596S = \qty{5{,}00}{V}}, hvileeffekt ($\approx \qty{1{,}0}{}\text{--}\qty{2{,}0}{W}$) og spidsbelastning $\le \qty{15{,}8}{W}$.
-    \item \chk \textbf{Luk \partid{HOUSE\_02L} + \partid{02R} \& kør 7-punkts FAT (Side 9):} Fastgør begge PETG frontplader med \textbf{4$\times$ M3 fingerskruer}, upload firmware og test alle 3 servoer (dør, vindue, spjæld), 4010-blæser, PID-varme, 6 LED-zoner samt \texttt{MQTT} og nativ \texttt{Modbus TCP} (port \texttt{502}).
+    \item \chk \textbf{Luk \partid{HOUSE\_02L} + \partid{02R} \& kør 7-punkts FAT (Afsnit~\ref{sec:fat}):} Fastgør begge PETG frontplader med \textbf{4$\times$ M3 fingerskruer}, upload firmware og test alle 3 servoer (dør, vindue, spjæld), 4010-blæser, PID-varme, 6 LED-zoner samt \texttt{MQTT} og nativ \texttt{Modbus TCP} (port \texttt{502}).
   \end{itemize}
   \dwg{AAMS-IOT-PART-02L, AAMS-IOT-PART-02R, AAMS-IOT-ASM-00}
 \end{samletrin}
@@ -396,7 +396,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 
     % Kælder-komponenter
     \node[draw=aamswarnbd, fill=aamswarnbg, rounded corners=1pt, font=\tiny\bfseries, align=center] at (42,16) {12V Jack\\INA219\\LM2596S};
-    \node[draw=aamsnavy, fill=white, rounded corners=1pt, font=\tiny\bfseries, align=center] at (118,16) {AOD4184\\2-Ch FET\\2$\times$ WAGO};
+    \node[draw=aamsnavy, fill=white, rounded corners=1pt, font=\tiny\bfseries, align=center] at (118,16) {AOD4184\\2-Ch FET\\3$\times$ WAGO};
     \node[draw=aamsblue, fill=white, rounded corners=1pt, font=\tiny\bfseries, align=center] at (240,16) {ESP32 DevKit V1\\(USB bagud)};
     \node[draw=aamsgreen, fill=aamsgreenbg, rounded corners=1pt, font=\tiny\bfseries, align=center] at (308,16) {Fri W5500\\VSPI-zone};
 
@@ -424,18 +424,19 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 
 \subsection{A. Strømforsyning, Effektmåling \& Styring (Teknikkælder \partid{01L} + \partid{01R})}
 
-\komponentkort{1}{12 V DC-Jack \& 2$\times$ WAGO 221-415 (Hovedforsyning \& Stjerne-GND)}{%
-  DC-jack ($5{,}5\times 2{,}1\text{ mm}$) skrues i baghullet på \partid{HOUSE\_01L} (venstre kælder, $X = -115\text{ mm}$). De 2 stk.\ \texttt{WAGO 221-415} klemrækker placeres forrest i \partid{HOUSE\_01L} (en til \texttt{+12 V} / \texttt{+5 V} fordeling og en fælles \textbf{stjerne-GND}).
+\komponentkort{1}{12 V DC-Jack \& 3$\times$ Separate WAGO 221-415 (+12 V, +5,00 V \& Power-GND)}{%
+  DC-jack ($5{,}5\times 2{,}1\text{ mm}$) skrues i baghullet på \partid{HOUSE\_01L} (venstre kælder, $X = -115\text{ mm}$). De \textbf{3 stk.\ separate 5-polede \texttt{WAGO 221-415}} klemrækker placeres forrest i \partid{HOUSE\_01L} --- én dedikeret klemme pr.\ potentiale (\textbf{ALDRIG \qty{+12}{V} og \qty{+5}{V} i samme klemme!}).
 }{%
-  $0{,}5\text{ mm}^2$ rød/sort silikoneledning fra DC-jack $\rightarrow$ \texttt{INA219 VIN+} (kun plus!) $\rightarrow$ \texttt{WAGO +12V}. Minus fra DC-jack går direkte i \texttt{WAGO GND}. Fra \texttt{WAGO} føres forsyning gennem $66\times 25\text{ mm}$ midterhullet ved $X=0$ over til \texttt{ESP32} i \partid{HOUSE\_01R}.
+  $0{,}5\text{ mm}^2$ rød silikoneledning fra DC-jack \pin{+} $\rightarrow$ \texttt{INA219 VIN+} $\rightarrow$ \texttt{VIN-} $\rightarrow$ \textbf{WAGO \#1 (\qty{+12}{V})}. DC-jack \pin{-} går direkte i \textbf{WAGO \#3 (Power-GND)}. Fra \textbf{WAGO \#2 (\qty{+5{,}00}{V})} og \textbf{WAGO \#3} føres forsyning gennem $66\times 25\text{ mm}$ midterhullet ved $X=0$ over til \texttt{ESP32} i \partid{HOUSE\_01R}. Alle \qty{3{,}3}{V}-sensorer bruger \texttt{ESP32}'s øvrige \pin{GND}-ben / DuPont-skinne.
 }{%
-  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
-    \textbf{Fra} & \textbf{Farve} & \textbf{Til} & \textbf{Funktion} \\ \hline
-    DC-jack \pin{+} (center) & Rød ($0{,}5\text{ mm}^2$) & \texttt{INA219 VIN+} & Hovedstrøm gennem shunt før fordeling \\
-    DC-jack \pin{-} (kappe) & Sort ($0{,}5\text{ mm}^2$) & \texttt{WAGO 221 (GND)} & Fælles stjerne-reference for \qty{12}{V}, \qty{5}{V} \& \qty{3{,}3}{V} \\
+  \begin{tabularx}{\linewidth}{@{} l l X @{}}
+    \textbf{WAGO-klemme (5-polet)} & \textbf{Belægning} & \textbf{Tilsluttede ledere (én spænding pr.\ WAGO!)} \\ \hline
+    \textbf{WAGO \#1 (KUN \qty{+12}{V})} & \texttt{3/5} pladser & \texttt{INA219 VIN-}, \texttt{LM2596S IN+}, \texttt{AOD4184 DC+} (2 ledige) \\
+    \textbf{WAGO \#2 (KUN \qty{+5{,}00}{V})} & \texttt{5/5} pladser & \texttt{LM2596S OUT+}, \texttt{ESP32 VIN}, \texttt{WS2812B 5V}, \texttt{2$\times$ SG90 V+} (samlet), \texttt{1$\times$ SG90 V+} \\
+    \textbf{WAGO \#3 (KUN 0 V / Power-GND)} & \texttt{5/5} pladser & DC-jack \pin{-}, \texttt{LM2596S IN-/OUT-}, \texttt{AOD4184 DC-}, \texttt{ESP32 GND}, \texttt{5V}-aktuator fælles \pin{GND} \\
   \end{tabularx}
 }{%
-  Mål polaritet med multimeter (center = \pin{+12V}). Tilslut \textbf{aldrig} 230 V AC --- kun 12 V DC / 2 A SELV!
+  Mål polaritet (center = \pin{+12V}) og bekræft med multimeter at \textbf{WAGO \#1, \#2 og \#3} er 100\,\% adskilte. Alle 3,3 V-sensorer (\texttt{INA219, DHT22, AM312, Vandlækage, Reed, BH1750, Mikroswitch, Buzzer}) tilsluttes \texttt{ESP32}'s øvrige \pin{GND}-ben / DuPont-skinne.
 }
 
 \komponentkort{2}{INA219 High-Side Strøm- \& Effektmåler (I$^2$C \texttt{0x40})}{%
@@ -445,8 +446,8 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{INA219-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
-    \pin{VIN+} / \pin{VIN-} & Rød / Rød & DC-jack \pin{+} $\rightarrow$ \texttt{WAGO +12V} & High-side måling af hele husets effekt (\unit{W}) \\
-    \pin{VCC} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{WAGO GND} & \textbf{3,3 V logik} (A0/A1 åbne = adresse \texttt{0x40}) \\
+    \pin{VIN+} / \pin{VIN-} & Rød / Rød & DC-jack \pin{+} $\rightarrow$ \texttt{WAGO \#1 (+12V)} & High-side måling af hele husets effekt (\unit{W}) \\
+    \pin{VCC} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{ESP32 GND} & \textbf{3,3 V logik} (A0/A1 åbne = adresse \texttt{0x40}) \\
     \pin{SDA} / \pin{SCL} & Blå / Gul & \texttt{ESP32 GPIO 21} / \pin{GPIO 22} & Deles på I$^2$C-bussen med \texttt{BH1750} \\
   \end{tabularx}
 }{%
@@ -456,12 +457,12 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 \komponentkort{3}{LM2596S Step-Down Buck Converter (\qty{12}{V} $\rightarrow$ \qty{5{,}00}{V} DC)}{%
   Skrues på standoffs bagerst til venstre i \partid{HOUSE\_01L} (PETG!) med 2$\times$ \texttt{M3$\times$6} så messing-potentiometeret er frit tilgængeligt oppefra med lille skruetrækker.
 }{%
-  \texttt{IN+}/\texttt{IN-} forsynes fra \texttt{WAGO +12V}/\texttt{GND}. \texttt{OUT+} (\textbf{5,00 V}) føres til \texttt{5 V}-fordeling (\texttt{ESP32 VIN}, alle 3 \texttt{SG90} servoer samt \texttt{20$\times$ WS2812B} m.\ \qty{470}{\mu F} elektrolytkondensator over \texttt{5 V/GND}).
+  \texttt{IN+}/\texttt{IN-} forsynes fra \texttt{WAGO \#1 (+12V)} og \texttt{WAGO \#3 (Power-GND)}. \texttt{OUT+} (\textbf{5,00 V}) føres til \texttt{WAGO \#2 (+5,00 V)}, som forsyner \texttt{ESP32 VIN}, 3$\times$ \texttt{SG90} samt \texttt{20$\times$ WS2812B} (m.\ \qty{470}{\mu F} kondensator over \texttt{5 V/GND}).
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{LM2596S-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
-    \pin{IN+} / \pin{IN-} & Rød / Sort & \texttt{WAGO +12V} / \texttt{WAGO GND} & Indgang efter \texttt{INA219} \\
-    \pin{OUT+} / \pin{OUT-} & Orange / Sort & \texttt{ESP32 VIN}, 3$\times$ \texttt{SG90}, \texttt{WS2812B} & \textbf{Skal måles til eksakt 5,00 V $\pm$ 0,05 V FØR tilslutning!} \\
+    \pin{IN+} / \pin{IN-} & Rød / Sort & \texttt{WAGO \#1 (+12V)} / \texttt{WAGO \#3 (GND)} & Indgang efter \texttt{INA219} \\
+    \pin{OUT+} / \pin{OUT-} & Orange / Sort & \texttt{WAGO \#2 (+5,00V)} / \texttt{WAGO \#3 (GND)} & \textbf{Skal måles til eksakt 5,00 V $\pm$ 0,05 V FØR tilslutning!} \\
   \end{tabularx}
 }{%
   \textbf{KRITISK:} Drej skruen mod uret til multimeteret viser \qty{5{,}00}{V}, \emph{før} nogen 5 V-komponent tilsluttes!
@@ -470,12 +471,12 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 \komponentkort{4}{ESP32-WROOM-32D DevKit V1 (Hovedcontroller i Logik-kælder \partid{01R})}{%
   Monteres på de 4 standoffs i \partid{HOUSE\_01R} ($X = +65\text{ mm}$) med 4$\times$ \texttt{M3$\times$6} og \textbf{USB-porten pegende bagud} ud gennem det rektangulære hul i bagvæggen.
 }{%
-  Får \qty{5{,}00}{V} (\pin{VIN}) og \pin{GND} gennem $X=0$-åbningen fra \partid{HOUSE\_01L}. Alle sensor- og styresignaler samles direkte på ESP32'ens benrækker. Højre ende af \partid{01R} holdes fri til valgfri \texttt{W5500} Ethernet.
+  Får \qty{5{,}00}{V} (\pin{VIN}) fra \texttt{WAGO \#2} og \pin{GND} fra \texttt{WAGO \#3} gennem $X=0$-åbningen. Alle 3,3 V-sensorer bruger \texttt{ESP32}'s øvrige \pin{GND}-ben / DuPont-skinne. Højre ende af \partid{01R} holdes fri til valgfri \texttt{W5500} Ethernet.
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{ESP32-ben} & \textbf{Bus / Type} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
-    \pin{VIN} / \pin{GND} & \qty{5{,}00}{V} ind & \texttt{LM2596S OUT+} / \texttt{WAGO GND} & Tilslut \emph{ikke} 12 V og USB samtidig uden fælles GND \\
-    \pin{3V3} & \qty{3{,}3}{V} ud & \texttt{DHT22, PIR, BH1750, INA219, Vand} & Maks.\ \qty{250}{mA} samlet på 3,3 V-skinnen \\
+    \pin{VIN} / \pin{GND} & \qty{5{,}00}{V} ind & \texttt{WAGO \#2 (+5,00V)} / \texttt{WAGO \#3 (GND)} & Tilslut \emph{ikke} 12 V og USB samtidig uden fælles GND \\
+    \pin{3V3} / øvr.\ \pin{GND} & \qty{3{,}3}{V} ud & \texttt{DHT22, PIR, BH1750, INA219, Vand, Reed, Endst., Buz.} & Maks.\ \qty{250}{mA} samlet på 3,3 V-skinnen \\
     \pin{GPIO 5, 18, 19, 23} & \texttt{VSPI} & \textbf{RESERVERET (100\,\% fri)} & Holdes helt fri til valgfri \texttt{W5500} RJ45 Ethernet \\
   \end{tabularx}
 }{%
@@ -485,13 +486,13 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 \komponentkort{5}{2-Kanals AOD4184 N-MOSFET PWM-Driver (Blæser Ch1 \& Varmer Ch2)}{%
   Skrues på de 4 midterste standoffs i \partid{HOUSE\_01L} ($X = -50\text{ mm}$) med 4$\times$ \texttt{M3$\times$6}.
 }{%
-  Forsynes med \qty{12}{V} fra \texttt{WAGO +12V}/\texttt{GND}. Styresignaler (\pin{PWM1}/\pin{PWM2}) løber gennem $X=0$-åbningen fra \texttt{ESP32} (\pin{GPIO 25} og \pin{GPIO 26}). Udgang \texttt{OUT1} går op i \textbf{Skakt S1} til 4010-blæseren; \texttt{OUT2} går lige op gennem \textbf{$\varnothing 6\text{ mm}$ stue-gulvhullet} til 27 $\Omega$-varmeren.
+  Forsynes med \qty{12}{V} fra \texttt{WAGO \#1 (+12V)} og \texttt{WAGO \#3 (Power-GND)}. Styresignaler (\pin{PWM1}/\pin{PWM2}) løber gennem $X=0$-åbningen fra \texttt{ESP32} (\pin{GPIO 25} og \pin{GPIO 26}). Udgang \texttt{OUT1} går op i \textbf{Skakt S1} til 4010-blæseren; \texttt{OUT2} går lige op gennem \textbf{$\varnothing 6\text{ mm}$ stue-gulvhullet} til 27 $\Omega$-varmeren.
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{AOD4184-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Belastning} \\ \hline
-    \pin{DC+} / \pin{DC-} & Rød / Sort & \texttt{WAGO +12V} / \texttt{WAGO GND} & Fælles 12 V effektforsyning ($0{,}5\text{ mm}^2$) \\
-    \pin{PWM1} / \pin{OUT1} & Blå / Rød+Sort & \texttt{ESP32 GPIO 25} $\rightarrow$ 4010 Blæser & 12 V / \qty{1{,}20}{W} (\qty{1}{kHz} PWM) \\
-    \pin{PWM2} / \pin{OUT2} & Gul / Rød+Sort & \texttt{ESP32 GPIO 26} $\rightarrow$ 27 $\Omega$ Varmer & 12 V / \qty{5{,}33}{W} (PID m.\ anti-windup) \\
+    \pin{DC+} / \pin{DC-} & Rød / Sort & \texttt{WAGO \#1 (+12V)} / \texttt{WAGO \#3 (GND)} & Fælles 12 V effektforsyning ($0{,}5\text{ mm}^2$) \\
+    \pin{PWM1} / \pin{OUT1} & Blå / Rød+Sort & \texttt{ESP32 GPIO 25} $\rightarrow$ 4010 Blæser & 3,3 V PWM $\rightarrow$ 12 V / \qty{1{,}20}{W} (\qty{1}{kHz} PWM) \\
+    \pin{PWM2} / \pin{OUT2} & Gul / Rød+Sort & \texttt{ESP32 GPIO 26} $\rightarrow$ 27 $\Omega$ Varmer & 3,3 V PWM $\rightarrow$ 12 V / \qty{5{,}33}{W} (PID m.\ anti-windup) \\
   \end{tabularx}
 }{%
   MOSFET skifter på lav-siden (\pin{OUT-}); tilslut derfor aldrig \pin{OUT-} til fælles \pin{GND}!
@@ -508,7 +509,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     \textbf{DHT22-ben (set forfra)} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
     Ben 1 (\pin{VCC}) & Rød & \texttt{ESP32 3V3} & Kun \qty{3{,}3}{V} \\
     Ben 2 (\pin{DATA}) & Cyan & \texttt{ESP32 GPIO 4} & Montér \textbf{\qty{4{,}7}{k\Omega} pull-up} mellem \pin{VCC} og \pin{DATA} (hvis ikke på PCB) \\
-    Ben 4 (\pin{GND}) & Sort & \texttt{WAGO GND} & Ben 3 er ikke forbundet (NC) \\
+    Ben 4 (\pin{GND}) & Sort & \texttt{ESP32 GND / DuPont} & Ben 3 er ikke forbundet (NC) \\
   \end{tabularx}
 }{%
   Læs i Serial Monitor: skal vise stuetemperatur (ca.\ 20--24\,$^\circ$C) og RH (35--60\,\%) --- aldrig \texttt{NaN}.
@@ -523,7 +524,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     \textbf{AM312-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
     \pin{VCC} & Rød & \texttt{ESP32 3V3} & Indbygget regulator (\qty{3{,}3}{V} udgangsniveau) \\
     \pin{OUT} & Grøn & \texttt{ESP32 GPIO 35} & Input-only pin; \texttt{HIGH} i ca.\ \qty{2}{s} ved bevægelse \\
-    \pin{GND} & Sort & \texttt{WAGO GND} & Fælles reference \\
+    \pin{GND} & Sort & \texttt{ESP32 GND / DuPont} & Fælles reference \\
   \end{tabularx}
 }{%
   Vink med hånden foran stuen: \texttt{pir} i MQTT/Modbus Discrete Input \texttt{0} skal skifte \texttt{0} $\rightarrow$ \texttt{1}.
@@ -538,7 +539,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     \textbf{Sensor-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
     \pin{VCC (+)} & Rød & \texttt{ESP32 3V3} & \textbf{KUN 3,3 V} (aldrig 5 V på ESP32 ADC!) \\
     \pin{SIG (S)} & Cyan & \texttt{ESP32 GPIO 34} & \texttt{ADC1\_CH6} --- 100\,\% Wi-Fi-sikker; alarm ved $\ge 1200$ \\
-    \pin{GND (-)} & Sort & \texttt{WAGO GND} & Fælles reference \\
+    \pin{GND (-)} & Sort & \texttt{ESP32 GND / DuPont} & Fælles reference \\
   \end{tabularx}
 }{%
   Tør brønd viser \texttt{ADC < 200}. Berør sporene med en fugtig finger: \texttt{ADC $\ge$ 1200} låser failsafe og starter buzzer!
@@ -552,7 +553,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{Reed-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
     Ben 1 (upolariseret) & Grøn & \texttt{ESP32 GPIO 27} & Konfigureret som \texttt{INPUT\_PULLUP} \\
-    Ben 2 (upolariseret) & Sort & \texttt{WAGO GND} & Lukket dør = magnet tæt på = \texttt{LOW} (\texttt{door\_closed = 1}) \\
+    Ben 2 (upolariseret) & Sort & \texttt{ESP32 GND / DuPont} & Lukket dør = magnet tæt på = \texttt{LOW} (\texttt{door\_closed = 1}) \\
   \end{tabularx}
 }{%
   Luk og åbn døren i hånden: \texttt{door\_closed} skal skifte rent mellem \texttt{1} (lukket) og \texttt{0} (åben ved $> 5^\circ$).
@@ -565,22 +566,22 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{BH1750-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
-    \pin{VCC} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{WAGO GND} & \pin{ADDR} forbindes til \pin{GND} (eller åben) = \texttt{0x23} \\
+    \pin{VCC} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{ESP32 GND} & \pin{ADDR} forbindes til \pin{GND} (eller åben) = \texttt{0x23} \\
     \pin{SDA} / \pin{SCL} & Blå / Gul & \texttt{ESP32 GPIO 21} / \pin{GPIO 22} & Fælles I$^2$C-bus med \texttt{INA219} (samme bus-par) \\
   \end{tabularx}
 }{%
   Hold hånden over tagvinduet: \texttt{lux} skal falde fra f.eks.\ 250--500 lx ned mod $< 20\text{ lx}$ og skrue op for LED-lyset.
 }
 
-\komponentkort{11}{Tagspjæld-Endestop Mikroswitch (\pin{GPIO 13} --- Værelse 1/2 Tag)}{%
-  Fastgøres indvendigt ved skorstenens spjæld-anslag på \partid{HOUSE\_10L/10R} med 2$\times$ \texttt{M2$\times$10}, så armen klikker ind, når PETG-spjældet \partid{HOUSE\_12b} er i helt lukket stilling ($0^\circ$).
+\komponentkort{11}{Tagspjæld-Endestop Mikroswitch (\pin{GPIO 13} Statusinput --- Værelse 1 Tag \partid{HOUSE\_10L})}{%
+  Fastgøres indvendigt ved skorstenens spjæld-anslag på \partid{HOUSE\_10L} med 2$\times$ \texttt{M2$\times$10}, så armen klikker ind, når PETG-spjældet \partid{HOUSE\_12b} er i helt lukket stilling ($0^\circ$).
 }{%
   2-leder kabel (\qty{35}{cm}) stripses under bageste tag hen til \textbf{Skakt S2} ($X = -32\text{ mm}$), føres lodret ned til kælderen og gennem $X=0$ over til \texttt{ESP32} i \partid{HOUSE\_01R}.
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{Mikroswitch-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
-    \pin{NO} (Normally Open) & Hvid & \texttt{ESP32 GPIO 13} & \texttt{INPUT\_PULLUP} (\texttt{LOW} når spjæld rammer endestop) \\
-    \pin{COM} & Sort & \texttt{WAGO GND} & Fælles reference \\
+    \pin{NO} (Normally Open) & Hvid & \texttt{ESP32 GPIO 13} & Statusinput (\texttt{INPUT\_PULLUP}, \texttt{LOW} ved lukket spjæld) \\
+    \pin{COM} & Sort & \texttt{ESP32 GND / DuPont} & Fælles reference \\
   \end{tabularx}
 }{%
   Hør det tydelige mekaniske klik ved $0^\circ$ spjældstilling, og verificér Discrete Input \texttt{2 = 1} i Modbus/MQTT.
@@ -623,7 +624,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{SG90-ledning} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Arbejdsområde} \\ \hline
-    \pin{VCC} / \pin{GND} & Rød / Brun & \texttt{LM2596S 5,00V} / \texttt{WAGO GND} & Fælles 5 V servo-skinne (op til \qty{0{,}54}{A} spids) \\
+    \pin{VCC} / \pin{GND} & Rød / Brun & \texttt{WAGO \#2 (+5,00V)} / \texttt{WAGO \#3 (GND)} & Fælles 5 V servo-skinne (op til \qty{0{,}54}{A} spids) \\
     \pin{PWM} (Vindue / Dør / Spjæld) & Orange & \pin{GPIO 14} / \pin{GPIO 33} / \pin{GPIO 32} & Vindue $0^\circ\text{--}65^\circ$ $|$ Dør $0^\circ\text{--}95^\circ$ $|$ Spjæld $0^\circ\text{--}90^\circ$ \\
   \end{tabularx}
 }{%
@@ -638,9 +639,9 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{Komponent-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
-    \texttt{WS2812B} \pin{5V} / \pin{GND} & Rød / Sort & \texttt{LM2596S 5,00V} / \texttt{WAGO GND} & Montér \textbf{\qty{470}{\mu F} kondensator} over \pin{5V}/\pin{GND} \\
+    \texttt{WS2812B} \pin{5V} / \pin{GND} & Rød / Sort & \texttt{WAGO \#2 (+5,00V)} / \texttt{WAGO \#3 (GND)} & Montér \textbf{\qty{470}{\mu F} kondensator} over \pin{5V}/\pin{GND} \\
     \texttt{WS2812B} \pin{DIN} & Gul & \texttt{ESP32 GPIO 16} via \textbf{\qty{330}{\Omega}} & Firmware begrænser til 60\,\% lysstyrke ($\le \qty{0{,}72}{A}$) \\
-    \texttt{Buzzer} \pin{+} / \pin{-} & Rød / Sort & \texttt{ESP32 GPIO 17} / \texttt{WAGO GND} & Aktiv \qty{3{,}3}{V} piezo-buzzer (\texttt{HIGH} = tone) \\
+    \texttt{Buzzer} \pin{+} / \pin{-} & Rød / Sort & \texttt{ESP32 GPIO 17} / \texttt{ESP32 GND} & Aktiv \qty{3{,}3}{V} piezo-buzzer (\texttt{HIGH} = tone) \\
   \end{tabularx}
 }{%
   Tænd ét rum ad gangen via MQTT/Modbus (\texttt{HR 6, 7, 9, 10, 11, 12}) og bekræft at alle 6 rum lyser i rigtig rækkefølge!
@@ -671,11 +672,11 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     \node[font=\bfseries\scriptsize, color=aamsnavy] at (20,60.5) {INA219 (I$^2$C 0x40)};
     \node[font=\scriptsize, align=center] at (20,53) {High-side shunt (\qty{12}{V})\\Måler $U$, $I$, $P$ (\unit{W})};
 
-    % WAGO 221-415 12V/5V/GND
+    % 3x separate WAGO 221-415 (+12V / +5V / Power-GND)
     \fill[aamsgray] (4,24) rectangle (36,41);
     \draw[aamsnavy, line width=0.8pt, rounded corners=1.5pt] (4,24) rectangle (36,41);
-    \node[font=\bfseries\scriptsize, color=aamsnavy] at (20,36.5) {2$\times$ WAGO 221-415};
-    \node[font=\scriptsize, align=center] at (20,29) {\qty{12}{V} skinne + \qty{5}{V} skinne\\Stjerne-GND fordeling};
+    \node[font=\bfseries\scriptsize, color=aamsnavy] at (20,36.5) {3$\times$ WAGO 221-415};
+    \node[font=\scriptsize, align=center] at (20,29) {\#1 \qty{+12}{V} $|$ \#2 \qty{+5}{V}\\ \#3 Power-GND (separat!)};
 
     % LM2596S Buck
     \fill[aamswarnbg] (44,72) rectangle (84,91);
@@ -763,7 +764,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     \draw[aamsblue, line width=0.9pt] (45.2,5.2) -- (50.8,5.2);
     \draw[aamsblue, line width=0.7pt] (46.8,3.4) -- (49.2,3.4);
     \fill[aamsblue] (48,11) circle (1.0);
-    \node[anchor=west, font=\scriptsize\bfseries, color=aamsblue] at (55,6.5) {Fælles stjerne-GND i WAGO 221-415 (\qty{12}{V} PSU, LM2596S, INA219, MOSFET, ESP32, sensorer)};
+    \node[anchor=west, font=\scriptsize\bfseries, color=aamsblue] at (55,6.5) {WAGO \#3 (Power-GND: PSU, Buck, FET, ESP32, 5V-akt.) + ESP32 GND-ben (3,3 V-sensorer)};
   \end{tikzpicture}
   \caption{Elektrisk systemoversigt for AAMS Pakke 4 (Rev C). \texttt{INA219} måler totalt \qty{12}{V} effektforbrug ($\le \qty{15{,}8}{W}$ peak); \texttt{LM2596S} leverer kalibreret \textbf{\qty{5{,}00}{V}} til \texttt{ESP32}, 3$\times$ \texttt{SG90} (\pin{GPIO 14/32/33}) og 20$\times$ \texttt{WS2812B} (6 rum, \qty{330}{\Omega} + \qty{470}{\mu F}). \texttt{DHT22} (\pin{GPIO 4}) er primær klima-sensor (\texttt{BME280} valgfri).}
 \end{figure}
@@ -786,9 +787,9 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     I$^2$C Bus (SDA / SCL) & \textbf{21 / 22} & \qty{3{,}3}{V} & 0x23/40 & \texttt{BH1750} (\texttt{0x23}, Værelse 1 tag), \texttt{INA219} (\texttt{0x40}); valgfri \texttt{BME280} (\texttt{0x76}) / \texttt{SGP30} (\texttt{0x58}). \\
     \rowcolor{aamsgray}
     DHT22 Temp/Fugt (Prim.) & \textbf{4} & \qty{3{,}3}{V} & 1-Wire & \texttt{DHT22} (primær klima-sensor) i \partid{HOUSE\_05L} (Stue, \qty{4{,}7}{k\Omega} pull-up). \\
-    HVAC VAV-Blæser & \textbf{25} & \qty{12}{V} (PWM) & LEDC PWM & \qty{12}{V} 4010 blæser (\qty{1{,}20}{W}) i Værelse 1 (\partid{HOUSE\_04L}) via \texttt{AOD4184 Ch1}. \\
+    HVAC VAV-Blæser & \textbf{25} & \qty{3{,}3}{V} PWM & LEDC PWM & \qty{3{,}3}{V} PWM-styresignal til \texttt{AOD4184 Ch1} (\qty{12}{V} på 4010-blæser, \qty{1{,}20}{W}, \partid{HOUSE\_04L}) --- aldrig \qty{12}{V} på GPIO! \\
     \rowcolor{aamsgray}
-    Varmeelement (PID) & \textbf{26} & \qty{12}{V} (PWM) & LEDC PWM & \qty{27}{\Omega} \qty{10}{W} keramisk modstand (\qty{5{,}33}{W}) i Stue (\partid{HOUSE\_12a} \textbf{PETG!}) via \texttt{Ch2}. \\
+    Varmeelement (PID) & \textbf{26} & \qty{3{,}3}{V} PWM & LEDC PWM & \qty{3{,}3}{V} PWM-styresignal til \texttt{AOD4184 Ch2} (\qty{12}{V} på \qty{27}{\Omega}/\qty{10}{W}, \qty{5{,}33}{W}, \partid{HOUSE\_12a} \textbf{PETG!}) --- aldrig \qty{12}{V} på GPIO! \\
     Tagspjæld-Servo & \textbf{32} & \qty{5{,}00}{V} & 50 Hz PWM & \texttt{SG90} proportionalt skorstensspjæld ($0^\circ\text{--}90^\circ$) i \partid{HOUSE\_10L}/\partid{12b} (PETG). \\
     \rowcolor{aamsgray}
     Hoveddør-Servo & \textbf{33} & \qty{5{,}00}{V} & 50 Hz PWM & \texttt{SG90} koaksial hoveddør ($0^\circ\text{--}95^\circ$) i Gang (\partid{HOUSE\_07}/\partid{11}). \\
@@ -801,7 +802,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     PIR Tilstedeværelse & \textbf{35} & \qty{3{,}3}{V} & INPUT & \texttt{AM312} \qty{3{,}3}{V} digital PIR i Stue (\partid{HOUSE\_05L}, input-only). \\
     \rowcolor{aamsgray}
     Dør-Reed Kontakt & \textbf{27} & \qty{3{,}3}{V} & INPUT\_PULLUP & Magnetisk Reed i Gang (\partid{HOUSE\_07}) mod $\varnothing 6\times\qty{2}{mm}$ magnet i \partid{HOUSE\_11}. \\
-    Spjæld-Endestop & \textbf{13} & \qty{3{,}3}{V} & INPUT\_PULLUP & Mikroswitch i \partid{HOUSE\_10R} for lukket tagspjæld / lokal override. \\
+    Spjæld-Endestop & \textbf{13} & \qty{3{,}3}{V} & INPUT\_PULLUP & Statusinput: mikroswitch i \partid{HOUSE\_10L} (ved skorstenen) for lukket tagspjæld. \\
     \rowcolor{aamsgreenbg}
     W5500 Ethernet (VSPI) & \textbf{18/19/23/5} & \qty{3{,}3}{V} & RESERVERET & \textbf{100\,\% fri} (\pin{SCK=18}, \pin{MISO=19}, \pin{MOSI=23}, \pin{CS=5}) til \texttt{W5500} LAN. \\
     \bottomrule
@@ -845,7 +846,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 \begin{resultat}[SLUT-TJEKLISTE --- KRYDS ALLE 7 PUNKTER AF FØR FULD DRIFT]
   \footnotesize
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=1pt]
-    \item \chk \textbf{1.\ Spændings-, $X=0$ \& PETG-kontrol:} \texttt{LM2596S} er målt til \textbf{\qty{5{,}00}{V} DC ($\pm \qty{0{,}05}{V}$)} før ESP32-tilslutning, stjerne-\pin{GND} er verificeret i \texttt{WAGO 221-415}, $X=0$ samlingen er boltet (\texttt{M3$\times$12}), og \partid{HOUSE\_01L/01R}, \partid{02L/02R}, \partid{12a/12b} er printet i \textbf{PETG}.
+    \item \chk \textbf{1.\ Spændings-, $X=0$ \& PETG-kontrol:} \texttt{LM2596S} er målt til \textbf{\qty{5{,}00}{V} DC ($\pm \qty{0{,}05}{V}$)} før ESP32-tilslutning, 3$\times$ separate \texttt{WAGO 221-415} (\texttt{\#1 +12V}, \texttt{\#2 +5,00V}, \texttt{\#3 Power-GND}) er verificeret, $X=0$ samlingen er boltet (\texttt{M3$\times$12}), og \partid{HOUSE\_01L/01R}, \partid{02L/02R}, \partid{12a/12b} er printet i \textbf{PETG}.
     \item \chk \textbf{2.\ \texttt{DHT22}, I$^2$C-bus \& \texttt{INA219} effektmåling:} \texttt{DHT22} (\pin{GPIO 4}) melder stabil temp/RH, I$^2$C-scan finder \texttt{0x23} (\texttt{BH1750}) og \texttt{0x40} (\texttt{INA219}) (samt valgfri \texttt{0x76} \texttt{BME280}); \texttt{INA219} viser hvileeffekt ($\approx \qty{1{,}0}{}\text{--}\qty{2{,}0}{W}$) og $\le \qty{15{,}8}{W}$ ved spidsbelastning.
     \item \chk \textbf{3.\ PID varmestyring (\qty{27}{\Omega} / \qty{5{,}33}{W} i Stue):} Trinændring på $+4\,^\circ\text{C}$ aktiverer \texttt{AOD4184 Ch2} (\pin{GPIO 26}); \texttt{DHT22} (\pin{GPIO 4}) stiger stabilt uden termisk deformation af PETG-holderen \partid{HOUSE\_12a}.
     \item \chk \textbf{4.\ VAV-ventilation (4010 blæser + \texttt{SG90} skorstensspjæld):} \pin{GPIO 25} regulerer 4010-blæseren i Værelse 1 ($0\text{--}100\,\%$), PETG-spjældet \partid{HOUSE\_12b} kører frit $0^\circ\text{--}90^\circ$ (\pin{GPIO 32}), og endestop (\pin{GPIO 13}) registrerer lukket stilling.

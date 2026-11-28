@@ -1,7 +1,7 @@
 # Firmware & Styring — AAMS Modulært Kæde-Transportbånd (Rev K1)
 
 ## Indhold
-- **`esp32/aams_conveyor_esp32_firmware.ino`** — ESP32 Dual-Core firmware (`921600 baud`, 16-byte CRC-16 protokol, 200 Hz styresløjfe, fail-safe NC-nødstop, RGB → M12 25 mm pipeline-korrelation og encoder slip-overvågning).
+- **`esp32/aams_conveyor_esp32_firmware.ino`** — ESP32 Dual-Core firmware (`921600 baud`, 16-byte CRC-16 protokol, 200 Hz styresløjfe, firmwarebaseret NC-stop, RGB → M12 25 mm pipeline-korrelation og encoder slip-overvågning).
 - **`python/conveyor_serial_master.py`** — Python seriel master og indbygget kinematik-/protokoltest (`--test`).
 - **`python/requirements.txt`** — Python-afhængigheder (`pyserial`).
 - **`esp32/aams_conveyor_benchtwin_sim.ino`** — Simuleringsvariant til BenchTwin.

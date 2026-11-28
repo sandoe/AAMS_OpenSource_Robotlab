@@ -1,11 +1,10 @@
 # Firmware & Styring — AAMS 6-DOF Rinnegan Robotarm & Mimic Master (Rev I)
 
 ## Indhold
-- **`esp32/aams_6dof_esp32_firmware.ino`** — ESP32 Dual-Core FreeRTOS firmware (`921600 baud`, 20-byte CRC-16 protokol, 200 Hz sløjfe, 16-bit LEDC PWM + `PCA9685` fallback, 4-DOF Mimic $\leftrightarrow$ Serial RT bumpless transfer, 50 ms deadman-watchdog og fail-safe NC-nødstop).
+- **`esp32/aams_6dof_esp32_firmware.ino`** — ESP32 Dual-Core FreeRTOS firmware (`921600 baud`, 20-byte CRC-16 protokol, 200 Hz sløjfe, 16-bit LEDC PWM + `PCA9685` fallback, 4-DOF Mimic $\leftrightarrow$ Serial RT bumpless transfer, 50 ms deadman-watchdog og firmwarebaseret NC-stop (ikke ISO 13849-1 hardware fail-safe)).
 - **`python/deterministic_serial_master.py`** — Python seriel master med kinematik-, sikkerheds- og protokoltest (`--test`).
 - **`python/requirements.txt`** — Python-afhængigheder (`pyserial`).
 - **`nodered/aams_robot_nodered_flow.json`** — Node-RED dashboard og seriel bridge.
-- **`esp32/aams_6dof_benchtwin_sim.ino`** — Simuleringsvariant til BenchTwin.
 
 ---
 
@@ -17,14 +16,16 @@
 
 | Funktion | ESP32 GPIO | PCA9685 CH | Bemærkning |
 | :--- | :---: | :---: | :--- |
+| **PCA9685 I²C (SDA / SCL)** | `21 / 22` | `0x40` | `400 kHz` Fast-Mode I²C (`3,3 V` logik + separat `5–6 V / 6–8 A` servo-`V+`) |
 | **J1–J3 (Base / Skulder / Albue)** | `16 / 17 / 18` | `CH 0 / 1 / 2` | `MG996R` / `DS3218` / `MG996R` (16-bit LEDC + PCA9685) |
 | **J4–J6 (Roll / Pitch / Tool-Roll)** | `19 / 27 / 14` | `CH 3 / 4 / 5` | `3× MG90S / SG90` i Size-S Rinnegan håndled |
 | **G1 (Scotch-Yoke Griber)** | `23` | `CH 6` | `MG90S / SG90` (`65,2°` åben $\rightarrow$ `39,0°` lukket) |
 | **Mimic Potentiometre (J1–J4)** | `32 / 33 / 34 / 35` | — | `4× WH148 B10K` til `3,3 V` (`ADC1`) |
 | **Mimic Griber-knap** | `25` | — | `12×12 mm` taktil knap til `GND` (`INPUT_PULLUP`) |
-| **SAFE_01 Nødstop (NC)** | `26` | — | NC-kontakt til `GND` — åben kreds $\Rightarrow$ `STATE_ESTOP` |
+| **SAFE_01 Nødstop (NC)** | `26` | — | Firmwarebaseret NC-stop til `GND` — åben kreds $\Rightarrow$ `STATE_ESTOP` (ikke ISO 13849-1 hardware fail-safe) |
+| **Status-LED** | `2` | — | Indbygget / ekstern blå status-LED (aktiv ved drift) |
 
-> **Sikkerhedsnote:** Kalibrér altid `LM2596S` til **`5,00 V ± 0,05 V DC`** (eller verificér `5–6 V / 6–8 A` servo-PSU + `1000 µF` kondensator) FØR tilslutning af ESP32. `SAFE_01` (`GPIO 26`) er et funktionelt NC-nødstop til laboratorieundervisning (`< 24 V DC SELV`), ikke et certificeret ISO 13849-sikkerhedsrelæ.
+> **Sikkerhedsnote:** Kalibrér altid `LM2596S` til **`5,00 V ± 0,05 V DC`** (eller verificér `5–6 V / 6–8 A` servo-PSU + `1000 µF` kondensator) FØR tilslutning af ESP32. `SAFE_01` (`GPIO 26`) er et **firmwarebaseret NC-stop** til laboratorieundervisning (`< 24 V DC SELV`), **ikke** en certificeret ISO 13849-1 hardware fail-safe kreds (`5–6 V` servo-`V+` forbliver forsynet).
 
 ## 3. PC-verifikation
 ```bash

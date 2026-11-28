@@ -40,10 +40,10 @@
   \begin{itemize}[leftmargin=1.3em, itemsep=1.2pt, topsep=1pt]
     \item \textbf{Kun lavspænding ($< 24\text{ V DC SELV}$):} Anlægget må kun forsynes fra kortslutningssikrede SELV-strømforsyninger. Tilslut aldrig 230 V AC til base-chassiset (\partid{MB1}/\partid{MB2}).
     \item \textbf{OBLIGATORISK \texttt{LM2596S}-kalibrering til 5,00 V DC:} Indstil \emph{altid} step-down modulet (\texttt{LM2596S}) i \partid{MB2} til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} målt med multimeter \textbf{FØR} \texttt{ESP32 DevKitC} tilsluttes. En ujusteret regulator ødelægger øjeblikkeligt ESP32!
-    \item \textbf{Separat 5--6 V (6--8 A) servo-PSU + 1000\,\textmu F:} Alle 7 servoer forsynes via \texttt{PCA9685 V+} fra en separat \textbf{5--6 V DC (6--8 A)} PSU med en \textbf{1000\,\textmu F ($\ge 16\text{ V}$)} afkoblingskondensator og fælles stjerne-\pin{GND}. Træk \emph{aldrig} 7 servoer gennem en 3 A \texttt{LM2596S}!
-    \item \textbf{Fail-safe NC-nødstop (\texttt{SAFE\_01} på \pin{GPIO 26}):} Nødstoppet er forbundet som \textbf{Normally Closed (NC)} til \pin{GND}. Ved tryk eller kabelbrud går firmwaren øjeblikkeligt i låst \texttt{STATE\_ESTOP} og slukker alle 7 servoer.
+    \item \textbf{Separat 5--6 V (6--8 A) servo-PSU + 1000\,\textmu F \& WAGO stjerne-GND:} Alle 7 servoer forsynes via \texttt{PCA9685 V+} fra en separat \textbf{5--6 V DC (6--8 A)} PSU med en \textbf{1000\,\textmu F ($\ge 16\text{ V}$)} afkoblingskondensator. Brug \textbf{2$\times$ separate 5-polede \texttt{WAGO 221-415}} (eller klemrække) så \texttt{+5/6 V} og fælles stjerne-\pin{0 V / GND} holdes strengt adskilt. Træk \emph{aldrig} 7 servoer gennem en 3 A \texttt{LM2596S}!
+    \item \textbf{Firmwarebaseret NC-stop (\texttt{SAFE\_01} på \pin{GPIO 26}):} Nødstoppet er forbundet som \textbf{Normally Closed (NC)} til \pin{GND}. Ved tryk eller kabelbrud går firmwaren øjeblikkeligt i låst \texttt{STATE\_ESTOP} og slukker PWM-udgangene (\textbf{ikke} ISO 13849-1 hardware fail-safe; 5--6 V servo-\texttt{V+} forbliver forsynet).
     \item \textbf{Krav om PETG til varmebelastede/bærende dele:} \partid{B1}, \partid{B2} (skuldertårn), \partid{M1}, \partid{M2} (overarm) og \partid{MB2} (elektronikskuffe) \textbf{skal printes i PETG} (ikke PLA) for termisk og mekanisk stabilitet.
-    \item \textbf{Nulstil ALLE 7 servoer til 90$^\circ$ (\texttt{1500}\,\textmu s / \texttt{CMD\_HOME}) FØR horn monteres:} Tilslut servoerne og kør elektrisk Home (\texttt{1470}\,\textmu s for 180$^\circ$ \texttt{MG996R}, \texttt{1167}\,\textmu s for 270$^\circ$ \texttt{DS3218}, \texttt{978}\,\textmu s = 40$^\circ$ for \texttt{G1}) \emph{før} du trykker servohorn på — ellers knækker endestop eller kulisser ved første opstart!
+    \item \textbf{Nulstil ALLE 7 servoer til Home (\texttt{CMD\_HOME}) FØR horn monteres:} Tilslut servoerne og kør elektrisk Home (\texttt{1500}\,\textmu s = $90^\circ$ for \partid{J2 DS3218} --- i firmwaren mapper $90^\circ$ altid til \texttt{1500}\,\textmu s på \partid{J2}; \texttt{1470}\,\textmu s for \partid{J1/J3 MG996R}, \texttt{1450}\,\textmu s for \partid{J4--J6} og \texttt{978}\,\textmu s = $40^\circ$ for \partid{G1}) \emph{før} du trykker servohorn på --- ellers knækker endestop eller kulisser ved første opstart!
   \end{itemize}
 \end{sikkerhed}
 
@@ -294,7 +294,7 @@
 \begin{samletrin}{1}{Elektronisk Home-Kalibrering (\texttt{CMD\_HOME = 0x04}) af alle 7 servoer FØR samling}{15 min}
   \ikeapanel[0.84\linewidth]{pakke1_ikea_step_01.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
-    \item \chk \textbf{Tænd elektronisk Home FØR horn monteres:} Flash ESP32 (Afsnit~\ref{sec:fat}), tilslut alle 7 servoer til \texttt{PCA9685 CH0--CH6}, og tænd 5--6 V PSU ved \texttt{CMD\_HOME}: \textbf{J1/J3} = \texttt{1470}\,\textmu s ($90^\circ$), \textbf{J2 DS3218 (270$^\circ$)} = \texttt{1167}\,\textmu s ($90^\circ$, 180$^\circ$-udgave = \texttt{1500}\,\textmu s), \textbf{J4/J5/J6} = \texttt{1450}\,\textmu s ($90^\circ$) og \textbf{G1} = \texttt{978}\,\textmu s ($40^\circ$).
+    \item \chk \textbf{Tænd elektronisk Home FØR horn monteres:} Flash ESP32 (Afsnit~\ref{sec:fat}), tilslut alle 7 servoer til \texttt{PCA9685} CH0--CH6, og tænd 5--6 V PSU ved \texttt{CMD\_HOME}: \textbf{J1/J3} = \texttt{1470}\,\textmu s ($90^\circ$), \textbf{J2 DS3218} = \texttt{1500}\,\textmu s ($90^\circ$ i firmwaren mapper altid til \texttt{1500}\,\textmu s), \textbf{J4/J5/J6} = \texttt{1450}\,\textmu s ($90^\circ$) og \textbf{G1} = \texttt{978}\,\textmu s ($40^\circ$).
     \item \chk \textbf{Montér 3$\times$ 25T alu-horn \& 4$\times$ MG90S-horn:} Tryk hvert horn lodret ned på splinen i elektrisk Home-stilling og fastgør centerbolten. Drej aldrig \texttt{DS3218}/\texttt{MG996R} med magt uden strøm!
   \end{itemize}
   \dwg{AAMS-BSS-ASM-00}
@@ -397,7 +397,7 @@
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=1pt]
     \item \chk \textbf{Kabelføring m.\ $\varnothing 15\text{ mm}$ bevægelsessløjfer:} Før håndledskabler gennem det hule $\varnothing 8/\varnothing 6\text{ mm}$ kabelrør og fæstn alle servokabler i de forsænkede $+Z$ strip-øjer langs \partid{F1}, \partid{M1} og \partid{B1} med en blød $\varnothing 15\text{ mm}$ sløjfe hen over \partid{J2}, \partid{J3} og \partid{J4}.
     \item \chk \textbf{Mekanisk frigangstest (uden strøm):} Kontrollér at ingen servokabler strammer eller hænger ved $\pm 30^\circ$ bevægelse, at \texttt{6704ZZ}/\texttt{625ZZ}-leddene løber helt uden slør, og at alle \texttt{M3$\times$20} bolte er spændt.
-    \item \chk \textbf{Klar til elektronik \& FAT:} Tilslut samtlige 7 servoer til \texttt{PCA9685 CH0--CH6}, de 4 Mimic-potmetre til \pin{GPIO 32--35}, knappen til \pin{GPIO 25} og \texttt{SAFE\_01} NC-nødstoppet til \pin{GPIO 26} jf.\ Afsnit~\ref{sec:elektronik}.
+    \item \chk \textbf{Klar til elektronik \& FAT:} Tilslut samtlige 7 servoer til \texttt{PCA9685} CH0--CH6, de 4 Mimic-potmetre til \pin{GPIO 32--35}, knappen til \pin{GPIO 25} og \texttt{SAFE\_01} firmwarebaseret NC-stop til \pin{GPIO 26} jf.\ Afsnit~\ref{sec:elektronik}.
   \end{itemize}
   \dwg{AAMS-BSS-ASM-00}
 \end{samletrin}
@@ -411,7 +411,7 @@
 
 \subsection{Adskilt 5--6 V (6--8 A) servostrøm, \texttt{1000\,\textmu F} buffer, 4-DOF Mimic \& \pin{GPIO 26} NC-nødstop}
 
-For at eliminere brown-out reset på \texttt{ESP32} under samtidige spidsstrømme fra \texttt{DS3218} + \texttt{MG996R} adskilles \textbf{5,00 V logik} (\texttt{LM2596S}) fuldstændigt fra den kraftige \textbf{5--6 V DC (6--8 A) servo-\texttt{V+}} skinne med \textbf{1000\,\textmu F} afkoblingskondensator på \texttt{PCA9685}, mens alle kredse samles i én lavimpedant \textbf{fælles stjerne-GND}.
+For at eliminere brown-out reset på \texttt{ESP32} under samtidige spidsstrømme fra \texttt{DS3218} + \texttt{MG996R} adskilles \textbf{5,00 V logik} (\texttt{LM2596S}) fuldstændigt fra den kraftige \textbf{5--6 V DC (6--8 A) servo-\texttt{V+}} skinne med \textbf{1000\,\textmu F} afkoblingskondensator på \texttt{PCA9685}. Fordel forsyningen via \textbf{2$\times$ separate 5-polede \texttt{WAGO 221-415}} (eller klemrække), hvor \texttt{+5/6 V} og fælles lavimpedant \textbf{stjerne-\pin{0 V / GND}} holdes adskilt i hver sin klemme.
 
 \begin{figure}[H]
   \centering
@@ -512,7 +512,7 @@ For at eliminere brown-out reset på \texttt{ESP32} under samtidige spidsstrømm
     PCA9685 I$^2$C Bus & \textbf{21 / 22} & 0x40 & 400 kHz & \pin{SDA} (21) / \pin{SCL} (22), 3,3 V logik + separat 5--6 V (6--8 A) \texttt{V+} m.\ 1000\,\textmu F. \\
     \rowcolor{aamsgray}
     J1 Base (Yaw) & \textbf{16} & CH 0 & 1470\,\textmu s (90$^\circ$) & \texttt{MG996R} (180$^\circ$, $540\text{--}2400\,\text{\textmu s}$, 16-bit LEDC fallback). \\
-    J2 Skulder (Pitch) & \textbf{17} & CH 1 & 1167\,\textmu s (90$^\circ$) & \texttt{DS3218} 20\,kg$\cdot$cm ($15^\circ\text{--}165^\circ$, 270$^\circ$: 1167\,\textmu s; 180$^\circ$: 1500\,\textmu s). \\
+    J2 Skulder (Pitch) & \textbf{17} & CH 1 & 1500\,\textmu s (90$^\circ$) & \texttt{DS3218} 20\,kg$\cdot$cm ($15^\circ\text{--}165^\circ$, $500\text{--}2500\,\text{\textmu s}$; $90^\circ$ i firmwaren mapper altid til 1500\,\textmu s). \\
     \rowcolor{aamsgray}
     J3 Albue (Pitch) & \textbf{18} & CH 2 & 1470\,\textmu s (90$^\circ$) & \texttt{MG996R} ($15^\circ\text{--}165^\circ$, $540\text{--}2400\,\text{\textmu s}$). \\
     J4 Håndled (Roll) & \textbf{19} & CH 3 & 1450\,\textmu s (90$^\circ$) & \texttt{MG90S}/\texttt{SG90} (Size-S Rinnegan Underarms-Roll, $600\text{--}2300\,\text{\textmu s}$). \\
@@ -523,7 +523,7 @@ For at eliminere brown-out reset på \texttt{ESP32} under samtidige spidsstrømm
     Mimic Pot 1--4 & \textbf{32/33/34/35} & --- & 3,3 V ADC1 & 4$\times$ \texttt{WH148 B10K} $\rightarrow$ J1..J4. \textbf{Kun 3,3 V!} Override ved $\ge 50$ counts / 15 ms. \\
     Mimic Griber-knap & \textbf{25} & --- & INPUT\_PULLUP & 12$\times$12 mm knap i \partid{POT\_G} til \pin{GND}. Kort tryk: griber; $\ge 2\text{ s}$: E-STOP reset. \\
     \rowcolor{aamsgray}
-    SAFE\_01 Nødstop & \textbf{26} & --- & ESTOP\_NC & Fail-safe NC-kontakt til \pin{GND}. Åben kreds $\Rightarrow$ øjeblikkelig \texttt{STATE\_ESTOP}. \\
+    SAFE\_01 Nødstop & \textbf{26} & --- & ESTOP\_NC & Firmwarebaseret NC-stop til \pin{GND} (ikke ISO 13849-1 hardware fail-safe; 5--6 V servo-\texttt{V+} forbliver forsynet). \\
     Status-LED & \textbf{2} & --- & LED & Onboard / ekstern blå status-LED (aktiv ved drift). \\
     \bottomrule
   \end{tabularx}
@@ -547,7 +547,7 @@ For at eliminere brown-out reset på \texttt{ESP32} under samtidige spidsstrømm
 
 \begin{formel}[KOMMANDOLINJE --- PYTHON SERIEL MASTER \& AUTOMATISK TESTSUITE]
   \texttt{pip install -r 06\_firmware/python/requirements.txt}\\
-  \texttt{python3 06\_firmware/python/deterministic\_serial\_master.py --test}
+  \texttt{python3 06\_firmware/python/deterministic\_serial\_master.py -{}-test}
 \end{formel}
 
 \subsection{Node-RED Dashboard \& Seriel Bridge (3.\ semester Industrielt Netværk)}
@@ -566,10 +566,10 @@ For at eliminere brown-out reset på \texttt{ESP32} under samtidige spidsstrømm
   \begin{itemize}[leftmargin=0em, label={}, itemsep=3.2pt, topsep=2pt]
     \item \chk \textbf{1.\ Spændings- \& GND-kontrol:} \texttt{LM2596S} er målt til \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} før ESP32, \texttt{PCA9685 V+} forsynes fra separat \textbf{5--6 V (6--8 A)} PSU med \textbf{1000\,\textmu F} buffer, og der er gennemgang på fælles stjerne-\pin{GND}.
     \item \chk \textbf{2.\ 3,3 V Mimic-beskyttelse:} Alle 4 \texttt{WH148 B10K} potmetre er målt til \textbf{$\le 3{,}30\text{ V}$} (aldrig 5--6 V!) og giver jævnt udslag på \pin{GPIO 32--35} uden mekanisk kollision ved $\pm 45^\circ$.
-    \item \chk \textbf{3.\ Fail-safe NC-nødstop (\pin{GPIO 26}):} Afbrydelse af NC-sløjfen udløser øjeblikkeligt \texttt{STATE\_ESTOP} (alle 7 servoer momentløse). Genindkobling starter \emph{ikke} robotten før aktiv reset (\texttt{CMD\_HOME} eller $\ge 2\text{ s}$ på \pin{GPIO 25}).
+    \item \chk \textbf{3.\ Firmwarebaseret NC-stop \& genstartslås (\pin{GPIO 26}):} Afbrydelse af NC-sløjfen udløser øjeblikkeligt \texttt{STATE\_ESTOP} (alle 7 PWM-udgange slukkes; bemærk at 5--6 V servo-\texttt{V+} forbliver forsynet --- ikke ISO 13849-1 hardware fail-safe). \textbf{Genstartslås-tjek:} Verificér at genindkobling af NC-kontakten \emph{ikke} auto-starter motorerne, før aktiv reset udføres (\texttt{CMD\_HOME} eller $\ge 2\text{ s}$ tryk på \pin{GPIO 25}).
     \item \chk \textbf{4.\ Mekanisk slør \& stållejer:} Begge \texttt{6704ZZ} (\partid{B2/F2}) og \texttt{625ZZ} (\partid{M1}) løber frit uden aksialt slør; \partid{MB1R}-skruer skraber ikke, og \partid{J4/J5/J6} Rinnegan-kuglekranse kører slørfrit.
     \item \chk \textbf{5.\ Griber \& bajonet (\partid{J6/G1}):} Radial \texttt{M3$\times$6} sikrer \partid{J6}-bajonetten; \partid{G1} bevæger sig frit mellem \textbf{39,0$^\circ$ (lukket)} og \textbf{65,2$^\circ$ (åben)} uden at Scotch-Yoke kulissen eller V-sporet binder.
-    \item \chk \textbf{6.\ Python \& Node-RED test:} \texttt{deterministic\_serial\_master.py --test} returnerer \textbf{ALL TESTS PASSED}, og fysisk drejning på Mimic-armen udløser automatisk bumpless \texttt{STATE\_MANUAL\_OVERRIDE}.
+    \item \chk \textbf{6.\ Python \& Node-RED test:} \texttt{deterministic\_serial\_master.py -{}-test} returnerer \textbf{ALL TESTS PASSED}, og fysisk drejning på Mimic-armen udløser automatisk bumpless \texttt{STATE\_MANUAL\_OVERRIDE}.
     \item \chk \textbf{7.\ Kabelføring \& lukning:} Alle kabler er sikret i $+Z$ strip-øjer med $\varnothing 15\text{ mm}$ bevægelsessløjfe ved \partid{J2/J3/J4}, og \partid{MB4} frontgrillen er fastgjort med 4$\times$ \texttt{M4}.
   \end{itemize}
 \end{resultat}

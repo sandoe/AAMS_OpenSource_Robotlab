@@ -18,10 +18,12 @@ Denne mappe indeholder komplet ESP32-firmware ([`esp32/aams_smart_house_esp32.in
 | **`GPIO34`** | `ADC1_CH6` | Analog vandlækagesensor (`HOUSE_03R`) | **Toilet**, `ADC1` er **100 % Wi-Fi-sikker** (`≥ 1200` = alarm) |
 | **`GPIO35`** | Digital In | `AM312` mini-PIR tilstedeværelsessensor (`HOUSE_05L`) | **Stue**, `3,3 V` digital `HIGH` ved bevægelse |
 | **`GPIO27`** | `INPUT_PULLUP` | Magnetisk Reed-dørkontakt (`HOUSE_07/11`) | **Gang**, `LOW` = dør lukket |
-| **`GPIO13`** | `INPUT_PULLUP` | Tagspjæld-endstop / override mikroswitch | **Værelse 1/2 tag**, `LOW` = spjæld lukket |
+| **`GPIO13`** | `INPUT_PULLUP` | Tagspjæld-endstop statusinput (mikroswitch) | **Værelse 1 tag (`HOUSE_10L`)**, `LOW` = spjæld lukket |
 | **`GPIO5, 18, 19, 23`** | **RESERVERET** | **100 % fri VSPI-bus til valgfri `W5500` Ethernet** | Må ikke anvendes til øvrige sensorer |
 
-## 2. Indbygget Hardware/Software Failsafe
+## 2. Software-sikkerhedsstop / Termisk & lækage-nedlukning
+> **Bemærk:** Sikkerhedsstoppet er **software-baseret i ESP32-firmwaren** — der er ingen separat hardware-termostat eller sikkerhedsrelæ på `12 V`-forsyningen.
+
 Firmwaren overvåger løbende med `2 Hz` (`500 ms`):
 - **Overtemperatur (`> 55,0 °C`):** Varme (`GPIO26`) = `0 %`, spjæld (`GPIO32`) = `90°`, blæser (`GPIO25`) = `100 %`, buzzer `ON` og alle 20 `WS2812B` lyser rødt.
 - **Vandlækage i Toilet (`ADC1 GPIO34 ≥ 1200`):** Varme afbrydes (`0 %`), buzzer og røde LEDs aktiveres.

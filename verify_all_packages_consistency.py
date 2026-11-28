@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """
 ==============================================================================
-AAMS Cross-Package SSOT, 3D CAD, Animations & 2D Drawings Verifier (Rev H / J / K)
+AAMS Cross-Package SSOT, 3D CAD, 2D Drawings & Docs Verifier (4 Maskiner)
 ==============================================================================
-Verificerer maskinelt den aktive arbejdsmappe for de 3 maskiner
-(Pakke 1 6DOF_IoT_Robot, Pakke 2 Modular_Conveyor_Belt, Pakke 3 Delta_PickAndPlace_Robot):
-  1. At alle 3 bom_priser_dkk.csv summerer eksakt til TOTAL-rækkerne (inkl. & ekskl. moms)
+Verificerer maskinelt den aktive arbejdsmappe for alle 4 maskiner
+(01_6dof_robot, 02_modular_conveyor, 03_delta_robot, 04_iot_smart_house):
+  1. At alle 4 bom_priser_dkk.csv summerer eksakt til TOTAL-rækkerne (inkl. & ekskl. moms)
   2. 100 % AAMS Eget Design på alle aktive YAML/README/2D-TeX filer
-  3. At samtlige 62 unikke STEP/STL-hovedparter (27 + 24 + 11) + 4 MK4 split-STLs
-     eksisterer og matcher deres SSOT YAML bounding-boxes (<= 0.15-0.20 mm),
-     samt at dubletmappen `aams_cleanroom_stls` er fjernet
-  4. At samtlige 56 aktive 2D tekniske arbejdstegninger (7 + 31 + 18 PDF + PNG)
-     samt præcis 1 kanonisk `*_Tegningssaet_Komplet.pdf` pr. maskine ligger i `drawings/`
+  3. At samtlige 86 unikke STEP-parter (27 + 24 + 11 + 24) + 90 STL-parter (inkl. 4 MK4 split)
+     eksisterer, og at YAML SSOT-parametre & BBoxes matcher
+  4. At samtlige 81 aktive A3 2D-tegninger (7 + 31 + 18 individuelle PDF+PNG + 4 kanoniske
+     `*_Tegningssaet_Komplet.pdf` inkl. 25 A3-ark i IoT Smart House) er til stede
      uden dubletkopier i rod- eller pakkemapperne
-  5. At alle 3D-animationer (.mp4) og hoved-3D-renders (*_assembled_hero.png,
-     *_all_stls_knolling.png) er til stede
-  6. At ventemappen `_Opdateres_Naar_3D_Er_Faerdig/` indeholder de udskudte
-     beskrivelser, manualer, Pakke 4 og G-code undermapper.
+  5. At alle 4 maskiners styrkeberegning.pdf, samleguide.pdf, hero-renders og
+     3x(5 + 7 + 9 + 17) `.3mf` printplader er til stede
+  6. Forbudt-streng & LaTeX `--test` regressionstest på tværs af alle 4 maskiners
+     brugervendte dokumentation (samleguide.tex, styrkeberegning.tex, stykliste.md,
+     06_firmware/README.md, README.md)
+  7. At legacy-mapper og BenchTwin-artefakter er fjernet fra roden.
 ==============================================================================
 """
 
@@ -106,20 +107,78 @@ def verify_bom_csv(
     assert abs(s_m2_inc - expected_mod2_inc) < 1e-2, f"{csv_path}: M2 inc {s_m2_inc} != {expected_mod2_inc}"
     print(
         f"  [PASS] {csv_path.relative_to(ROOT)}: "
-        f"Studenter={s_m2_ex:.2f} kr. ekskl. ({s_m2_inc:.2f} inkl.) | "
-        f"Lab={s_m1_ex:.2f} kr. ekskl. ({s_m1_inc:.2f} inkl.)"
+        f"Studenter/Klassesæt={s_m2_ex:.2f} kr. ekskl. ({s_m2_inc:.2f} inkl.) | "
+        f"Lab/Enkeltstk={s_m1_ex:.2f} kr. ekskl. ({s_m1_inc:.2f} inkl.)"
+    )
+
+
+def verify_docs_regression() -> None:
+    """Forbudt-streng & LaTeX `--test` regressionstest på tværs af alle 4 maskiners brugervendte docs."""
+    machine_dirs = (
+        "machines/01_6dof_robot",
+        "machines/02_modular_conveyor",
+        "machines/03_delta_robot",
+        "machines/04_iot_smart_house",
+    )
+    doc_paths: list[Path] = [ROOT / "README.md"]
+    for mdir in machine_dirs:
+        base = ROOT / mdir
+        for rel in (
+            "README.md",
+            "01_bom/stykliste.md",
+            "04_calculations/styrkeberegning.tex",
+            "05_assembly_guide/samleguide.tex",
+            "06_firmware/README.md",
+        ):
+            p = base / rel
+            assert p.is_file(), f"Missing user-facing documentation file: {p.relative_to(ROOT)}"
+            doc_paths.append(p)
+
+    # Forbudte strenge: tillades KUN på eksplicitte advarselslinjer med "IKKE " / "Undgå " / "for få pladser"
+    warning_markers = ("IKKE ", "Undgå ", "for få pladser")
+    forbidden_patterns: list[tuple[str, re.Pattern[str]]] = [
+        ("WAGO 221-413", re.compile(r"\b221-413\b")),
+        ("PHS3 (hun-gevind)", re.compile(r"\bPHS3\b")),
+        ("1N4007 (langsom diode)", re.compile(r"\b1N4007\b")),
+        ("Hardwired 2-Kreds", re.compile(r"Hardwired\s+2-Kreds", re.IGNORECASE)),
+    ]
+    # LaTeX en-dash `--test` ligaturfejl i \texttt{...}
+    latex_endash_pat = re.compile(r"\\texttt\{[^}]*--[a-zA-Z]")
+
+    violations: list[str] = []
+    for path in doc_paths:
+        rel_path = path.relative_to(ROOT)
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for lineno, line in enumerate(lines, start=1):
+            is_warning_line = any(marker in line for marker in warning_markers)
+            for label, pat in forbidden_patterns:
+                if pat.search(line) and not is_warning_line:
+                    violations.append(f"{rel_path}:{lineno}: forbudt streng [{label}] -> {line.strip()[:120]}")
+            if path.suffix == ".tex":
+                m_tex = latex_endash_pat.search(line)
+                if m_tex:
+                    violations.append(
+                        f"{rel_path}:{lineno}: LaTeX en-dash fejl i \\texttt{{...}} "
+                        f"('{m_tex.group(0)}') -> brug '{{--}}' eller '-{{}}-' i stedet"
+                    )
+
+    assert not violations, "Dokumentations-regressionstest fejlede:\n  - " + "\n  - ".join(violations)
+    print(
+        f"  [PASS] Forbudt-streng & LaTeX `--test` regressionstest bestået "
+        f"({len(doc_paths)} brugervendte dokumentationsfiler på tværs af alle 4 maskiner)"
     )
 
 
 def main() -> None:
     print("==============================================================================")
-    print("AAMS WORKING TREE CONSISTENCY VERIFIER (3 MACHINES: 3D, ANIMATION & 2D)")
+    print("AAMS WORKING TREE CONSISTENCY VERIFIER (4 MASKINER: 3D, 2D, BOM & DOCS)")
     print("==============================================================================")
 
-    # 1. BOM CSV Verification
+    # 1. BOM CSV Verification (alle 4 maskiner)
     verify_bom_csv(ROOT / "machines/01_6dof_robot/01_bom/bom_priser_dkk.csv", 683.20, 854.00, 182.40, 228.00)
     verify_bom_csv(ROOT / "machines/02_modular_conveyor/01_bom/bom_priser_dkk.csv", 392.00, 490.00, 158.00, 197.50)
     verify_bom_csv(ROOT / "machines/03_delta_robot/01_bom/bom_priser_dkk.csv", 419.20, 524.00, 174.40, 218.00)
+    verify_bom_csv(ROOT / "machines/04_iot_smart_house/01_bom/bom_priser_dkk.csv", 672.00, 840.00, 396.00, 495.00)
 
     # 2. Verify 100% AAMS Own Design across active workspace files
     for _legacy_dir in (
@@ -137,6 +196,8 @@ def main() -> None:
         ROOT / "machines/02_modular_conveyor/README.md",
         ROOT / "machines/03_delta_robot/_generator/delta_params.yaml",
         ROOT / "machines/03_delta_robot/README.md",
+        ROOT / "machines/04_iot_smart_house/_generator/house_params.yaml",
+        ROOT / "machines/04_iot_smart_house/README.md",
         *sorted((ROOT / "machines/01_6dof_robot/03_cad_and_drawings/2d_vector/tex").glob("*.tex")),
     ]
     _forbidden_pat = re.compile(r"printables|818975|kelton|c\.k\.a", re.IGNORECASE)
@@ -146,9 +207,9 @@ def main() -> None:
         assert "/home/aso/repos/teaching" not in txt, f"Stale teaching links in {_p.relative_to(ROOT)}"
         _m = _forbidden_pat.search(txt)
         assert _m is None, f"Forbidden third-party reference '{_m.group(0)}' found in {_p.relative_to(ROOT)}"
-    print("  [PASS] 100 % AAMS Eget Design verified (0 Printables/Kelton or duplicate STL dirs)")
+    print("  [PASS] 100 % AAMS Eget Design verified på alle 4 maskiner (0 Printables/Kelton eller dublet-STL mapper)")
 
-    # 3. Check YAML parameters & STL extent parity
+    # 3. Check YAML parameters & STL extent parity (alle 4 maskiner)
     p1_yaml = yaml.safe_load((ROOT / "machines/01_6dof_robot/_generator/robot_params.yaml").read_text(encoding="utf-8"))
     p1_txt = (ROOT / "machines/01_6dof_robot/_generator/robot_params.yaml").read_text(encoding="utf-8")
     assert re.search(r"angle_min_deg:\s*39\.0", p1_txt) and re.search(r"angle_max_deg:\s*65\.2", p1_txt)
@@ -194,21 +255,35 @@ def main() -> None:
         exp = sorted(item["bbox_mm"])
         for a, b in zip(ext, exp):
             assert abs(a - b) <= 0.15, f"Pakke 3 STL/YAML BBox mismatch for {item['id']}: {ext} vs {exp}"
-    print("  [PASS] YAML SSOT files & 62 STL geometric BBoxes verified (0.00-0.15 mm parity)")
 
-    # 4. Check STEP/STL counts
+    p4_yaml = yaml.safe_load((ROOT / "machines/04_iot_smart_house/_generator/house_params.yaml").read_text(encoding="utf-8"))
+    assert str(p4_yaml["project"]["revision"]) == "C", f"Expected house_params.yaml revision == 'C', got {p4_yaml['project']['revision']!r}"
+    assert int(p4_yaml["project"]["printable_unique_models"]) == 24, (
+        f"Expected house_params.yaml printable_unique_models == 24, got {p4_yaml['project']['printable_unique_models']!r}"
+    )
+    p4_bom = p4_yaml["bom_summary_dkk"]
+    assert abs(float(p4_bom["class_set_10plus_ex_vat_dkk"]) - 396.00) < 1e-2
+    assert abs(float(p4_bom["class_set_10plus_inc_vat_dkk"]) - 495.00) < 1e-2
+    assert abs(float(p4_bom["single_unit_ex_vat_dkk"]) - 672.00) < 1e-2
+    assert abs(float(p4_bom["single_unit_inc_vat_dkk"]) - 840.00) < 1e-2
+    print("  [PASS] YAML SSOT files (alle 4 maskiner) & 62 STL geometric BBoxes verified")
+
+    # 4. Check STEP/STL counts (86 unikke STEP + 90 STL inkl. 4 MK4 split)
     p1_step = list((ROOT / "machines/01_6dof_robot/03_cad_and_drawings/step").glob("*.step"))
     p1_stl = list((ROOT / "machines/01_6dof_robot/02_print_files/stl").glob("*.stl"))
     p2_step = list((ROOT / "machines/02_modular_conveyor/03_cad_and_drawings/step").glob("*.step"))
     p2_stl = list((ROOT / "machines/02_modular_conveyor/02_print_files/stl").glob("*.stl"))
     p3_step = list((ROOT / "machines/03_delta_robot/03_cad_and_drawings/step").glob("*.step"))
     p3_stl = list((ROOT / "machines/03_delta_robot/02_print_files/stl").glob("*.stl"))
+    p4_step = list((ROOT / "machines/04_iot_smart_house/03_cad_and_drawings/step").glob("*.step"))
+    p4_stl = list((ROOT / "machines/04_iot_smart_house/02_print_files/stl").glob("*.stl"))
     assert len(p1_step) == 27 and len(p1_stl) == 27, f"Pakke 1 STEP/STL count mismatch: {len(p1_step)}/{len(p1_stl)}"
     assert len(p2_step) == 24 and len(p2_stl) == 24, f"Pakke 2 STEP/STL count mismatch: {len(p2_step)}/{len(p2_stl)}"
     assert len(p3_step) == 11 and len(p3_stl) == 15, f"Pakke 3 STEP/STL count mismatch: {len(p3_step)}/{len(p3_stl)}"
-    print("  [PASS] All 62 unique STEP & main STL files (27 + 24 + 11) + 4 MK4 split STLs present")
+    assert len(p4_step) == 24 and len(p4_stl) == 24, f"Pakke 4 STEP/STL count mismatch: {len(p4_step)}/{len(p4_stl)}"
+    print("  [PASS] All 86 unique STEP (27 + 24 + 11 + 24) & 90 STL files (inkl. 4 MK4 split STLs) present")
 
-    # 5. Check all 56 2D drawing sheets + 1 canonical compendium PDF per machine (no duplicates outside drawings/)
+    # 5. Check all 2D drawing sheets + 1 canonical compendium PDF per machine (4 maskiner, 81 A3-ark)
     p1_pdfs = list((ROOT / "machines/01_6dof_robot/03_cad_and_drawings/2d_pdf").glob("AAMS-BSS-*.pdf"))
     p1_pngs = list((ROOT / "machines/01_6dof_robot/03_cad_and_drawings/2d_pdf").glob("AAMS-BSS-*.png"))
     p2_pdfs = list((ROOT / "machines/02_modular_conveyor/03_cad_and_drawings/2d_pdf").glob("AAMS-CONV-*.pdf"))
@@ -219,19 +294,25 @@ def main() -> None:
     assert len(p2_pdfs) == 31 and len(p2_pngs) == 31, f"Expected 31 Pakke 2 PDFs/PNGs, found {len(p2_pdfs)}/{len(p2_pngs)}"
     assert len(p3_pdfs) == 18 and len(p3_pngs) == 18, f"Expected 18 Pakke 3 PDFs/PNGs, found {len(p3_pdfs)}/{len(p3_pngs)}"
 
+    p4_compendium = ROOT / "machines/04_iot_smart_house/03_cad_and_drawings/2d_pdf/AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf"
+    assert p4_compendium.is_file() and p4_compendium.stat().st_size > 100000, (
+        f"Missing/empty Pakke 4 compendium: {p4_compendium.relative_to(ROOT)}"
+    )
+
     for _pkg_dir, _draw_sub in (
         ("machines/01_6dof_robot", "03_cad_and_drawings/2d_pdf"),
         ("machines/02_modular_conveyor", "03_cad_and_drawings/2d_pdf"),
         ("machines/03_delta_robot", "03_cad_and_drawings/2d_pdf"),
+        ("machines/04_iot_smart_house", "03_cad_and_drawings/2d_pdf"),
     ):
         _draw_pdfs = sorted((ROOT / _pkg_dir / _draw_sub).glob("*Tegningssaet_Komplet.pdf"))
         assert len(_draw_pdfs) == 1 and _draw_pdfs[0].stat().st_size > 100000, f"Missing compendium in {_pkg_dir}/{_draw_sub}"
         _name = _draw_pdfs[0].name
         assert not (ROOT / _name).exists(), f"Duplicate compendium left in root: {_name}"
         assert not (ROOT / _pkg_dir / _name).exists(), f"Duplicate compendium left in {_pkg_dir}: {_name}"
-    print("  [PASS] All 56 ISO 2D Drawing PDFs & PNGs (7 + 31 + 18) + 3 canonical Compendia verified")
+    print("  [PASS] All 81 ISO 2D A3-ark (7 + 31 + 18 + 25) & 4 canonical Compendia verified")
 
-    # 6. Check Core 3D Renders, All 3 Machines LaTeX Guides, Strength Calcs & Print Files
+    # 6. Check Core 3D Renders, All 4 Machines LaTeX Guides, Strength Calcs & Print Files
     required_media = [
         "machines/01_6dof_robot/04_calculations/styrkeberegning.pdf",
         "machines/01_6dof_robot/05_assembly_guide/samleguide.pdf",
@@ -245,6 +326,9 @@ def main() -> None:
         "machines/03_delta_robot/05_assembly_guide/samleguide.pdf",
         "machines/03_delta_robot/05_assembly_guide/images/delta_assembled_hero.png",
         "machines/03_delta_robot/05_assembly_guide/images/delta_all_stls_knolling.png",
+        "machines/04_iot_smart_house/04_calculations/styrkeberegning.pdf",
+        "machines/04_iot_smart_house/05_assembly_guide/samleguide.pdf",
+        "machines/04_iot_smart_house/05_assembly_guide/images/house_photoreal_hero.png",
     ]
     for rel in required_media:
         p = ROOT / rel
@@ -256,9 +340,14 @@ def main() -> None:
         assert len(p2_3mfs) == 7, f"Expected 7 Pakke 2 .3mf print plates in {_psub}, found {len(p2_3mfs)}"
         p3_3mfs = list((ROOT / "machines/03_delta_robot/02_print_files" / _psub).glob("*.3mf"))
         assert len(p3_3mfs) == 9, f"Expected 9 Pakke 3 .3mf print plates in {_psub}, found {len(p3_3mfs)}"
-    print("  [PASS] All 3 Machines LaTeX Guides, Strength Calcs & 3x(5+7+9) .3mf plates verified")
+        p4_3mfs = list((ROOT / "machines/04_iot_smart_house/02_print_files" / _psub).glob("*.3mf"))
+        assert len(p4_3mfs) == 17, f"Expected 17 Pakke 4 .3mf print plates in {_psub}, found {len(p4_3mfs)}"
+    print("  [PASS] All 4 Machines LaTeX Guides, Strength Calcs & 3x(5+7+9+17) .3mf plates verified")
 
-    # 7. Check that legacy/obsolete directories & BenchTwin artifacts are cleanly removed
+    # 7. Forbudt-streng & LaTeX `--test` regressionstest på tværs af alle 4 maskiner
+    verify_docs_regression()
+
+    # 8. Check that legacy/obsolete directories & BenchTwin artifacts are cleanly removed
     for obsolete in (
         "_Opdateres_Naar_3D_Er_Faerdig",
         "benchtwin_export",
@@ -270,7 +359,7 @@ def main() -> None:
     print("  [PASS] Legacy folders, BenchTwin & sales material cleanly removed")
 
     print("==============================================================================")
-    print("RESULTAT: 100 % KRYDS-KONSISTENS VERIFICERET I ARBEJDSMAPPEN (3 MASKINER)!")
+    print("RESULTAT: 100 % KRYDS-KONSISTENS VERIFICERET I ARBEJDSMAPPEN (4 MASKINER)!")
     print("==============================================================================")
 
 

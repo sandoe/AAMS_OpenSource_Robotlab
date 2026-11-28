@@ -9,7 +9,7 @@ Indlæser samtlige geometriske og kinematiske nøgleparametre direkte fra:
 
 Beregner 7 dimensionerende lasttilfælde (LC1-LC7) ved:
   - Nyttelast:       m_payload = 200 g (inkl. puck/emne)
-  - Effektor+griber: m_eff     = 180 g (DELTA_06/07/08 + SG90 + 6x PHS3)
+  - Effektor+griber: m_eff     = 180 g (DELTA_06/07/08 + SG90 + 6x POS3)
   - Dynamik:         a_max     = 15,0 m/s^2 spidsacceleration (~1,53 g)
   - Servoer:         MG996R (9,4 kg·cm) & DS3218 (20 kg·cm) + SG90 (1,8 kg·cm)
 
@@ -98,7 +98,7 @@ def main() -> None:
     # =========================================================================
     g = 9.81                      # m/s^2
     m_payload_kg = 0.200          # 200 g nyttelast (inkl. puck/emne)
-    m_eff_kg = 0.180              # 180 g effektor + griber + SG90 + 6x PHS3
+    m_eff_kg = 0.180              # 180 g effektor + griber + SG90 + 6x POS3
     m_move_kg = m_payload_kg + m_eff_kg  # 0,380 kg samlet bevæget masse
     a_max_ms2 = 15.0              # 15,0 m/s^2 dynamisk spidsacceleration
 
@@ -300,7 +300,7 @@ def main() -> None:
     # LC6: 3x MG996R (9,4 kg·cm) / DS3218 (20 kg·cm) DYNAMISK MOMENTRESERVE
     # =========================================================================
     m_bicep_kg = 0.035          # DELTA_04 printet overarm + skruer (~35 g)
-    m_fore_half_kg = 0.025      # Halvdelen af 2x parallelstænger + 2x PHS3 ved albuen (~25 g)
+    m_fore_half_kg = 0.025      # Halvdelen af 2x parallelstænger + 2x POS3 ved albuen (~25 g)
     alpha_max_rads2 = a_max_ms2 / l_bicep_m                  # 166,7 rad/s^2
     eta_drive = 0.90            # Mekanisk virkningsgrad (kugleled + 625ZZ)
 

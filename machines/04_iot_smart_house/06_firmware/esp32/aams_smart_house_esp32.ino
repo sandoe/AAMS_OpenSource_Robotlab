@@ -244,7 +244,7 @@ bool          haDiscoverySent = false;
 // -----------------------------------------------------------------------------
 void setupPwmPin(int pin, uint8_t channel) {
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
-  ledcAttach(pin, PWM_FREQ_HZ, PWM_RES_BITS);
+  ledcAttachChannel(pin, PWM_FREQ_HZ, PWM_RES_BITS, channel);
 #else
   ledcSetup(channel, PWM_FREQ_HZ, PWM_RES_BITS);
   ledcAttachPin(pin, channel);

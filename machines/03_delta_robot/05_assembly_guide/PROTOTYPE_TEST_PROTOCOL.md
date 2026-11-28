@@ -9,8 +9,8 @@
 | Kontrolpunkt | CAD-mål | Acceptkriterium (fysisk test) | Målt / OK? |
 | :--- | :---: | :--- | :---: |
 | **`625ZZ`-tap på `DELTA_04`** | `Ø4,90 mm` | `625ZZ` (`Ø5 mm`) glider rent ind uden slør; ingen revner | `[ ]` |
-| **`M3×5×4` smelteindsats i `DELTA_05`** | `Ø4,0 × 5,0 mm` | Sidder plant i enden af stangen; `PHS3` M3 skrues let i bund | `[ ]` |
-| **`PHS3` clevis-gaffel (`DELTA_04`)** | `8,00 mm` gab | `PHS3` kugleled roterer helt frit omkring `M3×16` + Nyloc | `[ ]` |
+| **`M3×5×4` smelteindsats i `DELTA_05`** | `Ø4,0 × 5,0 mm` | Sidder plant i enden af stangen; `POS3 (SA3T/K)` M3 skrues let i bund | `[ ]` |
+| **`POS3 (SA3T/K)` clevis-gaffel (`DELTA_04`)** | `8,00 mm` gab | `POS3 (SA3T/K)` kugleled roterer helt frit omkring `M3×16` + Nyloc | `[ ]` |
 | **T-not griberfinger (`DELTA_08`)** | `0,30 mm` frigang | Glider let frem og tilbage i `DELTA_07` uden at falde ud | `[ ]` |
 
 ---
@@ -19,7 +19,7 @@
 
 | Test | Fremgangsmåde | Acceptkriterium | Målt / OK? |
 | :--- | :--- | :--- | :---: |
-| **Parallelstænger (`L = 180,0 mm`)** | Mål C-C afstand mellem de 2 `PHS3`-kugler på alle 6 stænger | Alle 6 stænger inden for **`180,0 ± 0,3 mm`** (lås m. kontramøtrik!) | `[ ]` |
+| **Parallelstænger (`L = 180,0 mm`)** | Mål C-C afstand mellem de 2 `POS3 (SA3T/K)`-kugler på alle 6 stænger | Alle 6 stænger inden for **`180,0 ± 0,3 mm`** (lås m. kontramøtrik!) | `[ ]` |
 | **Kontralejer (`625ZZ`)** | Kontrollér at alle 3 `625ZZ` sidder plant mod `2,60 mm` stopskulder | Nul aksialt slør på biceps | `[ ]` |
 | **`DELTA_09` `0,00°` nulpunkt** | Aktivér `STATE_CALIB_ZERO_JIG` (`1500 µs`) og spænd 3× centerbolte | Effektor står vandret ved **`Z_eff = 143,7 mm`** (`Z_tcp = 105,7 mm`) | `[ ]` |
 | **Fri arbejdsflade** | Bevæg manuelt til alle 3 skåle (`Rød/Grøn/Blå`) | Ingen kollision mod `2020`-søjler eller `DELTA_10` | `[ ]` |

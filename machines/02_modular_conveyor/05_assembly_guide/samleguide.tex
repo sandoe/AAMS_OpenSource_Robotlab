@@ -598,8 +598,8 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{TMC2209-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Indstilling} \\ \hline
     \pin{STEP} / \pin{DIR} / \pin{EN} & Gul / Blå / Hvid & \texttt{ESP32 GPIO 25} / \pin{26} / \pin{27} & \pin{EN=LOW} aktiv; \pin{EN=HIGH} ved \texttt{STATE\_ESTOP} \\
-    \pin{VIO} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{WAGO GND} & 3,3 V logikreference \\
-    \pin{VMOT} / \pin{GND} & Rød / Sort (22 AWG) & \texttt{WAGO +12/24V} / \texttt{WAGO GND} & \textbf{Sæt 100 $\mu$F} elektrolyt tæt på \pin{VMOT/GND}! \\
+    \pin{VIO} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{ESP32 GND} & 3,3 V logikreference \\
+    \pin{VMOT} / \pin{GND} & Rød / Sort (22 AWG) & \texttt{WAGO \#1 (+12/24V)} / \texttt{WAGO \#2 (GND)} & \textbf{Sæt 100 $\mu$F} elektrolyt tæt på \pin{VMOT/GND}! \\
   \end{tabularx}
 }{%
   Mål $V_{\text{ref}}$ mellem potentiometer-skrue og \pin{GND} med multimeter: indstil til \textbf{0,95--1,05 V} ($\approx 0{,}7\text{--}0{,}8\text{ A RMS}$).
@@ -640,7 +640,7 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{TCS34725-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
-    \pin{VIN} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{WAGO GND} & \textbf{3,3 V logik} (adresse \texttt{0x29}) \\
+    \pin{VIN} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{ESP32 GND} & \textbf{3,3 V logik} (adresse \texttt{0x29}) \\
     \pin{SDA} / \pin{SCL} & Blå / Gul & \texttt{ESP32 GPIO 21} / \pin{GPIO 22} & 400 kHz I$^2$C-bus \\
   \end{tabularx}
 }{%
@@ -668,7 +668,7 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{FC-03 ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
-    \pin{VCC} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{WAGO GND} & \textbf{3,3 V} så \pin{DO} aldrig overstiger 3,3 V \\
+    \pin{VCC} / \pin{GND} & Rød / Sort & \texttt{ESP32 3V3} / \texttt{ESP32 GND} & \textbf{3,3 V} så \pin{DO} aldrig overstiger 3,3 V \\
     \pin{DO} (Digital Out) & Grøn & \texttt{ESP32 GPIO 34} & Hardware interrupt (\texttt{RISING}), 20 pulser/omdr.\ \\
   \end{tabularx}
 }{%
@@ -678,12 +678,12 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
 \komponentkort{10}{SAFE\_01 Firmwarebaseret NC-Stop (\pin{GPIO 33}) \& Manuel Jog-Knap (\pin{GPIO 32})}{%
   Monteres på frontpanelet eller ved bordkanten som lettilgængelig rød stopknap (Normally Closed, NC) og grøn trykknap (Normally Open, NO) til manuel jog / nulstilling af stop-tilstand.
 }{%
-  2$\times$ 2-leder kabler føres direkte ind i \partid{CONV\_09} Zone 1 til \texttt{ESP32 GPIO 33}, \pin{GPIO 32} og \texttt{WAGO \#2 (GND)}.
+  2$\times$ 2-leder kabler føres direkte ind i \partid{CONV\_09} Zone 1 til \texttt{ESP32 GPIO 33}, \pin{GPIO 32} og \texttt{ESP32 GND}.
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{Kontakt} & \textbf{Type} & \textbf{Tilsluttes} & \textbf{Funktion i firmware} \\ \hline
-    \texttt{SAFE\_01} NC-stop & \textbf{NC} (lukket i drift) & \pin{GPIO 33} $\leftrightarrow$ \pin{GND} & Åben kreds $\Rightarrow$ \texttt{STATE\_ESTOP} (\pin{EN=HIGH}; \pin{VMOT} forsynet) \\
-    Manuel Jog / Reset & \textbf{NO} (trykknap) & \pin{GPIO 32} $\leftrightarrow$ \pin{GND} & Kort tryk = jog; \textbf{hold 2\,s = nulstil stop-tilstand} \\
+    \texttt{SAFE\_01} NC-stop & \textbf{NC} (lukket i drift) & \pin{GPIO 33} $\leftrightarrow$ \texttt{ESP32 GND} & Åben kreds $\Rightarrow$ \texttt{STATE\_ESTOP} (\pin{EN=HIGH}; \pin{VMOT} forsynet) \\
+    Manuel Jog / Reset & \textbf{NO} (trykknap) & \pin{GPIO 32} $\leftrightarrow$ \texttt{ESP32 GND} & Kort tryk = jog; \textbf{hold 2\,s = nulstil stop-tilstand} \\
   \end{tabularx}
 }{%
   Frigivelse af NC-kontakten og reset (\texttt{R} eller 2\,s jog-hold) må \textbf{aldrig} auto-starte båndet --- der kræves altid en særskilt startkommando. (\emph{Firmwarebaseret stop; erstatter ikke en uafhængig hardware-afbryder.})

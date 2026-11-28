@@ -11,7 +11,7 @@ Eksakte Rev H Mekaniske & Kinematiske Konstanter (OpenCASCADE 8.0 B-Rep):
   - Skulder-radius (DELTA_01_Top_Motor_Plate): R_BASE    = 75.0 mm (0°, 120°, 240°)
   - Håndleds-radius (DELTA_06_End_Effector):   R_EFF     = 32.0 mm (R_EFF - R_BASE = -43.0 mm)
   - Overarmslængde (DELTA_04_Bicep_Arm_x3):    L_BICEP   = 90.0 mm (udadpegende fra R_BASE)
-  - Underarmslængde (DELTA_05 + 2x PHS3 M3):   L_FOREARM = 180.0 mm
+  - Underarmslængde (DELTA_05 + 2x POS3 M3):   L_FOREARM = 180.0 mm
   - Skulderhøjde over bundbakke (DELTA_02):    Z_TOP     = 265.0 mm
   - Griber TCP-offset under DELTA_06:          Z_TCP_OFF = 38.0 mm
   - Nulpunkt i DELTA_09_Calibration_Jig (theta_1 = theta_2 = theta_3 = 0.00°, 1500 us):
