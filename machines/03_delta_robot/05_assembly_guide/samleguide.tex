@@ -393,7 +393,7 @@
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
     \item \chk \textbf{Lås alle 3 skulderservoer i 0,00$^\circ$ (\texttt{1500}\,\textmu s):} Kontrollér at \pin{GPIO 26} firmwarebaseret NC-stop er sluttet til \pin{GND}, flash firmwaren (Afsnit~\ref{sec:fat}) og tænd 5--6 V servo-forsyning. Firmwaren starter automatisk i \texttt{STATE\_CALIB\_ZERO\_JIG} (eller send ASCII \texttt{'C'}) og sender eksakt \textbf{1500\,\textmu s} til alle 3 skulderservoer.
     \item \chk \textbf{Placér \partid{DELTA\_09\_Calibration\_Jig}:} Sæt sekskant-navet på \partid{DELTA\_09} ned i toppladens centrum og læg alle 3 overarme (\partid{DELTA\_04}) vandret på stifterne ved $R = 101{,}0\text{ mm}$ ($\theta_1 = \theta_2 = \theta_3 = 0{,}00^\circ$).
-    \item \chk \textbf{Spænd 3$\times$ M3 centerbolte \& FJERN JIG:} Spænd de 3 M3-centerbolte fast med en 2,5 mm unbrakonøgle gennem $\varnothing 2{,}6\text{ mm}$ hullet i hver kontratap. \textbf{Fjern straks \partid{DELTA\_09}!} End-Effector platformen (\partid{DELTA\_06}) skal nu måle eksakt \textbf{$Z_{\text{eff}} = 143{,}71\text{ mm}$} ($Z_{\text{tcp}} = 105{,}71\text{ mm}$) over arbejdsbordet!
+    \item \chk \textbf{Spænd 3$\times$ M3 centerbolte \& FJERN JIG:} Spænd de 3 M3-centerbolte fast med en 2,5 mm unbrakonøgle gennem $\varnothing 2{,}6\text{ mm}$ hullet i hver kontratap. \textbf{Fjern straks \partid{DELTA\_09}!} End-Effector platformen (\partid{DELTA\_06}) skal nu måle eksakt \textbf{$Z_{\text{eff}} = 228{,}71\text{ mm}$} ($Z_{\text{tcp}} = 190{,}71\text{ mm}$) over arbejdsbordet!
   \end{itemize}
   \dwg{AAMS-DLT-UNIT-09, AAMS-DLT-ASM-00}
 \end{samletrin}
@@ -550,7 +550,7 @@ For at undgå spændingsdyk (brown-out reset af ESP32) når de tre \texttt{MG996
   \begin{align*}
     Z_{\text{eff,cal}} &= Z_{\text{top}} - \sqrt{L_{\text{forearm}}^2 - (R_{\text{base}} + L_{\text{bicep}} - R_{\text{eff}})^2} \\
     &= 350{,}0 - \sqrt{180{,}0^2 - 133{,}0^2} = \mathbf{228{,}71\text{ mm}}
-    \qquad (Z_{\text{tcp}} = \mathbf{105{,}71\text{ mm}}).
+    \qquad (Z_{\text{tcp}} = \mathbf{190{,}71\text{ mm}}).
   \end{align*}
   Fjern \textbf{altid} \partid{DELTA\_09} før første bevægelse! De 3 forsænkede $\varnothing 36\text{ mm}$ sorteringsskåle i \partid{DELTA\_02} ligger i: \textbf{Rød} $(-28, -8)$, \textbf{Grøn} $(+6, -23)$ og \textbf{Blå} $(+40, -8)\text{ mm}$ ved $Z_{\text{eff,pick}} = 82{,}0\text{ mm}$ ($Z_{\text{tcp}} = 44{,}0\text{ mm}$).
 \end{tip}
@@ -562,7 +562,7 @@ For at undgå spændingsdyk (brown-out reset af ESP32) når de tre \texttt{MG996
     \item \chk \textbf{1.\ Spændingskontrol:} \texttt{LM2596S} (Zone 4) er målt til \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} før tilslutning af ESP32/W5500, og \texttt{PCA9685 V+} forsynes separat med 5--6 V DC (min.\ 3 A) + fælles stjerne-GND.
     \item \chk \textbf{2.\ Parallelstænger \& clevis-gafler:} Alle 6 \partid{DELTA\_05} stænger måler \textbf{$180{,}0 \pm 0{,}2\text{ mm}$ C-C} med låste M3 kontramøtrikker, og alle 12 \texttt{POS3}-kugleled (\texttt{SA3T/K}) roterer frit uden slør i de 8,0 mm gafler (\texttt{M3$\times$16} + Nyloc).
     \item \chk \textbf{3.\ Firmwarebaseret NC-stop (\pin{GPIO 26}):} Åbning af NC-sløjfen udløser øjeblikkeligt \texttt{STATE\_ESTOP} (alle 4 servoer momentløse; ikke hardware fail-safe efter ISO 13849-1). Frigivelse af stop + aktiv reset (\texttt{'R'}, \texttt{CMD\_HOME} eller $\ge 2\text{ s}$ på \pin{GPIO 25}) starter \emph{ikke} bevægelse før en særskilt startkommando (fx \texttt{'A'} eller \texttt{CMD\_MOVE}).
-    \item \chk \textbf{4.\ \partid{DELTA\_09} 0,00$^\circ$ nulpunkt:} Alle 3 M3-centerbolte er spændt ved \texttt{1500}\,\textmu s i \partid{DELTA\_09}, jiggen er \textbf{fjernet}, og \partid{DELTA\_06} står plant ved \textbf{$Z_{\text{eff}} = 143{,}71 \pm 1{,}5\text{ mm}$}.
+    \item \chk \textbf{4.\ \partid{DELTA\_09} 0,00$^\circ$ nulpunkt:} Alle 3 M3-centerbolte er spændt ved \texttt{1500}\,\textmu s i \partid{DELTA\_09}, jiggen er \textbf{fjernet}, og \partid{DELTA\_06} står plant ved \textbf{$Z_{\text{eff}} = 228{,}71 \pm 1{,}5\text{ mm}$}.
     \item \chk \textbf{5.\ Parallelgriber (\partid{DELTA\_07/08}):} \texttt{SG90} åbner ($\ge 38\text{ mm}$) og griber en $\varnothing 35\text{ mm}$ puck sikkert uden at T-noten eller Scotch-Yoke kulissen binder.
     \item \chk \textbf{6.\ Lokal Pick \& Place demo:} Send ASCII \texttt{'A'} ved \texttt{921600 baud} — robotten kører roligt mellem Rød, Grøn og Blå skål i \partid{DELTA\_02} uden kollision eller brown-out.
     \item \chk \textbf{7.\ Kabelføring \& afslutning:} Verificér frit kabelslæk i hele arbejdsområdet (ingen stramme forlængerkabler eller klemt \texttt{SG90}-sløjfe i yderstillinger), sikr bundtet i Søjle 1's $+X$-rille med 150\,mm strips, og skru \partid{DELTA\_11} låget fast med \textbf{4$\times$ \texttt{M3$\times$10}}!
