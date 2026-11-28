@@ -128,7 +128,7 @@ def build_posed_delta_assembly(base_parts: dict, x_tcp: float, y_tcp: float, z_t
     posed["DELTA_02_BaseTray"] = base_parts["DELTA_02_Base_Sorting_Tray"]
 
     for i in range(3):
-        pang = i * 120.0 + 90.0
+        pang = i * 120.0 + 60.0
         prad = math.radians(pang)
         px, py = R_PILLAR * math.cos(prad), R_PILLAR * math.sin(prad)
         posed[f"Pillar_{i+1}"] = base_parts["DELTA_03_Frame_Pillar_x3"].moved(Rot(0, 0, pang)).moved(Pos(px, py, 0.0))
@@ -347,7 +347,7 @@ def main():
 
     # 2. 6x Outer M4x10 SHCS + 6x Vertical Corner_Bracket_2020 M4x10 SHCS on the 3 Top and 3 Bottom 2020 V-Slot sockets
     for i in range(3):
-        pang = math.radians(i * 120.0 + 90.0)
+        pang = math.radians(i * 120.0 + 60.0)
         pca, psa = math.cos(pang), math.sin(pang)
         e_rp = np.array([pca, psa, 0.0])
         sc_top = _make_shcs_along_vec(116.1 * e_rp + np.array([0.0, 0.0, Z_TOP - 8.5]), e_rp, d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
@@ -481,7 +481,7 @@ def main():
 
     # 2. 3x 2020 V-Slot Extrusions (265 mm) + 6x Corner_Bracket_2020 (Top & Bottom)
     for i in range(3):
-        pang = math.radians(i * 120.0 + 90.0)
+        pang = math.radians(i * 120.0 + 60.0)
         pca, psa = math.cos(pang), math.sin(pang)
         e_rp = np.array([pca, psa, 0.0])
         e_tp = np.array([-psa, pca, 0.0])

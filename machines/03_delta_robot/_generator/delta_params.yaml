@@ -38,13 +38,13 @@ step_and_stl_parts:
   - pos: 1
     id: "DELTA_01_Top_Motor_Plate"
     qty: 1
-    bbox_mm: [298.2, 263.3, 30.0]
-    role: "Sekskantet topramme (R=152 mm) m. 3x fuldt åbne skulderslidser, 3x MG996R/DS3218 servolommer, 3x 625ZZ kontra-lejesæder & 3x 2020 V-Slot C-sokler ved 60°, 180°, 300°"
+    bbox_mm: [244.5, 259.1, 30.0]
+    role: "Kompakt 3-armet topramme (R_hub=104 mm, R_PILLAR=125 mm) m. 3x fuldt åbne skulderslidser, 3x MG996R/DS3218 servolommer, 3x 625ZZ kontra-lejesæder & 3x 2020 V-Slot C-sokler ved 60°, 180°, 300°"
   - pos: 2
     id: "DELTA_02_Base_Sorting_Tray"
     qty: 1
-    bbox_mm: [304.0, 263.3, 21.0]
-    role: "Sekskantet bundramme (R=152 mm) m. 3x Ø36 mm puck-sorteringsbakker, 100% fri arbejdsoverflade & 3x 2020 C-sokler ved 60°, 180°, 300°"
+    bbox_mm: [245.0, 259.1, 21.0]
+    role: "Kompakt 3-armet bundramme (R_hub=104 mm, R_PILLAR=125 mm) m. 3x Ø36 mm puck-sorteringsbakker, 100% fri arbejdsoverflade & 3x 2020 C-sokler ved 60°, 180°, 300°"
   - pos: 3
     id: "DELTA_03_Frame_Pillar_x3"
     qty: 3
@@ -94,7 +94,7 @@ step_and_stl_parts:
 cots_hardware:
   shoulder_servos: "3x MG996R / DS3218 Metal-Gear Servo + 3x Futaba 25T Horn (12x M2x6 hornskruer + 3x M3 centerbolt) + 12x ISO 4762 M3x12 SHCS & M3 Hex Nuts"
   shoulder_counter_bearings: "3x 625ZZ Kuglelejer (5x16x5 mm) indskudt udefra i DELTA_01 kontra-lejebukke (-y_t) mod 2.60 mm stopskulder omkring DELTA_04 Ø4.90 mm lejetappe"
-  frame_columns: "3x 2020 V-Slot Aluminiumsprofiler (L=265.0 mm) + 6x 2020 Hjørnebeslag + 19x ISO 4762 M4x10 SHCS (inkl. DELTA_10) + 13x M4 T-Møtrikker + 6x M4 Møtrikker"
+  frame_columns: "3x 2020 V-Slot Aluminiumsprofiler (L=350.0 mm, obligatorisk for SF_stiv=24.9) + 6x 2020 Hjørnebeslag + 19x ISO 4762 M4x10 SHCS (inkl. DELTA_10) + 13x M4 T-Møtrikker + 6x M4 Møtrikker"
   ball_joints: "12x POS3 (SA3T/K) M3 udvendigt/han-gevind Fiskøje-kugleled (DIN ISO 12240-4) + 12x ISO 4032 M3 kontramøtrikker + 12x M3x5x4 mm Messing Smelteindsatse + 12x ISO 4762 M3x16 SHCS + 12x DIN 985 M3 Nyloc"
   end_effector_gripper: "1x SG90 / MG90S 9g Mikro-Servo + 1x SG90 2-Arms Horn + 2x M2x6 øreskruer + 2x M2x8 Scotch-Yoke stifter + 4x ISO 4762 M3x10 SHCS"
   electronics: "1x ESP32 DevKit V1 + 1x W5500 SPI-to-LAN RJ45 Ethernet (28x50 mm, SPI hardware-reserveret til 3. sem. Ethernet / Modbus TCP, ikke aktiv i v1.0 firmware) + 1x PCA9685 16-Ch I2C PWM Board + 1x LM2596S DC-DC Buck Converter"

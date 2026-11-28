@@ -134,14 +134,8 @@ def main() -> None:
             ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (186.0, 178.0)),
         ],
         "Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf": [
-            ("DELTA_10_Control_Box_Base.stl", (0, 0, 0), (110.0, 62.0)),
-            ("DELTA_11_Control_Box_Lid.stl", (0, 0, 0), (110.0, 168.0)),
-        ],
-        "Pakke3_Plade6_Valgfri_3x_Printede_Soejler.3mf": [
-            # 265 mm søjler lagt ved 36° så de passer på Prusa MK4 (250x210) og Bambu (256x256)!
-            ("DELTA_03_Frame_Pillar_x3.stl", (0, 90, 36), (112.0, 128.0)),
-            ("DELTA_03_Frame_Pillar_x3.stl", (0, 90, 36), (126.0, 105.0)),
-            ("DELTA_03_Frame_Pillar_x3.stl", (0, 90, 36), (140.0, 82.0)),
+            ("DELTA_10_Control_Box_Base.stl", (0, 0, 0), (125.0, 56.0)),
+            ("DELTA_11_Control_Box_Lid.stl", (0, 0, 0), (125.0, 158.0)),
         ],
     }
 
@@ -152,6 +146,24 @@ def main() -> None:
         shutil.copy2(prusa_path, PRINT_DIR / "bambu_orca" / plate_name)
         shutil.copy2(prusa_path, PRINT_DIR / "creality_generic" / plate_name)
         print(f"  [OK] {plate_name:54s} | footprint = {sx:5.1f} x {sy:5.1f} mm ({len(items)} dele)")
+
+    # Plade 6: 6x 175 mm halv-søjler (samles til 3x 350 mm demo-søjler — passer på MK4 250x210, Bambu 256x256 & Creality 220x220;
+    # OBS: 350 mm 2020 V-Slot alu-profiler er obligatoriske til produktion, SF_stiv = 24,9 vs. 0,89 for printet PETG!)
+    full_pillar = trimesh.load(str(STL_DIR / "DELTA_03_Frame_Pillar_x3.stl"), force="mesh")
+    half_pillar = full_pillar.slice_plane(plane_origin=[0, 0, 175.0], plane_normal=[0, 0, -1], cap=True)
+    half_pillar.apply_transform(trimesh.transformations.rotation_matrix(math.radians(90), [0, 1, 0]))
+    b = half_pillar.bounds
+    half_pillar.apply_translation([-0.5 * (b[0][0] + b[1][0]), -0.5 * (b[0][1] + b[1][1]), -b[0][2]])
+    p6_items = [
+        (f"DELTA_03_Half175mm_{k+1}", half_pillar.copy(), (125.0, 35.0 + k * 28.0))
+        for k in range(6)
+    ]
+    p6_name = "Pakke3_Plade6_Valgfri_3x_Printede_Soejler.3mf"
+    prusa_p6 = PRINT_DIR / "prusa" / p6_name
+    sx, sy = _write_3mf(prusa_p6, p6_items)
+    shutil.copy2(prusa_p6, PRINT_DIR / "bambu_orca" / p6_name)
+    shutil.copy2(prusa_p6, PRINT_DIR / "creality_generic" / p6_name)
+    print(f"  [OK] {p6_name:54s} | footprint = {sx:5.1f} x {sy:5.1f} mm ({len(p6_items)} halv-søjler)")
 
 
 if __name__ == "__main__":

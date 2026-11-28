@@ -51,25 +51,37 @@ def _load_mesh(stl_name: str, rot_xyz_deg: tuple[float, float, float] = (0.0, 0.
     return m
 
 
-def _pack_shelf(items: list[tuple[str, trimesh.Trimesh]], max_w: float = 215.0, gap: float = 6.0) -> list[tuple[str, trimesh.Trimesh, tuple[float, float]]]:
-    """Enkel deterministisk hylde-pakning med 0 kollision inden for 215 x 205 mm."""
-    # Sortér højest først
+def _pack_shelf(items: list[tuple[str, trimesh.Trimesh]], max_w: float = 216.0, gap: float = 4.0) -> list[tuple[str, trimesh.Trimesh, tuple[float, float]]]:
+    """Deterministisk 2D guillotine-pakning med 0 kollision inden for Prusa MK4 (250x210), Bambu (256x256) og Creality (220x220)."""
     enriched = []
     for name, m in items:
         sx, sy, _ = m.bounds[1] - m.bounds[0]
         enriched.append((name, m, float(sx), float(sy)))
-    enriched.sort(key=lambda x: (-x[3], -x[2]))
+    enriched.sort(key=lambda x: (-max(x[2], x[3]), -(x[2] * x[3])))
 
-    x, y, row_h = gap, gap, 0.0
+    # Free rectangles (x, y, w, h) inside [gap, max_w - gap] x [gap, 204 - gap]
+    free_rects: list[tuple[float, float, float, float]] = [(gap, gap, max_w - 2 * gap, 200.0)]
     placed: list[tuple[str, trimesh.Trimesh, tuple[float, float]]] = []
     for name, m, sx, sy in enriched:
-        if x + sx + gap > max_w and x > gap:
-            x = gap
-            y += row_h + gap
-            row_h = 0.0
-        placed.append((name, m, (x + 0.5 * sx, y + 0.5 * sy)))
-        x += sx + gap
-        row_h = max(row_h, sy)
+        best_idx = -1
+        best_key = (1e9, 1e9)
+        for idx, (fx, fy, fw, fh) in enumerate(free_rects):
+            if sx <= fw + 1e-6 and sy <= fh + 1e-6:
+                key = (fy, fx)
+                if key < best_key:
+                    best_key = key
+                    best_idx = idx
+        if best_idx < 0:
+            raise RuntimeError(f"Delen {name} ({sx:.1f}x{sy:.1f} mm) kunne ikke pakkes inden for {max_w:.0f}x200 mm!")
+        fx, fy, fw, fh = free_rects.pop(best_idx)
+        placed.append((name, m, (fx + 0.5 * sx, fy + 0.5 * sy)))
+        # Split remaining space (guillotine: right strip + top strip)
+        rem_w = fw - (sx + gap)
+        rem_h = fh - (sy + gap)
+        if rem_w > 1.0:
+            free_rects.append((fx + sx + gap, fy, rem_w, sy))
+        if rem_h > 1.0:
+            free_rects.append((fx, fy + sy + gap, fw, rem_h))
     return placed
 
 
@@ -127,8 +139,8 @@ def main() -> None:
             ("MB2.stl", (90, 0, 0)),
             ("B1.stl", (0, 0, 0)),
             ("B2.stl", (0, 0, 0)),
-            ("M1.stl", (0, 0, 0)),
-            ("M2.stl", (0, 0, 0)),
+            ("M1.stl", (0, 0, 90)),
+            ("M2.stl", (0, 0, 90)),
             ("S1.stl", (90, 0, 0)),
             ("S2.stl", (90, 0, 0)),
             ("NS1.stl", (90, 0, 0)),

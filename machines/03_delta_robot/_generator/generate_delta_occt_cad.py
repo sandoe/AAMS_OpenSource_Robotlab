@@ -52,7 +52,7 @@ D_YOKE    = 36.0    # Center-to-center spacing between parallel forearm rods per
 Z_TOP     = 350.0   # Height of shoulder motor shafts above workbench datum (350 mm standard 2020 V-Slot for Conveyor clearance)
 R_PILLAR  = 125.0   # Radial position of the 3 vertical 2020 V-Slot columns (symmetrical at 60°, 180°, 300°)
 PILLAR_OFFSET_DEG = 60.0  # Symmetrical midway between bicep arms (0°, 120°, 240°)
-R_DECK    = 152.0   # Outer hexagonal radius of DELTA_01 and DELTA_02 (accommodates R_PILLAR = 125 mm)
+R_DECK    = 104.0   # Compact circular structural hub radius (3 pillar arms extend to R_PILLAR=125 mm -> 245x260 mm, MK4-splittable!)
 
 
 def _rounded_box(cx: float, cy: float, cz: float, dx: float, dy: float, dz: float,
@@ -95,11 +95,16 @@ def build_delta_top_plate():
       - 6x Recessed 4.5 x 2.4 mm zip-tie cable routing eyelets along the inner ring.
     """
     with BuildPart() as p:
-        # 1. Main hexagonal structural deck (z_local in [-4.5, +4.5], R_DECK = 152.0 mm)
+        # 1. Main circular structural hub (z_local in [-4.5, +4.5], R_DECK = 104.0 mm) + 3x radial pillar arms to R_PILLAR=125 mm
+        with Locations((0.0, 0.0, 0.0)):
+            Cylinder(radius=R_DECK, height=9.0)
         with BuildSketch(Plane.XY.offset(-4.5)):
-            RegularPolygon(radius=R_DECK, side_count=6)
-            RegularPolygon(radius=25.0, side_count=6, mode=Mode.SUBTRACT)
-        extrude(amount=9.0)
+            RegularPolygon(radius=25.0, side_count=6)
+        extrude(amount=9.0, mode=Mode.SUBTRACT)
+        for i in range(3):
+            pang_deg = i * 120.0 + PILLAR_OFFSET_DEG
+            with Locations(Rot(0, 0, pang_deg)):
+                _rounded_box(0.5 * (R_DECK - 15.0 + R_PILLAR + 15.0), 0.0, 0.0, (R_PILLAR + 15.0) - (R_DECK - 15.0), 42.0, 9.0, r=6.0, axis="Z")
 
         # 2. Add structural features at 0°, 120°, 240° (Servo cradles & 625ZZ pillow blocks; outer bicep slot left OPEN for full -35°..+82° swing!)
         for i in range(3):
@@ -217,10 +222,13 @@ def build_delta_base_sorting_tray():
         with outer rim (R_out = 19.4 mm / Ø38.8 mm, z in [6.0, 13.0] mm) and flat pocket floor at z = 6.0 mm (R_in = 18.0 mm / Ø36.0 mm).
     """
     with BuildPart() as p:
-        # 1. Hexagonal base deck (z in [0.0, 6.0], R_DECK = 152.0 mm)
-        with BuildSketch(Plane.XY):
-            RegularPolygon(radius=R_DECK, side_count=6)
-        extrude(amount=6.0)
+        # 1. Main circular base deck (z in [0.0, 6.0], R_DECK = 104.0 mm) + 3x radial pillar arms to R_PILLAR=125 mm
+        with Locations((0.0, 0.0, 3.0)):
+            Cylinder(radius=R_DECK, height=6.0)
+        for i in range(3):
+            pang_deg = i * 120.0 + PILLAR_OFFSET_DEG
+            with Locations(Rot(0, 0, pang_deg)):
+                _rounded_box(0.5 * (R_DECK - 15.0 + R_PILLAR + 15.0), 0.0, 3.0, (R_PILLAR + 15.0) - (R_DECK - 15.0), 42.0, 6.0, r=6.0, axis="Z")
 
         # 2. 3x 2020 V-Slot Pillar C-Collar Sockets at 60°, 180°, 300° (R_PILLAR = 125.0 mm)
         for i in range(3):
@@ -782,9 +790,40 @@ def build_delta_control_box_lid():
     return p.part
 
 
+def _split_part_y(part, y_split: float = 22.0, dovetail_x: tuple[float, ...] = (-62.0, 62.0)):
+    """Splits a plate along Y = y_split with trapezoidal dovetail keys for Prusa MK4 (250x210) & Bambu (256x256)."""
+    bb = part.bounding_box()
+    z_mid = 0.5 * (bb.min.Z + bb.max.Z)
+    z_h = (bb.max.Z - bb.min.Z) + 40.0
+    # Build cutter half-space for Part A (Y <= y_split, plus dovetail male tabs)
+    with BuildPart() as half_a:
+        with Locations((0.0, y_split - 250.0, z_mid)):
+            Box(500.0, 500.0, z_h)
+        for dx in dovetail_x:
+            # Interlocking tab protruding +8 mm into Part B
+            with Locations((dx, y_split + 4.0, z_mid)):
+                Box(14.0, 8.0, z_h)
+            with Locations((dx, y_split + 7.0, z_mid)):
+                Box(18.0, 4.0, z_h)
+    with BuildPart() as half_b:
+        with Locations((0.0, y_split + 250.0, z_mid)):
+            Box(500.0, 500.0, z_h)
+        for dx in dovetail_x:
+            # Matching pocket with 0.25 mm print clearance
+            with Locations((dx, y_split + 4.0, z_mid)):
+                Box(14.5, 8.5, z_h, mode=Mode.SUBTRACT)
+            with Locations((dx, y_split + 7.0, z_mid)):
+                Box(18.5, 4.5, z_h, mode=Mode.SUBTRACT)
+    return part & half_a.part, part & half_b.part
+
+
 def generate_all_delta_occt(export_files=True):
     os.makedirs(STL_DIR, exist_ok=True)
     os.makedirs(STEP_DIR, exist_ok=True)
+    pub_stl_dir = os.path.abspath(os.path.join(HERE, "../02_print_files/stl"))
+    pub_step_dir = os.path.abspath(os.path.join(HERE, "../03_cad_and_drawings/step"))
+    os.makedirs(pub_stl_dir, exist_ok=True)
+    os.makedirs(pub_step_dir, exist_ok=True)
 
     parts = {
         "DELTA_01_Top_Motor_Plate":            build_delta_top_plate(),
@@ -802,17 +841,34 @@ def generate_all_delta_occt(export_files=True):
 
     if export_files:
         print("==============================================================================")
-        print("AAMS Pakke 3 (Delta_PickAndPlace_Robot — Rev H): OpenCASCADE 8.0 STEP/STL Export")
+        print("AAMS Pakke 3 (Delta_PickAndPlace_Robot — Rev I 350mm): OpenCASCADE STEP/STL Export")
         print("==============================================================================")
         for name, part in parts.items():
-            step_path = os.path.join(STEP_DIR, f"{name}.step")
-            stl_path = os.path.join(STL_DIR, f"{name}.stl")
-            export_step(part, step_path)
-            export_stl(part, stl_path, tolerance=0.02, angular_tolerance=0.1)
+            for sdir in (STEP_DIR, pub_step_dir):
+                export_step(part, os.path.join(sdir, f"{name}.step"))
+            for ldir in (STL_DIR, pub_stl_dir):
+                export_stl(part, os.path.join(ldir, f"{name}.stl"), tolerance=0.02, angular_tolerance=0.1)
             bb = part.bounding_box()
             nsolids = len(part.solids())
             print(
                 f"  [OK] {name:36s} | Solids={nsolids} | Vol={part.volume:9.1f} mm³ | "
+                f"BBox=({bb.size.X:5.1f} x {bb.size.Y:5.1f} x {bb.size.Z:5.1f}) mm"
+            )
+
+        # Export MK4/P1S 2-part interlocking split STLs for DELTA_01 & DELTA_02 at Y = -22.0 mm (all 4 Solids=1!)
+        d01a, d01b = _split_part_y(parts["DELTA_01_Top_Motor_Plate"], y_split=-22.0, dovetail_x=(-45.0, 45.0))
+        d02a, d02b = _split_part_y(parts["DELTA_02_Base_Sorting_Tray"], y_split=-22.0, dovetail_x=(-45.0, 45.0))
+        for sname, spart in [
+            ("DELTA_01A_Top_Motor_Plate_PartA", d01a),
+            ("DELTA_01B_Top_Motor_Plate_PartB", d01b),
+            ("DELTA_02A_Base_Sorting_Tray_PartA", d02a),
+            ("DELTA_02B_Base_Sorting_Tray_PartB", d02b),
+        ]:
+            for ldir in (STL_DIR, pub_stl_dir):
+                export_stl(spart, os.path.join(ldir, f"{sname}.stl"), tolerance=0.02, angular_tolerance=0.1)
+            bb = spart.bounding_box()
+            print(
+                f"  [OK] {sname:36s} | Solids={len(spart.solids())} | Vol={spart.volume:9.1f} mm³ | "
                 f"BBox=({bb.size.X:5.1f} x {bb.size.Y:5.1f} x {bb.size.Z:5.1f}) mm"
             )
 

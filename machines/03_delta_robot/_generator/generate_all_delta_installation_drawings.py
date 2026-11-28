@@ -93,7 +93,7 @@ def build_cots_or_asm_shape(builder_name: str) -> bd.Shape:
         ]
     }
     posed_home, thetas_home, elbows_home, wrists_home = vdi.build_posed_delta_assembly(
-        base_parts, 0.0, 0.0, 120.0, grip_open_mm=16.0
+        base_parts, 0.0, 0.0, 205.0, grip_open_mm=16.0
     )
 
     # COTS MG996R/DS3218 Servos + 25T Horns + 625ZZ Counter-Bearings
@@ -132,13 +132,13 @@ def build_cots_or_asm_shape(builder_name: str) -> bd.Shape:
                         bd.Sphere(radius=5.5)
                 pos3_3d.append(pos_bp.part)
 
-    # COTS SG90 Micro Servo + 2-Arm Horn at TCP (0, 0, 120)
+    # COTS SG90 Micro Servo + 2-Arm Horn at TCP (0, 0, 205)
     with bd.BuildPart() as sg90_bp:
-        with bd.Locations((0.0, 5.4, 120.0 - 8.5)):
+        with bd.Locations((0.0, 5.4, 205.0 - 8.5)):
             bd.Box(12.2, 22.8, 22.5)
-        with bd.Locations((0.0, 5.4, 120.0 - 10.3)):
+        with bd.Locations((0.0, 5.4, 205.0 - 10.3)):
             bd.Box(12.2, 32.2, 2.5)
-        with bd.Locations((0.0, 0.0, 120.0 - 21.8)):
+        with bd.Locations((0.0, 0.0, 205.0 - 21.8)):
             bd.Box(32.0, 7.0, 3.0)
 
     # COTS 4-Zone Electronics inside DELTA_10_Control_Box_Base at Pos(0, 170, 0) (ESP32, PCA9685, W5500, LM2596S)
@@ -186,7 +186,7 @@ def build_cots_or_asm_shape(builder_name: str) -> bd.Shape:
     if builder_name == "COTS_03":
         brackets_3d = []
         for i in range(3):
-            pang_deg = i * 120.0 + 90.0
+            pang_deg = i * 120.0 + 60.0
             for z_cb in (16.0, vdi.Z_TOP - 14.5):
                 with bd.BuildPart() as cb_bp:
                     with bd.Locations(bd.Rot(0, 0, pang_deg)):
@@ -229,59 +229,59 @@ SHEETS: list[SheetSpec] = [
         None,
         material="PETG (DELTA_04/05/07/08/10) + PLA+ (øvrige) + COTS | ISO 2768-m (FDM ±0,20 mm)",
         custom_builder="ASM_00",
-        extra_top_dims=[(-86.6, -158.1, 86.6, -158.1, 8.5, "173,2 mm")],
+        extra_top_dims=[(-108.25, -158.1, 108.25, -158.1, 8.5, "216,5 mm")],
         cad_notes=[
             "SAMLET 3-ARMET CLAVEL DELTA PICK & PLACE ROBOT MED LUKKET ELEKTRONIKBOKS (REV H):",
             "1. Kinematik: R_BASE=75,0 mm (0/120/240°), R_EFF=32,0 mm, L_BICEP=90,0 mm, L_FOREARM=180,0 mm (12× POS3 SA3T/K)",
-            "2. Ramme & Lejer: 3× 2020 V-Slot søjler (90/210/330°, R=100 mm) + 3× 625ZZ kontralejer (SF=12,0 dyn./6,6 MG996R/3,11 DS3218)",
+            "2. Ramme & Lejer: 3× 2020 V-Slot alu-søjler L=350 mm (60/180/300°, R=125 mm) + 3× 625ZZ kontralejer (SF=12,0 dyn./6,6 MG996R/3,11 DS3218)",
             "3. Aktuatorer: Std. 3× MG996R (200 g) | 1,0 kg-udgave: 3× DS3218 (20 kg·cm, 1:1, a≤3 m/s²)",
-            "4. Kabler & Sikkerhed: 4× 22 AWG JR servo-forlængere (2×30 + 50 + 60 cm) + 5× 150 mm strips; firmwarebaseret NC-stop (GPIO 26, ikke ISO 13849-1)",
+            "4. Kabler & Sikkerhed: 4× 22 AWG JR servo-forlængere (2×50 + 60 + 70 cm) + 5× 150 mm strips; firmwarebaseret NC-stop (GPIO 26, ikke ISO 13849-1)",
             "5. Elektronikboks (DELTA_10/11, Y=+170 mm): ESP32 + PCA9685 + LM2596S + W5500 (hw-res. til 3. sem.)",
         ],
     ),
     SheetSpec(
         2, "AAMS-DLT-UNIT-01", "AAMS-DLT-UNIT-01_Top_Motor_Plate",
-        "DELTA_01: Sekskantet Top-Motorplade & 625ZZ Lejebukke",
-        "BBox: 247,0 x 228,3 x 30,0 mm | R_BASE=75,0 & R_PILLAR=100,0 mm | Rev H",
+        "DELTA_01: 3-Armet Top-Motorplade & 625ZZ Lejebukke",
+        "BBox: 244,5 x 259,1 x 30,0 mm | R_BASE=75,0 & R_PILLAR=125,0 mm | Rev I",
         "DELTA_01_Top_Motor_Plate",
-        material="PLA+ | Printretning: Fladt i XY (bund på plade, lag ⊥ Z)",
-        extra_top_dims=[(-75.0, -114.15, 75.0, -114.15, 16.0, "150,0 mm C-C")],
+        material="PLA+ | Printretning: Fladt i XY (MK4/P1S: split DELTA_01A/B ved Y=-22 mm)",
+        extra_top_dims=[(-75.0, -129.55, 75.0, -129.55, 16.0, "150,0 mm C-C")],
         cad_notes=[
-            "SEKSKANTET TOP-MOTORPLADE MED UDEFRA-INDSKUDTE 625ZZ KONTRALEJESÆDER (REV H):",
+            "3-ARMET TOP-MOTORPLADE MED ÅBNE SKULDERSLIDSER & 625ZZ KONTRALEJESÆDER (REV I, Z_TOP=350 MM):",
             "1. Servolommer (+y_t): 3× 40,9×20,2 mm udskæringer ved 0/120/240° m. 4× Ø3,4 mm M3 huller (48,7×10,0 mm C-C)",
             "2. 625ZZ Kontralejesæde (-y_t): Åbent udefra (y_t ∈ [-18,0; -12,2] mm, Ø16,2 ±0,1 mm) + 2,60 mm indv. stopskulder",
-            "3. 2020 V-Slot Sokler: 3× 20,0 mm dybe C-kraver ved 90/210/330° (R=100 mm) m. 4,80 mm bundkant under M4-hul",
-            "4. Hjørnebeslag-Lås: Lodret Ø4,4 mm M4 gennemgående hul ved u_p = 80,0 mm + styrerille til Corner_Bracket_2020",
+            "3. 2020 V-Slot Sokler: 3× 20,0 mm dybe C-kraver ved 60/180/300° (R_PILLAR=125 mm, 216,5 mm fri åbning over bånd)",
+            "4. Hjørnebeslag-Lås: Lodret Ø4,4 mm M4 gennemgående hul ved u_p = 105,0 mm + styrerille til Corner_Bracket_2020",
         ],
     ),
     SheetSpec(
         3, "AAMS-DLT-UNIT-02", "AAMS-DLT-UNIT-02_Base_Sorting_Tray",
-        "DELTA_02: Sekskantet Sorteringsbakke & 3x 2020 V-Slot Sokler",
-        "BBox: 252,0 x 225,1 x 21,0 mm | 3x Ø36 mm Skåle & 100% Fri Bund | Rev H",
+        "DELTA_02: 3-Armet Sorteringsbakke & 3x 2020 V-Slot Sokler",
+        "BBox: 245,0 x 259,1 x 21,0 mm | 3x Ø36 mm Skåle & R_PILLAR=125,0 mm | Rev I",
         "DELTA_02_Base_Sorting_Tray",
-        material="PLA+ | Printretning: Fladt i XY (bund på plade, lag ⊥ Z)",
-        extra_top_dims=[(-28.0, -112.55, 40.0, -112.55, 8.5, "68,0 mm")],
+        material="PLA+ | Printretning: Fladt i XY (MK4/P1S: split DELTA_02A/B ved Y=-22 mm)",
+        extra_top_dims=[(-28.0, -129.55, 40.0, -129.55, 8.5, "68,0 mm")],
         cad_notes=[
-            "SEKSKANTET BUNDPLADE MED 3 SORTERINGSSKÅLE & 100% FRIT ARBEJDSOMRÅDE (REV H):",
+            "3-ARMET BUNDPLADE MED 3 SORTERINGSSKÅLE & 216,5 MM FRI TRANSPORTBÅNDSKORRIDOR (REV I):",
             "1. Sorteringsskåle: 3× Ø36,0 mm skåle ved (-28,-8), (+6,-23) og (+40,-8) mm (Z_gulv = 6,0 mm til Ø35 mm pucks)",
             "2. Beskyttet Elektronik: Al styreelektronik er flyttet ud af arbejdsområdet og ind i den lukkede boks DELTA_10/11",
-            "3. 2020 V-Slot Sokler: 3× 21,0 mm høje C-kraver ved 90/210/330° (R_PILLAR = 100,0 mm) + M4 klemskruer",
-            "4. Pakke 4 Korridor: 100% glat overflade bag skålene (Y > +13 mm) sikrer fri gennemkørsel for Pakke 2 båndet",
+            "3. 2020 V-Slot Sokler: 3× 21,0 mm høje C-kraver ved 60/180/300° (R_PILLAR = 125,0 mm) + M4 klemskruer",
+            "4. Pakke 4 Korridor: 216,5 mm fri åbning mellem søjlerne sikrer 0,000 mm³ kollision med Pakke 2 båndet",
         ],
     ),
     SheetSpec(
         4, "AAMS-DLT-UNIT-03", "AAMS-DLT-UNIT-03_Frame_Pillar_x3",
-        "DELTA_03: 20x20x265 mm V-Slot / Hex-Truss Bæresøjle (3 stk.)",
-        "BBox: 265,0 x 20,0 x 20,0 mm (Roteret 90° vandret) | 4x V-Spor | Rev H",
+        "DELTA_03: 20x20x350 mm V-Slot / Hex-Truss Bæresøjle (Demo — Brug 2020 Alu!)",
+        "BBox: 350,0 x 20,0 x 20,0 mm (Roteret 90° vandret) | 4x V-Spor | Rev I",
         "DELTA_03_Frame_Pillar_x3",
-        material="PLA+ | Printretning: Liggende i XY (eller stående Z m. brim)",
+        material="OBLIGATORISK COTS 2020 Alu (SF_stiv=24,9) | Printet PETG kun demo (SF_stiv=0,89)",
         rotate_90_y=True,
         cad_notes=[
-            "PRINTBAR 20×20×265 MM V-SLOT / HEX-TRUSS BÆRESØJLE (3 STK. VED R_PILLAR = 100,0 MM — ROTERET 90°):",
+            "20×20×350 MM V-SLOT / HEX-TRUSS BÆRESØJLE (3 STK. VED R_PILLAR = 125,0 MM — ROTERET 90°):",
             "1. Profil-kompatibilitet: 20,0×20,0 mm tværsnit m. 4 gennemgående 6,4×2,8 mm V-spor til Corner_Bracket_2020",
-            "2. Rammestivhed: COTS 2020 Alu (F_cr = 67,9 kN, delta = 0,0061 mm) / Printet PLA+ (F_cr = 2427 N, SF = 307, delta = 0,171 mm)",
-            "3. Letvægts-Fagværk: 8 gennemgående Ø9,6 mm Hex-Truss vinduer i både X- og Y-retningen (c/c 28,5 mm)",
-            "4. Endebefæstelse: Gennemgående Ø4,2 mm kernehul til M4 gevindtapning i top og bund",
+            "2. Rammestivhed (H=350 mm): COTS 2020 Alu (SF_knæk=4925, SF_stiv=24,9) — OBLIGATORISK! Printet PETG har SF_stiv=0,89",
+            "3. Letvægts-Fagværk: 10 gennemgående Ø9,6 mm Hex-Truss vinduer i både X- og Y-retningen (c/c 28,5 mm)",
+            "4. Endebefæstelse: Gennemgående Ø4,2 mm kernehul til M4 gevindtapning i top og bund (Plade 6: 6× 175 mm demo-halvdele)",
         ],
     ),
     SheetSpec(
@@ -435,17 +435,17 @@ SHEETS: list[SheetSpec] = [
     ),
     SheetSpec(
         15, "AAMS-DLT-COTS-03", "AAMS-DLT-COTS-03_VSlot_2020_and_Brackets",
-        "COTS_03: 3x 2020 V-Slot Alu-Søjler (265 mm) & 6x Hjørnebeslag",
-        "R_PILLAR=100 mm (90/210/330°) | 19x M4x10, 13x T-Nut, 6x M4 | Rev H",
+        "COTS_03: 3x 2020 V-Slot Alu-Søjler (350 mm) & 6x Hjørnebeslag",
+        "R_PILLAR=125 mm (60/180/300°) | 19x M4x10, 13x T-Nut, 6x M4 | Rev I",
         None,
-        material="COTS 2020 V-Slot Alu (6063-T5) + Hjørnebeslag + PLA+ (DELTA_01/02)",
+        material="COTS 2020 V-Slot Alu (6063-T5, obligatorisk) + Hjørnebeslag + PLA+ (DELTA_01/02)",
         custom_builder="COTS_03",
         cad_notes=[
             "COTS INSTALLATION 03 — 2020 V-SLOT BÆRESØJLER & HJØRNEBESLAG (PAKKE 3 & PAKKE 4):",
-            "1. Søjle-Geometri: 3× 20×20×265 mm V-Slot alu-profiler (eller DELTA_03) ved 90/210/330° i R_PILLAR = 100,0 mm",
-            "2. C-Sokler: 20,0 mm dybe sokler i DELTA_01 og 21,0 mm i DELTA_02 m. udvendige M4×10 klemskruer ved u_p = 113,0 mm",
-            "3. Hjørnebeslag: 6× Corner_Bracket_2020 (3 i top, 3 i bund) boltes gennem de lodrette Ø4,4 mm M4 huller ved u_p = 80,0 mm",
-            "4. Pakke 4 Frigang: Søjlerne ved (±86,6; -50) og (0; +100) mm skræver med 0,000 mm³ overlap over 300/450 mm båndet",
+            "1. Søjle-Geometri: 3× 20×20×350 mm V-Slot alu-profiler ved 60/180/300° i R_PILLAR = 125,0 mm (obligatorisk, SF_stiv=24,9)",
+            "2. C-Sokler: 20,0 mm dybe sokler i DELTA_01 og 21,0 mm i DELTA_02 m. udvendige M4×10 klemskruer ved u_p = 138,0 mm",
+            "3. Hjørnebeslag: 6× Corner_Bracket_2020 (3 i top, 3 i bund) boltes gennem de lodrette Ø4,4 mm M4 huller ved u_p = 105,0 mm",
+            "4. Pakke 4 Frigang: 216,5 mm fri åbning mellem søjlerne ved 60°/180°/300° sikrer 0,000 mm³ overlap over Pakke 2 båndet",
         ],
     ),
     SheetSpec(
@@ -864,10 +864,10 @@ def generate_single_sheet(spec: SheetSpec) -> Path:
         c_x, c_y, c_z = bb.center().X, bb.center().Y, bb.center().Z
         # Opstalt (Front X-Z) hoved-bobler
         asm_front_callouts = [
-            ((55.0, 265.0), (cx_left + hx + 16.0, cy_frt + 14.0), "1", "DELTA_01 + 3x Servo"),
-            ((105.0, 248.0), (cx_left + hx + 16.0, cy_frt + 6.0), "2", "DELTA_04 Overarm (3x)"),
-            ((75.0, 185.0), (cx_left + hx + 16.0, cy_frt - 2.0), "3", "DELTA_05 + 12x POS3"),
-            ((15.0, 115.0), (cx_left + hx + 16.0, cy_frt - 10.0), "4", "DELTA_06/07/08 TCP"),
+            ((55.0, 350.0), (cx_left + hx + 16.0, cy_frt + 14.0), "1", "DELTA_01 + 3x Servo"),
+            ((105.0, 333.0), (cx_left + hx + 16.0, cy_frt + 6.0), "2", "DELTA_04 Overarm (3x)"),
+            ((75.0, 270.0), (cx_left + hx + 16.0, cy_frt - 2.0), "3", "DELTA_05 + 12x POS3"),
+            ((15.0, 200.0), (cx_left + hx + 16.0, cy_frt - 10.0), "4", "DELTA_06/07/08 TCP"),
             ((65.0, 12.0), (cx_left + hx + 16.0, cy_frt - 18.0), "5", "DELTA_02 Bundbakke"),
         ]
         for (mx, mz), bxy, tag, desc in asm_front_callouts:
