@@ -125,8 +125,9 @@ constexpr uint8_t  CH_HEATER_PWM = 7;
 // -----------------------------------------------------------------------------
 // 3. Safety & Control Constants
 // -----------------------------------------------------------------------------
-constexpr float    FAILSAFE_MAX_TEMP_C   = 55.0f;  // Hard thermal shutdown
-constexpr uint16_t WATER_LEAK_THRESHOLD  = 1200;   // ADC1 12-bit (0..4095)
+constexpr float    FAILSAFE_MAX_TEMP_C    = 55.0f;  // Hard thermal shutdown
+constexpr uint32_t TEMP_SENSOR_TIMEOUT_MS = 10000;  // Heater cutoff if no valid temp for > 10 s
+constexpr uint16_t WATER_LEAK_THRESHOLD   = 1200;   // ADC1 12-bit (0..4095)
 constexpr uint32_t CONTROL_PERIOD_MS     = 500;    // 2 Hz PID & sensor loop
 constexpr uint32_t DHT_MIN_PERIOD_MS     = 2000;   // DHT22 max 0.5 Hz sampling rate
 constexpr uint32_t TELEMETRY_PERIOD_MS   = 2000;   // 0.5 Hz MQTT publish
@@ -228,9 +229,12 @@ struct HouseState {
   bool    buzzerCmd = false;
 
   // Failsafe & Alarms
-  bool overTempAlarm = false;
-  bool waterLeakAlarm = false;
-  bool failsafeLatched = false;
+  bool          hasValidTemp    = false;
+  unsigned long lastValidTempMs = 0;
+  bool          tempSensorFault = true;   // Failsafe: block heater until first valid temp reading
+  bool          overTempAlarm   = false;
+  bool          waterLeakAlarm  = false;
+  bool          failsafeLatched = false;
 } st;
 
 unsigned long lastControlMs   = 0;
@@ -274,7 +278,11 @@ void readSensors() {
     float h = dht.readHumidity();
     bool validT = !isnan(t) && t > -40.0f && t < 125.0f;
     bool validH = !isnan(h) && h >= 0.0f && h <= 100.0f;
-    if (validT) st.tempC = t;
+    if (validT) {
+      st.tempC = t;
+      st.hasValidTemp = true;
+      st.lastValidTempMs = now;
+    }
     if (validH) st.humidityPct = h;
     st.dhtOk = (validT && validH);
   }
@@ -286,7 +294,11 @@ void readSensors() {
     if (!st.dhtOk) {
       float t = bme.readTemperature();
       float h = bme.readHumidity();
-      if (!isnan(t) && t > -40.0f && t < 125.0f) st.tempC = t;
+      if (!isnan(t) && t > -40.0f && t < 125.0f) {
+        st.tempC = t;
+        st.hasValidTemp = true;
+        st.lastValidTempMs = now;
+      }
       if (!isnan(h) && h >= 0.0f && h <= 100.0f) st.humidityPct = h;
     }
   }
@@ -308,9 +320,10 @@ void readSensors() {
   st.doorClosed       = (digitalRead(PIN_DOOR_REED) == LOW);
   st.damperEndstopHit = (digitalRead(PIN_DAMPER_ENDSTOP) == LOW);
 
-  // Evaluate hard safety conditions
-  st.overTempAlarm  = (st.tempC > FAILSAFE_MAX_TEMP_C);
-  st.waterLeakAlarm = (st.waterAdc >= WATER_LEAK_THRESHOLD);
+  // Evaluate hard safety conditions (including temperature sensor loss/timeout)
+  st.tempSensorFault = (!st.hasValidTemp) || ((now - st.lastValidTempMs) > TEMP_SENSOR_TIMEOUT_MS);
+  st.overTempAlarm   = st.hasValidTemp && (st.tempC > FAILSAFE_MAX_TEMP_C);
+  st.waterLeakAlarm  = (st.waterAdc >= WATER_LEAK_THRESHOLD);
 
   if (st.overTempAlarm || st.waterLeakAlarm) {
     st.failsafeLatched = true;
@@ -393,6 +406,12 @@ void updateControlAndActuators(float dtSec) {
       }
     }
     leds.show();
+  }
+
+  // Failsafe heater cutoff on temperature sensor loss (overrides both auto PID and manual commands)
+  if (st.tempSensorFault) {
+    st.heaterPct = 0;
+    heaterPid.reset();
   }
 
   // Clamp and drive physical actuators

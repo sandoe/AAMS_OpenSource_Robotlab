@@ -16,17 +16,17 @@
  *  - Overarmslængde i DELTA_04_Bicep_Arm_x3:    L_BICEP   = 90.0 mm (udadpegende fra R_BASE)
  *  - Underarmslængde (DELTA_05 + 2x POS3 M3):   L_FOREARM = 180.0 mm (148 mm stang + 2x16 mm)
  *  - Åk-bredde (Clevis center-til-center):      D_YOKE    = 36.0 mm (y_t = ±18.0 mm)
- *  - Skulderhøjde over bundbakke (DELTA_02):    Z_TOP     = 265.0 mm
+ *  - Skulderhøjde over bundbakke (DELTA_02):    Z_TOP     = 350.0 mm
  *  - Griber TCP-offset under DELTA_06:          Z_TCP_OFF = 38.0 mm (SG90 + DELTA_07/08)
  *
  *  - Sorteringsskåle i DELTA_02_Base_Sorting_Tray (til Ø35x18 mm Pucks):
- *      * RØD  Skål: X = -28.0 mm, Y =  -8.0 mm, Z_eff_pick = 82.0 mm (Z_tcp = 44.0 mm)
- *      * GRØN Skål: X =  +6.0 mm, Y = -23.0 mm, Z_eff_pick = 82.0 mm (Z_tcp = 44.0 mm)
- *      * BLÅ  Skål: X = +40.0 mm, Y =  -8.0 mm, Z_eff_pick = 82.0 mm (Z_tcp = 44.0 mm)
+ *      * RØD  Skål: X = -28.0 mm, Y =  -8.0 mm, Z_eff_pick = 167.0 mm (Z_tcp = 129.0 mm)
+ *      * GRØN Skål: X =  +6.0 mm, Y = -23.0 mm, Z_eff_pick = 167.0 mm (Z_tcp = 129.0 mm)
+ *      * BLÅ  Skål: X = +40.0 mm, Y =  -8.0 mm, Z_eff_pick = 167.0 mm (Z_tcp = 129.0 mm)
  *      * Nulpunkts-kalibrering med DELTA_09_Calibration_Jig (R_JIG = 101.0 mm):
  *        theta_1 = theta_2 = theta_3 = 0.00° (1500 us midterpuls) =>
  *        Horisontal spændvidde fra albue (75+90=165 mm) til håndled (32 mm) = 133.0 mm
- *        Z_eff_cal = 265.0 - sqrt(180.0^2 - 133.0^2) = 143.7111 mm (Z_tcp_cal = 105.7111 mm)!
+ *        Z_eff_cal = 350.0 - sqrt(180.0^2 - 133.0^2) = 228.7111 mm (Z_tcp_cal = 190.7111 mm)!
  * ============================================================================
  */
 
@@ -91,7 +91,7 @@ enum CommandMode : uint8_t {
   CMD_JOINT_DEG_X100    = 0x01, // payload[0..2] = theta_1..3 * 100, payload[3] = grip_deg * 100
   CMD_CARTESIAN_MM_X10  = 0x02, // payload[0..2] = x_mm*10, y_mm*10, z_eff_mm*10, payload[3] = grip_deg*100
   CMD_SWITCH_CALIB      = 0x03, // Skift til STATE_CALIB_ZERO_JIG (0.00° på alle 3 arme)
-  CMD_HOME              = 0x04, // Frigiv STATE_ESTOP, gå til (0, 0, 143.71 mm) og sæt STATE_SERIAL_RT
+  CMD_HOME              = 0x04, // Frigiv STATE_ESTOP, gå til (0, 0, 228.71 mm) og sæt STATE_SERIAL_RT
   CMD_RESUME_AUTO       = 0x05, // Frigiv STATE_MANUAL_OVERRIDE og genoptag STATE_SERIAL_RT
   CMD_ESTOP             = 0xFF  // Øjeblikkeligt låst nødstop (alle PWM-udgange slukkes)
 };
@@ -172,7 +172,7 @@ static uint16_t calc_crc16_ccitt(const uint8_t* data, size_t len) {
  *      theta = atan2(B, A) + acos(C / sqrt(A^2 + B^2))
  */
 static bool solve_delta_arm_ik(uint8_t arm_idx, float x_mm, float y_mm, float z_eff_mm, float& out_theta_deg) {
-  if (z_eff_mm < 45.0f || z_eff_mm > 185.0f) {
+  if (z_eff_mm < 125.0f || z_eff_mm > 238.0f) {
     return false;
   }
   float alpha_rad = ARM_ALPHA_DEG[arm_idx] * DEG2RAD_F;
@@ -196,7 +196,7 @@ static bool solve_delta_arm_ik(uint8_t arm_idx, float x_mm, float y_mm, float z_
   float deg       = theta_rad * RAD2DEG_F;
 
   if (deg < THETA_MIN_DEG || deg > THETA_MAX_DEG) {
-    return false; // Servogrænse [-35.0°, +82.0°] overskredet
+    return false; // Servogrænse [-5.0°, +82.0°] overskredet
   }
   out_theta_deg = deg;
   return true;
@@ -700,7 +700,7 @@ void setup() {
   digitalWrite(PIN_W5500_RST, HIGH);
   SPI.begin(PIN_W5500_SCLK, PIN_W5500_MISO, PIN_W5500_MOSI, PIN_W5500_CS);
 
-  // Start i vandret nulpunktsstilling (theta = 0,0,0 -> Z_eff = 143.7111 mm, 1500 us)
+  // Start i vandret nulpunktsstilling (theta = 0,0,0 -> Z_eff = 228.7111 mm, 1500 us)
   move_to_xyz(0.0f, 0.0f, Z_EFF_CALIB_MM, GRIP_OPEN_DEG);
   write_delta_servos(g_current_deg);
 

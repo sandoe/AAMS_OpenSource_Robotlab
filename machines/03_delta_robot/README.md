@@ -22,9 +22,9 @@
 
 | Parameter | Værdi | Beskrivelse |
 | :--- | :---: | :--- |
-| **Geometri (Clavel)** | `R_BASE = 75 mm`, `R_EFF = 32 mm`, `L_BICEP = 90 mm`, `L_FOREARM = 180 mm` | `D_YOKE = 36 mm`, `Z_TOP = 265 mm`, `Z_TCP_OFF = 38 mm` |
+| **Geometri (Clavel)** | `R_BASE = 75 mm`, `R_EFF = 32 mm`, `L_BICEP = 90 mm`, `L_FOREARM = 180 mm` | `D_YOKE = 36 mm`, `Z_TOP = 350 mm` (`R_PILLAR = 125 mm` @ `60°/180°/300°`), `Z_TCP_OFF = 38 mm` |
 | **Drivlinje & 1 kg-udgave** | `3× DS3218` (`20 kg·cm`, 1:1) *(el. `MG996R` v. 200 g)* + `3× 625ZZ` | **1,0 kg-udgave:** `3× DS3218` + `2020` alu-søjler + rolig accel. (`a ≤ 3 m/s²`, `S_F ≈ 2,6`) + krog/elektromagnet. `12× POS3` (`SA3T/K`, han-gevind) + `12× M3` kontramøtrikker + `12× M3×5×4` smelteindsatse |
-| **Griber & Kabelføring** | `SG90/MG90S` T-not griber (`≤ 200 g` pucks) + `4×` 22 AWG JR forlængere | `2× 30 cm + 1× 50 cm + 1× 60 cm` servo-forlængere + `5× 150 mm` strips fra `DELTA_01` (`Z=265`) ned i `+X`-rillen på Søjle 1 til `DELTA_10` |
+| **Griber & Kabelføring** | `SG90/MG90S` T-not griber (`≤ 200 g` pucks) + `4×` 22 AWG JR forlængere | `2× 50 cm + 1× 60 cm + 1× 70 cm` servo-forlængere + `5× 150 mm` strips fra `DELTA_01` (`Z=350`) ned i `+X`-rillen på Søjle 1 til `DELTA_10` |
 | **Styring & Netværk** | `ESP32 DevKit V1` + `PCA9685` + `W5500` RJ45 + `LM2596S` | Lukket 4-zone styreboks (`DELTA_10/11`) bag Søjle 1 (`< 24 V SELV`); `W5500` er SPI hardware-reserveret til 3. sem. Ethernet / Modbus TCP (ikke aktiv i v1.0 firmware) |
 | **Komponentpris (BOM)** | **`419,20 kr.` ekskl. moms (`524,00 kr.` inkl. moms)** | Klassesæt-/MG996R-servoandel (DK/EU-løssalg `3× DS3218` +ca. `210 kr.`); Studenter-genbrug m. printede søjler: `174,40 / 218,00 kr.` |
 

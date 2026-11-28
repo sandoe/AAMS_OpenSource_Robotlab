@@ -549,7 +549,7 @@ def main() -> None:
         f"DS3218 SF={sf_lc6_ds_asym:.2f} (sym {sf_lc6_ds_sym:.2f})"
     )
     print(
-        f"LC7 (3x Søjler H=265 mm): 2020 Al SF_knæk={sf_lc7_al_buck:.0f}, "
+        f"LC7 (3x Søjler H={z_top_mm:.0f} mm): 2020 Al SF_knæk={sf_lc7_al_buck:.0f}, "
         f"delta={delta_lat_al_mm:.4f} mm (SF_stiv={sf_lc7_al_stiff:.1f}) | "
         f"DELTA_03 SF_knæk={sf_lc7_d03_buck:.0f}, delta={delta_lat_d03_mm:.3f} mm (SF_stiv={sf_lc7_d03_stiff:.2f})"
     )
