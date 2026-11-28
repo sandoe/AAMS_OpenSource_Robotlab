@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from stl_mechanics import CONV_STL_DIR, DELTA_STL_DIR, ExactSTLCollisionEngine
+from stl_mechanics import CONV_STL_DIR, DELTA_STL_DIR, DOF6_STL_DIR, ExactSTLCollisionEngine
 
 from cell_model import (
     CONV_DECK_Z,
@@ -435,13 +435,33 @@ def api_reset() -> Dict[str, Any]:
 def api_get_stl(machine: str, filename: str) -> FileResponse:
     if "/" in filename or "\\" in filename or ".." in filename or not filename.endswith(".stl"):
         raise HTTPException(status_code=400, detail="Ugyldigt filnavn")
-    base = CONV_STL_DIR if machine == "conveyor" else (DELTA_STL_DIR if machine == "delta" else None)
+    dirs = {"conveyor": CONV_STL_DIR, "delta": DELTA_STL_DIR, "dof6": DOF6_STL_DIR}
+    base = dirs.get(machine)
     if base is None:
         raise HTTPException(status_code=404, detail="Ukendt maskine")
     path = base / filename
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"STL ikke fundet: {filename}")
     return FileResponse(str(path), media_type="application/octet-stream")
+
+
+@app.get("/api/stl_scene/cell")
+def api_stl_cell(
+    conv_phase_deg: float = 0.0,
+    delta_x: float = 0.0, delta_y: float = 0.0, delta_z: float = 205.0,
+    j1: float = 0.0, j2: float = 10.0, j3: float = -15.0,
+    j4: float = 0.0, j5: float = 10.0, j6: float = 0.0,
+    check: bool = True,
+) -> Dict[str, Any]:
+    try:
+        return stl_engine.full_cell_scene(
+            conv_phase_deg=conv_phase_deg,
+            delta_x=delta_x, delta_y=delta_y, delta_z=delta_z,
+            j1=j1, j2=j2, j3=j3, j4=j4, j5=j5, j6=j6,
+            check_collisions=check,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.get("/api/stl_scene/conveyor")

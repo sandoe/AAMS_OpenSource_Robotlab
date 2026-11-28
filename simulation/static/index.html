@@ -104,16 +104,29 @@
       </div>
     </div>
 
-    <!-- CELL PANEL -->
+    <!-- CELL PANEL (100 % ÆGTE STL FOR ALLE 3 MASKINER) -->
     <div id="panel-cell" class="panel">
       <div class="card">
-        <h2>Samlet Celle (6-DOF + Delta + Conveyor)</h2>
-        <div class="btn-row">
-          <button class="act" onclick="post('/api/conveyor',{speed_mm_s:50}); post('/api/dof6/joints',{joints_deg:[35,25,-35,0,15,0]}); post('/api/delta/xyz',{x_mm:0,y_mm:0,z_eff_mm:120});">Kør Demo</button>
-          <button class="act warn" onclick="post('/api/dof6/joints',{joints_deg:[25,85,45,0,40,0]})">Test Kollision</button>
+        <h2>Samlet Celle (95 Ægte CAD STL-dele)</h2>
+        <div class="slider-row">
+          <label><span>6-DOF Base J1</span><b id="v-c-j1">0°</b></label>
+          <input type="range" id="sl-c-j1" min="-90" max="90" step="2" value="0" oninput="updateCell()" />
+        </div>
+        <div class="slider-row">
+          <label><span>6-DOF Skulder J2</span><b id="v-c-j2">10°</b></label>
+          <input type="range" id="sl-c-j2" min="-45" max="60" step="2" value="10" oninput="updateCell()" />
+        </div>
+        <div class="slider-row">
+          <label><span>6-DOF Albue J3</span><b id="v-c-j3">-15°</b></label>
+          <input type="range" id="sl-c-j3" min="-70" max="50" step="2" value="-15" oninput="updateCell()" />
+        </div>
+        <div class="slider-row">
+          <label><span>Delta Z_eff over bånd</span><b id="v-c-dz">205 mm</b></label>
+          <input type="range" id="sl-c-dz" min="155" max="230" step="2" value="205" oninput="updateCell()" />
         </div>
         <div class="btn-row">
-          <button class="act sec" onclick="post('/api/reset')">Reset Celle</button>
+          <button class="act" id="btn-cell-play" onclick="toggleCellPlay()">▶ Kør hele cellen</button>
+          <button class="act sec" onclick="setCellReset()">Nulstil</button>
         </div>
       </div>
     </div>
@@ -225,14 +238,17 @@
     let mode = 'conveyor';
     let convPlaying = false;
     let deltaPlaying = false;
+    let cellPlaying = false;
     let deltaAngle = 0;
+    let cellPhase = 0;
     let busy = false;
 
     window.switchMode = async (m) => {
       mode = m;
-      convPlaying = false; deltaPlaying = false;
+      convPlaying = false; deltaPlaying = false; cellPlaying = false;
       document.getElementById('btn-conv-play').textContent = '▶ Kør bånd live';
       document.getElementById('btn-delta-play').textContent = '▶ Cirkel-sweep';
+      document.getElementById('btn-cell-play').textContent = '▶ Kør hele cellen';
       ['conveyor','delta','cell'].forEach(k => {
         document.getElementById('tab-'+k).classList.toggle('active', k === m);
         document.getElementById('panel-'+k).classList.toggle('active', k === m);
@@ -244,12 +260,45 @@
         await window.updateConveyor();
       } else if (m === 'delta') {
         camera.position.set(320, -320, 260);
-        controls.target.set(0, 0, 145);
+        controls.target.set(0, 0, 175);
         await window.updateDelta();
       } else {
-        camera.position.set(550, -580, 440);
-        controls.target.set(0, 0, 120);
+        camera.position.set(420, -560, 420);
+        controls.target.set(70, -20, 140);
+        await window.updateCell();
       }
+    };
+
+    window.updateCell = async () => {
+      if (busy || mode !== 'cell') return;
+      busy = true;
+      try {
+        const j1 = parseFloat(document.getElementById('sl-c-j1').value);
+        const j2 = parseFloat(document.getElementById('sl-c-j2').value);
+        const j3 = parseFloat(document.getElementById('sl-c-j3').value);
+        const dz = parseFloat(document.getElementById('sl-c-dz').value);
+        document.getElementById('v-c-j1').textContent = j1 + '°';
+        document.getElementById('v-c-j2').textContent = j2 + '°';
+        document.getElementById('v-c-j3').textContent = j3 + '°';
+        document.getElementById('v-c-dz').textContent = dz + ' mm';
+        const dx = cellPlaying ? Math.round(45 * Math.cos(deltaAngle)) : 0;
+        const dy = cellPlaying ? Math.round(45 * Math.sin(deltaAngle)) : 0;
+        const res = await fetch(`/api/stl_scene/cell?conv_phase_deg=${cellPhase}&delta_x=${dx}&delta_y=${dy}&delta_z=${dz}&j1=${j1}&j2=${j2}&j3=${j3}&check=true`);
+        if (res.ok) await renderSTLScene(await res.json());
+      } finally { busy = false; }
+    };
+
+    window.toggleCellPlay = () => {
+      cellPlaying = !cellPlaying;
+      document.getElementById('btn-cell-play').textContent = cellPlaying ? '⏸ Pause celle' : '▶ Kør hele cellen';
+    };
+    window.setCellReset = () => {
+      cellPhase = 0; deltaAngle = 0;
+      document.getElementById('sl-c-j1').value = 0;
+      document.getElementById('sl-c-j2').value = 10;
+      document.getElementById('sl-c-j3').value = -15;
+      document.getElementById('sl-c-dz').value = 205;
+      window.updateCell();
     };
 
     window.updateConveyor = async () => {
@@ -312,39 +361,9 @@
       await fetch(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : '{}' });
     };
 
-    // WebSocket til Samlet Celle-tilstand (skaleret m -> mm)
-    const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(`${wsProto}//${location.host}/ws`);
-    ws.onmessage = (ev) => {
-      if (mode !== 'cell') return;
-      const st = JSON.parse(ev.data);
-      const m4 = new THREE.Matrix4();
-      const q = new THREE.Quaternion();
-      for (const g of st.geoms) {
-        let m = instMeshes.get(g.name);
-        if (!m) {
-          let geo;
-          if (g.type === 6) geo = new THREE.BoxGeometry(g.size[0]*2000, g.size[1]*2000, g.size[2]*2000);
-          else if (g.type === 5) { geo = new THREE.CylinderGeometry(g.size[0]*1000, g.size[0]*1000, g.size[1]*2000, 24); geo.rotateX(Math.PI/2); }
-          else if (g.type === 3) { geo = new THREE.CapsuleGeometry(g.size[0]*1000, g.size[1]*2000, 8, 16); geo.rotateX(Math.PI/2); }
-          else geo = new THREE.SphereGeometry(g.size[0]*1000, 18, 18);
-          const bm = new THREE.MeshStandardMaterial({ color: new THREE.Color(g.rgba[0], g.rgba[1], g.rgba[2]), roughness: 0.45 });
-          m = new THREE.Mesh(geo, bm);
-          m.userData.baseMat = bm;
-          activeGroup.add(m);
-          instMeshes.set(g.name, m);
-        }
-        m.position.set(g.pos[0]*1000, g.pos[1]*1000, g.pos[2]*1000);
-        const r = g.mat;
-        m4.set(r[0],r[1],r[2],0, r[3],r[4],r[5],0, r[6],r[7],r[8],0, 0,0,0,1);
-        q.setFromRotationMatrix(m4);
-        m.quaternion.copy(q);
-        m.material = (g.colliding && g.name !== 'table_top') ? redMat : m.userData.baseMat;
-      }
-      showCollisions(st.collisions);
-    };
+    // Hele Cellen kører nu 100 % på rigtige CAD STL-dele via /api/stl_scene/cell!
 
-    // Animation loop for live Conveyor & Delta sweep (nu ~5 ms/frame via cached FCL BVH -> 20 FPS!)
+    // Animation loop for live Conveyor, Delta & Full-Cell STL sweep (cached FCL BVH -> ~20 FPS!)
     setInterval(() => {
       if (convPlaying && mode === 'conveyor' && !busy) {
         const sl = document.getElementById('sl-phase');
@@ -358,7 +377,14 @@
         document.getElementById('sl-dz').value = Math.round(195 + 20 * Math.sin(deltaAngle * 2));
         window.updateDelta();
       }
-    }, 50);
+      if (cellPlaying && mode === 'cell' && !busy) {
+        cellPhase = (cellPhase + 2) % 360;
+        deltaAngle += 0.07;
+        document.getElementById('sl-c-j1').value = Math.round(35 * Math.sin(deltaAngle * 0.7));
+        document.getElementById('sl-c-dz').value = Math.round(195 + 18 * Math.sin(deltaAngle * 1.4));
+        window.updateCell();
+      }
+    }, 55);
 
     window.addEventListener('resize', () => {
       camera.aspect = container.clientWidth / container.clientHeight;

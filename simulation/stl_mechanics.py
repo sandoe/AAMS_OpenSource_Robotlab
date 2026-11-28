@@ -19,6 +19,7 @@ import trimesh
 
 # --- Find machines/ rodmappe (virker både i Docker /machines og lokalt) ---
 MACHINES_DIR = Path("/machines") if Path("/machines").exists() else Path(__file__).resolve().parent.parent / "machines"
+DOF6_STL_DIR = MACHINES_DIR / "01_6dof_robot" / "02_print_files" / "stl"
 CONV_STL_DIR = MACHINES_DIR / "02_modular_conveyor" / "02_print_files" / "stl"
 DELTA_STL_DIR = MACHINES_DIR / "03_delta_robot" / "02_print_files" / "stl"
 
@@ -203,6 +204,7 @@ class ExactSTLCollisionEngine:
     """Holder de rigtige CAD STL-meshes i hukommelsen og udfører eksakt FCL trekant-kollision."""
 
     def __init__(self) -> None:
+        self.dof6_meshes: Dict[str, trimesh.Trimesh] = {}
         self.conv_meshes: Dict[str, trimesh.Trimesh] = {}
         self.delta_meshes: Dict[str, trimesh.Trimesh] = {}
         self._conv_static_cm: trimesh.collision.CollisionManager | None = None
@@ -210,6 +212,9 @@ class ExactSTLCollisionEngine:
         self._conv_last_dc: float | None = None
         self._delta_static_cm: trimesh.collision.CollisionManager | None = None
         self._delta_mov_cm: trimesh.collision.CollisionManager | None = None
+        self._cell_conv_cm: trimesh.collision.CollisionManager | None = None
+        self._cell_delta_cm: trimesh.collision.CollisionManager | None = None
+        self._cell_dof6_cm: trimesh.collision.CollisionManager | None = None
         self._load_stls()
 
     def _load_stls(self) -> None:
@@ -247,6 +252,17 @@ class ExactSTLCollisionEngine:
             p = DELTA_STL_DIR / fname
             if p.exists():
                 self.delta_meshes[key] = trimesh.load_mesh(str(p), force="mesh")
+
+        dof6_names = [
+            "MB1", "MB1R", "MB2", "MB3", "MB4", "S1", "S2",
+            "B1", "B2", "M1", "M2", "F1", "F2",
+            "J4_RINNEGAN_ROLL", "J5_RINNEGAN_WRIST", "J6_QUICK_CHANGE",
+            "G1", "G2", "G3", "G4",
+        ]
+        for key in dof6_names:
+            p = DOF6_STL_DIR / f"{key}.stl"
+            if p.exists():
+                self.dof6_meshes[key] = trimesh.load_mesh(str(p), force="mesh")
 
     def conveyor_scene(self, phase_deg: float = 0.0, dc_mm: float = 0.0, check_collisions: bool = True) -> Dict[str, Any]:
         """Returnerer alle STL-transforms (mm) for Conveyor inkl. 44 kædeled + eksakt FCL kollisionstjek."""
@@ -462,4 +478,156 @@ class ExactSTLCollisionEngine:
             "grip_open_mm": round(grip_open_mm, 1),
             "collisions": collisions,
             "instances": instances,
+        }
+
+    def _dof6_parts(
+        self,
+        j1: float = 0.0, j2: float = 0.0, j3: float = 0.0,
+        j4: float = 0.0, j5: float = 0.0, j6: float = 0.0,
+        world_pos: Tuple[float, float, float] = (-155.0, -110.0, 0.0),
+        world_yaw_deg: float = 155.0,
+    ) -> List[Tuple[str, str, np.ndarray, str]]:
+        """Eksakt fremad-kinematik for alle 20 rigtige 6-DOF Rev I STL-dele (fra robot_params.yaml)."""
+        def _rot_about(pivot: Tuple[float, float, float], rot_fn, deg: float) -> np.ndarray:
+            px, py, pz = pivot
+            return _trans(px, py, pz) @ rot_fn(deg) @ _trans(-px, -py, -pz)
+
+        # CAD (+Y op, bord Y=-76, base X=-190, Z=-182.5) -> World (+Z op, bord Z=0)
+        T_base = _trans(*world_pos) @ _rot_z(world_yaw_deg) @ _rot_x(90.0) @ _trans(190.0, 76.0, 182.5)
+        T1 = T_base @ _rot_about((-190.0, -33.0, -182.5), _rot_y, j1)
+        T2 = T1 @ _rot_about((-190.0, 0.0, -182.5), _rot_z, j2)
+        T3 = T2 @ _rot_about((-100.0, 0.0, -182.5), _rot_z, j3)
+        T4 = T3 @ _rot_about((-152.0, 35.5, -182.5), _rot_x, j4)
+        T5 = T4 @ _rot_about((-182.703, 35.5, -182.5), _rot_z, j5)
+        T6 = T5 @ _rot_about((-236.0, 35.5, -182.5), _rot_x, j6)
+
+        groups = [
+            (["MB1", "MB1R", "MB2", "MB3", "MB4", "S1", "S2"], T_base, "#1e293b"),
+            (["B1", "B2"], T1, "#1d4ed8"),
+            (["M1", "M2"], T2, "#f97316"),
+            (["F1", "F2"], T3, "#2563eb"),
+            (["J4_RINNEGAN_ROLL"], T4, "#475569"),
+            (["J5_RINNEGAN_WRIST"], T5, "#ea580c"),
+            (["J6_QUICK_CHANGE", "G1", "G2", "G3", "G4"], T6, "#10b981"),
+        ]
+        out: List[Tuple[str, str, np.ndarray, str]] = []
+        for names, T, col in groups:
+            for nm in names:
+                out.append((f"DOF6_{nm}", nm, T, col))
+        return out
+
+    def full_cell_scene(
+        self,
+        conv_phase_deg: float = 0.0,
+        delta_x: float = 0.0, delta_y: float = 0.0, delta_z: float = 205.0,
+        j1: float = 0.0, j2: float = 10.0, j3: float = -15.0,
+        j4: float = 0.0, j5: float = 10.0, j6: float = 0.0,
+        check_collisions: bool = True,
+    ) -> Dict[str, Any]:
+        """
+        Samlet 3-maskine celle med 100 % ÆGTE CAD STL-dele (~96 STL-instanser):
+          - Conveyor (58 STL-dele) ved X ∈ [0, 240] mm, Y = 0
+          - Clavel Delta (18 STL-dele, 350 mm V-Slot, R_PILLAR=125 mm) placeret ved X = +225 mm, Y = 0,
+            roteret 180° om Z så søjlerne står ved 0°, 120°, 240° -> båndet løber FRIT ind i midten!
+          - 6-DOF Robotarm (20 STL-dele) placeret ved indfødningssiden (X = -155, Y = -110, Z = 0)
+        """
+        conv = self.conveyor_scene(phase_deg=conv_phase_deg, dc_mm=0.0, check_collisions=False)
+        delta = self.delta_scene(x_mm=delta_x, y_mm=delta_y, z_eff_mm=delta_z, grip_open_mm=16.0, check_collisions=False)
+        dof6_parts = self._dof6_parts(j1, j2, j3, j4, j5, j6)
+
+        # Delta placeret ved (225, 0, 0) og roteret 180° om Z så søjler ved 120°/240° giver 216 mm fri indgang til båndet!
+        T_delta_world = _trans(225.0, 0.0, 0.0) @ _rot_z(180.0)
+
+        # Saml instanser + FCL krydskollision mellem de 3 maskiner
+        all_instances: List[Dict[str, Any]] = []
+        collisions: List[Dict[str, Any]] = []
+        colliding_names = set()
+
+        # Byg eller opdatér FCL managers for krydskollision (Conveyor <-> Delta-bevægelige <-> 6-DOF)
+        if check_collisions:
+            if self._cell_conv_cm is None:
+                cm = trimesh.collision.CollisionManager()
+                for inst in conv["instances"]:
+                    key = inst["stl"].split("/")[-1].replace(".stl", "")
+                    if key in self.conv_meshes and not inst["name"].startswith("Chain_"):
+                        T = np.array(inst["matrix"]).reshape(4, 4).T
+                        cm.add_object(f"CONV_{inst['name']}", self.conv_meshes[key], transform=T)
+                self._cell_conv_cm = cm
+
+            delta_mov_transforms = []
+            for inst in delta["instances"]:
+                if inst["name"] == "DELTA_02_BaseTray":
+                    continue  # Bundbakken udelades når Delta står direkte over transportbåndet
+                key = inst["stl"].split("/")[-1].replace(".stl", "")
+                T_loc = np.array(inst["matrix"]).reshape(4, 4).T
+                T_w = T_delta_world @ T_loc
+                if key in self.delta_meshes and not inst["name"].startswith(("DELTA_01", "Pillar_")):
+                    delta_mov_transforms.append((f"DLT_{inst['name']}", key, T_w))
+
+            if self._cell_delta_cm is None:
+                cm = trimesh.collision.CollisionManager()
+                for nm, key, T_w in delta_mov_transforms:
+                    cm.add_object(nm, self.delta_meshes[key], transform=T_w)
+                self._cell_delta_cm = cm
+            else:
+                for nm, key, T_w in delta_mov_transforms:
+                    self._cell_delta_cm.set_transform(nm, T_w)
+
+            if self._cell_dof6_cm is None:
+                cm = trimesh.collision.CollisionManager()
+                for nm, key, T_w, _ in dof6_parts:
+                    if key in self.dof6_meshes:
+                        cm.add_object(nm, self.dof6_meshes[key], transform=T_w)
+                self._cell_dof6_cm = cm
+            else:
+                for nm, key, T_w, _ in dof6_parts:
+                    if key in self.dof6_meshes:
+                        self._cell_dof6_cm.set_transform(nm, T_w)
+
+            for lbl, cm_a, cm_b in (
+                ("DELTA ↔ CONVEYOR", self._cell_delta_cm, self._cell_conv_cm),
+                ("6-DOF ↔ CONVEYOR", self._cell_dof6_cm, self._cell_conv_cm),
+                ("6-DOF ↔ DELTA", self._cell_dof6_cm, self._cell_delta_cm),
+            ):
+                is_c, pairs = cm_a.in_collision_other(cm_b, return_names=True)
+                if is_c:
+                    for a, b in sorted(pairs):
+                        colliding_names.add(a)
+                        colliding_names.add(b)
+                        collisions.append({"type": lbl, "part1": a, "part2": b})
+
+        # Eksporter alle 3 maskiners STL-instanser til Three.js
+        for inst in conv["instances"]:
+            nm = f"CONV_{inst['name']}"
+            all_instances.append({**inst, "name": nm, "colliding": nm in colliding_names})
+
+        for inst in delta["instances"]:
+            if inst["name"] == "DELTA_02_BaseTray":
+                continue
+            nm = f"DLT_{inst['name']}"
+            T_loc = np.array(inst["matrix"]).reshape(4, 4).T
+            T_w = T_delta_world @ T_loc
+            all_instances.append({
+                "name": nm,
+                "stl": inst["stl"],
+                "matrix": [round(float(v), 5) for v in T_w.T.flatten()],
+                "color": inst["color"],
+                "colliding": nm in colliding_names,
+            })
+
+        for nm, key, T_w, col in dof6_parts:
+            all_instances.append({
+                "name": nm,
+                "stl": f"/api/stl/dof6/{key}.stl",
+                "matrix": [round(float(v), 5) for v in T_w.T.flatten()],
+                "color": col,
+                "colliding": nm in colliding_names,
+            })
+
+        return {
+            "machine": "full_cell",
+            "n_stls": len(all_instances),
+            "delta_thetas_deg": delta["thetas_deg"],
+            "collisions": collisions,
+            "instances": all_instances,
         }
