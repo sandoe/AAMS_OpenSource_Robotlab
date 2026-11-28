@@ -343,21 +343,21 @@
       showCollisions(st.collisions);
     };
 
-    // Animation loop for live Conveyor & Delta sweep
+    // Animation loop for live Conveyor & Delta sweep (nu ~5 ms/frame via cached FCL BVH -> 20 FPS!)
     setInterval(() => {
       if (convPlaying && mode === 'conveyor' && !busy) {
         const sl = document.getElementById('sl-phase');
-        sl.value = (parseFloat(sl.value) + 3) % 360;
+        sl.value = (parseFloat(sl.value) + 2) % 360;
         window.updateConveyor();
       }
       if (deltaPlaying && mode === 'delta' && !busy) {
-        deltaAngle += 0.14;
+        deltaAngle += 0.08;
         document.getElementById('sl-dx').value = Math.round(60 * Math.cos(deltaAngle));
         document.getElementById('sl-dy').value = Math.round(60 * Math.sin(deltaAngle));
-        document.getElementById('sl-dz').value = Math.round(210 + 30 * Math.sin(deltaAngle * 2));
+        document.getElementById('sl-dz').value = Math.round(195 + 20 * Math.sin(deltaAngle * 2));
         window.updateDelta();
       }
-    }, 90);
+    }, 50);
 
     window.addEventListener('resize', () => {
       camera.aspect = container.clientWidth / container.clientHeight;

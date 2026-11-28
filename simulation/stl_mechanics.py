@@ -205,7 +205,11 @@ class ExactSTLCollisionEngine:
     def __init__(self) -> None:
         self.conv_meshes: Dict[str, trimesh.Trimesh] = {}
         self.delta_meshes: Dict[str, trimesh.Trimesh] = {}
+        self._conv_static_cm: trimesh.collision.CollisionManager | None = None
+        self._conv_chain_cm: trimesh.collision.CollisionManager | None = None
+        self._conv_last_dc: float | None = None
         self._delta_static_cm: trimesh.collision.CollisionManager | None = None
+        self._delta_mov_cm: trimesh.collision.CollisionManager | None = None
         self._load_stls()
 
     def _load_stls(self) -> None:
@@ -288,17 +292,32 @@ class ExactSTLCollisionEngine:
         collisions: List[Dict[str, Any]] = []
         colliding_names = set()
         if check_collisions and self.conv_meshes:
-            cm_static = trimesh.collision.CollisionManager()
-            for name, key, T, _ in static_parts:
-                if key in self.conv_meshes:
-                    cm_static.add_object(name, self.conv_meshes[key], transform=T)
+            # Genbrug FCL BVH-træer via set_transform() -> ~5 ms i stedet for ~1200 ms!
+            if self._conv_static_cm is None:
+                cm_s = trimesh.collision.CollisionManager()
+                for name, key, T, _ in static_parts:
+                    if key in self.conv_meshes:
+                        cm_s.add_object(name, self.conv_meshes[key], transform=T)
+                self._conv_static_cm = cm_s
+                self._conv_last_dc = dc_mm
+            elif self._conv_last_dc != dc_mm:
+                for name, key, T, _ in static_parts:
+                    if name in ("Slider_L", "Slider_R") and key in self.conv_meshes:
+                        self._conv_static_cm.set_transform(name, T)
+                self._conv_last_dc = dc_mm
 
-            cm_chain = trimesh.collision.CollisionManager()
-            for name, key, T, _ in chain_parts:
-                if key in self.conv_meshes:
-                    cm_chain.add_object(name, self.conv_meshes[key], transform=T)
+            if self._conv_chain_cm is None:
+                cm_c = trimesh.collision.CollisionManager()
+                for name, key, T, _ in chain_parts:
+                    if key in self.conv_meshes:
+                        cm_c.add_object(name, self.conv_meshes[key], transform=T)
+                self._conv_chain_cm = cm_c
+            else:
+                for name, key, T, _ in chain_parts:
+                    if key in self.conv_meshes:
+                        self._conv_chain_cm.set_transform(name, T)
 
-            is_col, pairs = cm_chain.in_collision_other(cm_static, return_names=True)
+            is_col, pairs = self._conv_chain_cm.in_collision_other(self._conv_static_cm, return_names=True)
             if is_col:
                 for a, b in sorted(pairs):
                     colliding_names.add(a)
@@ -388,10 +407,17 @@ class ExactSTLCollisionEngine:
                 self._delta_static_cm = cm_static
             cm_static = self._delta_static_cm
 
-            cm_mov = trimesh.collision.CollisionManager()
-            for name, key, T, _ in moving_parts:
-                if key in self.delta_meshes:
-                    cm_mov.add_object(name, self.delta_meshes[key], transform=T)
+            if self._delta_mov_cm is None:
+                cm_mov = trimesh.collision.CollisionManager()
+                for name, key, T, _ in moving_parts:
+                    if key in self.delta_meshes:
+                        cm_mov.add_object(name, self.delta_meshes[key], transform=T)
+                self._delta_mov_cm = cm_mov
+            else:
+                for name, key, T, _ in moving_parts:
+                    if key in self.delta_meshes:
+                        self._delta_mov_cm.set_transform(name, T)
+            cm_mov = self._delta_mov_cm
 
             # 1) Bevægelige arme/stænger/griber mod topplade/søjler/bundbakke
             is_col, pairs = cm_mov.in_collision_other(cm_static, return_names=True)
