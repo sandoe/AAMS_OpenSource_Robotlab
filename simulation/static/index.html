@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAMS Open-Source Robotlab — 3D Simulator (MuJoCo + Three.js)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #e2e8f0; overflow: hidden; display: flex; height: 100vh; }
+    #viewport { flex: 1; position: relative; }
+    #sidebar { width: 340px; background: #1e293b; border-left: 1px solid #334155; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    h1 { font-size: 16px; color: #f8fafc; }
+    .sub { font-size: 11.5px; color: #94a3b8; }
+    .card { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; }
+    .card h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #60a5fa; margin-bottom: 6px; }
+    .kv { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; border-bottom: 1px solid #1e293b; }
+    .kv b { color: #f8fafc; font-family: monospace; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    button { flex: 1; min-width: 90px; padding: 7px 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; background: #2563eb; color: #fff; }
+    button:hover { background: #1d4ed8; }
+    button.warn { background: #dc2626; }
+    button.warn:hover { background: #b91c1c; }
+    button.sec { background: #334155; }
+    button.sec:hover { background: #475569; }
+    #collision-banner { position: absolute; top: 14px; left: 14px; right: 14px; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; display: none; z-index: 10; }
+    #collision-banner.active { display: block; background: rgba(220, 38, 38, 0.92); color: #fff; border: 2px solid #fecaca; }
+    #cam-bar { position: absolute; bottom: 14px; left: 14px; display: flex; gap: 6px; z-index: 5; }
+    #cam-bar button { flex: 0; min-width: auto; background: rgba(15, 23, 42, 0.85); border: 1px solid #475569; }
+    .col-item { font-size: 11.5px; color: #fca5a5; font-family: monospace; padding: 3px 0; }
+    .ok-badge { color: #4ade80; font-weight: 700; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="collision-banner">KOLLISION DETEKTERET!</div>
+    <div id="cam-bar">
+      <button onclick="setCam(0.55, -0.58, 0.44, 0, 0, 0.12)">Hele cellen</button>
+      <button onclick="setCam(-0.48, -0.45, 0.30, -0.22, -0.13, 0.14)">6-DOF</button>
+      <button onclick="setCam(0.36, -0.34, 0.32, 0.11, 0, 0.15)">Delta</button>
+      <button onclick="setCam(0.0, -0.45, 0.25, 0, 0, 0.09)">Conveyor</button>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div>
+      <h1>AAMS Robotlab Simulator</h1>
+      <div class="sub">MuJoCo Fysik &amp; Kollision (Docker) · Let Three.js Web-UI</div>
+    </div>
+
+    <div class="card">
+      <h2>Kollisionsdetektion (Live)</h2>
+      <div id="col-status" class="ok-badge">Ingen kollisioner (0)</div>
+      <div id="col-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Hurtigtest (eller styr fra Python)</h2>
+      <div class="btn-row">
+        <button onclick="runDemo()">Kør Demo</button>
+        <button class="warn" onclick="testCollision()">Test Kollision</button>
+      </div>
+      <div class="btn-row">
+        <button class="sec" onclick="post('/api/puck/spawn', {color:'red'})">+ Rød Puck</button>
+        <button class="sec" onclick="post('/api/puck/spawn', {color:'metal'})">+ Metal Puck</button>
+      </div>
+      <div class="btn-row">
+        <button class="warn" onclick="post('/api/estop?active=true')">E-STOP</button>
+        <button class="sec" onclick="post('/api/reset')">Reset Celle</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>6-DOF Robotarm (Rev I)</h2>
+      <div class="kv"><span>Led (J1..J6)</span><b id="st-dof6">-</b></div>
+      <div class="kv"><span>Griber G1</span><b id="st-dof6-g">-</b></div>
+    </div>
+
+    <div class="card">
+      <h2>Clavel Delta (Rev H)</h2>
+      <div class="kv"><span>XYZ (mm)</span><b id="st-delta-xyz">-</b></div>
+      <div class="kv"><span>Arme (T1..T3)</span><b id="st-delta-j">-</b></div>
+    </div>
+
+    <div class="card">
+      <h2>Conveyor (Rev K1)</h2>
+      <div class="kv"><span>Hastighed</span><b id="st-conv-v">-</b></div>
+      <div class="kv"><span>TCS34725 RGB</span><b id="st-conv-rgb">-</b></div>
+      <div class="kv"><span>M12 Metal</span><b id="st-conv-m12">-</b></div>
+      <div class="kv"><span>FC-03 Encoder</span><b id="st-conv-enc">-</b></div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.01, 10);
+    camera.up.set(0, 0, 1); // Z-op ligesom MuJoCo & CAD!
+    camera.position.set(0.55, -0.58, 0.44);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0, 0.12);
+    controls.enableDamping = true;
+
+    // Lys + gulv-grid
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+    dir.position.set(0.8, -0.8, 1.4);
+    scene.add(dir);
+
+    const grid = new THREE.GridHelper(1.2, 24, 0x334155, 0x1e293b);
+    grid.rotation.x = Math.PI / 2;
+    scene.add(grid);
+
+    const meshes = new Map();
+    const puckMeshes = new Map();
+    const rodLines = [];
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xff1e1e, emissive: 0x990000, roughness: 0.3 });
+
+    function makeMesh(g) {
+      let geo;
+      if (g.type === 6) { // box
+        geo = new THREE.BoxGeometry(g.size[0]*2, g.size[1]*2, g.size[2]*2);
+      } else if (g.type === 5) { // cylinder (Z-akse i MuJoCo -> roter Y til Z)
+        geo = new THREE.CylinderGeometry(g.size[0], g.size[0], g.size[1]*2, 24);
+        geo.rotateX(Math.PI / 2);
+      } else if (g.type === 3) { // capsule (Z-akse i MuJoCo)
+        geo = new THREE.CapsuleGeometry(g.size[0], g.size[1]*2, 8, 16);
+        geo.rotateX(Math.PI / 2);
+      } else { // sphere
+        geo = new THREE.SphereGeometry(g.size[0], 18, 18);
+      }
+      const color = new THREE.Color(g.rgba[0], g.rgba[1], g.rgba[2]);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.15 });
+      const m = new THREE.Mesh(geo, mat);
+      m.userData.baseMat = mat;
+      scene.add(m);
+      return m;
+    }
+
+    const puckColors = { red: 0xef4444, green: 0x22c55e, blue: 0x3b82f6, metal: 0x94a3b8 };
+    const puckGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.018, 24);
+    puckGeo.rotateX(Math.PI / 2);
+
+    // 3 Delta parallelle stangpar (visuel kobling)
+    for (let i = 0; i < 3; i++) {
+      const mat = new THREE.LineBasicMaterial({ color: 0xe2e8f0, linewidth: 2 });
+      const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+      rodLines.push(line);
+    }
+
+    const m4 = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+
+    function applyState(st) {
+      for (const g of st.geoms) {
+        let m = meshes.get(g.name);
+        if (!m) { m = makeMesh(g); meshes.set(g.name, m); }
+        m.position.set(g.pos[0], g.pos[1], g.pos[2]);
+        const r = g.mat;
+        m4.set(r[0], r[1], r[2], 0, r[3], r[4], r[5], 0, r[6], r[7], r[8], 0, 0, 0, 0, 1);
+        q.setFromRotationMatrix(m4);
+        m.quaternion.copy(q);
+        m.material = (g.colliding && g.name !== 'table_top') ? redMat : m.userData.baseMat;
+      }
+
+      // Delta underarmsstænger
+      st.delta.rods.forEach((pair, idx) => {
+        const pts = [new THREE.Vector3(...pair[0]), new THREE.Vector3(...pair[1])];
+        rodLines[idx].geometry.setFromPoints(pts);
+      });
+
+      // Pucks
+      const seen = new Set();
+      for (const p of st.pucks) {
+        seen.add(p.id);
+        let pm = puckMeshes.get(p.id);
+        if (!pm) {
+          pm = new THREE.Mesh(puckGeo, new THREE.MeshStandardMaterial({
+            color: puckColors[p.color] || 0xffffff,
+            metalness: p.metal ? 0.75 : 0.1,
+            roughness: p.metal ? 0.25 : 0.5,
+          }));
+          scene.add(pm);
+          puckMeshes.set(p.id, pm);
+        }
+        pm.position.set(p.pos[0], p.pos[1], p.pos[2]);
+      }
+      for (const [id, pm] of puckMeshes.entries()) {
+        if (!seen.has(id)) { scene.remove(pm); puckMeshes.delete(id); }
+      }
+
+      // HUD
+      document.getElementById('st-dof6').textContent = st.dof6.joints_deg.map(v => v.toFixed(0)+'°').join(' ');
+      document.getElementById('st-dof6-g').textContent = st.dof6.gripper_deg.toFixed(1) + '°';
+      document.getElementById('st-delta-xyz').textContent = st.delta.xyz_mm.map(v => v.toFixed(0)).join(', ');
+      document.getElementById('st-delta-j').textContent = st.delta.joints_deg.map(v => v.toFixed(1)+'°').join(' ');
+      document.getElementById('st-conv-v').textContent = st.conveyor.speed_mm_s.toFixed(0) + ' mm/s';
+      document.getElementById('st-conv-rgb').textContent = st.conveyor.sensor_rgb;
+      document.getElementById('st-conv-m12').textContent = st.conveyor.sensor_metal ? 'METAL!' : 'Ingen';
+      document.getElementById('st-conv-enc').textContent = st.conveyor.encoder_slots + ' spalter';
+
+      const banner = document.getElementById('collision-banner');
+      const colStatus = document.getElementById('col-status');
+      const colList = document.getElementById('col-list');
+      if (st.collisions.length > 0) {
+        const first = st.collisions[0];
+        banner.textContent = `⚠ ${first.type}: ${first.geom1} ↔ ${first.geom2} (${first.penetration_mm} mm)`;
+        banner.classList.add('active');
+        colStatus.innerHTML = `<span style="color:#f87171">⚠ ${st.collisions.length} kollision(er) aktiv!</span>`;
+        colList.innerHTML = st.collisions.map(c =>
+          `<div class="col-item">• ${c.type}: ${c.geom1} ↔ ${c.geom2} (${c.penetration_mm} mm)</div>`
+        ).join('');
+      } else {
+        banner.classList.remove('active');
+        colStatus.innerHTML = '<span class="ok-badge">✓ Ingen kollisioner (0)</span>';
+        colList.innerHTML = '';
+      }
+    }
+
+    const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    function connect() {
+      const ws = new WebSocket(`${wsProto}//${location.host}/ws`);
+      ws.onmessage = (ev) => applyState(JSON.parse(ev.data));
+      ws.onclose = () => setTimeout(connect, 1000);
+    }
+    connect();
+
+    window.setCam = (x, y, z, tx, ty, tz) => {
+      camera.position.set(x, y, z);
+      controls.target.set(tx, ty, tz);
+    };
+    window.post = async (url, body) => {
+      await fetch(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : '{}' });
+    };
+    window.runDemo = async () => {
+      await window.post('/api/reset');
+      await window.post('/api/conveyor', { speed_mm_s: 45, stop_on_detect: false });
+      await window.post('/api/dof6/joints', { joints_deg: [42, 30, -35, 0, 20, 0] });
+      await window.post('/api/delta/xyz', { x_mm: 0, y_mm: 0, z_eff_mm: 115 });
+    };
+    window.testCollision = async () => {
+      // Kør 6-DOF direkte ned i bordet / båndet for at demonstrere kollisionsalarm!
+      await window.post('/api/dof6/joints', { joints_deg: [25, 85, 45, 0, 40, 0] });
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+services:
+  robotlab-sim:
+    build: .
+    container_name: aams-robotlab-sim
+    ports:
+      - "8095:8080"
+    restart: unless-stopped
