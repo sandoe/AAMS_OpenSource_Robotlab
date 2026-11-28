@@ -265,8 +265,9 @@ class ExactSTLCollisionEngine:
             ("Encoder_W", "CONV_08_Encoder_Wheel_20Slot", _trans(c_act, 52.5, DECK_Z) @ _rot_y(phase_deg), "#10b981"),
         ]
 
-        # 44 kædeled langs den eksakte lukkede kædebane
-        pins = solve_closed_chain_pins(N_LINKS, CENTER_DIST, dc_mm, phase_deg % 30.0)
+        # 44 kædeled langs den eksakte lukkede kædebane (brug øverste tand i [-15°, +15°)!)
+        top_tooth_phase = ((phase_deg + 15.0) % 30.0) - 15.0
+        pins = solve_closed_chain_pins(N_LINKS, CENTER_DIST, dc_mm, top_tooth_phase)
         chain_parts: List[Tuple[str, str, np.ndarray, str]] = []
         n = len(pins)
         for i in range(n):
