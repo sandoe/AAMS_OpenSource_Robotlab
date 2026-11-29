@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAMS Open-Source Robotlab — Maskinkonfigurator</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 4rem;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.2rem 1.5rem 1.8rem;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 1.25rem; }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.6rem;
+    }
+    h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 700; margin-bottom: 0.4rem; }
+    .subtitle { color: var(--muted); max-width: 780px; font-size: 0.98rem; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.4rem;
+      padding: 0.9rem 1.1rem;
+      background: rgba(13, 17, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    .toolbar label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+    select, button.pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    select:focus, button.pill:focus { outline: 2px solid var(--accent); }
+    button.pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.8rem;
+    }
+    @media (max-width: 620px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-hero {
+      position: relative;
+      height: 220px;
+      background: #0b0f15;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 0.5rem;
+      background: radial-gradient(circle at center, #1e293b 0%, #0b0f15 75%);
+    }
+    .card-tag {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .price-pill {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .card-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; flex: 1; }
+    .card-title { font-size: 1.25rem; font-weight: 700; }
+    .card-desc { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+
+    .section-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+
+    .options-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .opt-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .opt-row label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      cursor: pointer;
+      flex: 1;
+    }
+    .opt-row input[type="checkbox"],
+    .opt-row input[type="radio"] {
+      margin-top: 0.22rem;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .opt-sub { display: block; font-size: 0.78rem; color: var(--muted); }
+    .opt-delta {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      margin-top: 0.1rem;
+    }
+    .opt-delta.save { color: var(--accent-2); }
+
+    .radio-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+    .radio-card {
+      background: rgba(13, 17, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+      cursor: pointer;
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      font-size: 0.84rem;
+    }
+    .radio-card.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .downloads {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .dl-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.35rem 0.65rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .dl-link:hover { background: rgba(56, 189, 248, 0.22); }
+    .dl-link.addon {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+    .dl-link.doc {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+    }
+
+    .fw-box {
+      position: relative;
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #c9d1d9;
+      white-space: pre-wrap;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <span class="badge">AAMS Open-Source Robotlab · Aarhus Maskinmesterskole</span>
+      <h1>Interaktiv Maskinkonfigurator</h1>
+      <p class="subtitle">
+        Vælg din 3D-printer og afkryds de tilvalg du ønsker (værktøj/sugekop, loft-/bjælke-ophæng, 24 V PLC-interface, båndlængde m.m.).
+        Siden opdaterer automatisk <strong>pris (DKK)</strong>, <strong>præcis hvilke STL/.3mf-filer du skal printe</strong> og <strong>firmware-indstillinger</strong>.
+      </p>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label for="printerSelect">3D-Printer:</label>
+          <select id="printerSelect" onchange="renderAll()">
+            <option value="bambu_orca">Bambu Lab / OrcaSlicer (250+ mm)</option>
+            <option value="prusa">Prusa MK4 / Slicer (210–250 mm)</option>
+            <option value="creality_generic">Creality / Generisk</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label>Prisgrundlag:</label>
+          <button id="btnStudent" class="pill active" onclick="setPriceMode('student')">Studenter / Klassesæt</button>
+          <button id="btnLab" class="pill" onclick="setPriceMode('lab')">Lab / Enkeltstk.</button>
+        </div>
+        <div class="toolbar-group">
+          <a class="dl-link" href="https://github.com/sandoe/AAMS_OpenSource_Robotlab" target="_blank">GitHub Repo ↗</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid" id="machineGrid"></div>
+  </main>
+
+  <footer>
+    AAMS Open-Source Robotlab · 100 % Eget OpenCASCADE-design · 0 løse modstande/kondensatorer ·
+    <a href="https://github.com/sandoe/AAMS_OpenSource_Robotlab" target="_blank">sandoe/AAMS_OpenSource_Robotlab</a>
+  </footer>
+
+  <script>
+    const REPO = "https://github.com/sandoe/AAMS_OpenSource_Robotlab";
+    const RAW  = "https://raw.githubusercontent.com/sandoe/AAMS_OpenSource_Robotlab/main";
+    const BLOB = REPO + "/blob/main";
+
+    let priceMode = "student"; // 'student' | 'lab'
+
+    const state = {
+      dof6: { mimic: true, plc24v: false },
+      conv: { length: "300", plc24v: false },
+      delta: { mount: "alu2020", tool: "gripper", vacuumSrc: "ejector24v", plc24v: false },
+      house: { w5500: true }
+    };
+
+    function setPriceMode(mode) {
+      priceMode = mode;
+      document.getElementById("btnStudent").classList.toggle("active", mode === "student");
+      document.getElementById("btnLab").classList.toggle("active", mode === "lab");
+      renderAll();
+    }
+
+    function fmtDkk(exVat) {
+      const incVat = exVat * 1.25;
+      return `${Math.round(incVat)} kr. inkl. (${Math.round(exVat)} ekskl.)`;
+    }
+
+    function copyText(id, btn) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.innerText;
+        btn.innerText = "Kopieret ✓";
+        setTimeout(() => btn.innerText = old, 1400);
+      });
+    }
+
+    function renderAll() {
+      const printer = document.getElementById("printerSelect").value;
+      const grid = document.getElementById("machineGrid");
+      grid.innerHTML = [
+        renderDof6(printer),
+        renderConveyor(printer),
+        renderDelta(printer),
+        renderHouse(printer)
+      ].join("");
+    }
+
+    function renderDof6(printer) {
+      const baseEx = priceMode === "student" ? 182.4 : 683.2;
+      const plcEx = state.dof6.plc24v ? 44.0 : 0; // PC817 4-ch + 4-ch opto/relæ modul
+      const totalEx = baseEx + plcEx;
+
+      const files = [
+        { label: "Plade 1 (Base & MB1)", path: `machines/01_6dof_robot/02_print_files/${printer}/Pakke1_Plade1_Base_og_Daeksler_PLA.3mf` },
+        { label: "Plade 2 (Tårn & Overarm PETG)", path: `machines/01_6dof_robot/02_print_files/${printer}/Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf` },
+        { label: "Plade 3 (Underarm & Griber)", path: `machines/01_6dof_robot/02_print_files/${printer}/Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf` }
+      ];
+      if (state.dof6.mimic) {
+        files.push({ label: "Plade 4 (4-DOF Mimic Master)", path: `machines/01_6dof_robot/02_print_files/${printer}/Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf`, addon: true });
+      }
+
+      const fw = [
+        `// 01_6dof_robot — Firmware-konfiguration`,
+        `#define ENABLE_MIMIC_MASTER ${state.dof6.mimic ? 1 : 0}`,
+        `#define ENABLE_24V_PLC_IO   ${state.dof6.plc24v ? 1 : 0}  // ${state.dof6.plc24v ? "PC817 24V->3.3V på MB1 side-interface" : "Standard USB / Wi-Fi / Teach & Play"}`
+      ].join("\n");
+
+      return `
+      <article class="card">
+        <div class="card-hero">
+          <img src="${RAW}/machines/01_6dof_robot/05_assembly_guide/images/authentic_robot_assembled_hero.png" alt="6-DOF Robot" />
+          <span class="card-tag">Pakke 1 · 6-DOF Robot</span>
+          <span class="price-pill">${fmtDkk(totalEx)}</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title">6-DOF Industrirobot (Max-Strength + Teach &amp; Play)</div>
+            <p class="card-desc">Lukket torsionsboks i skulderen, solid PETG-overarm, kalibreringshakker på F1 og indbygget AR4/UR-style Teach &amp; Play.</p>
+          </div>
+          <div>
+            <div class="section-label">Tilvalg</div>
+            <div class="options-box">
+              <div class="opt-row">
+                <label>
+                  <input type="checkbox" ${state.dof6.mimic ? "checked" : ""} onchange="state.dof6.mimic=this.checked; renderAll()" />
+                  <span><strong>4-DOF Mimic Master-arm</strong><span class="opt-sub">Print Plade 4 til 1:1 håndstyring/teach-demonstration</span></span>
+                </label>
+                <span class="opt-delta">Inkl. i BOM</span>
+              </div>
+              <div class="opt-row">
+                <label>
+                  <input type="checkbox" ${state.dof6.plc24v ? "checked" : ""} onchange="state.dof6.plc24v=this.checked; renderAll()" />
+                  <span><strong>24 V PLC Side-udvidelse (PC817)</strong><span class="opt-sub">Boltes direkte på MB1's 2× M3 (40 mm C-C) side-interface — 0 løse modstande</span></span>
+                </label>
+                <span class="opt-delta">+55 kr. inkl.</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Dine filer &amp; dokumentation (${printer})</div>
+            <div class="downloads">
+              ${files.map(f => `<a class="dl-link ${f.addon ? "addon" : ""}" href="${RAW}/${f.path}" download>⬇ ${f.label}</a>`).join("")}
+              <a class="dl-link doc" href="${BLOB}/machines/01_6dof_robot/05_assembly_guide/samleguide.pdf" target="_blank">📘 Samleguide PDF</a>
+              <a class="dl-link doc" href="${BLOB}/machines/01_6dof_robot/03_cad_and_drawings/2d_pdf/AAMS_6DOF_Robot_Tegningssaet_Komplet.pdf" target="_blank">📐 2D A3 Tegninger</a>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Firmware-indstillinger</div>
+            <div class="fw-box"><button class="copy-btn" onclick="copyText('fw-dof6', this)">Kopiér</button><span id="fw-dof6">${fw}</span></div>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderConveyor(printer) {
+      const baseEx = priceMode === "student" ? 136.0 : 329.6;
+      const lenAdd = state.conv.length === "300" ? 0 : (state.conv.length === "450" ? 32.0 : 64.0);
+      const plcEx  = state.conv.plc24v ? 44.0 : 0;
+      const totalEx = baseEx + lenAdd + plcEx;
+
+      const files = [
+        { label: "Plade 1 (Ramme V & Strammer)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade1_Ramme_Venstre_Ben_og_Strammere_250x210.3mf` },
+        { label: "Plade 2 (Ramme H & Drivlinje)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade2_Ramme_Hoejre_Drivlinje_og_Sliske.3mf` },
+        { label: "Plade 3 (Gantry & CONV_09)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade3_Gantry_og_ElBoks.3mf` },
+        { label: "Plade 4A/4B (Kædeled)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf` }
+      ];
+      if (state.conv.length !== "300") {
+        files.push({
+          label: `Midtersektion 150 mm (${state.conv.length === "450" ? "×1" : "×2"})`,
+          path: `machines/02_modular_conveyor/02_print_files/stl/CONV_01M_Frame_Side_L_Mid_150mm.stl`,
+          addon: true
+        });
+      }
+
+      const fw = [
+        `// 02_modular_conveyor (Rev K2 — TMC2209 1-Wire UART + W5500)`,
+        `#define CONVEYOR_LENGTH_MM  ${state.conv.length}`,
+        `#define ENABLE_W5500_MODBUS 1  // Netværksstyring til alle 3 fag`,
+        `#define ENABLE_24V_PLC_IO   ${state.conv.plc24v ? 1 : 0}  // ${state.conv.plc24v ? "PC817 24V optokobler på CONV_09 side-interface" : "Kører uden PLC over Ethernet/USB"}`
+      ].join("\n");
+
+      return `
+      <article class="card">
+        <div class="card-hero">
+          <img src="${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/conveyor_assembled_hero.png" alt="Modular Conveyor" />
+          <span class="card-tag">Pakke 2 · Transportbånd Rev K2</span>
+          <span class="price-pill">${fmtDkk(totalEx)}</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title">Modulært Transportbånd (TMC2209 StallGuard4 + W5500)</div>
+            <p class="card-desc">360° split-clamp drivhjul, fjederbelastet strammer, 0-dep TMC2209 UART og fuld Modbus TCP via W5500 Ethernet.</p>
+          </div>
+          <div>
+            <div class="section-label">Længde &amp; Tilvalg</div>
+            <div class="options-box">
+              <div>
+                <strong style="font-size:0.86rem;">Båndlængde (modulære vanger)</strong>
+                <div class="radio-group" style="grid-template-columns: repeat(3, 1fr);">
+                  ${["300", "450", "600"].map(len => `
+                    <label class="radio-card ${state.conv.length === len ? "selected" : ""}">
+                      <input type="radio" name="convLen" ${state.conv.length === len ? "checked" : ""} onchange="state.conv.length='${len}'; renderAll()" />
+                      <span><strong>${len} mm</strong><span class="opt-sub">${len === "300" ? "Standard" : (len === "450" ? "+1 midter" : "+2 midter")}</span></span>
+                    </label>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="opt-row">
+                <label>
+                  <input type="checkbox" ${state.conv.plc24v ? "checked" : ""} onchange="state.conv.plc24v=this.checked; renderAll()" />
+                  <span><strong>24 V PLC Side-udvidelse (PC817)</strong><span class="opt-sub">Boltes på CONV_09's 2× M3 (40 mm C-C) interface til 24 V Start/Stop &amp; Sensor-out</span></span>
+                </label>
+                <span class="opt-delta">+55 kr. inkl.</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Dine filer &amp; dokumentation (${printer})</div>
+            <div class="downloads">
+              ${files.map(f => `<a class="dl-link ${f.addon ? "addon" : ""}" href="${RAW}/${f.path}" download>⬇ ${f.label}</a>`).join("")}
+              <a class="dl-link doc" href="${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide.pdf" target="_blank">📘 Samleguide PDF</a>
+              <a class="dl-link doc" href="${BLOB}/machines/02_modular_conveyor/03_cad_and_drawings/2d_pdf/AAMS_Conveyor_300mm_Tegningssaet_Komplet.pdf" target="_blank">📐 2D A3 Tegninger (31 ark)</a>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Firmware-indstillinger</div>
+            <div class="fw-box"><button class="copy-btn" onclick="copyText('fw-conv', this)">Kopiér</button><span id="fw-conv">${fw}</span></div>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderDelta(printer) {
+      const baseEx = priceMode === "student" ? 174.4 : 419.2;
+      const mountDeltaEx = state.delta.mount === "overhead" ? -56.0 : 0; // sparer 3x 2020 alu-profiler + hjørnebeslag
+      const toolDeltaEx  = state.delta.tool === "suction"
+        ? (state.delta.vacuumSrc === "ejector24v" ? 20.0 : 48.0) // sugekop+slange vs +5V pumpe+MOSFET
+        : 0;
+      const plcEx = state.delta.plc24v ? 44.0 : 0;
+      const totalEx = Math.max(80, baseEx + mountDeltaEx + toolDeltaEx + plcEx);
+
+      const files = [
+        {
+          label: printer === "prusa" ? "Topplade 2-delt (MK4: Plade 1A)" : "Topplade (DELTA_01.stl)",
+          path: printer === "prusa"
+            ? `machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade1A_Topplade_PartA.3mf`
+            : "machines/03_delta_robot/02_print_files/stl/DELTA_01_Top_Motor_Plate.stl"
+        },
+        { label: "Plade 3 (Biceps & Underarme PETG)", path: `machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade3_Biceps_og_Underarme_PETG.3mf` },
+        { label: "Plade 5 (DELTA_10/11 Styringsboks)", path: `machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf` }
+      ];
+
+      if (state.delta.mount === "overhead") {
+        files.push({ label: "DELTA_13 Loft/Bjælke-beslag (×3, print på siden)", path: "machines/03_delta_robot/02_print_files/stl/optional_addons/DELTA_13_Overhead_Mount_Bracket_x3.stl", addon: true });
+        files.push({ label: "DELTA_14 Boks-vægklips (×1)", path: "machines/03_delta_robot/02_print_files/stl/optional_addons/DELTA_14_ControlBox_Wall_Clip.stl", addon: true });
+      } else {
+        files.push({ label: "Bundplade DELTA_02", path: "machines/03_delta_robot/02_print_files/stl/DELTA_02_Base_Sorting_Tray.stl" });
+      }
+
+      if (state.delta.tool === "suction") {
+        files.push({ label: "DELTA_12 Sugekop-adapter (M5/Ø4 mm PU)", path: "machines/03_delta_robot/02_print_files/stl/optional_addons/DELTA_12_Suction_Cup_Tool_Adapter.stl", addon: true });
+      } else {
+        files.push({ label: "Plade 4 (Effektor, Griber & Jig)", path: `machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf` });
+      }
+
+      const zTcp = state.delta.tool === "suction" ? "28.0f  // DELTA_12 Sugekop-adapter + 10mm bælg" : "38.0f  // Standard DELTA_07/08 Parallelgriber";
+      const fw = [
+        `// 03_delta_robot (350 mm / 60°-180°-300° + W5500)`,
+        `#define Z_TCP_OFF           ${zTcp}`,
+        `#define TOOL_MODE_SUCTION   ${state.delta.tool === "suction" ? 1 : 0}`,
+        `#define ENABLE_24V_PLC_IO   ${state.delta.plc24v ? 1 : 0}  // ${state.delta.plc24v ? "PC817 24V optokobler på DELTA_10" : "Standard USB / W5500 Ethernet"}`,
+        state.delta.mount === "overhead"
+          ? `// OBS (Loft/Bjælke): Mål Z_TOP fra skulderakse til arbejdsbord og opdatér Z_TOP i firmware!`
+          : `#define Z_TOP_MM            350.0f  // Standard 350 mm 2020 alu-søjler`
+      ].join("\n");
+
+      return `
+      <article class="card">
+        <div class="card-hero">
+          <img src="${RAW}/machines/03_delta_robot/05_assembly_guide/images/delta_assembled_hero.png" alt="Delta Robot" />
+          <span class="card-tag">Pakke 3 · 3-Armet Delta Robot</span>
+          <span class="price-pill">${fmtDkk(totalEx)}</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title">Clavel Delta Pick &amp; Place (350 mm · Modulært Værktøj &amp; Ophæng)</div>
+            <p class="card-desc">Skift frit mellem alu-stativ og loft-/bjælkeophæng, samt mellem SG90 parallelgriber og vakuum-sugekop uden at ændre grundrobotten.</p>
+          </div>
+          <div>
+            <div class="section-label">Konfigurér din Delta</div>
+            <div class="options-box">
+              <div>
+                <strong style="font-size:0.86rem;">1. Ophæng / Ramme</strong>
+                <div class="radio-group">
+                  <label class="radio-card ${state.delta.mount === "alu2020" ? "selected" : ""}">
+                    <input type="radio" name="deltaMount" ${state.delta.mount === "alu2020" ? "checked" : ""} onchange="state.delta.mount='alu2020'; renderAll()" />
+                    <span><strong>3× 2020 Alu-profiler</strong><span class="opt-sub">Standard 350 mm + DELTA_02 bund</span></span>
+                  </label>
+                  <label class="radio-card ${state.delta.mount === "overhead" ? "selected" : ""}">
+                    <input type="radio" name="deltaMount" ${state.delta.mount === "overhead" ? "checked" : ""} onchange="state.delta.mount='overhead'; renderAll()" />
+                    <span><strong>Loft / Bjælke (0 alu!)</strong><span class="opt-sub">DELTA_13 (65 mm frihøjde) + DELTA_14 (-70 kr.)</span></span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <strong style="font-size:0.86rem;">2. End-Effector Værktøj (på DELTA_06's 32×18 mm M3-flange)</strong>
+                <div class="radio-group">
+                  <label class="radio-card ${state.delta.tool === "gripper" ? "selected" : ""}">
+                    <input type="radio" name="deltaTool" ${state.delta.tool === "gripper" ? "checked" : ""} onchange="state.delta.tool='gripper'; renderAll()" />
+                    <span><strong>SG90 Parallelgriber</strong><span class="opt-sub">Standard DELTA_07/08 til Ø35 mm pucks</span></span>
+                  </label>
+                  <label class="radio-card ${state.delta.tool === "suction" ? "selected" : ""}">
+                    <input type="radio" name="deltaTool" ${state.delta.tool === "suction" ? "checked" : ""} onchange="state.delta.tool='suction'; renderAll()" />
+                    <span><strong>Sugekop-adapter</strong><span class="opt-sub">DELTA_12 (M5/Ø4 mm PU-slange)</span></span>
+                  </label>
+                </div>
+              </div>
+
+              ${state.delta.tool === "suction" ? `
+              <div>
+                <strong style="font-size:0.84rem;">2b. Vakuumkilde til sugekop</strong>
+                <div class="radio-group">
+                  <label class="radio-card ${state.delta.vacuumSrc === "ejector24v" ? "selected" : ""}">
+                    <input type="radio" name="vacSrc" ${state.delta.vacuumSrc === "ejector24v" ? "checked" : ""} onchange="state.delta.vacuumSrc='ejector24v'; renderAll()" />
+                    <span><strong>24 V Vakuum-ejektor</strong><span class="opt-sub">Lab trykluft + 24 V ventil (+25 kr. kop/slange)</span></span>
+                  </label>
+                  <label class="radio-card ${state.delta.vacuumSrc === "pump5v" ? "selected" : ""}">
+                    <input type="radio" name="vacSrc" ${state.delta.vacuumSrc === "pump5v" ? "checked" : ""} onchange="state.delta.vacuumSrc='pump5v'; renderAll()" />
+                    <span><strong>5 V Mini-vakuumpumpe</strong><span class="opt-sub">Standalone + MOSFET-modul (+60 kr.)</span></span>
+                  </label>
+                </div>
+              </div>` : ""}
+
+              <div class="opt-row">
+                <label>
+                  <input type="checkbox" ${state.delta.plc24v ? "checked" : ""} onchange="state.delta.plc24v=this.checked; renderAll()" />
+                  <span><strong>24 V PLC Side-udvidelse (PC817)</strong><span class="opt-sub">Boltes på DELTA_10 (180°-søjlen) — W5500 Ethernet bevares altid</span></span>
+                </label>
+                <span class="opt-delta">+55 kr. inkl.</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Dine filer &amp; dokumentation (${printer})</div>
+            <div class="downloads">
+              ${files.map(f => `<a class="dl-link ${f.addon ? "addon" : ""}" href="${RAW}/${f.path}" download>⬇ ${f.label}</a>`).join("")}
+              <a class="dl-link doc" href="${BLOB}/machines/03_delta_robot/05_assembly_guide/samleguide.pdf" target="_blank">📘 Samleguide PDF</a>
+              <a class="dl-link doc" href="${BLOB}/machines/03_delta_robot/03_cad_and_drawings/2d_pdf/AAMS_Delta_Robot_Tegningssaet_Komplet.pdf" target="_blank">📐 2D A3 Tegninger (18 ark)</a>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Firmware-indstillinger</div>
+            <div class="fw-box"><button class="copy-btn" onclick="copyText('fw-delta', this)">Kopiér</button><span id="fw-delta">${fw}</span></div>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderHouse(printer) {
+      const totalEx = priceMode === "student" ? 396.0 : 672.0;
+      const fw = [
+        `// 04_iot_smart_house (ESP32 + W5500 + 10s Fail-Safe Varme-cutoff)`,
+        `#define ENABLE_W5500_ETHERNET 1`,
+        `#define HEATER_SENSOR_LOSS_MS 10000UL  // P0 sikkerhedsstop ved sensortab`
+      ].join("\n");
+
+      return `
+      <article class="card">
+        <div class="card-hero">
+          <img src="${RAW}/machines/04_iot_smart_house/05_assembly_guide/images/house_assembled_hero.png" alt="IoT Smart House" />
+          <span class="card-tag">Pakke 4 · IoT Smart House</span>
+          <span class="price-pill">${fmtDkk(totalEx)}</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title">IoT Smart House (BMS / SCADA / MQTT / Modbus TCP)</div>
+            <p class="card-desc">Komplet modelhus til regulering, HVAC/varmestyring, lys, adgangskontrol og overvågning over Ethernet/MQTT.</p>
+          </div>
+          <div>
+            <div class="section-label">Standardkonfiguration</div>
+            <div class="options-box">
+              <div class="opt-row">
+                <label>
+                  <input type="checkbox" checked disabled />
+                  <span><strong>W5500 Ethernet + MQTT + Modbus TCP</strong><span class="opt-sub">Inkluderet som standard — med 10 s termisk fail-safe cutoff</span></span>
+                </label>
+                <span class="opt-delta">Standard</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Dine filer &amp; dokumentation (${printer})</div>
+            <div class="downloads">
+              <a class="dl-link" href="${BLOB}/machines/04_iot_smart_house/02_print_files/${printer}" target="_blank">⬇ Alle .3mf Printplader (${printer})</a>
+              <a class="dl-link doc" href="${BLOB}/machines/04_iot_smart_house/05_assembly_guide/samleguide.pdf" target="_blank">📘 Samleguide PDF</a>
+              <a class="dl-link doc" href="${BLOB}/machines/04_iot_smart_house/03_cad_and_drawings/2d_pdf/AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf" target="_blank">📐 2D A3 Tegninger (25 ark)</a>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Firmware-indstillinger</div>
+            <div class="fw-box"><button class="copy-btn" onclick="copyText('fw-house', this)">Kopiér</button><span id="fw-house">${fw}</span></div>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
