@@ -39,9 +39,9 @@ R_EFF = float(vdi.R_EFF)          # 32.0 mm
 L_BICEP = float(vdi.L_BICEP)      # 90.0 mm
 L_FOREARM = float(vdi.L_FOREARM)  # 180.0 mm
 D_YOKE = float(vdi.D_YOKE)        # 36.0 mm
-Z_TOP = float(vdi.Z_TOP)          # 265.0 mm
-R_PILLAR = float(vdi.R_PILLAR)    # 100.0 mm
-Z_CALIB = 143.7111                # 265.0 - sqrt(180^2 - 133^2) ved theta = 0.00 deg
+Z_TOP = float(vdi.Z_TOP)          # 350.0 mm
+R_PILLAR = float(vdi.R_PILLAR)    # 125.0 mm
+Z_CALIB = 228.7111                # 350.0 - sqrt(180^2 - 133^2) ved theta = 0.00 deg
 
 
 # ==============================================================================
@@ -442,7 +442,7 @@ def save_step_fig(fig: plt.Figure, filename: str) -> Path:
 # 3. COTS 3D-MODELBYGGERE (100% REV H KOORDINATER FRA verify_delta_interferences)
 # ==============================================================================
 def build_cots_vslot_pillar(pillar_idx: int, z_offset: float = 0.0) -> bd.Part:
-    pang = pillar_idx * 120.0 + 90.0
+    pang = pillar_idx * 120.0 + 60.0
     prad = math.radians(pang)
     px, py = R_PILLAR * math.cos(prad), R_PILLAR * math.sin(prad)
     with bd.BuildPart() as bp, bd.Locations((0.0, 0.0, 0.5 * Z_TOP)):
@@ -457,7 +457,7 @@ def build_cots_vslot_pillar(pillar_idx: int, z_offset: float = 0.0) -> bd.Part:
 
 
 def build_cots_corner_bracket(pillar_idx: int, is_top: bool, rad_offset: float = 0.0) -> bd.Part:
-    pang = pillar_idx * 120.0 + 90.0
+    pang = pillar_idx * 120.0 + 60.0
     prad = math.radians(pang)
     r_pos = 81.0 + rad_offset
     px, py = r_pos * math.cos(prad), r_pos * math.sin(prad)
@@ -626,7 +626,7 @@ def generate_all_delta_ikea_steps() -> None:
     br_bot_exp = [build_cots_corner_bracket(i, is_top=False, rad_offset=-16.0) for i in range(3)]
     m4_bolts_1 = []
     for i in range(3):
-        pang = math.radians(i * 120.0 + 90.0)
+        pang = math.radians(i * 120.0 + 60.0)
         e_rp = np.array([math.cos(pang), math.sin(pang), 0.0])
         m4_bolts_1.append(vdi._make_shcs_along_vec(132.0 * e_rp + np.array([0.0, 0.0, 13.0]), e_rp, 4.0, 10.0, 7.0, 4.0))
 
@@ -636,12 +636,12 @@ def generate_all_delta_ikea_steps() -> None:
     plot_polylines(ax_m, poly_act1, "#0284C7", 1.35, zorder=20, halo_lw=2.6)
 
     for i in range(3):
-        pang = math.radians(i * 120.0 + 90.0)
+        pang = math.radians(i * 120.0 + 60.0)
         px, py = R_PILLAR * math.cos(pang), R_PILLAR * math.sin(pang)
         draw_explosion_arrow_3d(ax_m, (px, py, 36.0), (px, py, 6.0), p_t1, u1, v1)
 
     draw_callout_3d(ax_m, (60.0, -70.0, 10.0), (88.0, -8.0), "DELTA_02 Bundbakke\n(3x Ø36 mm sorteringsbakker)", p_t1, u1, v1)
-    draw_callout_3d(ax_m, (86.6, -50.0, 210.0), (54.0, 12.0), "3x 2020 V-Slot (L=265 mm)\n(el. 3x DELTA_03 printet)", p_t1, u1, v1, bg_color="#0284C7")
+    draw_callout_3d(ax_m, (-125.0, 0.0, 260.0), (54.0, 12.0), "3x 2020 V-Slot (L=350 mm)\n(60°/180°/300°, R=125 mm)", p_t1, u1, v1, bg_color="#0284C7")
     draw_callout_3d(ax_m, (-86.6, -50.0, 25.0), (-58.0, 26.0), "6x 2020 Hjørnebeslag\n+ 13x M4 T-møtrikker + M4x10", p_t1, u1, v1, bg_color="#EA580C")
 
     ax_m.set_xlim(-225, 235)

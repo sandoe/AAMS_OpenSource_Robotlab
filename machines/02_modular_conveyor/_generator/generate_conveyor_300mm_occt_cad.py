@@ -843,6 +843,12 @@ def build_conveyor_electronics_box():
         # Recessed nameplate on front (-Y) wall
         with Locations((34.0, -34.75, 6.0)):
             Box(20.0, 0.8, 6.0, mode=Mode.SUBTRACT)
+        # AAMS Standard 24V PLC Side-Expansion Interface on -Y wall (2x M3 @ 40 mm C-C + 12x8 mm DuPont pass-through for optional PC817 pod)
+        for px in (-30.0, 10.0):
+            with Locations(Pos(px, -33.5, 16.0) * Rot(90, 0, 0)):
+                Cylinder(radius=1.45, height=8.0, mode=Mode.SUBTRACT)
+        with Locations((-10.0, -33.5, 16.0)):
+            Box(12.0, 8.0, 8.0, mode=Mode.SUBTRACT)
 
     return p.part
 

@@ -271,6 +271,12 @@ def build_mb1():
         # COTS Hybrid Industrial Option: 2x 20x20 V-Slot bottom alignment channels on solid side rails (Z = -226.75 / -138.25, Y in [-76.0, -74.4])
         for vz in (-226.75, -138.25):
             _rounded_box(-130.0, -75.2, vz, 90.0, 1.6, 5.0, r=1.5, axis="Y", mode=Mode.SUBTRACT)
+        # AAMS Standard 24V PLC Side-Expansion Interface (2x M3 @ 40 mm C-C + 12x8 mm cable pass-through for optional PC817 / 24V->5V 10A pod)
+        for px in (-165.0, -125.0):
+            with Locations((px, -54.0, -231.0)):
+                Cylinder(radius=1.45, height=8.0, mode=Mode.SUBTRACT)
+        with Locations((-145.0, -54.0, -231.0)):
+            Box(12.0, 8.0, 8.0, mode=Mode.SUBTRACT)
 
     return p.part
 

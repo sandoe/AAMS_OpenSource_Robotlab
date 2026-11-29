@@ -742,6 +742,12 @@ def build_delta_control_box_base():
             Box(6.0, 18.0, 16.0, mode=Mode.SUBTRACT)
         with Locations(Pos(72.5, 20.0, 18.0) * Rot(0, 90, 0)):
             Cylinder(radius=5.0, height=6.0, mode=Mode.SUBTRACT)
+        # AAMS Standard 24V PLC Side-Expansion Interface on +X wall (2x M3 @ 40 mm C-C + 12x8 mm DuPont pass-through for optional PC817 / 24V->5V 10A pod)
+        for py in (-20.0, 20.0):
+            with Locations(Pos(72.5, py, 27.0) * Rot(0, 90, 0)):
+                Cylinder(radius=1.45, height=8.0, mode=Mode.SUBTRACT)
+        with Locations((72.5, -18.0, 16.0)):
+            Box(8.0, 12.0, 8.0, mode=Mode.SUBTRACT)
         for tx in (-30.0, 30.0):
             with Locations((tx, -46.5, 18.0)):
                 Box(14.0, 6.0, 14.0, mode=Mode.SUBTRACT)

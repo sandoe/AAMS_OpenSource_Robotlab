@@ -878,8 +878,8 @@ def generate_single_sheet(spec: SheetSpec) -> Path:
             labels.extend(ct)
         # Planbillede (Top X-Y) hoved-bobler
         asm_top_callouts = [
-            ((35.0, 170.0), (cx_left + hx + 16.0, cy_top + 14.0), "6", "DELTA_10/11 Styreboks"),
-            ((86.6, -50.0), (cx_left + hx + 16.0, cy_top - 8.0), "7", "3x 2020 V-Slot Søjler"),
+            ((-195.0, 0.0), (cx_left - hx - 16.0, cy_top + 10.0), "6", "DELTA_10/11 Styreboks (180°)"),
+            ((62.5, -108.3), (cx_left + hx + 16.0, cy_top - 8.0), "7", "3x 2020 V-Slot Søjler"),
         ]
         for (mx, my), bxy, tag, desc in asm_top_callouts:
             px = cx_left + (mx - c_x) * s_ortho
