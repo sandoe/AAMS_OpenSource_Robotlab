@@ -30,6 +30,7 @@ import {
   type PriceMode,
   type PrinterId,
 } from "./data/machines";
+import LiveConfigPreview from "./components/LiveConfigPreview";
 
 interface CartItem {
   uid: string;
@@ -55,17 +56,22 @@ export default function App() {
   const [printer, setPrinter] = useState<PrinterId>("bambu_orca");
   const [priceMode, setPriceMode] = useState<PriceMode>("student");
   const [config, setConfig] = useState<ConfigState>(INITIAL_CONFIG);
-  const [mediaIdx, setMediaIdx] = useState(0);
+  const [mediaIdx, setMediaIdx] = useState<number>(-1); // -1 = Live Config Preview, 0+ = media[]
   const [copied, setCopied] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+
+  function updateConfig(updater: (prev: ConfigState) => ConfigState) {
+    setConfig(updater);
+    setMediaIdx(-1); // Auto-switch to Live Preview so user immediately sees visual change!
+  }
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 
   useEffect(() => {
-    setMediaIdx(0);
+    setMediaIdx(-1);
     setCopied(false);
   }, [activeId]);
 
@@ -79,7 +85,7 @@ export default function App() {
     [activeId, config, printer, priceMode]
   );
 
-  const activeMedia = activeMachine.media[mediaIdx] ?? activeMachine.media[0];
+  const activeMedia = mediaIdx >= 0 ? (activeMachine.media[mediaIdx] ?? activeMachine.media[0]) : null;
 
   const cartTotals = useMemo(() => {
     const ex = cart.reduce((acc, i) => acc + i.priceExVat, 0);
@@ -289,7 +295,18 @@ export default function App() {
               <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900/70">
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0b1120]">
                   <AnimatePresence mode="wait">
-                    {activeMedia.type === "video" ? (
+                    {mediaIdx === -1 ? (
+                      <motion.div
+                        key={`live-${activeMachine.id}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.22 }}
+                        className="h-full w-full"
+                      >
+                        <LiveConfigPreview machineId={activeMachine.id} config={config} />
+                      </motion.div>
+                    ) : activeMedia?.type === "video" ? (
                       <motion.video
                         key={activeMedia.src}
                         src={activeMedia.src}
@@ -307,8 +324,8 @@ export default function App() {
                       />
                     ) : (
                       <motion.img
-                        key={activeMedia.src}
-                        src={activeMedia.src}
+                        key={activeMedia?.src}
+                        src={activeMedia?.src}
                         alt={activeMachine.title}
                         initial={{ opacity: 0, scale: 0.97 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -318,7 +335,7 @@ export default function App() {
                       />
                     )}
                   </AnimatePresence>
-                  {activeMedia.type === "image" && (
+                  {mediaIdx >= 0 && activeMedia?.type === "image" && (
                     <div className="absolute top-3 left-3 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
                       {activeMachine.badge}
                     </div>
@@ -327,6 +344,17 @@ export default function App() {
 
                 {/* Gallery Switcher Pills */}
                 <div className="flex gap-2 overflow-x-auto border-t border-slate-200/80 p-3 dark:border-slate-800">
+                  <button
+                    onClick={() => setMediaIdx(-1)}
+                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                      mediaIdx === -1
+                        ? "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                        : "border-slate-200 text-slate-500 hover:border-slate-300 dark:border-slate-800 dark:text-slate-400"
+                    }`}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Live Visning
+                  </button>
                   {activeMachine.media.map((g, i) => (
                     <button
                       key={g.label}
@@ -447,7 +475,7 @@ export default function App() {
                           <OptionCard
                             selected={config.delta.mount === "alu2020"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, delta: { ...c.delta, mount: "alu2020" } }))
+                              updateConfig((c) => ({ ...c, delta: { ...c.delta, mount: "alu2020" } }))
                             }
                             title="3× 2020 Alu-profiler"
                             subtitle="Standard 350 mm stativ + DELTA_02 bund"
@@ -456,7 +484,7 @@ export default function App() {
                           <OptionCard
                             selected={config.delta.mount === "overhead"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, delta: { ...c.delta, mount: "overhead" } }))
+                              updateConfig((c) => ({ ...c, delta: { ...c.delta, mount: "overhead" } }))
                             }
                             title="Loft / Bjælke (0 alu!)"
                             subtitle="DELTA_13 (65 mm frihøjde) + DELTA_14 klips"
@@ -474,7 +502,7 @@ export default function App() {
                           <OptionCard
                             selected={config.delta.tool === "gripper"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, delta: { ...c.delta, tool: "gripper" } }))
+                              updateConfig((c) => ({ ...c, delta: { ...c.delta, tool: "gripper" } }))
                             }
                             title="SG90 Parallelgriber"
                             subtitle="Standard DELTA_07/08 til Ø35 mm pucks"
@@ -483,7 +511,7 @@ export default function App() {
                           <OptionCard
                             selected={config.delta.tool === "suction"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, delta: { ...c.delta, tool: "suction" } }))
+                              updateConfig((c) => ({ ...c, delta: { ...c.delta, tool: "suction" } }))
                             }
                             title="Sugekop-adapter"
                             subtitle="DELTA_12 til M5 / Ø4 mm PU-vakuumslange"
@@ -492,7 +520,7 @@ export default function App() {
                           <OptionCard
                             selected={config.delta.tool === "magnet"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, delta: { ...c.delta, tool: "magnet" } }))
+                              updateConfig((c) => ({ ...c, delta: { ...c.delta, tool: "magnet" } }))
                             }
                             title="Elektromagnet (P20/15)"
                             subtitle="DELTA_15 · 5 V / 24 V løftemagnet til metal"
@@ -501,7 +529,7 @@ export default function App() {
                           <OptionCard
                             selected={config.delta.tool === "pen"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, delta: { ...c.delta, tool: "pen" } }))
+                              updateConfig((c) => ({ ...c, delta: { ...c.delta, tool: "pen" } }))
                             }
                             title="Pen / Plotter-holder"
                             subtitle="DELTA_16 · Ø10–12 mm tusch til kinematik-lab"
@@ -527,7 +555,7 @@ export default function App() {
                                 <OptionCard
                                   selected={config.delta.vacuumSrc === "ejector24v"}
                                   onClick={() =>
-                                    setConfig((c) => ({
+                                    updateConfig((c) => ({
                                       ...c,
                                       delta: { ...c.delta, vacuumSrc: "ejector24v" },
                                     }))
@@ -539,7 +567,7 @@ export default function App() {
                                 <OptionCard
                                   selected={config.delta.vacuumSrc === "pump5v"}
                                   onClick={() =>
-                                    setConfig((c) => ({
+                                    updateConfig((c) => ({
                                       ...c,
                                       delta: { ...c.delta, vacuumSrc: "pump5v" },
                                     }))
@@ -557,7 +585,7 @@ export default function App() {
                       <ToggleRow
                         checked={config.delta.plc24v}
                         onChange={(v) =>
-                          setConfig((c) => ({ ...c, delta: { ...c.delta, plc24v: v } }))
+                          updateConfig((c) => ({ ...c, delta: { ...c.delta, plc24v: v } }))
                         }
                         title="24 V PLC Side-udvidelse (PC817 optokobler)"
                         subtitle="Boltes direkte på DELTA_10 (180°-søjlen) · W5500 Ethernet bevares altid"
@@ -576,7 +604,7 @@ export default function App() {
                           <OptionCard
                             selected={config.dof6.tool === "gripper"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "gripper" } }))
+                              updateConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "gripper" } }))
                             }
                             title="Servo-griber"
                             subtitle="Standard parallelgriber"
@@ -585,7 +613,7 @@ export default function App() {
                           <OptionCard
                             selected={config.dof6.tool === "suction"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "suction" } }))
+                              updateConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "suction" } }))
                             }
                             title="Sugekop-tool"
                             subtitle="DOF6_OPT_01 bajonet"
@@ -594,7 +622,7 @@ export default function App() {
                           <OptionCard
                             selected={config.dof6.tool === "pen"}
                             onClick={() =>
-                              setConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "pen" } }))
+                              updateConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "pen" } }))
                             }
                             title="Pen / Kalibrator"
                             subtitle="DOF6_OPT_02 TCP-pind"
@@ -607,7 +635,7 @@ export default function App() {
                       <ToggleRow
                         checked={config.dof6.mimic}
                         onChange={(v) =>
-                          setConfig((c) => ({ ...c, dof6: { ...c.dof6, mimic: v } }))
+                          updateConfig((c) => ({ ...c, dof6: { ...c.dof6, mimic: v } }))
                         }
                         title="4-DOF Mimic Master-arm (Plade 4)"
                         subtitle="1:1 håndstyret master-arm til teach/demonstration"
@@ -616,7 +644,7 @@ export default function App() {
                       <ToggleRow
                         checked={config.dof6.plc24v}
                         onChange={(v) =>
-                          setConfig((c) => ({ ...c, dof6: { ...c.dof6, plc24v: v } }))
+                          updateConfig((c) => ({ ...c, dof6: { ...c.dof6, plc24v: v } }))
                         }
                         title="24 V PLC Side-udvidelse (PC817 optokobler)"
                         subtitle="Boltes direkte på MB1's 2× M3 (40 mm C-C) side-interface · 0 løse modstande"
@@ -635,7 +663,7 @@ export default function App() {
                               key={len}
                               selected={config.conveyor.length === len}
                               onClick={() =>
-                                setConfig((c) => ({ ...c, conveyor: { ...c.conveyor, length: len } }))
+                                updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, length: len } }))
                               }
                               title={`${len} mm`}
                               subtitle={len === "300" ? "Standard" : len === "450" ? "+1 midter" : "+2 midter"}
@@ -653,7 +681,7 @@ export default function App() {
                           <ToggleRow
                             checked={config.conveyor.sensors.inductiveM12}
                             onChange={(v) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, inductiveM12: v } },
                               }))
@@ -665,7 +693,7 @@ export default function App() {
                           <ToggleRow
                             checked={config.conveyor.sensors.colorTcs}
                             onChange={(v) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, colorTcs: v } },
                               }))
@@ -677,7 +705,7 @@ export default function App() {
                           <ToggleRow
                             checked={config.conveyor.sensors.tofVl53}
                             onChange={(v) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, tofVl53: v } },
                               }))
@@ -689,7 +717,7 @@ export default function App() {
                           <ToggleRow
                             checked={config.conveyor.sensors.ultrasonic}
                             onChange={(v) =>
-                              setConfig((c) => ({
+                              updateConfig((c) => ({
                                 ...c,
                                 conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, ultrasonic: v } },
                               }))
@@ -704,7 +732,7 @@ export default function App() {
                       <ToggleRow
                         checked={config.conveyor.plc24v}
                         onChange={(v) =>
-                          setConfig((c) => ({ ...c, conveyor: { ...c.conveyor, plc24v: v } }))
+                          updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, plc24v: v } }))
                         }
                         title="24 V PLC Side-udvidelse (PC817 optokobler)"
                         subtitle="Boltes på CONV_09 · W5500 Modbus TCP kører fortsat over netværk uden PLC"
