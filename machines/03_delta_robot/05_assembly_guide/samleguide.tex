@@ -224,21 +224,27 @@
 \clearpage
 \section{Overblik: Dele, Makro-Verifikation, Stykliste \& Værktøj}
 
-\subsection{3D-print knolling (\partid{DELTA\_01}--\partid{11}) \& 4-zoners makro-verifikation}
+\subsection{Knolling: Kun 3D-printede dele vs.\ alle komponenter \& makro-verifikation}
 
 \begin{figure}[H]
   \centering
   \begin{minipage}[t]{0.485\textwidth}
     \centering
     \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=56mm, keepaspectratio]{images/delta_all_stls_knolling.png}}
-    \caption{Knolling af samtlige 11 unikke 3D-printede modeller (\partid{DELTA\_01}--\partid{11}, 21 printdele til robotten, $\approx 465\text{ g}$).}
+    \caption{\textbf{Kun 3D-printede dele:} Samtlige 11 unikke modeller (\partid{DELTA\_01}--\partid{11}, 21 printdele til robotten, $\approx 465\text{ g}$).}
   \end{minipage}
   \hfill
   \begin{minipage}[t]{0.485\textwidth}
     \centering
-    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=56mm, keepaspectratio]{images/aams_pakke3_delta_macro_verification.png}}
-    \caption{OpenCASCADE 8.0 B-Rep makro-verifikation af skulder/625ZZ, POS3-albue, SG90-griber og 4-zone elektronik.}
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=56mm, keepaspectratio]{images/delta_all_components_knolling.png}}
+    \caption{\textbf{Alle komponenter (komplet byggesæt):} Alle 21 printdele + 3$\times$ 2020 alu (350 mm), 3$\times$ MG996R, SG90, 12$\times$ POS3, 3$\times$ 625ZZ, ESP32, PCA9685, W5500, skruer \& pucks.}
   \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.72\textwidth, height=62mm, keepaspectratio]{images/aams_pakke3_delta_macro_verification.png}}
+  \caption{OpenCASCADE 8.0 B-Rep makro-verifikation af skulder/625ZZ, POS3-albue (193 mm stænger), SG90-griber og 4-zone elektronik.}
 \end{figure}
 
 \subsection{Hovedstykliste (Lab-Standard Rev H) \& påkrævet værktøj}

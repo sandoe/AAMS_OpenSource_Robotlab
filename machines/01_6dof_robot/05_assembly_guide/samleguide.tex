@@ -206,21 +206,27 @@
 \clearpage
 \section{Overblik: 27 Dele, Makro-Verifikation, Stykliste \& Værktøj}
 
-\subsection{3D-print knolling (27 unikke modeller) \& OpenCASCADE 8.0 makro-verifikation}
+\subsection{Knolling: Kun 3D-printede dele vs.\ alle komponenter \& makro-verifikation}
 
 \begin{figure}[H]
   \centering
   \begin{minipage}[t]{0.485\textwidth}
     \centering
     \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/aams_pakke1_all_27_stls_knolling.png}}
-    \caption{Knolling af samtlige 27 unikke 3D-printede modeller (\partid{MB1}--\partid{MB4}, \partid{B1/B2}, \partid{M1/M2}, \partid{F1/F2}, \partid{J4}--\partid{J6}, \partid{G1}--\partid{G4}, \partid{POT\_B}--\partid{G}, $\approx 362\text{ g}$).}
+    \caption{\textbf{Kun 3D-printede dele:} Samtlige 27 unikke modeller (\partid{MB1}--\partid{MB4}, \partid{B1/B2}, \partid{M1/M2}, \partid{F1/F2}, \partid{J4}--\partid{J6}, \partid{G1}--\partid{G4}, \partid{POT\_B}--\partid{G}, $\approx 362\text{ g}$).}
   \end{minipage}
   \hfill
   \begin{minipage}[t]{0.485\textwidth}
     \centering
-    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/aams_pakke1_6dof_macro_verification.png}}
-    \caption{OpenCASCADE 8.0 B-Rep makro-verifikation (\texttt{0,000 mm$^3$} kollision på tværs af 241 par) af \texttt{6704ZZ}/\texttt{625ZZ}, håndled og griber.}
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/dof6_all_components_knolling.png}}
+    \caption{\textbf{Alle komponenter (komplet byggesæt):} Alle 3D-print + 6$\times$ MG996R, SG90, ESP32, PCA9685, W5500, 5 V PSU, lejer, skruer, indsatser \& kabler.}
   \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.72\textwidth, height=62mm, keepaspectratio]{images/aams_pakke1_6dof_macro_verification.png}}
+  \caption{OpenCASCADE 8.0 B-Rep makro-verifikation (\texttt{0,000 mm$^3$} kollision på tværs af 241 par) af \texttt{6704ZZ}/\texttt{625ZZ}, håndled, base-elektronik og griber.}
 \end{figure}
 
 \subsection{Hovedstykliste (Model 1 Lab-Standard Rev I) \& påkrævet værktøj}
