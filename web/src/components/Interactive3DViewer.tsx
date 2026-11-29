@@ -41,6 +41,7 @@ export default function Interactive3DViewer({
   const [hudOpen, setHudOpen] = useState(fullscreen);
   const [autoDemo, setAutoDemo] = useState(machineId === "conveyor");
   const [dragHint, setDragHint] = useState<string | null>(null);
+  const [loadingStl, setLoadingStl] = useState(true);
 
   // Delta state (starts at Z_eff = 135 mm, reaches all the way down to Z_eff = 55 mm -> Z_tcp = 17 mm on floor pucks!)
   const [deltaPos, setDeltaPos] = useState<[number, number, number]>([0, 0, 135]);
@@ -189,19 +190,26 @@ export default function Interactive3DViewer({
     };
     resetCamRef.current = setDefaultCamera;
 
+    let alive = true;
+    setLoadingStl(true);
+
     if (machineId === "delta") {
       deltaH = buildDeltaScene(config.delta);
       scene.add(deltaH.root);
       clearTrailRef.current = deltaH.clearTrail;
+      deltaH.ready.then(() => alive && setLoadingStl(false));
     } else if (machineId === "dof6") {
       dof6H = buildDof6Scene(config.dof6);
       scene.add(dof6H.root);
+      dof6H.ready.then(() => alive && setLoadingStl(false));
     } else if (machineId === "conveyor") {
       convH = buildConveyorScene(config.conveyor);
       scene.add(convH.root);
+      convH.ready.then(() => alive && setLoadingStl(false));
     } else {
       houseH = buildHouseScene();
       scene.add(houseH.root);
+      houseH.ready.then(() => alive && setLoadingStl(false));
     }
     setDefaultCamera();
 
@@ -403,6 +411,7 @@ export default function Interactive3DViewer({
     raf = requestAnimationFrame(animate);
 
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
@@ -443,6 +452,15 @@ export default function Interactive3DViewer({
     >
       {/* WebGL Canvas */}
       <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+
+      {loadingStl && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0b1120]/70 backdrop-blur-sm">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-sky-400/30 bg-slate-950/90 px-4 py-2.5 text-xs font-semibold text-sky-200 shadow-xl">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
+            Indlæser ægte OpenCASCADE 3D-model...
+          </div>
+        </div>
+      )}
 
       {/* Top Overlay Toolbar */}
       <div className="pointer-events-none absolute top-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2">

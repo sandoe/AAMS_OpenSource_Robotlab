@@ -3,568 +3,516 @@ import type { ConfigState } from "../data/machines";
 import {
   DELTA_ARM_ANGLES_DEG,
   DELTA_D_YOKE,
-  DELTA_L_BICEP,
   DELTA_PILLAR_ANGLES_DEG,
   DELTA_R_BASE,
-  DELTA_R_EFF,
   DELTA_Z_TOP,
   solveDeltaIK,
 } from "./kinematics";
+import { loadSTL, makeMesh } from "./stlCache";
 
-const MM = 0.001;
-const toV3 = (x: number, y: number, z: number) => new THREE.Vector3(x * MM, z * MM, -y * MM);
+const DEG2RAD = Math.PI / 180;
 
-// Shared studio PBR materials
+// Shared industrial PBR materials matching AAMS PETG / PLA+ / Alu / Brass aesthetic
 function createMaterials() {
   return {
-    petgDark: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.15 }),
-    petgNavy: new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.4, metalness: 0.2 }),
-    petgAccent: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.2 }),
-    alu: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.85 }),
-    brass: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.85 }),
-    chrome: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.15, metalness: 0.95 }),
-    servoBody: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.2 }),
-    pcbBlue: new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4, metalness: 0.2 }),
-    pcbGreen: new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4, metalness: 0.2 }),
-    pcbPurple: new THREE.MeshStandardMaterial({ color: 0x6d28d9, roughness: 0.4, metalness: 0.2 }),
-    woodBeam: new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75, metalness: 0.05 }),
-    rubber: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.55, metalness: 0.05 }),
-    plcAmber: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.25 }),
-    penGreen: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.35, metalness: 0.15 }),
+    petgCharcoal: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.14 }),
+    petgNavy: new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.38, metalness: 0.18 }),
+    petgSky: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.34, metalness: 0.18 }),
+    petgSlate: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.44, metalness: 0.15 }),
+    plaLight: new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.45, metalness: 0.08 }),
+    alu: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.88 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.85 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.95 }),
+    servoDark: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.2 }),
+    amber: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.22 }),
+    emerald: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.35, metalness: 0.18 }),
+    violet: new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.35, metalness: 0.18 }),
+    rubberBlue: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.52, metalness: 0.08 }),
+    woodBeam: new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.72, metalness: 0.05 }),
     redPuck: new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.1 }),
-    greenPuck: new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.35, metalness: 0.65 }), // Metal core!
+    greenPuck: new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.32, metalness: 0.55 }),
     bluePuck: new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35, metalness: 0.1 }),
-    glass: new THREE.MeshPhysicalMaterial({
-      color: 0x93c5fd,
-      transparent: true,
-      opacity: 0.22,
-      roughness: 0.1,
-      metalness: 0.1,
-    }),
+    houseShell: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, metalness: 0.05 }),
+    houseDoor: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.1 }),
+    houseWin: new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, roughness: 0.15 }),
   };
 }
 
-function orientCylinderBetween(mesh: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) {
-  const dir = new THREE.Vector3().subVectors(b, a);
-  const len = dir.length();
-  mesh.position.copy(a).addScaledVector(dir, 0.5);
-  mesh.scale.set(1, len, 1);
-  if (len > 1e-6) {
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-  }
+/** Wrap a Z-up mm CAD group into Three.js Y-up meters */
+function createCadRoot(): { root: THREE.Group; cad: THREE.Group } {
+  const root = new THREE.Group();
+  const cad = new THREE.Group();
+  cad.rotation.x = -Math.PI / 2; // CAD +Z -> Three +Y, CAD +Y -> Three -Z
+  cad.scale.setScalar(0.001); // mm -> meters
+  root.add(cad);
+  return { root, cad };
+}
+
+function makePivotMatrix(pivot: [number, number, number], axis: "X" | "Y" | "Z", deg: number): THREE.Matrix4 {
+  const t1 = new THREE.Matrix4().makeTranslation(pivot[0], pivot[1], pivot[2]);
+  const r = new THREE.Matrix4();
+  const rad = deg * DEG2RAD;
+  if (axis === "X") r.makeRotationX(rad);
+  else if (axis === "Y") r.makeRotationY(rad);
+  else r.makeRotationZ(rad);
+  const t2 = new THREE.Matrix4().makeTranslation(-pivot[0], -pivot[1], -pivot[2]);
+  return t1.multiply(r).multiply(t2);
 }
 
 // ============================================================================
-// 1. DELTA ROBOT (True Clavel IK + Draggable TCP + Live Tools & Overhead Mount)
+// 1. REAL STL DELTA ROBOT (100% Real OpenCASCADE Meshes + Live 225mm IK!)
 // ============================================================================
 export interface DeltaHandle {
   root: THREE.Group;
   dragTarget: THREE.Mesh;
+  ready: Promise<void>;
   updatePose: (x: number, y: number, z: number, toolActive: boolean, gripperOpen: number) => boolean;
   clearTrail: () => void;
 }
 
 export function buildDeltaScene(cfg: ConfigState["delta"]): DeltaHandle {
   const m = createMaterials();
-  const root = new THREE.Group();
+  const { root, cad } = createCadRoot();
 
-  // Top plate (DELTA_01) at Z_TOP = 350 mm
-  const topPlate = new THREE.Group();
-  topPlate.position.copy(toV3(0, 0, DELTA_Z_TOP));
-  root.add(topPlate);
-
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(102 * MM, 102 * MM, 10 * MM, 6), m.petgDark);
-  hub.castShadow = true;
-  hub.receiveShadow = true;
-  topPlate.add(hub);
-
-  // 3 radial pillar arms at 60°, 180°, 300°
-  for (const ang of DELTA_PILLAR_ANGLES_DEG) {
-    const rad = (ang * Math.PI) / 180;
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(58 * MM, 12 * MM, 34 * MM), m.petgDark);
-    arm.position.set(Math.cos(rad) * 114 * MM, 0, -Math.sin(rad) * 114 * MM);
-    arm.rotation.y = rad;
-    arm.castShadow = true;
-    topPlate.add(arm);
-
-    if (cfg.mount === "alu2020") {
-      // 3x 2020 V-Slot Alu pillars down to Z = 0
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(20 * MM, DELTA_Z_TOP * MM, 20 * MM), m.alu);
-      pillar.position.copy(toV3(Math.cos(rad) * 125, Math.sin(rad) * 125, DELTA_Z_TOP / 2));
-      pillar.rotation.y = rad;
-      pillar.castShadow = true;
-      pillar.receiveShadow = true;
-      root.add(pillar);
-    } else {
-      // 3x DELTA_13 Overhead Mount Brackets rising +65 mm to an overhead wooden beam!
-      const brk = new THREE.Mesh(new THREE.BoxGeometry(22 * MM, 68 * MM, 28 * MM), m.plcAmber);
-      brk.position.copy(toV3(Math.cos(rad) * 134, Math.sin(rad) * 134, DELTA_Z_TOP + 32));
-      brk.rotation.y = rad;
-      brk.castShadow = true;
-      root.add(brk);
-
-      const flange = new THREE.Mesh(new THREE.BoxGeometry(36 * MM, 7 * MM, 40 * MM), m.plcAmber);
-      flange.position.copy(toV3(Math.cos(rad) * 145, Math.sin(rad) * 145, DELTA_Z_TOP + 64));
-      flange.rotation.y = rad;
-      root.add(flange);
-    }
-  }
-
-  if (cfg.mount === "overhead") {
-    // Overhead beam / ceiling mount slab
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(340 * MM, 26 * MM, 320 * MM), m.woodBeam);
-    beam.position.copy(toV3(0, 0, DELTA_Z_TOP + 80));
-    beam.receiveShadow = true;
-    root.add(beam);
-  } else {
-    // DELTA_02 Base Sorting Tray
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(118 * MM, 122 * MM, 14 * MM, 6), m.petgDark);
-    base.position.copy(toV3(0, 0, 7));
-    base.receiveShadow = true;
-    root.add(base);
-    // 3 sorting bowls
-    const bowls: [number, number, THREE.Material][] = [
-      [-32, -10, m.redPuck],
-      [6, -28, m.greenPuck],
-      [42, -10, m.bluePuck],
-    ];
-    for (const [bx, by, bmat] of bowls) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(20 * MM, 2.5 * MM, 10, 28), m.petgAccent);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.copy(toV3(bx, by, 15));
-      root.add(ring);
-      const puck = new THREE.Mesh(new THREE.CylinderGeometry(16 * MM, 16 * MM, 14 * MM, 24), bmat);
-      puck.position.copy(toV3(bx, by, 21));
-      puck.castShadow = true;
-      root.add(puck);
-    }
-  }
-
-  // DELTA_10 Control Box on 180° side (at floor for alu2020, or up at overhead beam for overhead!)
-  const boxZ = cfg.mount === "overhead" ? DELTA_Z_TOP + 45 : 22;
-  const ctrlBox = new THREE.Mesh(new THREE.BoxGeometry(96 * MM, 36 * MM, 148 * MM), m.petgNavy);
-  ctrlBox.position.copy(toV3(-188, 0, boxZ));
-  ctrlBox.castShadow = true;
-  root.add(ctrlBox);
-
-  if (cfg.plc24v) {
-    const plcMod = new THREE.Mesh(new THREE.BoxGeometry(24 * MM, 24 * MM, 58 * MM), m.plcAmber);
-    plcMod.position.copy(toV3(-188, 86, boxZ));
-    root.add(plcMod);
-  }
-
-  // 3 Shoulder servos + 625ZZ counter bearings at 0°, 120°, 240°
   const bicepGroups: THREE.Group[] = [];
-  const forearmRods: THREE.Mesh[] = [];
-  const jointBalls: THREE.Mesh[] = [];
-
-  for (let i = 0; i < 3; i++) {
-    const rad = (DELTA_ARM_ANGLES_DEG[i] * Math.PI) / 180;
-    const servoPivot = new THREE.Group();
-    servoPivot.position.copy(toV3(Math.cos(rad) * DELTA_R_BASE, Math.sin(rad) * DELTA_R_BASE, DELTA_Z_TOP));
-    servoPivot.rotation.y = rad;
-    root.add(servoPivot);
-
-    const servo = new THREE.Mesh(new THREE.BoxGeometry(40 * MM, 36 * MM, 20 * MM), m.servoBody);
-    servo.position.set(-10 * MM, 4 * MM, -16 * MM);
-    servoPivot.add(servo);
-
-    const bearing = new THREE.Mesh(new THREE.CylinderGeometry(8 * MM, 8 * MM, 6 * MM, 20), m.chrome);
-    bearing.rotation.x = Math.PI / 2;
-    bearing.position.set(0, 0, 14 * MM);
-    servoPivot.add(bearing);
-
-    // Bicep arm (rotates around local Z in Three.js)
-    const bicepGroup = new THREE.Group();
-    servoPivot.add(bicepGroup);
-
-    const bicepBar = new THREE.Mesh(new THREE.BoxGeometry(DELTA_L_BICEP * MM, 13 * MM, 12 * MM), m.petgAccent);
-    bicepBar.position.set((DELTA_L_BICEP / 2) * MM, 0, 0);
-    bicepBar.castShadow = true;
-    bicepGroup.add(bicepBar);
-
-    const yoke = new THREE.Mesh(new THREE.BoxGeometry(10 * MM, 12 * MM, (DELTA_D_YOKE + 10) * MM), m.petgAccent);
-    yoke.position.set(DELTA_L_BICEP * MM, 0, 0);
-    bicepGroup.add(yoke);
-
-    bicepGroups.push(bicepGroup);
-
-    // 2 parallel forearm rods per arm (unit height=1, scaled dynamically)
-    for (let j = 0; j < 2; j++) {
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(3.2 * MM, 3.2 * MM, 1, 12), m.alu);
-      rod.castShadow = true;
-      root.add(rod);
-      forearmRods.push(rod);
-
-      const bTop = new THREE.Mesh(new THREE.SphereGeometry(5 * MM, 12, 12), m.brass);
-      const bBot = new THREE.Mesh(new THREE.SphereGeometry(5 * MM, 12, 12), m.brass);
-      root.add(bTop, bBot);
-      jointBalls.push(bTop, bBot);
-    }
-  }
-
-  // End-effector (DELTA_06) + Selected Tool
+  const forearmGroups: THREE.Group[] = [];
   const effGroup = new THREE.Group();
-  root.add(effGroup);
+  cad.add(effGroup);
 
-  const effHex = new THREE.Mesh(new THREE.CylinderGeometry(34 * MM, 34 * MM, 9 * MM, 6), m.petgDark);
-  effHex.castShadow = true;
-  effGroup.add(effHex);
-
-  // Draggable interactive glowing handle sphere right around effector
+  // Draggable glowing TCP target sphere
   const dragTarget = new THREE.Mesh(
-    new THREE.SphereGeometry(42 * MM, 20, 20),
+    new THREE.SphereGeometry(42, 20, 20),
     new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.16,
       wireframe: true,
     })
   );
-  dragTarget.position.set(0, -18 * MM, 0);
+  dragTarget.position.set(0, 0, -18);
   dragTarget.name = "DELTA_TCP_DRAG";
   effGroup.add(dragTarget);
 
-  // Tool geometry
-  let fingerL: THREE.Mesh | null = null;
-  let fingerR: THREE.Mesh | null = null;
-  let activeGlowRing: THREE.Mesh | null = null;
+  // Create arm containers immediately so IK works synchronously
+  for (let i = 0; i < 3; i++) {
+    const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
+    const pivot = new THREE.Group();
+    pivot.position.set(DELTA_R_BASE * Math.cos(phi), DELTA_R_BASE * Math.sin(phi), DELTA_Z_TOP);
+    pivot.rotation.z = phi;
+    cad.add(pivot);
 
-  if (cfg.tool === "gripper") {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(42 * MM, 22 * MM, 30 * MM), m.petgNavy);
-    body.position.set(0, -15 * MM, 0);
-    effGroup.add(body);
+    const bGrp = new THREE.Group();
+    pivot.add(bGrp);
+    bicepGroups.push(bGrp);
 
-    fingerL = new THREE.Mesh(new THREE.BoxGeometry(10 * MM, 26 * MM, 14 * MM), m.petgAccent);
-    fingerR = new THREE.Mesh(new THREE.BoxGeometry(10 * MM, 26 * MM, 14 * MM), m.petgAccent);
-    fingerL.position.set(-14 * MM, -36 * MM, 0);
-    fingerR.position.set(14 * MM, -36 * MM, 0);
-    effGroup.add(fingerL, fingerR);
-  } else if (cfg.tool === "suction") {
-    const flange = new THREE.Mesh(new THREE.BoxGeometry(40 * MM, 6 * MM, 26 * MM), m.petgAccent);
-    flange.position.set(0, -7 * MM, 0);
-    effGroup.add(flange);
-    const boss = new THREE.Mesh(new THREE.CylinderGeometry(8 * MM, 6 * MM, 16 * MM, 16), m.petgAccent);
-    boss.position.set(0, -16 * MM, 0);
-    effGroup.add(boss);
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(4 * MM, 13 * MM, 12 * MM, 20), m.rubber);
-    cup.position.set(0, -28 * MM, 0);
-    effGroup.add(cup);
-    activeGlowRing = new THREE.Mesh(
-      new THREE.TorusGeometry(16 * MM, 2.2 * MM, 12, 28),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
-    );
-    activeGlowRing.rotation.x = Math.PI / 2;
-    activeGlowRing.position.set(0, -35 * MM, 0);
-    effGroup.add(activeGlowRing);
-  } else if (cfg.tool === "magnet") {
-    const flange = new THREE.Mesh(new THREE.BoxGeometry(40 * MM, 6 * MM, 26 * MM), m.plcAmber);
-    flange.position.set(0, -7 * MM, 0);
-    effGroup.add(flange);
-    const mag = new THREE.Mesh(new THREE.CylinderGeometry(11 * MM, 11 * MM, 16 * MM, 24), m.chrome);
-    mag.position.set(0, -18 * MM, 0);
-    effGroup.add(mag);
-    activeGlowRing = new THREE.Mesh(
-      new THREE.TorusGeometry(18 * MM, 2.5 * MM, 12, 28),
-      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0 })
-    );
-    activeGlowRing.rotation.x = Math.PI / 2;
-    activeGlowRing.position.set(0, -28 * MM, 0);
-    effGroup.add(activeGlowRing);
-  } else if (cfg.tool === "pen") {
-    const flange = new THREE.Mesh(new THREE.BoxGeometry(40 * MM, 6 * MM, 26 * MM), m.penGreen);
-    flange.position.set(0, -7 * MM, 0);
-    effGroup.add(flange);
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(8 * MM, 8 * MM, 24 * MM, 18), m.penGreen);
-    sleeve.position.set(0, -18 * MM, 0);
-    effGroup.add(sleeve);
-    const penBody = new THREE.Mesh(new THREE.CylinderGeometry(5.5 * MM, 5.5 * MM, 56 * MM, 16), m.servoBody);
-    penBody.position.set(0, -18 * MM, 0);
-    effGroup.add(penBody);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(4.5 * MM, 10 * MM, 16), m.petgAccent);
-    tip.rotation.x = Math.PI;
-    tip.position.set(0, -51 * MM, 0);
-    effGroup.add(tip);
+    for (let j = 0; j < 2; j++) {
+      const fGrp = new THREE.Group();
+      cad.add(fGrp);
+      forearmGroups.push(fGrp);
+    }
   }
 
-  // Pen drawing trail
-  const trailPoints: THREE.Vector3[] = [];
+  let fingerL: THREE.Group | null = null;
+  let fingerR: THREE.Group | null = null;
+  let activeGlowRing: THREE.Mesh | null = null;
+
+  // Pen trail
+  const trailPts: THREE.Vector3[] = [];
   const trailGeo = new THREE.BufferGeometry();
-  const trailLine = new THREE.Line(
-    trailGeo,
-    new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 2 })
-  );
-  root.add(trailLine);
+  cad.add(new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
+
+  // Async load all real OpenCASCADE STL parts
+  const base = "/models/delta";
+  const ready = (async () => {
+    const [topG, bicepG, rodG, effG, boxG, lidG] = await Promise.all([
+      loadSTL(`${base}/DELTA_01_Top_Motor_Plate.stl`),
+      loadSTL(`${base}/DELTA_04_Bicep_Arm_x3.stl`),
+      loadSTL(`${base}/DELTA_05_Forearm_Rod_x6.stl`),
+      loadSTL(`${base}/DELTA_06_End_Effector_Platform.stl`),
+      loadSTL(`${base}/DELTA_10_Control_Box_Base.stl`),
+      loadSTL(`${base}/DELTA_11_Control_Box_Lid.stl`),
+    ]);
+
+    // DELTA_01 Top Plate
+    const topMesh = makeMesh(topG, m.petgCharcoal);
+    topMesh.position.set(0, 0, DELTA_Z_TOP);
+    cad.add(topMesh);
+
+    // Mount: 3x 2020 Alu Pillars + DELTA_02 Base OR Overhead Brackets + Beam
+    if (cfg.mount === "alu2020") {
+      const [baseG, pilG] = await Promise.all([
+        loadSTL(`${base}/DELTA_02_Base_Sorting_Tray.stl`),
+        loadSTL(`${base}/DELTA_03_Frame_Pillar_x3.stl`),
+      ]);
+      cad.add(makeMesh(baseG, m.petgCharcoal));
+      for (const pang of DELTA_PILLAR_ANGLES_DEG) {
+        const rad = pang * DEG2RAD;
+        const pil = makeMesh(pilG, m.alu);
+        pil.position.set(125 * Math.cos(rad), 125 * Math.sin(rad), 0);
+        pil.rotation.z = rad;
+        cad.add(pil);
+      }
+      // 3 sorting pucks in DELTA_02 bowls
+      const bowls: [number, number, THREE.Material][] = [
+        [-28, -8, m.redPuck],
+        [6, -23, m.greenPuck],
+        [40, -8, m.bluePuck],
+      ];
+      for (const [bx, by, bmat] of bowls) {
+        const puck = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 16, 24), bmat);
+        puck.rotation.x = Math.PI / 2;
+        puck.position.set(bx, by, 14);
+        puck.castShadow = true;
+        cad.add(puck);
+      }
+      // Control Box at floor on 180° pillar
+      const bMesh = makeMesh(boxG, m.petgNavy);
+      bMesh.position.set(-195, 0, 0);
+      bMesh.rotation.z = Math.PI / 2;
+      const lMesh = makeMesh(lidG, m.petgSky);
+      lMesh.position.set(-195, 0, 36.2);
+      lMesh.rotation.z = Math.PI / 2;
+      cad.add(bMesh, lMesh);
+    } else {
+      const [brkG, clipG] = await Promise.all([
+        loadSTL(`${base}/DELTA_13_Overhead_Mount_Bracket_x3.stl`),
+        loadSTL(`${base}/DELTA_14_ControlBox_Wall_Clip.stl`),
+      ]);
+      for (const pang of DELTA_PILLAR_ANGLES_DEG) {
+        const rad = pang * DEG2RAD;
+        const brk = makeMesh(brkG, m.amber);
+        brk.position.set(125 * Math.cos(rad), 125 * Math.sin(rad), DELTA_Z_TOP);
+        brk.rotation.order = "ZYX";
+        brk.rotation.z = rad;
+        brk.rotation.x = -Math.PI / 2;
+        cad.add(brk);
+      }
+      // Overhead wood beam
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(360, 340, 26), m.woodBeam);
+      beam.position.set(0, 0, DELTA_Z_TOP + 78);
+      cad.add(beam);
+
+      // Wall-mounted control box up near overhead beam
+      const clip = makeMesh(clipG, m.amber);
+      clip.position.set(-195, 0, DELTA_Z_TOP + 52);
+      const bMesh = makeMesh(boxG, m.petgNavy);
+      bMesh.position.set(-195, 0, DELTA_Z_TOP + 18);
+      bMesh.rotation.z = Math.PI / 2;
+      const lMesh = makeMesh(lidG, m.petgSky);
+      lMesh.position.set(-195, 0, DELTA_Z_TOP + 54.2);
+      lMesh.rotation.z = Math.PI / 2;
+      cad.add(clip, bMesh, lMesh);
+    }
+
+    if (cfg.plc24v) {
+      const plcZ = cfg.mount === "overhead" ? DELTA_Z_TOP + 36 : 18;
+      const plc = new THREE.Mesh(new THREE.BoxGeometry(24, 56, 26), m.amber);
+      plc.position.set(-195, 86, plcZ);
+      cad.add(plc);
+    }
+
+    // 3x Real Bicep Arms + 6x Real 193mm Forearm Rods
+    for (let i = 0; i < 3; i++) {
+      bicepGroups[i].add(makeMesh(bicepG, m.petgSky));
+    }
+    for (let k = 0; k < 6; k++) {
+      forearmGroups[k].add(makeMesh(rodG, m.alu));
+      // Brass POS3 ball ends
+      const b1 = new THREE.Mesh(new THREE.SphereGeometry(5, 10, 10), m.brass);
+      b1.position.set(0, 0, 8);
+      const b2 = new THREE.Mesh(new THREE.SphereGeometry(5, 10, 10), m.brass);
+      b2.position.set(0, 0, 217);
+      forearmGroups[k].add(b1, b2);
+    }
+
+    // Real DELTA_06 End-Effector
+    effGroup.add(makeMesh(effG, m.petgCharcoal));
+
+    // Real Selected Tool on DELTA_06
+    if (cfg.tool === "gripper") {
+      const [gbG, gfG] = await Promise.all([
+        loadSTL(`${base}/DELTA_07_Mini_Parallel_Gripper_Body.stl`),
+        loadSTL(`${base}/DELTA_08_Gripper_Fingers_L_R.stl`),
+      ]);
+      const body = makeMesh(gbG, m.petgNavy);
+      body.position.set(0, 0, -3.6);
+      effGroup.add(body);
+
+      fingerL = new THREE.Group();
+      const fLMesh = makeMesh(gfG, m.petgSky);
+      fLMesh.rotation.z = Math.PI;
+      fingerL.add(fLMesh);
+      fingerL.position.set(-10, 0, -24.8);
+
+      fingerR = new THREE.Group();
+      fingerR.add(makeMesh(gfG, m.petgSky));
+      fingerR.position.set(10, 0, -24.8);
+      effGroup.add(fingerL, fingerR);
+    } else if (cfg.tool === "suction") {
+      const sucG = await loadSTL(`${base}/DELTA_12_Suction_Cup_Tool_Adapter.stl`);
+      const adp = makeMesh(sucG, m.petgSky);
+      adp.position.set(0, 0, -3.5);
+      effGroup.add(adp);
+
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(5, 13, 12, 24), m.rubberBlue);
+      cup.rotation.x = Math.PI / 2;
+      cup.position.set(0, 0, -27);
+      effGroup.add(cup);
+
+      activeGlowRing = new THREE.Mesh(
+        new THREE.TorusGeometry(16, 2.2, 12, 28),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
+      );
+      activeGlowRing.position.set(0, 0, -34);
+      effGroup.add(activeGlowRing);
+    } else if (cfg.tool === "magnet") {
+      const magG = await loadSTL(`${base}/DELTA_15_Electromagnet_Tool_Adapter.stl`);
+      const adp = makeMesh(magG, m.amber);
+      adp.position.set(0, 0, -3.5);
+      effGroup.add(adp);
+
+      const coil = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 15, 24), m.chrome);
+      coil.rotation.x = Math.PI / 2;
+      coil.position.set(0, 0, -22);
+      effGroup.add(coil);
+
+      activeGlowRing = new THREE.Mesh(
+        new THREE.TorusGeometry(17, 2.5, 12, 28),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0 })
+      );
+      activeGlowRing.position.set(0, 0, -31);
+      effGroup.add(activeGlowRing);
+    } else if (cfg.tool === "pen") {
+      const penG = await loadSTL(`${base}/DELTA_16_Pen_Plotter_Tool_Adapter.stl`);
+      const adp = makeMesh(penG, m.emerald);
+      adp.position.set(0, 0, -3.5);
+      effGroup.add(adp);
+
+      const penBody = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 52, 16), m.servoDark);
+      penBody.rotation.x = Math.PI / 2;
+      penBody.position.set(0, 0, -18);
+      const penTip = new THREE.Mesh(new THREE.ConeGeometry(4.5, 10, 16), m.petgSky);
+      penTip.rotation.x = -Math.PI / 2;
+      penTip.position.set(0, 0, -49);
+      effGroup.add(penBody, penTip);
+    }
+  })();
+
+  const zAxis = new THREE.Vector3(0, 0, 1);
 
   function updatePose(x: number, y: number, z: number, toolActive: boolean, gripperOpen: number) {
     const ik = solveDeltaIK(x, y, z);
     if (!ik.valid) return false;
 
-    effGroup.position.copy(toV3(x, y, z));
+    effGroup.position.set(x, y, z);
 
     for (let i = 0; i < 3; i++) {
-      // Positive theta pitches bicep DOWN -> negative rotation.z in local Three.js arm frame
-      bicepGroups[i].rotation.z = -ik.thetasRad[i];
+      // Positive theta pitches bicep DOWN -> Ry(+theta) in CAD Z-up frame
+      bicepGroups[i].rotation.y = ik.thetasRad[i];
 
-      const phi = (DELTA_ARM_ANGLES_DEG[i] * Math.PI) / 180;
+      const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
       const tx = -Math.sin(phi);
       const ty = Math.cos(phi);
       const [ex, ey, ez] = ik.elbows[i];
       const [wx, wy, wz] = ik.wrists[i];
 
       for (let j = 0; j < 2; j++) {
-        const sign = j === 0 ? -1 : 1;
-        const off = sign * (DELTA_D_YOKE / 2);
-        const pA = toV3(ex + tx * off, ey + ty * off, ez);
-        const pB = toV3(wx + tx * off, wy + ty * off, wz);
-        const idx = i * 2 + j;
-        orientCylinderBetween(forearmRods[idx], pA, pB);
-        jointBalls[idx * 2].position.copy(pA);
-        jointBalls[idx * 2 + 1].position.copy(pB);
+        const sgn = j === 0 ? -1 : 1;
+        const off = sgn * (DELTA_D_YOKE / 2);
+        const pTop = new THREE.Vector3(ex + tx * off, ey + ty * off, ez);
+        const pBot = new THREE.Vector3(wx + tx * off, wy + ty * off, wz);
+        const dir = new THREE.Vector3().subVectors(pTop, pBot).normalize();
+        const grp = forearmGroups[i * 2 + j];
+        grp.position.copy(pBot);
+        grp.quaternion.setFromUnitVectors(zAxis, dir);
       }
     }
 
     if (fingerL && fingerR) {
-      const spread = (8 + gripperOpen * 14) * MM;
-      fingerL.position.x = -spread;
-      fingerR.position.x = spread;
+      const openMm = 6 + gripperOpen * 14;
+      fingerL.position.x = -openMm;
+      fingerR.position.x = openMm;
     }
 
     if (activeGlowRing) {
-      const mat = activeGlowRing.material as THREE.MeshBasicMaterial;
-      mat.opacity = toolActive ? 0.85 : 0.0;
+      (activeGlowRing.material as THREE.MeshBasicMaterial).opacity = toolActive ? 0.9 : 0.0;
     }
 
     if (cfg.tool === "pen" && toolActive) {
-      const tipPos = toV3(x, y, z - 55);
-      const last = trailPoints[trailPoints.length - 1];
-      if (!last || last.distanceTo(tipPos) > 0.004) {
-        trailPoints.push(tipPos);
-        if (trailPoints.length > 300) trailPoints.shift();
-        trailGeo.setFromPoints(trailPoints);
+      const pt = new THREE.Vector3(x, y, z - 52);
+      const last = trailPts[trailPts.length - 1];
+      if (!last || last.distanceTo(pt) > 3) {
+        trailPts.push(pt);
+        if (trailPts.length > 350) trailPts.shift();
+        trailGeo.setFromPoints(trailPts);
       }
     }
 
     return true;
   }
 
-  updatePose(0, 0, 145, false, 0.5);
+  updatePose(0, 0, 145, false, 0.55);
 
   return {
     root,
     dragTarget,
+    ready,
     updatePose,
     clearTrail: () => {
-      trailPoints.length = 0;
+      trailPts.length = 0;
       trailGeo.setFromPoints([]);
     },
   };
 }
 
 // ============================================================================
-// 2. 6-DOF ROBOT (Articulated J1..J6 + Live J6 Tool + Mimic Master + 24V PLC)
+// 2. REAL STL 6-DOF ROBOT (20 Real OpenCASCADE Parts + J1..J6 Kinematics!)
 // ============================================================================
 export interface Dof6Handle {
   root: THREE.Group;
   jointHandles: { name: string; index: number; mesh: THREE.Mesh }[];
+  ready: Promise<void>;
   updateJoints: (deg: [number, number, number, number, number, number], toolActive: boolean, gripperOpen: number) => void;
 }
 
 export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
   const m = createMaterials();
-  const root = new THREE.Group();
+  const { root, cad } = createCadRoot();
   const jointHandles: { name: string; index: number; mesh: THREE.Mesh }[] = [];
 
-  // MB1 Base Box
-  const baseBox = new THREE.Mesh(new THREE.CylinderGeometry(74 * MM, 80 * MM, 52 * MM, 32), m.petgDark);
-  baseBox.position.set(0, 26 * MM, 0);
-  baseBox.castShadow = true;
-  baseBox.receiveShadow = true;
-  root.add(baseBox);
+  // Exact CAD-to-World base transform (from stl_mechanics.py):
+  // T_base = Rx(90°) @ T(190, 76, 182.5)
+  const T_base = new THREE.Matrix4()
+    .makeRotationX(Math.PI / 2)
+    .multiply(new THREE.Matrix4().makeTranslation(190, 76, 182.5));
 
-  if (cfg.plc24v) {
-    const plc = new THREE.Mesh(new THREE.BoxGeometry(24 * MM, 26 * MM, 54 * MM), m.plcAmber);
-    plc.position.set(84 * MM, 24 * MM, 0);
-    root.add(plc);
+  const gBase = new THREE.Group();
+  const gJ1 = new THREE.Group();
+  const gJ2 = new THREE.Group();
+  const gJ3 = new THREE.Group();
+  const gJ4 = new THREE.Group();
+  const gJ5 = new THREE.Group();
+  const gJ6 = new THREE.Group();
+  for (const g of [gBase, gJ1, gJ2, gJ3, gJ4, gJ5, gJ6]) {
+    g.matrixAutoUpdate = false;
+    cad.add(g);
   }
 
-  if (cfg.mimic) {
-    // Mini 4-DOF Mimic Master Arm beside base
-    const mimic = new THREE.Group();
-    mimic.position.set(-145 * MM, 0, 45 * MM);
-    const mBase = new THREE.Mesh(new THREE.CylinderGeometry(28 * MM, 32 * MM, 20 * MM, 20), m.petgNavy);
-    mBase.position.y = 10 * MM;
-    const mArm1 = new THREE.Mesh(new THREE.BoxGeometry(12 * MM, 65 * MM, 12 * MM), m.petgAccent);
-    mArm1.position.set(0, 45 * MM, 0);
-    mArm1.rotation.z = 0.25;
-    const mArm2 = new THREE.Mesh(new THREE.BoxGeometry(10 * MM, 55 * MM, 10 * MM), m.petgAccent);
-    mArm2.position.set(-22 * MM, 85 * MM, 0);
-    mArm2.rotation.z = 1.1;
-    mimic.add(mBase, mArm1, mArm2);
-    root.add(mimic);
-  }
-
-  // J1 Turret (rotates Y)
-  const j1 = new THREE.Group();
-  j1.position.set(0, 52 * MM, 0);
-  root.add(j1);
-
-  const turret = new THREE.Mesh(new THREE.CylinderGeometry(58 * MM, 62 * MM, 38 * MM, 28), m.petgNavy);
-  turret.position.y = 19 * MM;
-  turret.castShadow = true;
-  j1.add(turret);
-
-  const j1Ring = new THREE.Mesh(new THREE.TorusGeometry(64 * MM, 3.5 * MM, 12, 32), m.brass);
-  j1Ring.rotation.x = Math.PI / 2;
-  j1Ring.position.y = 6 * MM;
-  j1.add(j1Ring);
-  jointHandles.push({ name: "J1 Base", index: 0, mesh: j1Ring });
-
-  // Closed Torque-Box Shoulder (M1/M2)
-  const shoulderBox = new THREE.Mesh(new THREE.BoxGeometry(56 * MM, 64 * MM, 62 * MM), m.petgDark);
-  shoulderBox.position.y = 62 * MM;
-  shoulderBox.castShadow = true;
-  j1.add(shoulderBox);
-
-  // J2 Shoulder Pitch (rotates Z)
-  const j2 = new THREE.Group();
-  j2.position.set(0, 82 * MM, 0);
-  j1.add(j2);
-
-  const j2Ring = new THREE.Mesh(new THREE.TorusGeometry(28 * MM, 3.5 * MM, 12, 24), m.brass);
-  j2Ring.position.z = 33 * MM;
-  j2.add(j2Ring);
-  jointHandles.push({ name: "J2 Skulder", index: 1, mesh: j2Ring });
-
-  // Solid PETG Upper Arm (135 mm)
-  const upperArm = new THREE.Mesh(new THREE.BoxGeometry(30 * MM, 135 * MM, 34 * MM), m.petgAccent);
-  upperArm.position.y = 67.5 * MM;
-  upperArm.castShadow = true;
-  j2.add(upperArm);
-
-  // J3 Elbow Pitch (rotates Z)
-  const j3 = new THREE.Group();
-  j3.position.set(0, 135 * MM, 0);
-  j2.add(j3);
-
-  const j3Ring = new THREE.Mesh(new THREE.TorusGeometry(22 * MM, 3 * MM, 12, 24), m.brass);
-  j3Ring.position.z = 22 * MM;
-  j3.add(j3Ring);
-  jointHandles.push({ name: "J3 Albue", index: 2, mesh: j3Ring });
-
-  const elbowHousing = new THREE.Mesh(new THREE.CylinderGeometry(20 * MM, 20 * MM, 38 * MM, 20), m.petgDark);
-  elbowHousing.rotation.x = Math.PI / 2;
-  j3.add(elbowHousing);
-
-  // J4 Forearm Roll (rotates Y along forearm)
-  const j4 = new THREE.Group();
-  j4.position.set(0, 15 * MM, 0);
-  j3.add(j4);
-
-  const forearm = new THREE.Mesh(new THREE.CylinderGeometry(16 * MM, 18 * MM, 105 * MM, 20), m.petgNavy);
-  forearm.position.y = 52.5 * MM;
-  forearm.castShadow = true;
-  j4.add(forearm);
-
-  const j4Ring = new THREE.Mesh(new THREE.TorusGeometry(20 * MM, 2.8 * MM, 12, 24), m.brass);
-  j4Ring.rotation.x = Math.PI / 2;
-  j4Ring.position.y = 52 * MM;
-  j4.add(j4Ring);
-  jointHandles.push({ name: "J4 Roll", index: 3, mesh: j4Ring });
-
-  // J5 Wrist Pitch (rotates Z)
-  const j5 = new THREE.Group();
-  j5.position.set(0, 108 * MM, 0);
-  j4.add(j5);
-
-  const j5Ring = new THREE.Mesh(new THREE.TorusGeometry(18 * MM, 2.8 * MM, 12, 24), m.brass);
-  j5Ring.position.z = 16 * MM;
-  j5.add(j5Ring);
-  jointHandles.push({ name: "J5 Pitch", index: 4, mesh: j5Ring });
-
-  const wristYoke = new THREE.Mesh(new THREE.BoxGeometry(26 * MM, 32 * MM, 26 * MM), m.petgDark);
-  wristYoke.position.y = 14 * MM;
-  j5.add(wristYoke);
-
-  // J6 Quick-Change Bayonet (rotates Y)
-  const j6 = new THREE.Group();
-  j6.position.set(0, 34 * MM, 0);
-  j5.add(j6);
-
-  const bayonet = new THREE.Mesh(new THREE.CylinderGeometry(15 * MM, 15 * MM, 14 * MM, 20), m.brass);
-  bayonet.position.y = 7 * MM;
-  j6.add(bayonet);
-  jointHandles.push({ name: "J6 Tool-Roll", index: 5, mesh: bayonet });
-
-  let jawL: THREE.Mesh | null = null;
-  let jawR: THREE.Mesh | null = null;
   let vacRing: THREE.Mesh | null = null;
+  const base = "/models/dof6";
 
-  if (cfg.tool === "gripper") {
-    const gBody = new THREE.Mesh(new THREE.BoxGeometry(36 * MM, 18 * MM, 22 * MM), m.petgAccent);
-    gBody.position.y = 22 * MM;
-    j6.add(gBody);
-    jawL = new THREE.Mesh(new THREE.BoxGeometry(7 * MM, 28 * MM, 12 * MM), m.petgDark);
-    jawR = new THREE.Mesh(new THREE.BoxGeometry(7 * MM, 28 * MM, 12 * MM), m.petgDark);
-    jawL.position.set(-12 * MM, 44 * MM, 0);
-    jawR.position.set(12 * MM, 44 * MM, 0);
-    j6.add(jawL, jawR);
-  } else if (cfg.tool === "suction") {
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(10 * MM, 14 * MM, 22 * MM, 18), m.petgAccent);
-    body.position.y = 24 * MM;
-    j6.add(body);
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(13 * MM, 5 * MM, 12 * MM, 20), m.rubber);
-    cup.position.y = 40 * MM;
-    j6.add(cup);
-    vacRing = new THREE.Mesh(
-      new THREE.TorusGeometry(15 * MM, 2.2 * MM, 12, 24),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
-    );
-    vacRing.rotation.x = Math.PI / 2;
-    vacRing.position.y = 48 * MM;
-    j6.add(vacRing);
-  } else {
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(9 * MM, 13 * MM, 26 * MM, 18), m.penGreen);
-    sleeve.position.y = 26 * MM;
-    j6.add(sleeve);
-    const pen = new THREE.Mesh(new THREE.CylinderGeometry(5 * MM, 5 * MM, 54 * MM, 16), m.servoBody);
-    pen.position.y = 44 * MM;
-    j6.add(pen);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(4.5 * MM, 10 * MM, 16), m.petgAccent);
-    tip.position.y = 76 * MM;
-    j6.add(tip);
-  }
+  const ready = (async () => {
+    const names = [
+      "MB1", "MB1R", "MB2", "MB3", "MB4", "S1", "S2",
+      "B1", "B2", "M1", "M2", "F1", "F2",
+      "J4_RINNEGAN_ROLL", "J5_RINNEGAN_WRIST", "J6_QUICK_CHANGE",
+    ];
+    const geos = await Promise.all(names.map((n) => loadSTL(`${base}/${n}.stl`)));
+    const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
+
+    // Static base
+    for (const n of ["MB1", "MB1R", "MB2", "MB3", "MB4", "S1", "S2"]) {
+      gBase.add(makeMesh(map[n], n.startsWith("MB") ? m.petgCharcoal : m.petgNavy));
+    }
+    if (cfg.plc24v) {
+      const plc = new THREE.Mesh(new THREE.BoxGeometry(24, 28, 52), m.amber);
+      plc.position.set(-100, -52, -182.5);
+      gBase.add(plc);
+    }
+
+    // J1..J6 articulated links
+    for (const n of ["B1", "B2"]) gJ1.add(makeMesh(map[n], m.petgNavy));
+    for (const n of ["M1", "M2"]) gJ2.add(makeMesh(map[n], m.petgSky));
+    for (const n of ["F1", "F2"]) gJ3.add(makeMesh(map[n], m.petgNavy));
+    gJ4.add(makeMesh(map["J4_RINNEGAN_ROLL"], m.brass));
+    gJ5.add(makeMesh(map["J5_RINNEGAN_WRIST"], m.petgCharcoal));
+    gJ6.add(makeMesh(map["J6_QUICK_CHANGE"], m.brass));
+
+    // Interactive draggable joint indicator rings on J1, J2, J3, J5
+    const addRing = (grp: THREE.Group, pos: [number, number, number], rot: [number, number, number], r: number, name: string, idx: number) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 2.5, 10, 28), m.amber);
+      ring.position.set(pos[0], pos[1], pos[2]);
+      ring.rotation.set(rot[0], rot[1], rot[2]);
+      grp.add(ring);
+      jointHandles.push({ name, index: idx, mesh: ring });
+    };
+    addRing(gJ1, [-190, -33, -182.5], [Math.PI / 2, 0, 0], 56, "J1 Base", 0);
+    addRing(gJ2, [-190, 0, -148], [0, 0, 0], 26, "J2 Skulder", 1);
+    addRing(gJ3, [-100, 0, -155], [0, 0, 0], 22, "J3 Albue", 2);
+    addRing(gJ5, [-182.7, 35.5, -162], [0, 0, 0], 18, "J5 Pitch", 4);
+
+    // Selected J6 Tool
+    if (cfg.tool === "gripper") {
+      const [g1, g2, g3, g4] = await Promise.all(
+        ["G1", "G2", "G3", "G4"].map((n) => loadSTL(`${base}/${n}.stl`))
+      );
+      gJ6.add(makeMesh(g1, m.petgSky));
+      gJ6.add(makeMesh(g2, m.petgNavy));
+      gJ6.add(makeMesh(g3, m.petgSky));
+      gJ6.add(makeMesh(g4, m.petgSky));
+    } else if (cfg.tool === "suction") {
+      const sucG = await loadSTL(`${base}/DOF6_OPT_01_Suction_Cup_Tool.stl`);
+      const toolGrp = new THREE.Group();
+      toolGrp.position.set(-245, 35.617, -182.364);
+      toolGrp.rotation.y = -Math.PI / 2;
+      toolGrp.add(makeMesh(sucG, m.petgSky));
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(5, 12, 12, 20), m.rubberBlue);
+      cup.rotation.x = Math.PI / 2;
+      cup.position.set(0, 0, 36);
+      toolGrp.add(cup);
+      vacRing = new THREE.Mesh(
+        new THREE.TorusGeometry(15, 2.2, 12, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0 })
+      );
+      vacRing.position.set(0, 0, 44);
+      toolGrp.add(vacRing);
+      gJ6.add(toolGrp);
+    } else {
+      const penG = await loadSTL(`${base}/DOF6_OPT_02_Pen_Calibration_Tool.stl`);
+      const toolGrp = new THREE.Group();
+      toolGrp.position.set(-245, 35.617, -182.364);
+      toolGrp.rotation.y = -Math.PI / 2;
+      toolGrp.add(makeMesh(penG, m.emerald));
+      const pen = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 52, 16), m.servoDark);
+      pen.rotation.x = Math.PI / 2;
+      pen.position.set(0, 0, 44);
+      toolGrp.add(pen);
+      gJ6.add(toolGrp);
+    }
+  })();
 
   function updateJoints(
     deg: [number, number, number, number, number, number],
     toolActive: boolean,
-    gripperOpen: number
+    _gripperOpen: number
   ) {
-    const r = (d: number) => (d * Math.PI) / 180;
-    j1.rotation.y = r(deg[0]);
-    j2.rotation.z = r(deg[1]);
-    j3.rotation.z = r(deg[2]);
-    j4.rotation.y = r(deg[3]);
-    j5.rotation.z = r(deg[4]);
-    j6.rotation.y = r(deg[5]);
+    const T1 = T_base.clone().multiply(makePivotMatrix([-190, -33, -182.5], "Y", deg[0]));
+    const T2 = T1.clone().multiply(makePivotMatrix([-190, 0, -182.5], "Z", deg[1]));
+    const T3 = T2.clone().multiply(makePivotMatrix([-100, 0, -182.5], "Z", deg[2]));
+    const T4 = T3.clone().multiply(makePivotMatrix([-152, 35.5, -182.5], "X", deg[3]));
+    const T5 = T4.clone().multiply(makePivotMatrix([-182.703, 35.5, -182.5], "Z", deg[4]));
+    const T6 = T5.clone().multiply(makePivotMatrix([-236, 35.5, -182.5], "X", deg[5]));
 
-    if (jawL && jawR) {
-      const sp = (6 + gripperOpen * 12) * MM;
-      jawL.position.x = -sp;
-      jawR.position.x = sp;
-    }
+    gBase.matrix.copy(T_base);
+    gJ1.matrix.copy(T1);
+    gJ2.matrix.copy(T2);
+    gJ3.matrix.copy(T3);
+    gJ4.matrix.copy(T4);
+    gJ5.matrix.copy(T5);
+    gJ6.matrix.copy(T6);
+
     if (vacRing) {
-      (vacRing.material as THREE.MeshBasicMaterial).opacity = toolActive ? 0.9 : 0.0;
+      (vacRing.material as THREE.MeshBasicMaterial).opacity = toolActive ? 0.9 : 0;
     }
   }
 
-  updateJoints([15, -24, -68, 0, -25, 0], false, 0.6);
+  updateJoints([15, -18, 28, 0, -15, 0], false, 0.5);
 
-  return { root, jointHandles, updateJoints };
+  return { root, jointHandles, ready, updateJoints };
 }
 
 // ============================================================================
-// 3. MODULAR CONVEYOR REV K2 (Live Belt + Pucks + Active Sensor Triggers!)
+// 3. REAL STL MODULAR CONVEYOR REV K2 (All 14 Real Parts + 44 Chain Links + Sensors!)
 // ============================================================================
 export interface ConveyorSensorStatus {
   encoderPulses: number;
@@ -577,210 +525,227 @@ export interface ConveyorSensorStatus {
 
 export interface ConveyorHandle {
   root: THREE.Group;
+  ready: Promise<void>;
   step: (dt: number, speedMmPerSec: number) => ConveyorSensorStatus;
 }
 
 export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle {
   const m = createMaterials();
-  const root = new THREE.Group();
-  const lenMm = Number(cfg.length); // 300 | 450 | 600
-  const halfL = lenMm / 2;
-  const beltY = 74 * MM;
+  const { root, cad } = createCadRoot();
+  // Center conveyor along X (center_dist = 240 -> shift -120)
+  const asm = new THREE.Group();
+  asm.position.set(-120, 0, 0);
+  cad.add(asm);
 
-  // 2x 2020 V-Slot Alu Rails + Side PETG Frames
-  for (const side of [-1, 1]) {
-    const zOff = side * 42 * MM;
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(lenMm * MM, 20 * MM, 20 * MM), m.alu);
-    rail.position.set(0, 32 * MM, zOff);
-    rail.castShadow = true;
-    rail.receiveShadow = true;
-    root.add(rail);
+  const CENTER_DIST = 240;
+  const DECK_Z = 82;
+  const R_POLY = 15 / (2 * Math.sin(15 * DEG2RAD)); // 28.978 mm
 
-    const sideFrame = new THREE.Mesh(new THREE.BoxGeometry((lenMm + 16) * MM, 36 * MM, 8 * MM), m.petgDark);
-    sideFrame.position.set(0, 62 * MM, side * 34 * MM);
-    sideFrame.castShadow = true;
-    root.add(sideFrame);
+  const driveGrp = new THREE.Group();
+  driveGrp.position.set(0, 0, DECK_Z);
+  const idlerGrp = new THREE.Group();
+  idlerGrp.position.set(CENTER_DIST, 0, DECK_Z);
+  const encGrp = new THREE.Group();
+  encGrp.position.set(CENTER_DIST, 52.5, DECK_Z);
+  asm.add(driveGrp, idlerGrp, encGrp);
 
-    // Support legs
-    for (const lx of [-halfL + 35, halfL - 35]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(20 * MM, 26 * MM, 24 * MM), m.petgNavy);
-      leg.position.set(lx * MM, 13 * MM, zOff);
-      root.add(leg);
-    }
+  const linkGroups: THREE.Group[] = [];
+  const N_LINKS = 44;
+  for (let i = 0; i < N_LINKS; i++) {
+    const g = new THREE.Group();
+    asm.add(g);
+    linkGroups.push(g);
   }
 
-  // NEMA 17 Motor + Drive Sprocket + Idler + Encoder Wheel
-  const nema = new THREE.Mesh(new THREE.BoxGeometry(42 * MM, 42 * MM, 42 * MM), m.servoBody);
-  nema.position.set((-halfL + 22) * MM, 62 * MM, 78 * MM);
-  nema.castShadow = true;
-  root.add(nema);
+  // 3 Real Puck containers
+  const pucks = [
+    { x: 25, color: "RØD", metal: false, grp: new THREE.Group(), mat: m.redPuck },
+    { x: 115, color: "GRØN (METAL)", metal: true, grp: new THREE.Group(), mat: m.greenPuck },
+    { x: 205, color: "BLÅ", metal: false, grp: new THREE.Group(), mat: m.bluePuck },
+  ];
+  for (const p of pucks) asm.add(p.grp);
 
-  const driveSprocket = new THREE.Mesh(new THREE.CylinderGeometry(18 * MM, 18 * MM, 54 * MM, 12), m.petgAccent);
-  driveSprocket.rotation.x = Math.PI / 2;
-  driveSprocket.position.set((-halfL + 22) * MM, 62 * MM, 0);
-  root.add(driveSprocket);
+  // Sensor visual indicators
+  const irX = 120;
+  const m12X = 75;
+  const tcsX = 158;
+  const tofX = 198;
+  const usX = 42;
 
-  const idlerSprocket = new THREE.Mesh(new THREE.CylinderGeometry(18 * MM, 18 * MM, 54 * MM, 12), m.petgAccent);
-  idlerSprocket.rotation.x = Math.PI / 2;
-  idlerSprocket.position.set((halfL - 22) * MM, 62 * MM, 0);
-  root.add(idlerSprocket);
-
-  const encoderWheel = new THREE.Mesh(new THREE.CylinderGeometry(16 * MM, 16 * MM, 4 * MM, 20), m.brass);
-  encoderWheel.rotation.x = Math.PI / 2;
-  encoderWheel.position.set((halfL - 22) * MM, 62 * MM, -44 * MM);
-  root.add(encoderWheel);
-
-  // CONV_09 Control Box (+ optional 24V PLC)
-  const box = new THREE.Mesh(new THREE.BoxGeometry(118 * MM, 36 * MM, 74 * MM), m.petgNavy);
-  box.position.set(0, 18 * MM, -94 * MM);
-  box.castShadow = true;
-  root.add(box);
-  if (cfg.plc24v) {
-    const plc = new THREE.Mesh(new THREE.BoxGeometry(44 * MM, 24 * MM, 22 * MM), m.plcAmber);
-    plc.position.set(0, 18 * MM, -142 * MM);
-    root.add(plc);
-  }
-
-  // Animated Belt Slats
-  const numSlats = Math.floor(lenMm / 16);
-  const slats: THREE.Mesh[] = [];
-  for (let i = 0; i < numSlats; i++) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(13 * MM, 4 * MM, 52 * MM), m.petgDark);
-    slat.receiveShadow = true;
-    root.add(slat);
-    slats.push(slat);
-  }
-
-  // Standard IR Gantry at X = -45 mm
-  const irX = -45;
-  const gantry = new THREE.Mesh(new THREE.BoxGeometry(16 * MM, 62 * MM, 84 * MM), m.petgNavy);
-  gantry.position.set(irX * MM, 92 * MM, 0);
-  // Make it look like an arch (hollow center via 2 posts + top bar)
-  gantry.visible = false;
-  for (const s of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(14 * MM, 58 * MM, 8 * MM), m.petgNavy);
-    post.position.set(irX * MM, 90 * MM, s * 38 * MM);
-    root.add(post);
-  }
-  const topBar = new THREE.Mesh(new THREE.BoxGeometry(14 * MM, 8 * MM, 84 * MM), m.petgNavy);
-  topBar.position.set(irX * MM, 118 * MM, 0);
-  root.add(topBar);
   const irBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.2 * MM, 1.2 * MM, 72 * MM, 8),
-    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.55 })
+    new THREE.CylinderGeometry(1.1, 1.1, 66, 8),
+    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.6 })
   );
-  irBeam.rotation.x = Math.PI / 2;
-  irBeam.position.set(irX * MM, 88 * MM, 0);
-  root.add(irBeam);
+  irBeam.position.set(irX, 0, 122);
+  asm.add(irBeam);
 
-  // Optional Sensors mounted physically along the rail!
   let m12Led: THREE.MeshBasicMaterial | null = null;
   let tcsLed: THREE.MeshBasicMaterial | null = null;
   let tofBeam: THREE.Mesh | null = null;
   let usCone: THREE.MeshBasicMaterial | null = null;
 
-  const m12X = 10;
-  const tcsX = 52;
-  const tofX = 94;
-  const usX = -92;
+  const base = "/models/conveyor";
+  const ready = (async () => {
+    const names = [
+      "CONV_01_Frame_Side_L",
+      "CONV_02_Frame_Side_R",
+      "CONV_03_Motor_Mount",
+      "CONV_04_Drive_Sprocket_12T",
+      "CONV_05_Idler_Sprocket_12T",
+      "CONV_06_Chain_Link",
+      "CONV_07_Sensor_Gantry",
+      "CONV_08_Encoder_Wheel_20Slot",
+      "CONV_09_Electronics_Box_ESP32",
+      "CONV_10_Sorting_Chute_End",
+      "CONV_11_Support_Leg_x2",
+      "CONV_12_Workpiece_Puck_35mm",
+      "CONV_13_Electronics_Box_Lid",
+      "CONV_14_Tensioner_Slider_x2",
+    ];
+    const geos = await Promise.all(names.map((n) => loadSTL(`${base}/${n}.stl`)));
+    const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
 
-  if (cfg.sensors.inductiveM12) {
-    const brk = new THREE.Mesh(new THREE.BoxGeometry(24 * MM, 26 * MM, 36 * MM), m.plcAmber);
-    brk.position.set(m12X * MM, 84 * MM, 44 * MM);
-    root.add(brk);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(6 * MM, 6 * MM, 44 * MM, 16), m.chrome);
-    body.rotation.x = Math.PI / 2;
-    body.position.set(m12X * MM, 88 * MM, 34 * MM);
-    root.add(body);
-    m12Led = new THREE.MeshBasicMaterial({ color: 0x334155 });
-    const led = new THREE.Mesh(new THREE.SphereGeometry(4 * MM, 10, 10), m12Led);
-    led.position.set(m12X * MM, 96 * MM, 54 * MM);
-    root.add(led);
-  }
-
-  if (cfg.sensors.colorTcs) {
-    const brk = new THREE.Mesh(new THREE.BoxGeometry(24 * MM, 46 * MM, 10 * MM), m.penGreen);
-    brk.position.set(tcsX * MM, 96 * MM, -38 * MM);
-    root.add(brk);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(24 * MM, 8 * MM, 44 * MM), m.penGreen);
-    arm.position.set(tcsX * MM, 118 * MM, -16 * MM);
-    root.add(arm);
-    const pcb = new THREE.Mesh(new THREE.BoxGeometry(20 * MM, 4 * MM, 20 * MM), m.pcbBlue);
-    pcb.position.set(tcsX * MM, 112 * MM, 0);
-    root.add(pcb);
-    tcsLed = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25 });
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(16 * MM, 32 * MM, 16), tcsLed);
-    cone.position.set(tcsX * MM, 94 * MM, 0);
-    root.add(cone);
-  }
-
-  if (cfg.sensors.tofVl53) {
-    const brk = new THREE.Mesh(new THREE.BoxGeometry(22 * MM, 46 * MM, 10 * MM), m.petgAccent);
-    brk.position.set(tofX * MM, 96 * MM, 38 * MM);
-    root.add(brk);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(22 * MM, 8 * MM, 42 * MM), m.petgAccent);
-    arm.position.set(tofX * MM, 118 * MM, 18 * MM);
-    root.add(arm);
-    const pcb = new THREE.Mesh(new THREE.BoxGeometry(18 * MM, 4 * MM, 14 * MM), m.pcbPurple);
-    pcb.position.set(tofX * MM, 112 * MM, 0);
-    root.add(pcb);
-    tofBeam = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.1 * MM, 1.1 * MM, 36 * MM, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.75 })
-    );
-    tofBeam.position.set(tofX * MM, 94 * MM, 0);
-    root.add(tofBeam);
-  }
-
-  if (cfg.sensors.ultrasonic) {
-    const brk = new THREE.Mesh(new THREE.BoxGeometry(46 * MM, 28 * MM, 12 * MM), m.pcbBlue);
-    brk.position.set(usX * MM, 92 * MM, -42 * MM);
-    root.add(brk);
-    for (const dx of [-13, 13]) {
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(7.5 * MM, 7.5 * MM, 12 * MM, 16), m.chrome);
-      cyl.rotation.x = Math.PI / 2;
-      cyl.position.set((usX + dx) * MM, 92 * MM, -32 * MM);
-      root.add(cyl);
+    // 2x 2020 V-Slot Alu Rails
+    for (const sy of [-36, 36]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(200, 20, 20), m.alu);
+      rail.position.set(120, sy, 56);
+      rail.castShadow = true;
+      asm.add(rail);
     }
-    usCone = new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.12 });
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(22 * MM, 44 * MM, 16), usCone);
-    cone.rotation.x = -Math.PI / 2;
-    cone.position.set(usX * MM, 90 * MM, -6 * MM);
-    root.add(cone);
-  }
 
-  // 3 Traveling Pucks (Red plast, Green METAL-CORE, Blue plast)
-  const pucks = [
-    { x: -halfL + 40, color: "RØD", hex: 0xef4444, metal: false, mesh: new THREE.Mesh(new THREE.CylinderGeometry(16 * MM, 16 * MM, 18 * MM, 24), m.redPuck) },
-    { x: 0, color: "GRØN (METAL)", hex: 0x22c55e, metal: true, mesh: new THREE.Mesh(new THREE.CylinderGeometry(16 * MM, 16 * MM, 18 * MM, 24), m.greenPuck) },
-    { x: halfL - 55, color: "BLÅ", hex: 0x3b82f6, metal: false, mesh: new THREE.Mesh(new THREE.CylinderGeometry(16 * MM, 16 * MM, 18 * MM, 24), m.bluePuck) },
-  ];
-  for (const p of pucks) {
-    p.mesh.castShadow = true;
-    root.add(p.mesh);
-  }
+    const place = (geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], rot?: [number, number, number]) => {
+      const mesh = makeMesh(geo, mat);
+      mesh.position.set(pos[0], pos[1], pos[2]);
+      if (rot) mesh.rotation.set(rot[0], rot[1], rot[2]);
+      asm.add(mesh);
+      return mesh;
+    };
 
-  let beltOffset = 0;
+    place(map["CONV_01_Frame_Side_L"], m.petgCharcoal, [0, -29, DECK_Z]);
+    place(map["CONV_02_Frame_Side_R"], m.petgCharcoal, [0, 29, DECK_Z]);
+    place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, -29, DECK_Z], [Math.PI, 0, 0]);
+    place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, 29, DECK_Z]);
+    place(map["CONV_03_Motor_Mount"], m.petgNavy, [0, -53, DECK_Z]);
+    // NEMA 17 Motor body behind CONV_03
+    const nema = new THREE.Mesh(new THREE.BoxGeometry(42, 42, 42), m.servoDark);
+    nema.position.set(0, -82, DECK_Z);
+    asm.add(nema);
+
+    place(map["CONV_07_Sensor_Gantry"], m.petgNavy, [120, 0, 89.5]);
+    place(map["CONV_09_Electronics_Box_ESP32"], m.petgNavy, [120, 0, 0]);
+    place(map["CONV_13_Electronics_Box_Lid"], m.petgSky, [120, 0, 32.75]);
+    place(map["CONV_10_Sorting_Chute_End"], m.petgSlate, [276.5, 0, 94]);
+    place(map["CONV_11_Support_Leg_x2"], m.petgCharcoal, [35, 0, 0]);
+    place(map["CONV_11_Support_Leg_x2"], m.petgCharcoal, [205, 0, 0]);
+
+    if (cfg.plc24v) {
+      const plc = new THREE.Mesh(new THREE.BoxGeometry(46, 22, 24), m.amber);
+      plc.position.set(120, -64, 18);
+      asm.add(plc);
+    }
+
+    driveGrp.add(makeMesh(map["CONV_04_Drive_Sprocket_12T"], m.petgSky));
+    idlerGrp.add(makeMesh(map["CONV_05_Idler_Sprocket_12T"], m.petgSky));
+    encGrp.add(makeMesh(map["CONV_08_Encoder_Wheel_20Slot"], m.brass));
+
+    for (const lg of linkGroups) {
+      lg.add(makeMesh(map["CONV_06_Chain_Link"], m.petgSlate));
+    }
+    for (const p of pucks) {
+      p.grp.add(makeMesh(map["CONV_12_Workpiece_Puck_35mm"], p.mat));
+    }
+
+    // Optional Real STL Sensor Mounts along the 2020 V-Slot Rail!
+    if (cfg.sensors.inductiveM12) {
+      const g = await loadSTL(`${base}/CONV_OPT_01_Inductive_M12_Mount.stl`);
+      place(g, m.amber, [m12X, 46, 86]);
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 46, 16), m.chrome);
+      cyl.position.set(m12X, 58, 98);
+      asm.add(cyl);
+      m12Led = new THREE.MeshBasicMaterial({ color: 0x334155 });
+      const led = new THREE.Mesh(new THREE.SphereGeometry(4, 10, 10), m12Led);
+      led.position.set(m12X, 74, 114);
+      asm.add(led);
+    }
+    if (cfg.sensors.colorTcs) {
+      const g = await loadSTL(`${base}/CONV_OPT_02_TCS34725_Color_Sensor_Mount.stl`);
+      place(g, m.emerald, [tcsX, -46, 86], [0, 0, Math.PI]);
+      tcsLed = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25 });
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(16, 28, 16), tcsLed);
+      cone.rotation.x = Math.PI / 2;
+      cone.position.set(tcsX, 0, 126);
+      asm.add(cone);
+    }
+    if (cfg.sensors.tofVl53) {
+      const g = await loadSTL(`${base}/CONV_OPT_03_VL53L0X_ToF_Laser_Mount.stl`);
+      place(g, m.petgSky, [tofX, 46, 86]);
+      tofBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1, 1.1, 34, 8),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.8 })
+      );
+      tofBeam.rotation.x = Math.PI / 2;
+      tofBeam.position.set(tofX, 0, 128);
+      asm.add(tofBeam);
+    }
+    if (cfg.sensors.ultrasonic) {
+      const g = await loadSTL(`${base}/CONV_OPT_04_HCSR04_Ultrasonic_Mount.stl`);
+      place(g, m.violet, [usX, -46, 86], [0, 0, Math.PI]);
+      usCone = new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.14 });
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(20, 46, 16), usCone);
+      cone.position.set(usX, -14, 120);
+      asm.add(cone);
+    }
+  })();
+
+  // Closed stadium path helper for 44 chain links
+  const perimTop = CENTER_DIST;
+  const perimArc = Math.PI * R_POLY;
+  const totalPerim = 2 * perimTop + 2 * perimArc;
+  let offsetMm = 0;
   let pulses = 0;
+
+  function sampleStadium(s: number): { x: number; z: number; ang: number } {
+    const u = ((s % totalPerim) + totalPerim) % totalPerim;
+    if (u < perimTop) {
+      return { x: u, z: DECK_Z + R_POLY, ang: 0 };
+    }
+    if (u < perimTop + perimArc) {
+      const a = (u - perimTop) / R_POLY; // 0..pi
+      return {
+        x: CENTER_DIST + R_POLY * Math.sin(a),
+        z: DECK_Z + R_POLY * Math.cos(a),
+        ang: a,
+      };
+    }
+    if (u < 2 * perimTop + perimArc) {
+      const d = u - (perimTop + perimArc);
+      return { x: CENTER_DIST - d, z: DECK_Z - R_POLY, ang: Math.PI };
+    }
+    const a = (u - (2 * perimTop + perimArc)) / R_POLY;
+    return {
+      x: -R_POLY * Math.sin(a),
+      z: DECK_Z - R_POLY * Math.cos(a),
+      ang: Math.PI + a,
+    };
+  }
 
   function step(dt: number, speedMmPerSec: number): ConveyorSensorStatus {
     const dx = speedMmPerSec * dt;
-    beltOffset = (beltOffset + dx + lenMm * 10) % lenMm;
+    offsetMm = (offsetMm + dx + totalPerim * 10) % totalPerim;
     pulses += Math.abs(dx) * 0.45;
 
-    const rotDelta = (dx / 18.0);
-    driveSprocket.rotation.z -= rotDelta;
-    idlerSprocket.rotation.z -= rotDelta;
-    encoderWheel.rotation.z -= rotDelta;
+    const rot = offsetMm / R_POLY;
+    driveGrp.rotation.y = rot;
+    idlerGrp.rotation.y = rot;
+    encGrp.rotation.y = rot;
 
-    // Position slats
-    const span = lenMm - 36;
-    for (let i = 0; i < slats.length; i++) {
-      const pos = ((i * (span / slats.length) + beltOffset) % span) - span / 2;
-      slats[i].position.set(pos * MM, beltY, 0);
+    const stepS = totalPerim / N_LINKS;
+    for (let i = 0; i < N_LINKS; i++) {
+      const p = sampleStadium(i * stepS + offsetMm);
+      linkGroups[i].position.set(p.x, 0, p.z);
+      linkGroups[i].rotation.y = p.ang;
     }
 
-    // Move pucks & evaluate live sensors
     let irBlocked = false;
     let metalDetected = false;
     let colorDetected = "Ingen";
@@ -789,9 +754,9 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
 
     for (const p of pucks) {
       p.x += dx;
-      if (p.x > halfL - 20) p.x = -halfL + 20;
-      if (p.x < -halfL + 20) p.x = halfL - 20;
-      p.mesh.position.set(p.x * MM, beltY + 11 * MM, 0);
+      if (p.x > CENTER_DIST + 10) p.x = -10;
+      if (p.x < -10) p.x = CENTER_DIST + 10;
+      p.grp.position.set(p.x, 0, 114.2);
 
       if (Math.abs(p.x - irX) < 18) irBlocked = true;
       if (cfg.sensors.inductiveM12 && p.metal && Math.abs(p.x - m12X) < 20) metalDetected = true;
@@ -805,15 +770,19 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     if (tcsLed) {
       tcsLed.opacity = colorDetected !== "Ingen" ? 0.65 : 0.2;
       tcsLed.color.setHex(
-        colorDetected.startsWith("RØD") ? 0xef4444 : colorDetected.startsWith("GRØN") ? 0x22c55e : colorDetected.startsWith("BLÅ") ? 0x3b82f6 : 0x38bdf8
+        colorDetected.startsWith("RØD")
+          ? 0xef4444
+          : colorDetected.startsWith("GRØN")
+          ? 0x22c55e
+          : colorDetected.startsWith("BLÅ")
+          ? 0x3b82f6
+          : 0x38bdf8
       );
     }
     if (tofBeam) {
-      const h = tofHeightMm > 0 ? 18 * MM : 36 * MM;
-      tofBeam.scale.set(1, h / (36 * MM), 1);
-      tofBeam.position.y = (112 - (tofHeightMm > 0 ? 9 : 18)) * MM;
+      tofBeam.scale.set(1, tofHeightMm > 0 ? 0.5 : 1.0, 1);
     }
-    if (usCone) usCone.opacity = ultrasonicDetected ? 0.55 : 0.12;
+    if (usCone) usCone.opacity = ultrasonicDetected ? 0.55 : 0.14;
 
     return {
       encoderPulses: Math.floor(pulses),
@@ -826,17 +795,17 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   }
 
   step(0, 0);
-  return { root, step };
+  return { root, ready, step };
 }
 
 // ============================================================================
-// 4. IOT SMART HOUSE (Interactive Door, Window, Damper, Fan, Heater, RGB!)
+// 4. REAL STL IOT SMART HOUSE (21-Part OpenCASCADE Shell + Real Hinged Door/Window/Damper!)
 // ============================================================================
 export interface HouseState {
   doorOpen: boolean;
   windowOpen: boolean;
   damperOpen: boolean;
-  fanPwm: number; // 0..100
+  fanPwm: number;
   heaterOn: boolean;
   rgbHex: number;
   lightsOn: boolean;
@@ -844,125 +813,96 @@ export interface HouseState {
 
 export interface HouseHandle {
   root: THREE.Group;
+  ready: Promise<void>;
   step: (dt: number, st: HouseState) => void;
 }
 
 export function buildHouseScene(): HouseHandle {
   const m = createMaterials();
-  const root = new THREE.Group();
+  const { root, cad } = createCadRoot();
+  // Center house around Y=0 (Y in [0, 180] -> shift -90)
+  const asm = new THREE.Group();
+  asm.position.set(0, -90, 0);
+  cad.add(asm);
 
-  // Base floor + tech basement
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(280 * MM, 28 * MM, 200 * MM), m.petgDark);
-  floor.position.y = 14 * MM;
-  floor.receiveShadow = true;
-  root.add(floor);
+  const doorGrp = new THREE.Group();
+  doorGrp.matrixAutoUpdate = false;
+  const winGrp = new THREE.Group();
+  winGrp.matrixAutoUpdate = false;
+  const dampGrp = new THREE.Group();
+  dampGrp.matrixAutoUpdate = false;
+  asm.add(doorGrp, winGrp, dampGrp);
 
-  // Back & side walls (open cutaway front so you see all 6 rooms!)
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(280 * MM, 130 * MM, 8 * MM), m.petgNavy);
-  backWall.position.set(0, 93 * MM, -96 * MM);
-  root.add(backWall);
-
-  for (const sx of [-136, 0, 136]) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(8 * MM, 130 * MM, 196 * MM), m.petgNavy);
-    wall.position.set(sx * MM, 93 * MM, 0);
-    root.add(wall);
-  }
-
-  // Translucent front facade + roof
-  const roofL = new THREE.Mesh(new THREE.BoxGeometry(155 * MM, 8 * MM, 210 * MM), m.glass);
-  roofL.position.set(-68 * MM, 184 * MM, 0);
-  roofL.rotation.z = 0.36;
-  const roofR = new THREE.Mesh(new THREE.BoxGeometry(155 * MM, 8 * MM, 210 * MM), m.glass);
-  roofR.position.set(68 * MM, 184 * MM, 0);
-  roofR.rotation.z = -0.36;
-  root.add(roofL, roofR);
-
-  // 1. Hinged Front Door (Servo)
-  const doorPivot = new THREE.Group();
-  doorPivot.position.set(-90 * MM, 28 * MM, 96 * MM);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(44 * MM, 84 * MM, 6 * MM), m.petgAccent);
-  door.position.set(22 * MM, 42 * MM, 0);
-  doorPivot.add(door);
-  root.add(doorPivot);
-
-  // 2. Tilting Living Room Window (Servo)
-  const winPivot = new THREE.Group();
-  winPivot.position.set(68 * MM, 110 * MM, 96 * MM);
-  const win = new THREE.Mesh(new THREE.BoxGeometry(64 * MM, 44 * MM, 5 * MM), m.glass);
-  win.position.set(0, -22 * MM, 0);
-  winPivot.add(win);
-  root.add(winPivot);
-
-  // 3. Roof Damper (Servo)
-  const damperPivot = new THREE.Group();
-  damperPivot.position.set(0, 212 * MM, 0);
-  const damper = new THREE.Mesh(new THREE.BoxGeometry(48 * MM, 6 * MM, 48 * MM), m.plcAmber);
-  damperPivot.add(damper);
-  root.add(damperPivot);
-
-  // 4. 4010 Axial Fan (Spinning blades)
-  const fanGroup = new THREE.Group();
-  fanGroup.position.set(-68 * MM, 112 * MM, -88 * MM);
-  const fanFrame = new THREE.Mesh(new THREE.BoxGeometry(42 * MM, 42 * MM, 10 * MM), m.servoBody);
-  fanGroup.add(fanFrame);
-  const blades = new THREE.Group();
+  // Spinning 4010 Fan + Glowing Heater + WS2812B Room Light
+  const fanBlades = new THREE.Group();
+  fanBlades.position.set(-115, 174, 145);
   for (let i = 0; i < 5; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(16 * MM, 4 * MM, 4 * MM), m.petgAccent);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(16, 4, 4), m.petgSky);
     const a = (i * Math.PI * 2) / 5;
-    b.position.set(Math.cos(a) * 9 * MM, Math.sin(a) * 9 * MM, 4 * MM);
-    b.rotation.z = a;
-    blades.add(b);
+    b.position.set(Math.cos(a) * 8, 0, Math.sin(a) * 8);
+    b.rotation.y = a;
+    fanBlades.add(b);
   }
-  fanGroup.add(blades);
-  root.add(fanGroup);
+  asm.add(fanBlades);
 
-  // 5. Ceramic Heater Resistor (Glows orange when ON)
   const heaterMat = new THREE.MeshStandardMaterial({
     color: 0xe2e8f0,
     emissive: 0x000000,
     emissiveIntensity: 0,
-    roughness: 0.4,
   });
-  const heater = new THREE.Mesh(new THREE.BoxGeometry(44 * MM, 16 * MM, 16 * MM), heaterMat);
-  heater.position.set(68 * MM, 38 * MM, -65 * MM);
-  root.add(heater);
+  const heater = new THREE.Mesh(new THREE.BoxGeometry(36, 14, 14), heaterMat);
+  heater.position.set(-85, 130, 56);
+  asm.add(heater);
 
-  // 6. WS2812B RGB Strip + Real PointLight
-  const rgbMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-  const rgbStrip = new THREE.Mesh(new THREE.BoxGeometry(240 * MM, 5 * MM, 8 * MM), rgbMat);
-  rgbStrip.position.set(0, 148 * MM, -86 * MM);
-  root.add(rgbStrip);
+  const roomLight = new THREE.PointLight(0x38bdf8, 1.0, 0.55);
+  roomLight.position.set(0, 90, 105);
+  asm.add(roomLight);
 
-  const roomLight = new THREE.PointLight(0x38bdf8, 0.8, 0.5);
-  roomLight.position.set(0, 130 * MM, 0);
-  root.add(roomLight);
+  const base = "/models/house";
+  const ready = (async () => {
+    const [shellG, doorG, winG, dampG] = await Promise.all([
+      loadSTL(`${base}/HOUSE_STATIC_SHELL.stl`),
+      loadSTL(`${base}/HOUSE_DOOR.stl`),
+      loadSTL(`${base}/HOUSE_WINDOW.stl`),
+      loadSTL(`${base}/HOUSE_DAMPER.stl`),
+    ]);
+    asm.add(makeMesh(shellG, m.houseShell));
+    doorGrp.add(makeMesh(doorG, m.houseDoor));
+    winGrp.add(makeMesh(winG, m.houseWin));
+    dampGrp.add(makeMesh(dampG, m.amber));
+  })();
 
-  let doorAng = 0;
-  let winAng = 0;
-  let dampAng = 0;
+  let doorDeg = 0;
+  let winDeg = 0;
+  let dampDeg = 0;
 
   function step(dt: number, st: HouseState) {
-    const targetDoor = st.doorOpen ? -Math.PI * 0.55 : 0;
-    const targetWin = st.windowOpen ? -Math.PI * 0.35 : 0;
-    const targetDamp = st.damperOpen ? Math.PI * 0.42 : 0;
+    doorDeg += ((st.doorOpen ? 85 : 0) - doorDeg) * Math.min(1, dt * 8);
+    winDeg += ((st.windowOpen ? 52 : 0) - winDeg) * Math.min(1, dt * 8);
+    dampDeg += ((st.damperOpen ? 75 : 0) - dampDeg) * Math.min(1, dt * 8);
 
-    doorAng += (targetDoor - doorAng) * Math.min(1, dt * 8);
-    winAng += (targetWin - winAng) * Math.min(1, dt * 8);
-    dampAng += (targetDamp - dampAng) * Math.min(1, dt * 8);
+    doorGrp.matrix.copy(makePivotMatrix([168, 44, 53], "Z", -doorDeg));
+    winGrp.matrix.copy(makePivotMatrix([-168, 78, 105], "Y", -winDeg));
+    dampGrp.matrix.copy(makePivotMatrix([-115, 148.645, 209.266], "X", dampDeg));
 
-    doorPivot.rotation.y = doorAng;
-    winPivot.rotation.x = winAng;
-    damperPivot.rotation.z = dampAng;
-
-    blades.rotation.z -= (st.fanPwm / 100) * dt * 22;
+    fanBlades.rotation.y -= (st.fanPwm / 100) * dt * 24;
 
     heaterMat.emissive.setHex(st.heaterOn ? 0xff4500 : 0x000000);
-    heaterMat.emissiveIntensity = st.heaterOn ? 1.8 : 0;
+    heaterMat.emissiveIntensity = st.heaterOn ? 2.2 : 0;
 
-    rgbMat.color.setHex(st.lightsOn ? st.rgbHex : 0x1e293b);
     roomLight.color.setHex(st.rgbHex);
-    roomLight.intensity = st.lightsOn ? 1.4 : 0;
+    roomLight.intensity = st.lightsOn ? 1.6 : 0;
   }
 
-  return { root, step };
+  step(0, {
+    doorOpen: false,
+    windowOpen: false,
+    damperOpen: false,
+    fanPwm: 45,
+    heaterOn: false,
+    rgbHex: 0x38bdf8,
+    lightsOn: true,
+  });
+
+  return { root, ready, step };
 }
