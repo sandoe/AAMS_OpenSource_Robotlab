@@ -24,3 +24,8 @@ __pycache__/
 .DS_Store
 *~
 *.swp
+
+# Web app build & dependencies (Firebase Hosting)
+web/node_modules/
+web/dist/
+web/.firebase/
