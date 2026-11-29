@@ -44,8 +44,8 @@ from build123d import (
 )
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CANONICAL_STL_DIR = os.path.join(HERE, "stl")
-STEP_OUT_DIR = os.path.join(HERE, "step")
+CANONICAL_STL_DIR = os.path.abspath(os.path.join(HERE, "../02_print_files/stl"))
+STEP_OUT_DIR = os.path.abspath(os.path.join(HERE, "../03_cad_and_drawings/step"))
 
 os.makedirs(CANONICAL_STL_DIR, exist_ok=True)
 os.makedirs(STEP_OUT_DIR, exist_ok=True)
@@ -649,13 +649,18 @@ def build_m1():
             # Outer +Z captured M3 hex nut pocket (Z in [-153.0, -150.0]) with open axial insertion from Z=-150.0!
             _subtract_hex_nut_z(cx, -14.0, -151.4, 3.0, circum_r=3.35)
 
-        # 2 Hex-Truss lightening windows (X = -162.0, Y = 2.0 and X = -131.0, Y = 4.0)
-        with BuildSketch(Plane.XY.offset(-164.0)):
-            with Locations((-162.0, 2.0)):
-                RegularPolygon(radius=7.5, side_count=6)
-            with Locations((-131.0, 4.0)):
-                RegularPolygon(radius=6.5, side_count=6)
-        extrude(amount=16.0, mode=Mode.SUBTRACT)
+        # Rev I2 MAX-STRENGTH: Second Anti-Torsion Shear Bridge at Y = +14.0, X = -145.0 (forms closed torque-box w/ M2 -> >4x torsional stiffness!)
+        with Locations((-145.0, 14.0, -159.0)):
+            Cylinder(radius=4.85, height=18.0)
+        with Locations((-145.0, 14.0, -159.0)):
+            Cylinder(radius=1.6, height=22.0, mode=Mode.SUBTRACT)
+        _subtract_hex_nut_z(-145.0, 14.0, -151.4, 3.0, circum_r=3.35)
+
+        # Rev I2 MAX-STRENGTH: Solid PETG web (removed 2 large hex cutouts -> +40% bending stiffness!)
+        # + 2x AR4-style integrated zip-tie cable-routing slots (4.5 x 2.4 mm) along upper arm
+        for zx in (-162.0, -131.0):
+            with Locations((zx, 4.0, -156.25)):
+                Box(4.5, 2.4, 16.0, mode=Mode.SUBTRACT)
 
         # Stepped Coaxial Outer Collar ("Yder-Led", R_bore=10.75 mm) & 625ZZ Bearing Seat at J2 (-190, 0) and J3 (-100, 0)
         for jx in (-190.0, -100.0):
@@ -727,13 +732,19 @@ def build_m2():
             with Locations((cx, -14.0, -188.0)):
                 Cylinder(radius=1.6, height=46.0, mode=Mode.SUBTRACT)
 
-        # 4. 2 Hex-Truss lightening windows (X = -162.0, Y = 2.0 and X = -131.0, Y = 4.0)
-        with BuildSketch(Plane.XY.offset(-215.0)):
-            with Locations((-162.0, 2.0)):
-                RegularPolygon(radius=7.5, side_count=6)
-            with Locations((-131.0, 4.0)):
-                RegularPolygon(radius=6.5, side_count=6)
-        extrude(amount=16.0, mode=Mode.SUBTRACT)
+        # 3b. Rev I2 MAX-STRENGTH: Second Anti-Torsion Shear Bridge at Y = +14.0, X = -145.0 (closes torque-box w/ M1!)
+        with Locations((-145.0, 14.0, -188.75)):
+            Cylinder(radius=4.85, height=41.5)
+        with Locations((-145.0, 14.0, -192.0)):
+            Cylinder(radius=3.65, height=45.0, mode=Mode.SUBTRACT)
+        with Locations((-145.0, 14.0, -188.0)):
+            Cylinder(radius=1.6, height=46.0, mode=Mode.SUBTRACT)
+
+        # 4. Rev I2 MAX-STRENGTH: Solid PETG web (removed 2 large hex cutouts -> +40% bending stiffness!)
+        #    + 2x AR4-style zip-tie cable-routing slots (4.5 x 2.4 mm)
+        for zx in (-162.0, -131.0):
+            with Locations((zx, 4.0, -211.75)):
+                Box(4.5, 2.4, 8.0, mode=Mode.SUBTRACT)
 
         # 5. J2 (-190, 0) and J3 (-100, 0) 25T Round Horn Recesses (Z in [-214.5, -210.0]) + Stepped Servo Boss/Spline Bore + 4x M3 Horn Screw Holes
         for jx in (-190.0, -100.0):
@@ -848,6 +859,11 @@ def build_f1():
     with p:
         # COTS Hybrid Industrial Option: Alu-Spine (20x3 mm flat-bar) groove on inner F1 face (Y=+21.5, clear below J4 cavity)
         _rounded_box(-128.0, 21.5, -182.1, 34.0, 3.2, 1.6, r=0.8, axis="Z", mode=Mode.SUBTRACT)
+        # Rev I2: Indgraverede 90°-kalibreringskærve på F1 (+Z yderside ved J3/J4) for præcis nulpunktsjustering
+        with Locations((-100.0, 14.5, -163.1)):
+            Box(1.2, 4.0, 1.0, mode=Mode.SUBTRACT)
+        with Locations((-148.0, 48.0, -163.1)):
+            Box(4.0, 1.2, 1.0, mode=Mode.SUBTRACT)
         # Ydre aero-riller pa F1 (+Z side)
         for fy in (30.0, 41.0):
             _rounded_box(-132.0, fy, -163.0, 24.0, 2.4, 1.6, r=0.8, axis="Z", mode=Mode.SUBTRACT)

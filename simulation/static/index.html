@@ -143,6 +143,24 @@
           <button class="act sec" onclick="setCellReset()">Nulstil</button>
         </div>
       </div>
+
+      <!-- TEACH & PLAY WAYPOINT PENDANT (AR4 / UR-STYLE SIM-TO-REAL) -->
+      <div class="card">
+        <h2>Teach &amp; Play Pendant (Waypoints)</h2>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="act" onclick="teachAddPoint()">+ Gem punkt (Teach)</button>
+          <button class="act sec" onclick="teachLoadPreset()">📋 Pick &amp; Place</button>
+        </div>
+        <div class="btn-row">
+          <button class="act" id="btn-teach-play" onclick="toggleTeachPlay()">▶ Afspil Teach</button>
+          <button class="act sec" onclick="teachExportPython()">🐍 Python-kode</button>
+          <button class="act sec" style="flex:0 0 auto;padding:8px 10px;" onclick="teachClear()" title="Ryd liste">🗑</button>
+        </div>
+        <div id="teach-list" style="margin-top:8px;max-height:175px;overflow-y:auto;font-size:11px;display:flex;flex-direction:column;gap:4px;">
+          <div style="color:#64748b;padding:4px 0;">Ingen punkter gemt endnu. Jog akserne og klik <b>+ Gem punkt</b>, eller hent <b>Pick &amp; Place</b>-skabelonen.</div>
+        </div>
+        <textarea id="teach-py-out" readonly style="display:none;width:100%;height:110px;margin-top:8px;background:#0b1120;color:#86efac;border:1px solid #334155;border-radius:6px;padding:6px;font-family:monospace;font-size:10px;box-sizing:border-box;"></textarea>
+      </div>
     </div>
   </div>
 
@@ -400,8 +418,160 @@
 
     // Hele Cellen kører nu 100 % på rigtige CAD STL-dele via /api/stl_scene/cell!
 
+    // =========================================================================
+    // TEACH & PLAY WAYPOINT PENDANT (AR4 / UR-STYLE SIM-TO-REAL)
+    // =========================================================================
+    let teachPoints = [];
+    let teachPlaying = false;
+    let teachSegIdx = 0;
+    let teachSegStep = 0;
+    const TEACH_STEPS_PER_SEG = 20;
+
+    function getCurrentCellPose() {
+      return {
+        name: `P${teachPoints.length + 1}`,
+        j1: parseFloat(document.getElementById('sl-c-j1').value),
+        j2: parseFloat(document.getElementById('sl-c-j2').value),
+        j3: parseFloat(document.getElementById('sl-c-j3').value),
+        j4: parseFloat(document.getElementById('sl-c-j4').value),
+        j5: parseFloat(document.getElementById('sl-c-j5').value),
+        j6: parseFloat(document.getElementById('sl-c-j6').value),
+        dz: parseFloat(document.getElementById('sl-c-dz').value),
+        puck_mode: cellPuckMode,
+        puck_x: cellPuckX,
+      };
+    }
+
+    function applyCellPose(p) {
+      document.getElementById('sl-c-j1').value = Math.round(p.j1);
+      document.getElementById('sl-c-j2').value = Math.round(p.j2);
+      document.getElementById('sl-c-j3').value = Math.round(p.j3);
+      document.getElementById('sl-c-j4').value = Math.round(p.j4);
+      document.getElementById('sl-c-j5').value = Math.round(p.j5);
+      document.getElementById('sl-c-j6').value = Math.round(p.j6);
+      document.getElementById('sl-c-dz').value = Math.round(p.dz);
+      if (p.puck_mode) cellPuckMode = p.puck_mode;
+      if (typeof p.puck_x === 'number') cellPuckX = p.puck_x;
+    }
+
+    function renderTeachList() {
+      const el = document.getElementById('teach-list');
+      if (!teachPoints.length) {
+        el.innerHTML = '<div style="color:#64748b;padding:4px 0;">Ingen punkter gemt endnu. Jog akserne og klik <b>+ Gem punkt</b>, eller hent <b>Pick &amp; Place</b>-skabelonen.</div>';
+        return;
+      }
+      el.innerHTML = teachPoints.map((p, idx) => `
+        <div style="display:flex;align-items:center;gap:4px;background:#0f172a;border:1px solid ${teachPlaying && idx === teachSegIdx ? '#38bdf8' : '#334155'};border-radius:6px;padding:4px 6px;">
+          <span onclick="teachJump(${idx})" style="flex:1;cursor:pointer;color:#e2e8f0;" title="Klik for at køre til punktet">
+            <b style="color:#38bdf8;">${p.name}</b> J=[${p.j1},${p.j2},${p.j3},${p.j4},${p.j5},${p.j6}] Z=${p.dz}
+          </span>
+          <button onclick="teachMove(${idx},-1)" style="background:#1e293b;color:#cbd5e1;border:0;border-radius:4px;padding:2px 5px;cursor:pointer;">↑</button>
+          <button onclick="teachMove(${idx},1)" style="background:#1e293b;color:#cbd5e1;border:0;border-radius:4px;padding:2px 5px;cursor:pointer;">↓</button>
+          <button onclick="teachDel(${idx})" style="background:#450a0a;color:#fca5a5;border:0;border-radius:4px;padding:2px 5px;cursor:pointer;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    window.teachAddPoint = () => {
+      teachPoints.push(getCurrentCellPose());
+      renderTeachList();
+    };
+    window.teachJump = (idx) => {
+      if (!teachPoints[idx]) return;
+      teachPlaying = false;
+      cellPlaying = false;
+      document.getElementById('btn-teach-play').textContent = '▶ Afspil Teach';
+      document.getElementById('v-c-stage').textContent = `Teach: ${teachPoints[idx].name}`;
+      applyCellPose(teachPoints[idx]);
+      window.updateCell();
+      renderTeachList();
+    };
+    window.teachDel = (idx) => {
+      teachPoints.splice(idx, 1);
+      renderTeachList();
+    };
+    window.teachMove = (idx, dir) => {
+      const ni = idx + dir;
+      if (ni < 0 || ni >= teachPoints.length) return;
+      [teachPoints[idx], teachPoints[ni]] = [teachPoints[ni], teachPoints[idx]];
+      renderTeachList();
+    };
+    window.teachClear = () => {
+      teachPlaying = false;
+      teachPoints = [];
+      document.getElementById('btn-teach-play').textContent = '▶ Afspil Teach';
+      document.getElementById('teach-py-out').style.display = 'none';
+      renderTeachList();
+    };
+    window.teachLoadPreset = () => {
+      teachPoints = [
+        { name: 'P1_Home',      j1: -50, j2:  6, j3: -24, j4: -30, j5:  18, j6:  0, dz: 215, puck_mode: 'dof6',     puck_x:  20 },
+        { name: 'P2_OverBaand', j1:   8, j2: 18, j3: -12, j4:  20, j5: -10, j6: 90, dz: 215, puck_mode: 'dof6',     puck_x:  20 },
+        { name: 'P3_Aflaeg',    j1:   8, j2: 24, j3:  -8, j4:  35, j5: -16, j6: 90, dz: 215, puck_mode: 'conveyor', puck_x:  20 },
+        { name: 'P4_Retur',     j1: -50, j2:  6, j3: -24, j4: -30, j5:  18, j6:  0, dz: 215, puck_mode: 'conveyor', puck_x: 120 },
+        { name: 'P5_DeltaPick', j1: -50, j2:  6, j3: -24, j4: -30, j5:  18, j6:  0, dz: 165, puck_mode: 'conveyor', puck_x: 215 },
+        { name: 'P6_DeltaLift', j1: -50, j2:  6, j3: -24, j4: -30, j5:  18, j6:  0, dz: 215, puck_mode: 'delta',    puck_x: 215 },
+      ];
+      renderTeachList();
+      window.teachJump(0);
+    };
+    window.toggleTeachPlay = () => {
+      if (teachPoints.length < 2) {
+        alert('Tilføj mindst 2 punkter først (eller klik "Pick & Place"-skabelonen).');
+        return;
+      }
+      cellPlaying = false;
+      document.getElementById('btn-cell-play').textContent = '▶ Kør fuld Pick & Place';
+      teachPlaying = !teachPlaying;
+      teachSegIdx = 0;
+      teachSegStep = 0;
+      document.getElementById('btn-teach-play').textContent = teachPlaying ? '⏸ Pause Teach' : '▶ Afspil Teach';
+      renderTeachList();
+    };
+    window.teachExportPython = () => {
+      if (!teachPoints.length) {
+        alert('Gem mindst ét punkt først.');
+        return;
+      }
+      const lines = [
+        '# AAMS Open-Source Robotlab — Eksporteret Teach & Play Sekvens (Sim-to-Real)',
+        'WAYPOINTS = [',
+        ...teachPoints.map(p => `    {"name": "${p.name}", "j_deg": [${p.j1}, ${p.j2}, ${p.j3}, ${p.j4}, ${p.j5}, ${p.j6}], "delta_z_mm": ${p.dz}},`),
+        ']',
+        '# Kør mod live Docker-simulator (localhost:8095) eller fysisk deterministic_serial_master.py:',
+        'for wp in WAYPOINTS:',
+        '    print(f"Kører til {wp[\'name\']}: J={wp[\'j_deg\']} | Delta Z={wp[\'delta_z_mm\']} mm")',
+      ];
+      const code = lines.join('\n');
+      const box = document.getElementById('teach-py-out');
+      box.value = code;
+      box.style.display = 'block';
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    };
+
     // Animation loop for live Conveyor, Delta & Full-Cell STL sweep (cached FCL BVH -> ~20 FPS!)
     setInterval(() => {
+      if (teachPlaying && mode === 'cell' && !busy && teachPoints.length >= 2) {
+        const lerp = (a, b, u) => a + (b - a) * u;
+        const a = teachPoints[teachSegIdx];
+        const b = teachPoints[(teachSegIdx + 1) % teachPoints.length];
+        const u = teachSegStep / TEACH_STEPS_PER_SEG;
+        applyCellPose({
+          j1: lerp(a.j1, b.j1, u), j2: lerp(a.j2, b.j2, u), j3: lerp(a.j3, b.j3, u),
+          j4: lerp(a.j4, b.j4, u), j5: lerp(a.j5, b.j5, u), j6: lerp(a.j6, b.j6, u),
+          dz: lerp(a.dz, b.dz, u),
+          puck_mode: u < 0.5 ? a.puck_mode : b.puck_mode,
+          puck_x: Math.round(lerp(a.puck_x ?? 20, b.puck_x ?? 20, u)),
+        });
+        document.getElementById('v-c-stage').textContent = `Teach: ${a.name} → ${b.name}`;
+        teachSegStep += 1;
+        if (teachSegStep > TEACH_STEPS_PER_SEG) {
+          teachSegStep = 0;
+          teachSegIdx = (teachSegIdx + 1) % teachPoints.length;
+          renderTeachList();
+        }
+        window.updateCell();
+      }
       if (convPlaying && mode === 'conveyor' && !busy) {
         const sl = document.getElementById('sl-phase');
         sl.value = (parseFloat(sl.value) + 2) % 360;
