@@ -65,8 +65,20 @@ static constexpr uint8_t PIN_W5500_MOSI = 23;                // W5500 SPI MOSI (
 static constexpr uint8_t PIN_W5500_CS   = 5;                 // W5500 SPI Chip Select (SCS)
 static constexpr uint8_t PIN_W5500_RST  = 4;                 // W5500 Hardware Reset
 static constexpr uint8_t PIN_CAL_BTN    = 25;                // Kalibrerings-/Manual-Override knap (Aktiv LAV)
-static constexpr uint8_t PIN_ESTOP_NC   = 26;                // Firmwarebaseret NC-stop til GND (auto-armeret, aktiv HIGH ved brudt kreds)
+static constexpr uint8_t PIN_ESTOP_NC   = 26;                // Firmwarebaseret NC-stop til GND (aktiv HIGH ved brudt kreds)
 static constexpr uint8_t PIN_LED        = 2;
+
+// VALGFRIT TILVALG: 24 V DC PLC I/O via galvanisk adskilt PC817 optokobler + relæ/opto-output (0 løse modstande!)
+// Standard = 0 (USB-C Serial + W5500 Ethernet/Netværk til 3. sem. uden PLC). Sæt til 1 for 1.-2. sem. 24 V PLC-styring!
+#ifndef ENABLE_24V_PLC_IO
+#define ENABLE_24V_PLC_IO 0
+#endif
+static constexpr uint8_t PIN_PLC_DI_START = 32; // PC817 Ch1: 24 V START / Kør Pick & Place cyklus (aktiv LAV udgang fra PC817)
+static constexpr uint8_t PIN_PLC_DI_STOP  = 33; // PC817 Ch2: 24 V STOP (aktiv LAV)
+static constexpr uint8_t PIN_PLC_DI_BOWL  = 34; // PC817 Ch3: 24 V Skålvalg / næste skål (input-only)
+static constexpr uint8_t PIN_PLC_DI_HOME  = 35; // PC817 Ch4: 24 V HOME / Reset (input-only)
+static constexpr uint8_t PIN_PLC_DO_READY = 12; // 3,3 V -> 24 V Relæ/Opto Ch1: READY / I HOME
+static constexpr uint8_t PIN_PLC_DO_FAULT = 13; // 3,3 V -> 24 V Relæ/Opto Ch2: FAULT / E-STOP / IK-FEJL
 
 Adafruit_PWMServoDriver pca9685 = Adafruit_PWMServoDriver(0x40);
 static bool g_pca_present = false;
@@ -574,30 +586,60 @@ static void SerialAndSequenceTask(void* pvParameters) {
   uint32_t last_step_ms = 0;
 
   for (;;) {
-    // Lokal Pick & Place demo mellem de 3 skåle i DELTA_02 når i STATE_MANUAL_OVERRIDE
+    // VALGFRIT TILVALG: 24 V PLC I/O (PC817 optokobler ind + relæ/opto ud) — aktiv kun når ENABLE_24V_PLC_IO == 1
+#if ENABLE_24V_PLC_IO
+    {
+      bool plc_start = (digitalRead(PIN_PLC_DI_START) == LOW);
+      bool plc_stop  = (digitalRead(PIN_PLC_DI_STOP)  == LOW);
+      bool plc_home  = (digitalRead(PIN_PLC_DI_HOME)  == LOW);
+      portENTER_CRITICAL(&g_mux);
+      if (plc_stop) {
+        g_state = STATE_IDLE;
+      } else if (plc_home && digitalRead(PIN_ESTOP_NC) == LOW) {
+        g_state       = STATE_CALIB_ZERO_JIG;
+        g_error_flags = ERR_NONE;
+        move_to_xyz(0.0f, 0.0f, Z_EFF_CALIB_MM, GRIP_OPEN_DEG);
+      } else if (plc_start && g_state != STATE_ESTOP) {
+        g_state = STATE_MANUAL_OVERRIDE;
+      }
+      bool is_ready = (g_state != STATE_ESTOP && g_error_flags == ERR_NONE);
+      bool is_fault = (g_state == STATE_ESTOP || g_error_flags != ERR_NONE);
+      portEXIT_CRITICAL(&g_mux);
+      digitalWrite(PIN_PLC_DO_READY, is_ready ? HIGH : LOW);
+      digitalWrite(PIN_PLC_DO_FAULT, is_fault ? HIGH : LOW);
+    }
+#endif
+
+    // Lokal Pick & Place demo mellem de 3 skåle (Z_TOP = 350 mm: Z_eff = 167 mm på Conveyor/85 mm forhøjer, 205 mm tilflyvning)
     if (g_state == STATE_MANUAL_OVERRIDE && (millis() - last_step_ms > 900)) {
       last_step_ms = millis();
       const BowlCoord& b = BOWLS[bowl_idx];
+      bool ik_ok = false;
       portENTER_CRITICAL(&g_mux);
       switch (seq_step) {
-        case 0: move_to_xyz(b.x_mm, b.y_mm, 118.0f, GRIP_OPEN_DEG);  break; // Tilflyvning over skål
-        case 1: move_to_xyz(b.x_mm, b.y_mm,  82.0f, GRIP_OPEN_DEG);  break; // Ned til puck (Z_eff=82 -> Z_tcp=44 mm)
-        case 2: move_to_xyz(b.x_mm, b.y_mm,  82.0f, GRIP_CLOSE_DEG); break; // Luk DELTA_08 kæber om Ø35mm puck
-        case 3: move_to_xyz(0.0f,   0.0f,   135.0f, GRIP_CLOSE_DEG); break; // Løft til centrum
+        case 0: ik_ok = move_to_xyz(b.x_mm, b.y_mm, 205.0f, GRIP_OPEN_DEG);  break; // Tilflyvning over skål/bånd
+        case 1: ik_ok = move_to_xyz(b.x_mm, b.y_mm, 167.0f, GRIP_OPEN_DEG);  break; // Ned til puck (Z_eff=167 -> Z_tcp=129 mm)
+        case 2: ik_ok = move_to_xyz(b.x_mm, b.y_mm, 167.0f, GRIP_CLOSE_DEG); break; // Luk DELTA_08 kæber om Ø35mm puck
+        case 3: ik_ok = move_to_xyz(0.0f,   0.0f,   215.0f, GRIP_CLOSE_DEG); break; // Løft til centrum
         case 4: {
           uint8_t next_b = (bowl_idx + 1) % 3;
-          move_to_xyz(BOWLS[next_b].x_mm, BOWLS[next_b].y_mm, 118.0f, GRIP_CLOSE_DEG);
+          ik_ok = move_to_xyz(BOWLS[next_b].x_mm, BOWLS[next_b].y_mm, 205.0f, GRIP_CLOSE_DEG);
           break;
         }
         case 5: {
           uint8_t next_b = (bowl_idx + 1) % 3;
-          move_to_xyz(BOWLS[next_b].x_mm, BOWLS[next_b].y_mm,  82.0f, GRIP_OPEN_DEG);
-          bowl_idx = next_b;
+          ik_ok = move_to_xyz(BOWLS[next_b].x_mm, BOWLS[next_b].y_mm, 167.0f, GRIP_OPEN_DEG);
+          if (ik_ok) bowl_idx = next_b;
           break;
         }
       }
+      if (!ik_ok) {
+        g_state = STATE_IDLE; // Stop sikkert ved IK-afvisning i stedet for at fortsætte blindt
+      }
       portEXIT_CRITICAL(&g_mux);
-      seq_step = (seq_step + 1) % 6;
+      if (ik_ok) {
+        seq_step = (seq_step + 1) % 6;
+      }
     }
 
     // Højhastigheds 16-Byte Binær CRC16 + ASCII Diagnostik Parser (921600 baud)
@@ -671,9 +713,20 @@ void setup() {
 
   pinMode(PIN_CAL_BTN, INPUT_PULLUP);
   pinMode(PIN_ESTOP_NC, INPUT_PULLUP);
-  if (digitalRead(PIN_ESTOP_NC) == LOW) {
-    g_hw_estop_armed = true;
+  g_hw_estop_armed = true; // Sikker fra tick 0: åben NC-kreds (HIGH) blokerer servo-PWM ved opstart!
+  if (digitalRead(PIN_ESTOP_NC) == HIGH) {
+    g_state = STATE_ESTOP;
   }
+#if ENABLE_24V_PLC_IO
+  pinMode(PIN_PLC_DI_START, INPUT_PULLUP);
+  pinMode(PIN_PLC_DI_STOP,  INPUT_PULLUP);
+  pinMode(PIN_PLC_DI_BOWL,  INPUT);
+  pinMode(PIN_PLC_DI_HOME,  INPUT);
+  pinMode(PIN_PLC_DO_READY, OUTPUT);
+  pinMode(PIN_PLC_DO_FAULT, OUTPUT);
+  digitalWrite(PIN_PLC_DO_READY, LOW);
+  digitalWrite(PIN_PLC_DO_FAULT, (g_state == STATE_ESTOP) ? HIGH : LOW);
+#endif
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, HIGH);
 
@@ -700,9 +753,13 @@ void setup() {
   digitalWrite(PIN_W5500_RST, HIGH);
   SPI.begin(PIN_W5500_SCLK, PIN_W5500_MISO, PIN_W5500_MOSI, PIN_W5500_CS);
 
-  // Start i vandret nulpunktsstilling (theta = 0,0,0 -> Z_eff = 228.7111 mm, 1500 us)
+  // Start i vandret nulpunktsstilling (theta = 0,0,0 -> Z_eff = 228.7111 mm, 1500 us) — men KUN hvis NC-nødstop er sluttet!
   move_to_xyz(0.0f, 0.0f, Z_EFF_CALIB_MM, GRIP_OPEN_DEG);
-  write_delta_servos(g_current_deg);
+  if (g_state != STATE_ESTOP) {
+    write_delta_servos(g_current_deg);
+  } else {
+    disable_delta_servos();
+  }
 
   xTaskCreatePinnedToCore(DeltaMotionTask, "DeltaMotion200Hz", 4096, nullptr, 24, nullptr, 1);
   xTaskCreatePinnedToCore(SerialAndSequenceTask, "DeltaSerial921k", 4096, nullptr, 10, nullptr, 0);

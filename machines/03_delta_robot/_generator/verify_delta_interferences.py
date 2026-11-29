@@ -172,8 +172,8 @@ def build_posed_delta_assembly(base_parts: dict, x_tcp: float, y_tcp: float, z_t
         base_parts["DELTA_08_Gripper_Fingers_L_R"]
         .moved(Pos(x_tcp + grip_open_mm, y_tcp, z_tcp - 24.8))
     )
-    posed["DELTA_10_ControlBoxBase"] = base_parts["DELTA_10_Control_Box_Base"].moved(Pos(0.0, 170.0, 0.0))
-    posed["DELTA_11_ControlBoxLid"]  = base_parts["DELTA_11_Control_Box_Lid"].moved(Pos(0.0, 170.0, 36.2))
+    posed["DELTA_10_ControlBoxBase"] = base_parts["DELTA_10_Control_Box_Base"].moved(Rot(0, 0, 90.0)).moved(Pos(-195.0, 0.0, 0.0))
+    posed["DELTA_11_ControlBoxLid"]  = base_parts["DELTA_11_Control_Box_Lid"].moved(Rot(0, 0, 90.0)).moved(Pos(-195.0, 0.0, 36.2))
     return posed, thetas, elbows, wrists
 
 
