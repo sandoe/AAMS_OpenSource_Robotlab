@@ -39,10 +39,10 @@ Print [`Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf`](../02_print_files
 | :---: | :--- | :--- | :---: |
 | **1** | **Spændingsløs kontinuitet** | Ingen kortslutning mellem `+12–24 V` og `GND`; fælles stjerne-`GND` verificeret | `[ ]` |
 | **2** | **`LM2596S` 5,00 V kalibrering** | Multimeter på `OUT+/OUT-`: **`5,00 V ± 0,05 V DC`** (sluk strøm før ESP32 isættes!) | `[ ]` |
-| **3** | **`TMC2209` strømgrænse** | `MS1=HIGH, MS2=HIGH` (`16×`), `V_ref = 0,95–1,05 V` (`0,7–0,8 A RMS`), køleprofil påsat | `[ ]` |
+| **3** | **`TMC2209` UART & `EN` pull-up** | Kontrollér ekstern `10 kΩ` pull-up på `GPIO 27 (EN)` (motor slukket v. reset); send `'?'` $\rightarrow$ `tmc_uart: true`, `StealthChop2` lydløs, `I_RUN ≈ 750 mA` | `[ ]` |
 | **4** | **`GPIO 35` M12-beskyttelse** | Multimeter `GPIO 35 -> GND`: **`≈ 3,3 V`** uden metal, **`< 0,7 V`** med puck (**aldrig `> 3,6 V`!**) | `[ ]` |
-| **5** | **`GPIO 33` NC-nødstop & kabelbrud** | Tryk nødstop eller træk NC-ledning ud under drift $\rightarrow$ øjeblikkelig `STATE_ESTOP` (`EN=HIGH`), stopvej `< 10 mm`, kræver aktiv reset | `[ ]` |
-| **6** | **Kommunikationstab (watchdog)** | Afbryd seriel master under kørsel $\rightarrow$ motor stopper inden for `50 ms` deadman-timeout | `[ ]` |
+| **5** | **`GPIO 33` NC-nødstop & `StallGuard4`** | Tryk nødstop / afbryd NC-ledning eller blokér bånd (`DIAG -> GPIO 14`) $\rightarrow$ øjeblikkelig `EN=HIGH`, stopvej `< 10 mm`, kræver aktiv reset (`R`/`CMD_HOME`) | `[ ]` |
+| **6** | **Kommunikationstab (watchdog)** | Afbryd seriel master under kørsel $\rightarrow$ `STATE_HOLD_TIMEOUT` efter `50 ms`, kontrolleret bremserampe til `0 mm/s` (`~82 mm` / `1,05 s` ved `150 mm/s`) | `[ ]` |
 | **7** | **Encoder & slip-lås (`GPIO 34`)** | 1 kædehjul-omgang (`180 mm`) = eksakt **`20 pulser`** (`9,0 mm/spalte`); blokér bånd $\rightarrow$ `ERR_BELT_SLIP` ved `> 27 mm` | `[ ]` |
 | **8** | **RGB + M12 korrelation** | `TCS34725` (`0x29`) skelner alle 5 farver; `25,0 mm` senere udløser kulstofstål-puck M12 | `[ ]` |
 | **9** | **30 min. udholdenhed & temp.** | Kør kontinuerligt med 5 pucks i 30 min.: `T_NEMA17 < 65 °C`, `T_TMC2209 < 70 °C`, nul deformation i PETG | `[ ]` |

@@ -62,7 +62,7 @@ def svg_header(title: str, doc_id: str, subtitle: str) -> list[str]:
         f'<text x="26" y="34" class="hdr-title">{escape(title)}</text>',
         f'<text x="26" y="52" class="hdr-sub">{escape(subtitle)}</text>',
         f'<text x="{W-26}" y="34" text-anchor="end" class="hdr-id">{escape(doc_id)}</text>',
-        f'<text x="{W-26}" y="52" text-anchor="end" class="hdr-sub">AAMS Open-Source Robotlab · Rev K1 · 100 % Firmware-synkroniseret</text>',
+        f'<text x="{W-26}" y="52" text-anchor="end" class="hdr-sub">AAMS Open-Source Robotlab · Rev K2 · TMC2209 UART/StallGuard4 · 100 % Firmware-synkroniseret</text>',
     ]
 
 
@@ -303,7 +303,7 @@ def build_sheet1_clean() -> str:
 
     # === KOLONNE 3 (x=545..880): 100 uF + TMC2209 (øverst) & ESP32 (nederst) ===
     # TMC2209 v1.2 (x=660..896, y=78..388)
-    s += module_box(660, 78, 236, 310, "TMC2209 v1.2 (Zone 4)", "16× Microstep · Vref ≈ 1,0 V", header_bg="#5B21B6", body_bg="#FAF5FF", border="#5B21B6")
+    s += module_box(660, 78, 236, 310, "TMC2209 v1.2 (Zone 4)", "UART StealthChop2 · StallGuard4", header_bg="#5B21B6", body_bg="#FAF5FF", border="#5B21B6")
     # Sølv køleprofil-ikon midt i TMC2209
     s.append('<rect x="752" y="138" width="52" height="52" rx="3" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>')
     for fx in range(758, 804, 7):
@@ -416,7 +416,7 @@ def build_sheet1_clean() -> str:
         "   på LM2596S (fælles 0 V).",
         "2. OUT+ / OUT− = 5,00 V",
         "   ± 0,05 V (UDEN ESP32!).",
-        "3. TMC2209 Vref = 0,95–1,05 V",
+        "3. TMC2209 UART: GPIO16/17 (1kΩ) + DIAG→GPIO14 + 10kΩ pull-up på EN",
         "   (målt pot.-skrue til GND).",
         "4. Spole A (1A/1B) & B (2A/2B)",
         "   = 1,5–2,5 Ω hver.",
@@ -511,7 +511,7 @@ def build_sheet2() -> str:
         s.append(f'<text x="38" y="{572 + i * 22}" font-size="12" fill="#0F172A">{escape(line)}</text>')
 
     # === MIDTE: ESP32 DEVKIT V1 (x=526..782, y=140..660) ===
-    s += module_box(526, 140, 256, 540, "ESP32 DevKit V1 (Zone 1)", "3,3 V Logik · Firmware Rev K1 (200 Hz)", header_bg="#1D4ED8", body_bg="#EFF6FF", border="#1D4ED8")
+    s += module_box(526, 140, 256, 540, "ESP32 DevKit V1 (Zone 1)", "3,3 V Logik · Firmware Rev K2 (200 Hz)", header_bg="#1D4ED8", body_bg="#EFF6FF", border="#1D4ED8")
     # ESP32 chip-ikon midt i kortet
     s.append('<rect x="612" y="200" width="84" height="68" rx="4" fill="#334155" stroke="#0F172A" stroke-width="2"/>')
     s.append('<text x="654" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="#E2E8F0">ESP-WROOM</text>')

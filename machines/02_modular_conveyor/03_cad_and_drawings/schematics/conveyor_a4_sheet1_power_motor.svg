@@ -21,7 +21,7 @@
 <text x="26" y="34" class="hdr-title">ARK 1: Strømforsyning, WAGO 221-415, LM2596S Buck, TMC2209 &amp; NEMA 17</text>
 <text x="26" y="52" class="hdr-sub">Pakke 2: Modulært Kæde-Transportbånd — Strøm, motor og 5,00 V forsyning (1:1 A4-skema)</text>
 <text x="1162" y="34" text-anchor="end" class="hdr-id">AAMS-CONV-WIR-01A</text>
-<text x="1162" y="52" text-anchor="end" class="hdr-sub">AAMS Open-Source Robotlab · Rev K1 · 100 % Firmware-synkroniseret</text>
+<text x="1162" y="52" text-anchor="end" class="hdr-sub">AAMS Open-Source Robotlab · Rev K2 · TMC2209 UART/StallGuard4 · 100 % Firmware-synkroniseret</text>
 <rect x="24" y="96" width="178" height="175" rx="6" fill="#FFFFFF" stroke="#0F294A" stroke-width="2"/>
 <rect x="24" y="96" width="178" height="28" rx="5" fill="#1E293B"/>
 <text x="113.0" y="115" text-anchor="middle" class="mod-title">Lab-PSU (SELV)</text>
@@ -106,7 +106,7 @@
 <rect x="660" y="78" width="236" height="310" rx="6" fill="#FAF5FF" stroke="#5B21B6" stroke-width="2"/>
 <rect x="660" y="78" width="236" height="28" rx="5" fill="#5B21B6"/>
 <text x="778.0" y="97" text-anchor="middle" class="mod-title">TMC2209 v1.2 (Zone 4)</text>
-<text x="778.0" y="122" text-anchor="middle" class="mod-sub">16× Microstep · Vref ≈ 1,0 V</text>
+<text x="778.0" y="122" text-anchor="middle" class="mod-sub">UART StealthChop2 · StallGuard4</text>
 <rect x="752" y="138" width="52" height="52" rx="3" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
 <line x1="758" y1="140" x2="758" y2="188" stroke="#64748B" stroke-width="1.5"/>
 <line x1="765" y1="140" x2="765" y2="188" stroke="#64748B" stroke-width="1.5"/>
@@ -219,7 +219,7 @@
 <text x="968" y="575" font-size="11.5" fill="#0F172A">   på LM2596S (fælles 0 V).</text>
 <text x="968" y="594" font-size="11.5" fill="#0F172A">2. OUT+ / OUT− = 5,00 V</text>
 <text x="968" y="613" font-size="11.5" fill="#0F172A">   ± 0,05 V (UDEN ESP32!).</text>
-<text x="968" y="632" font-size="11.5" fill="#0F172A">3. TMC2209 Vref = 0,95–1,05 V</text>
+<text x="968" y="632" font-size="11.5" fill="#0F172A">3. TMC2209 UART: GPIO16/17 (1kΩ) + DIAG→GPIO14 + 10kΩ pull-up på EN</text>
 <text x="968" y="651" font-size="11.5" fill="#0F172A">   (målt pot.-skrue til GND).</text>
 <text x="968" y="670" font-size="11.5" fill="#0F172A">4. Spole A (1A/1B) &amp; B (2A/2B)</text>
 <text x="968" y="689" font-size="11.5" fill="#0F172A">   = 1,5–2,5 Ω hver.</text>

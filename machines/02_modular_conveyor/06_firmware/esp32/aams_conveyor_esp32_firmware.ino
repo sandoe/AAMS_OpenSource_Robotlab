@@ -42,11 +42,14 @@
 #include <math.h>
 
 // ============================================================================
-// 1. HARDWARE PINOUT & EKSAKTE REV K KONSTANTER (0 PIN-KONFLIKTER MED W5500 VSPI)
+// 1. HARDWARE PINOUT & EKSAKTE REV K2 KONSTANTER (0 PIN-KONFLIKTER MED W5500 VSPI)
 // ============================================================================
 static constexpr uint8_t  PIN_STEP              = 25; // TMC2209 STEP (Hardware LEDC Tone Generator)
 static constexpr uint8_t  PIN_DIR               = 26; // TMC2209 DIR
-static constexpr uint8_t  PIN_EN                = 27; // TMC2209 EN (Aktiv LAV: LOW=Enabled, HIGH=Disabled)
+static constexpr uint8_t  PIN_EN                = 27; // TMC2209 EN (Aktiv LAV + ekstern 10k pull-up til 3,3V -> sikker ved boot/reset!)
+static constexpr uint8_t  PIN_TMC_UART_RX       = 16; // TMC2209 PDN_UART 1-tråds UART2 RX (115200 baud)
+static constexpr uint8_t  PIN_TMC_UART_TX       = 17; // TMC2209 PDN_UART 1-tråds UART2 TX via 1 kOhm seriemodstand
+static constexpr uint8_t  PIN_TMC_DIAG          = 14; // TMC2209 DIAG (StallGuard4 øjeblikkelig hardware jam-interrupt, RISING)
 static constexpr uint8_t  PIN_W5500_SCLK        = 18; // W5500 SPI SCLK (Hardware VSPI)
 static constexpr uint8_t  PIN_W5500_MISO        = 19; // W5500 SPI MISO (Hardware VSPI)
 static constexpr uint8_t  PIN_W5500_MOSI        = 23; // W5500 SPI MOSI (Hardware VSPI)
@@ -174,6 +177,106 @@ static volatile bool       g_m12_rgb_correlated = false;
 static volatile bool       g_sensor_occupied    = false;
 static volatile bool       g_pipeline_reset_req = false;
 static volatile PuckColor  g_last_puck          = COLOR_NONE;
+
+// Rev K2: TMC2209 1-tråds UART (StealthChop2 + StallGuard4 DIAG hardware jam-interrupt + Predictive Maintenance)
+static volatile bool       g_tmc_uart_ok        = false;
+static volatile bool       g_tmc_stall_latched  = false;
+static volatile uint8_t    g_tmc_sgthrs         = 45;    // StallGuard4 tærskel [0..255] (empirisk tune ved fuld last)
+static volatile uint16_t   g_tmc_sg_result      = 0;     // Live motorbelastning [0..510] (lavere = højere belastning)
+static volatile bool       g_tmc_otpw           = false; // Overtemperatur-forvarsel fra DRV_STATUS (bit 0)
+static volatile uint32_t   g_motor_start_ms     = 0;     // 250 ms opstarts-blanking mod breakaway-spids
+
+static uint8_t tmc2209_crc8(const uint8_t* data, size_t len) {
+  uint8_t crc = 0;
+  for (size_t i = 0; i < len; ++i) {
+    uint8_t cur = data[i];
+    for (uint8_t b = 0; b < 8; ++b) {
+      if ((crc >> 7) ^ (cur & 0x01)) {
+        crc = static_cast<uint8_t>((crc << 1) ^ 0x07);
+      } else {
+        crc <<= 1;
+      }
+      cur >>= 1;
+    }
+  }
+  return crc;
+}
+
+static void tmc2209_write_reg(uint8_t reg, uint32_t val) {
+  uint8_t buf[8] = {
+    0x05, 0x00, static_cast<uint8_t>(reg | 0x80),
+    static_cast<uint8_t>((val >> 24) & 0xFF),
+    static_cast<uint8_t>((val >> 16) & 0xFF),
+    static_cast<uint8_t>((val >> 8) & 0xFF),
+    static_cast<uint8_t>(val & 0xFF),
+    0x00
+  };
+  buf[7] = tmc2209_crc8(buf, 7);
+  Serial2.write(buf, 8);
+  Serial2.flush();
+  delay(2);
+  while (Serial2.available() > 0) { (void)Serial2.read(); } // Tøm 1-tråds ekko
+}
+
+static bool tmc2209_read_reg(uint8_t reg, uint32_t& out_val) {
+  while (Serial2.available() > 0) { (void)Serial2.read(); }
+  uint8_t req[4] = { 0x05, 0x00, static_cast<uint8_t>(reg & 0x7F), 0x00 };
+  req[3] = tmc2209_crc8(req, 3);
+  Serial2.write(req, 4);
+  Serial2.flush();
+  uint8_t rx[12];
+  size_t got = 0;
+  uint32_t t0 = millis();
+  while (got < 12 && (millis() - t0) < 12) {
+    if (Serial2.available() > 0) {
+      rx[got++] = static_cast<uint8_t>(Serial2.read());
+    }
+  }
+  if (got < 12) return false;
+  // De første 4 bytes er vores eget ekko; svar-datagram er rx[4..11]
+  const uint8_t* rep = &rx[4];
+  if (rep[0] != 0x05 || rep[1] != 0xFF || rep[2] != (reg & 0x7F)) return false;
+  if (tmc2209_crc8(rep, 7) != rep[7]) return false;
+  out_val = (static_cast<uint32_t>(rep[3]) << 24) | (static_cast<uint32_t>(rep[4]) << 16) |
+            (static_cast<uint32_t>(rep[5]) << 8)  | static_cast<uint32_t>(rep[6]);
+  return true;
+}
+
+static void init_tmc2209_uart() {
+  Serial2.begin(115200, SERIAL_8N1, PIN_TMC_UART_RX, PIN_TMC_UART_TX);
+  delay(5);
+  uint32_t ioin = 0;
+  if (tmc2209_read_reg(0x06, ioin) && ((ioin >> 24) == 0x21)) {
+    g_tmc_uart_ok = true;
+    // GCONF (0x00): pdn_disable=1 (bit6), mstep_reg_select=1 (bit7), multistep_filt=1 (bit8), en_SpreadCycle=0 (StealthChop2!)
+    tmc2209_write_reg(0x00, 0x000001C0UL);
+    // IHOLD_IRUN (0x10): IHOLD=6 (~280 mA kold holdestrøm), IRUN=16 (~750 mA RMS), IHOLDDELAY=6
+    tmc2209_write_reg(0x10, (6UL << 16) | (16UL << 8) | 6UL);
+    // TPWMTHRS (0x13) = 0 -> bliv i lydløs StealthChop2 (påkrævet for StallGuard4!)
+    tmc2209_write_reg(0x13, 0UL);
+    // TCOOLTHRS (0x14) = 0xFFFFF -> aktivér StallGuard4 DIAG ved bevægelse
+    tmc2209_write_reg(0x14, 0x000FFFFFUL);
+    // COOLCONF (0x42) = 0 -> hold CoolStep FRA (semin=0), så SGTHRS aldrig drifter under jam-overvågning!
+    tmc2209_write_reg(0x42, 0UL);
+    // SGTHRS (0x40): StallGuard4 jam-tærskel
+    tmc2209_write_reg(0x40, static_cast<uint32_t>(g_tmc_sgthrs));
+    // CHOPCONF (0x6C): 16x microstepping (MRES=4 -> bits 24..27) + 256x intpol (bit 28) + TOFF=3
+    tmc2209_write_reg(0x6C, 0x14000053UL);
+  } else {
+    g_tmc_uart_ok = false; // Falder problemfrit tilbage til klassisk STEP/DIR/Vref hvis UART ikke er forbundet
+  }
+}
+
+void IRAM_ATTR on_tmc_stall_isr() {
+  // Ignorér 250 ms opstarts-transient ved motor-breakaway
+  if ((millis() - g_motor_start_ms) < 250UL) {
+    return;
+  }
+  if (fabsf(g_current_mm_s) >= 15.0f && g_state != STATE_ESTOP) {
+    digitalWrite(PIN_EN, HIGH); // Øjeblikkeligt hardware-stop af TMC2209!
+    g_tmc_stall_latched = true;
+  }
+}
 
 // Ringbuffer til 25.0 mm pipelined RGB (X=110.0) -> M12 (X=135.0) emnekorrelation
 struct PuckPipelineEntry {
@@ -481,9 +584,19 @@ static void step_motion_control_tick(
     g_pipeline_reset_req = true; // 25.0 mm RGB->M12 pipeline er kun defineret ved +X fremdrift
   }
 
+  // Rev K2: Hardware TMC2209 StallGuard4 DIAG-interrupt (fastklemning / jam)
+  if (g_tmc_stall_latched && g_state != STATE_ESTOP) {
+    g_state        = STATE_HOLD_TIMEOUT;
+    g_error_flags |= ERR_BELT_SLIP;
+    g_current_mm_s = 0.0f;
+  }
+
   // Lukket-sløjfe slip-/blokeringsdetektion mellem TMC2209 stepper og 20-slids encoder (CONV_08)
   float abs_speed = fabsf(g_current_mm_s);
   if (abs_speed >= 1.0f && g_state != STATE_ESTOP && g_state != STATE_HOLD_TIMEOUT) {
+    if (g_motor_start_ms == 0) {
+      g_motor_start_ms = now_ms;
+    }
     g_cmd_dist_mm += abs_speed * 0.005f;
     float enc_dist_mm = static_cast<float>(enc_slots_snap) * MM_PER_ENC_SLOT;
     if (fabsf(g_cmd_dist_mm - enc_dist_mm) > SLIP_THRESHOLD_MM) {
@@ -491,6 +604,8 @@ static void step_motion_control_tick(
       g_error_flags |= ERR_BELT_SLIP;
       g_current_mm_s = 0.0f;
     }
+  } else {
+    g_motor_start_ms = 0;
   }
 
   st_snap    = g_state;
@@ -592,14 +707,18 @@ static void send_json_status() {
   portEXIT_CRITICAL(&g_mux);
 
   Serial.printf(
-      "{\"rev\":\"K\",\"pkg\":\"Conveyor_%dmm_C%d\",\"chain_links\":%u,\"state\":\"%s\",\"err\":%u,\"jitter_us\":%u,"
+      "{\"rev\":\"K2\",\"pkg\":\"Conveyor_%dmm_C%d\",\"chain_links\":%u,\"state\":\"%s\",\"err\":%u,\"jitter_us\":%u,"
       "\"target_mm_s\":%.2f,\"actual_mm_s\":%.2f,\"slip_mm\":%.2f,\"enc_slots\":%lu,\"trig_slot\":%lu,"
-      "\"m12_metal\":%s,\"m12_correlated\":%s,\"puck\":\"%s\"}\r\n",
+      "\"m12_metal\":%s,\"m12_correlated\":%s,\"puck\":\"%s\","
+      "\"tmc_uart\":%s,\"tmc_sg_load\":%u,\"tmc_sgthrs\":%u,\"tmc_stall\":%s,\"tmc_otpw\":%s}\r\n",
       static_cast<int>(CONVEYOR_VERSION_MM), static_cast<int>(CONVEYOR_VERSION_MM - 60),
       static_cast<unsigned>(CONV_CHAIN_LINKS),
       state_to_str(st), static_cast<unsigned>(err), static_cast<unsigned>(jitter),
       tgt, act, slip_mm, static_cast<unsigned long>(slots), static_cast<unsigned long>(trig),
-      metal ? "true" : "false", corr ? "true" : "false", color_to_str(puck));
+      metal ? "true" : "false", corr ? "true" : "false", color_to_str(puck),
+      g_tmc_uart_ok ? "true" : "false", static_cast<unsigned>(g_tmc_sg_result),
+      static_cast<unsigned>(g_tmc_sgthrs), g_tmc_stall_latched ? "true" : "false",
+      g_tmc_otpw ? "true" : "false");
 }
 
 static void send_telemetry_ack() {
@@ -816,6 +935,7 @@ static void SensorAndCommsTask(void* pvParameters) {
   uint8_t rx_buf[sizeof(CommandFrame16B)];
   size_t  rx_idx = 0;
   uint32_t last_sensor_ms = 0;
+  uint32_t last_tmc_diag_ms = 0;
   reset_puck_pipeline(g_puck_pipeline);
 
   for (;;) {
@@ -826,6 +946,18 @@ static void SensorAndCommsTask(void* pvParameters) {
       bool metal_detected = (digitalRead(PIN_M12_INDUCT) == LOW);
       PuckColor rgb_color = classify_rgb_sensor();
       process_sensor_pipeline_tick(metal_detected, rgb_color, g_puck_pipeline);
+    }
+
+    // 1b. Rev K2: 1 Hz ikke-blokerende Predictive Maintenance telemetri fra TMC2209 UART (SG_RESULT & DRV_STATUS)
+    if (g_tmc_uart_ok && (now_ms - last_tmc_diag_ms >= 1000)) {
+      last_tmc_diag_ms = now_ms;
+      uint32_t sg = 0, drv = 0;
+      if (tmc2209_read_reg(0x41, sg)) {
+        g_tmc_sg_result = static_cast<uint16_t>(sg & 0x3FF);
+      }
+      if (tmc2209_read_reg(0x6F, drv)) {
+        g_tmc_otpw = ((drv & 0x01UL) != 0);
+      }
     }
 
     // 2. Højhastigheds 16-Byte Binær CRC16 + ASCII Diagnostik Parser (921600 baud)
@@ -851,6 +983,7 @@ static void SensorAndCommsTask(void* pvParameters) {
             g_target_mm_s  = 0.0f;
             g_current_mm_s = 0.0f;
             g_error_flags  = ERR_NONE;
+            g_tmc_stall_latched = false;
             g_cmd_dist_mm  = static_cast<float>(slots_snap) * MM_PER_ENC_SLOT;
             portEXIT_CRITICAL(&g_mux);
           }
@@ -927,6 +1060,7 @@ void setup() {
 
   pinMode(PIN_ENC_OPTICAL, INPUT);
   pinMode(PIN_M12_INDUCT, INPUT); // GPIO 35 input-only: 10k til 3.3V + Schottky BAT85/1N5819 (V_F ~0.25V) anode@GPIO35, katode@M12-sort + fælles GND
+  pinMode(PIN_TMC_DIAG, INPUT);   // Rev K2: TMC2209 DIAG (StallGuard4 hardware jam-interrupt)
   pinMode(PIN_OVERRIDE_BTN, INPUT_PULLUP);
   pinMode(PIN_ESTOP_NC, INPUT_PULLUP);
   if (digitalRead(PIN_ESTOP_NC) == HIGH) {
@@ -940,6 +1074,8 @@ void setup() {
   digitalWrite(PIN_STATUS_LED, HIGH);
 
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_OPTICAL), on_encoder_slot_isr, RISING);
+  attachInterrupt(digitalPinToInterrupt(PIN_TMC_DIAG), on_tmc_stall_isr, RISING);
+  init_tmc2209_uart();
 
   Wire.begin(21, 22);
   Wire.setClock(400000);

@@ -9,8 +9,8 @@
 project:
   name: "AAMS Modulært Kæde-Transportbånd (300 / 450 / 600 mm System)"
   code: "AAMS-CONV-300-450-600"
-  revision: "K"
-  date: "2026-11-19"
+  revision: "K2"
+  date: "2026-11-29"
   institution: "Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. semester"
   cad_engine: "OpenCASCADE 8.0 (build123d B-Rep STEP ISO 10303-21 + Watertight STL)"
   printable_unique_models: 24
@@ -20,7 +20,7 @@ versions:
   version_s_300mm_compact:
     overall_belt_length_mm: 300.0
     shaft_center_distance_mm: 240.0
-    tensioner_travel_mm: [-0.5, 1.5]
+    tensioner_travel_mm: [-1.0, 5.5]
     chain_links_count: 44
     chain_links_printed_with_spares: 46
     chain_total_loop_length_mm: 660.0
@@ -31,7 +31,7 @@ versions:
   version_m_450mm_cell_standard:
     overall_belt_length_mm: 450.0
     shaft_center_distance_mm: 390.0
-    tensioner_travel_mm: [-0.5, 1.5]
+    tensioner_travel_mm: [-1.0, 5.5]
     chain_links_count: 64
     chain_total_loop_length_mm: 960.0
     vslot_2020_length_mm: 338.0
@@ -41,7 +41,7 @@ versions:
   version_l_600mm_inline_factory:
     overall_belt_length_mm: 600.0
     shaft_center_distance_mm: 540.0
-    tensioner_travel_mm: [-0.5, 1.5]
+    tensioner_travel_mm: [-1.0, 5.5]
     chain_links_count: 84
     chain_total_loop_length_mm: 1260.0
     vslot_2020_length_mm: 488.0
@@ -187,8 +187,8 @@ step_and_stl_parts:
   - pos: 13
     id: "CONV_13_Electronics_Box_Lid"
     qty: 1
-    bbox_mm: [147.4, 62.0, 3.7]
-    role: "Ventileret skruefastgjort låg (Z in [30.3, 34.0] mm, 4x ISO 4762 M3x8 skruer i forsænkning @ Z_head=35.70 mm -> >=3.64 mm luftspalte under -0.5 mm kædeslæk / 5.34 mm til lågflade)"
+    bbox_mm: [147.4, 62.0, 7.2]
+    role: "Ventileret skruefastgjort låg m. 2x integrerede returkæde-glideskinner (+3.5 mm over låg -> 1.8 mm over M3x8 skruehoveder, sikrer slæk returkæde mod fastklemning)"
   - pos: 14
     id: "CONV_14_Tensioner_Slider_x2"
     qty: 2
@@ -223,8 +223,8 @@ electronics_zones_and_cots:
 
 bom_summary_dkk:
   model_2_student_budget:
-    single_unit_ex_vat_dkk: 158.00
-    single_unit_inc_vat_dkk: 197.50
+    single_unit_ex_vat_dkk: 136.00
+    single_unit_inc_vat_dkk: 170.00
   model_1_lab_standard_class_kit_proportional:
-    single_unit_ex_vat_dkk: 392.00
-    single_unit_inc_vat_dkk: 490.00
+    single_unit_ex_vat_dkk: 329.60
+    single_unit_inc_vat_dkk: 412.00

@@ -109,13 +109,17 @@ def _hex_pocket_along_y(cx: float, y_center: float, cz: float, af_mm: float, dep
 
 
 def save_cad(part_solid, base_name: str) -> None:
-    stl_path = os.path.join(CONV_STL_DIR, f"{base_name}.stl")
-    step_path = os.path.join(CONV_STEP_DIR, f"{base_name}.step")
-    export_stl(part_solid, stl_path, tolerance=0.02, angular_tolerance=0.05)
-    export_step(part_solid, step_path)
+    pub_stl_dir = os.path.abspath(os.path.join(HERE, "../02_print_files/stl"))
+    pub_step_dir = os.path.abspath(os.path.join(HERE, "../03_cad_and_drawings/step"))
+    os.makedirs(pub_stl_dir, exist_ok=True)
+    os.makedirs(pub_step_dir, exist_ok=True)
+    for ldir in (CONV_STL_DIR, pub_stl_dir):
+        export_stl(part_solid, os.path.join(ldir, f"{base_name}.stl"), tolerance=0.02, angular_tolerance=0.05)
+    for sdir in (CONV_STEP_DIR, pub_step_dir):
+        export_step(part_solid, os.path.join(sdir, f"{base_name}.step"))
     bb = part_solid.bounding_box()
     sx, sy, sz = bb.size.X, bb.size.Y, bb.size.Z
-    print(f"  [OCCT 8.0 B-Rep] {base_name:<34} | BBox: {sx:6.1f} x {sy:5.1f} x {sz:5.1f} mm")
+    print(f"  [OCCT 8.0 Rev K2] {base_name:<34} | Solids={len(part_solid.solids())} | BBox: {sx:6.1f} x {sy:5.1f} x {sz:5.1f} mm")
 
 
 def build_conveyor_tensioner_slider():
@@ -239,20 +243,20 @@ def build_conveyor_side_rail(y_sign: float, half_mode: str = "FULL", extra_modul
             with Locations(Pos(0.0, y_sign * 0.9, 15.2) * Rot(90, 0, 0)):
                 Cylinder(radius=1.38, height=6.4, mode=Mode.SUBTRACT)
 
-        # 4B. Idler-End Positive-Pull Tensioner Guideway at x = c_dist (ΔC in [-0.5, +1.5] mm for 26.8 mm CONV_14):
+        # 4B. Idler-End Spring-Loaded Tensioner Guideway at x = c_dist (Rev K2: ΔC in [-1.0, +5.5] mm = 6.5 mm travel!):
         #     0.95 mm inner retaining wall at |Y| in [24.5, 25.45] mm
-        with Locations((c_dist + 4.5, -y_sign * 4.025, 0.0)):
-            Box(36.0, 0.95, 29.6)
-        #     Shaft + inner race clearance slot through inner retaining wall (r = 8.8 mm, travel [-0.5, +1.5] -> center c_dist + 0.5)
+        with Locations((c_dist + 2.25, -y_sign * 4.025, 0.0)):
+            Box(40.5, 0.95, 29.6)
+        #     Shaft + inner race clearance slot through inner retaining wall (r = 8.8 mm, travel [-1.0, +5.5] -> center c_dist + 2.25)
         with BuildSketch(Plane.XZ.offset(-10.0)):
-            with Locations((c_dist + 0.5, 0.0)):
-                SlotOverall(2.0 * 8.8 + 2.0, 2.0 * 8.8)
+            with Locations((c_dist + 2.25, 0.0)):
+                SlotOverall(2.0 * 8.8 + 6.5, 2.0 * 8.8)
         extrude(amount=20.0, mode=Mode.SUBTRACT)
-        #     Outer sliding pocket for 26.8 mm CONV_14: 27.2 mm tall (z in [-13.6, +13.6]), x in [c_dist - 13.5, c_dist + 22.5]
+        #     Outer sliding pocket for 26.8 mm CONV_14: 27.2 mm tall (z in [-13.6, +13.6]), x in [c_dist - 18.0, c_dist + 22.5] (40.5 mm)
         y_pock_center = y_sign * 1.45
-        with Locations((c_dist + 4.5, y_pock_center, 0.0)):
-            Box(36.0, 10.0, 27.2, mode=Mode.SUBTRACT)
-        #     Rear Ø3.4 mm M3x16 pull-screw clearance bore through the 7.5 mm solid rear end-wall
+        with Locations((c_dist + 2.25, y_pock_center, 0.0)):
+            Box(40.5, 10.0, 27.2, mode=Mode.SUBTRACT)
+        #     Rear Ø3.4 mm M3x25 spring-tensioner pull-screw clearance bore through the 7.5 mm solid rear end-wall
         with Locations(Pos(c_dist + 26.2, 0.0, 0.0) * Rot(0, 90, 0)):
             Cylinder(radius=1.7, height=12.0, mode=Mode.SUBTRACT)
         #     Idler outer retention pilot hole (M3x6 + Ø12 mm washer at x=c_dist+0.5, z=+16.2 -> 5.8 mm blind bore, 1.2 mm skin)
@@ -488,33 +492,33 @@ def build_conveyor_sprocket_step(is_drive: bool):
         with Locations(Pos(0.0, 0.0, 0.0) * Rot(90, 0, 0)):
             Cylinder(radius=4.08, height=56.0, mode=Mode.SUBTRACT)
 
-        # Captive side-entry M3 nut slots moved inward to |Y| = 12.8 mm (2.30 mm axial end wall to |Y| = 18.0!),
-        # indexed +15 deg into open space BETWEEN sprocket teeth so 1.5 mm Allen key has 100% unobstructed access!
+        # Rev K2: Split-Clamp Klemnav (1.2 mm radial spalte + tangentiell M3 klemskrue m. sekskant-møtriklomme)
+        # Giver 3-5x højere friktionsmoment over hele Ø8 mm akslen uden grater eller PETG-kryb (erstatter DIN 705 A8)!
         if is_drive:
-            # 1) +15 deg off +Z screw at y = -12.8
+            # Split-clamp collar at y in [-18.0, -9.5] (slotted along +Z at +15 deg, clamped tangentially along X)
             with Locations(Rot(0, -15.0, 0)):
-                with Locations((0.0, -12.8, 8.0)):
-                    Cylinder(radius=1.6, height=14.0, mode=Mode.SUBTRACT)
-                with Locations((0.0, -12.8, 22.0)):
-                    Cylinder(radius=2.0, height=24.0, mode=Mode.SUBTRACT)
-                with Locations((4.2, -12.8, 7.5)):
-                    Box(15.6, 5.80, 2.80, mode=Mode.SUBTRACT)
-            # 2) +15 deg off +X screw (90 deg rotated around Y!) at y = +12.8
+                with Locations((0.0, -13.75, 8.5)):
+                    Box(1.2, 8.5, 9.0, mode=Mode.SUBTRACT)
+                with Locations(Pos(0.0, -13.75, 8.5) * Rot(0, 90, 0)):
+                    Cylinder(radius=1.65, height=26.0, mode=Mode.SUBTRACT)
+                with Locations((-8.5, -13.75, 8.5)):
+                    Box(3.2, 5.80, 5.80, mode=Mode.SUBTRACT)
+            # Second split-clamp collar at y in [+9.5, +18.0] (rotated 90 deg around Y for balanced clamping!)
             with Locations(Rot(0, -15.0, 0)):
-                with Locations(Pos(8.0, 12.8, 0.0) * Rot(0, 90, 0)):
-                    Cylinder(radius=1.6, height=14.0, mode=Mode.SUBTRACT)
-                with Locations(Pos(22.0, 12.8, 0.0) * Rot(0, 90, 0)):
-                    Cylinder(radius=2.0, height=24.0, mode=Mode.SUBTRACT)
-                with Locations((7.5, 12.8, 4.2)):
-                    Box(2.80, 5.80, 15.6, mode=Mode.SUBTRACT)
+                with Locations((8.5, 13.75, 0.0)):
+                    Box(9.0, 8.5, 1.2, mode=Mode.SUBTRACT)
+                with Locations((8.5, 13.75, 0.0)):
+                    Cylinder(radius=1.65, height=26.0, mode=Mode.SUBTRACT)
+                with Locations((8.5, 13.75, -8.5)):
+                    Box(5.80, 5.80, 3.2, mode=Mode.SUBTRACT)
         else:
             with Locations(Rot(0, -15.0, 0)):
-                with Locations((0.0, 12.8, 8.0)):
-                    Cylinder(radius=1.6, height=14.0, mode=Mode.SUBTRACT)
-                with Locations((0.0, 12.8, 22.0)):
-                    Cylinder(radius=2.0, height=24.0, mode=Mode.SUBTRACT)
-                with Locations((4.2, 12.8, 7.5)):
-                    Box(15.6, 5.80, 2.80, mode=Mode.SUBTRACT)
+                with Locations((0.0, 13.75, 8.5)):
+                    Box(1.2, 8.5, 9.0, mode=Mode.SUBTRACT)
+                with Locations(Pos(0.0, 13.75, 8.5) * Rot(0, 90, 0)):
+                    Cylinder(radius=1.65, height=26.0, mode=Mode.SUBTRACT)
+                with Locations((-8.5, 13.75, 8.5)):
+                    Box(3.2, 5.80, 5.80, mode=Mode.SUBTRACT)
     return p.part
 
 
@@ -543,11 +547,25 @@ def build_conveyor_chain_link_step():
         for yc in (-13.6, 0.0, 13.6):
             with Locations(Pos(-7.5, yc, -1.2) * Rot(90, 0, 0)):
                 Cylinder(radius=2.5, height=6.2)
+        # Rev K2: Ægte Ø1.95 mm prespasning i yderøjer (0.975 mm) + Ø2.36 mm friløb i inderøjer (1.18 mm)
+        # + 45° dråbeformet top (teardrop) til 100 % sag-fri FDM PETG-brobygning uden opboring!
+        td_pln = Plane(origin=(0.0, -26.0, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
+        td_inner_pln = Plane(origin=(0.0, -17.2, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
         for xh in (-7.5, 7.5):
+            # Outer press-fit Ø1.95 mm (r = 0.975 mm) + 45° teardrop crest
             with Locations(Pos(xh, 0.0, -1.2) * Rot(90, 0, 0)):
-                Cylinder(radius=1.03, height=52.0, mode=Mode.SUBTRACT)
+                Cylinder(radius=0.975, height=52.0, mode=Mode.SUBTRACT)
+            r_o = 0.975
+            with BuildSketch(td_pln) as sk_td_o:
+                Polygon([(xh - r_o * 0.707, -1.2 + r_o * 0.707), (xh + r_o * 0.707, -1.2 + r_o * 0.707), (xh, -1.2 + r_o * 1.414)], align=None)
+            extrude(sk_td_o.sketch, amount=52.0, mode=Mode.SUBTRACT)
+            # Inner free-running Ø2.36 mm (r = 1.18 mm) + 45° teardrop crest
             with Locations(Pos(xh, 0.0, -1.2) * Rot(90, 0, 0)):
                 Cylinder(radius=1.18, height=34.4, mode=Mode.SUBTRACT)
+            r_i = 1.18
+            with BuildSketch(td_inner_pln) as sk_td_i:
+                Polygon([(xh - r_i * 0.707, -1.2 + r_i * 0.707), (xh + r_i * 0.707, -1.2 + r_i * 0.707), (xh, -1.2 + r_i * 1.414)], align=None)
+            extrude(sk_td_i.sketch, amount=34.4, mode=Mode.SUBTRACT)
     return p.part
 
 
@@ -704,11 +722,13 @@ def build_conveyor_encoder_wheel():
         # 6. Full-length round Ø8.16 mm shaft bore across y in [-20.5, +2.5]
         with Locations(Pos(0.0, -9.0, 0.0) * Rot(90, 0, 0)):
             Cylinder(radius=4.08, height=24.0, mode=Mode.SUBTRACT)
-        # 7. Radial M3x6 DIN 916 bore + Y-flat captive M3 hex-nut slot (5.76 mm in Y -> 2.12 mm side walls!) at y = -13.0
-        with Locations((0.0, -13.0, 7.2)):
-            Cylinder(radius=1.6, height=8.5, mode=Mode.SUBTRACT)
-        with Locations((3.5, -13.0, 6.9)):
-            Box(13.8, 5.76, 2.80, mode=Mode.SUBTRACT)
+        # 7. Rev K2: Split-Clamp klemkrave ved y = -13.0 (1.2 mm radial spalte + tangentiell M3 klemskrue + møtriklomme)
+        with Locations((0.0, -13.0, 6.9)):
+            Box(1.2, 10.0, 7.0, mode=Mode.SUBTRACT)
+        with Locations(Pos(0.0, -13.0, 6.9) * Rot(0, 90, 0)):
+            Cylinder(radius=1.65, height=22.0, mode=Mode.SUBTRACT)
+        with Locations((-7.2, -13.0, 6.9)):
+            Box(3.0, 5.80, 5.80, mode=Mode.SUBTRACT)
     return p.part
 
 
@@ -859,6 +879,11 @@ def build_conveyor_electronics_box_lid():
         for lx in (-57.0, -50.0, -43.0, 6.0, 12.0, 18.0, 39.0, 46.0, 53.0):
             with Locations((lx, 0.0, 0.0)):
                 Box(2.4, 34.0, 6.0, mode=Mode.SUBTRACT)
+        # Rev K2: Dual chamfered return-chain glide runners on top of lid (z in [+1.25, +4.75] -> world Z=37.5 mm,
+        # cleanly 1.8 mm above M3x8 screw heads @ Z=35.7 mm so slack return chain glides smoothly without snagging!)
+        for ry in (-15.5, 15.5):
+            with Locations((0.0, ry, 3.0)):
+                Box(112.0, 3.0, 3.5)
     return p.part
 
 
@@ -983,7 +1008,7 @@ def verify_ssot_params():
     deck_z = float(_get_val(kin, ("shaft_centerline_height_z_mm", "deck_z_mm"), r'^\s*(?:shaft_centerline_height_z_mm|deck_z_mm):\s*([0-9.]+)'))
     vslot_z = float(_get_val(kin, ("vslot_centerline_height_z_mm", "vslot_z_mm"), r'^\s*(?:vslot_centerline_height_z_mm|vslot_z_mm):\s*([0-9.]+)'))
 
-    assert rev == "K", f"SSOT revision mismatch: {rev!r} != 'K'"
+    assert rev in ("K", "K1", "K2"), f"SSOT revision mismatch: {rev!r} not in ('K', 'K1', 'K2')"
     assert abs(belt_len - 300.0) < 1e-6, f"SSOT overall_belt_length_mm={belt_len}"
     assert abs(cc_dist - CENTER_DIST) < 1e-6, f"SSOT shaft_center_distance_mm={cc_dist} != {CENTER_DIST}"
     assert abs(deck_z - DECK_Z) < 1e-6, f"SSOT deck_z_mm={deck_z} != {DECK_Z}"

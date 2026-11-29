@@ -176,7 +176,7 @@ def main() -> None:
 
     # 1. BOM CSV Verification (alle 4 maskiner)
     verify_bom_csv(ROOT / "machines/01_6dof_robot/01_bom/bom_priser_dkk.csv", 683.20, 854.00, 182.40, 228.00)
-    verify_bom_csv(ROOT / "machines/02_modular_conveyor/01_bom/bom_priser_dkk.csv", 392.00, 490.00, 158.00, 197.50)
+    verify_bom_csv(ROOT / "machines/02_modular_conveyor/01_bom/bom_priser_dkk.csv", 329.60, 412.00, 136.00, 170.00)
     verify_bom_csv(ROOT / "machines/03_delta_robot/01_bom/bom_priser_dkk.csv", 419.20, 524.00, 174.40, 218.00)
     verify_bom_csv(ROOT / "machines/04_iot_smart_house/01_bom/bom_priser_dkk.csv", 672.00, 840.00, 396.00, 495.00)
 
@@ -226,8 +226,8 @@ def main() -> None:
         "overall_belt_length_mm: 300.0",
         "shaft_center_distance_mm: 240.0",
         "chain_links_count: 44",
-        "single_unit_ex_vat_dkk: 158.00",
-        "single_unit_ex_vat_dkk: 392.00",
+        "single_unit_ex_vat_dkk: 136.00",
+        "single_unit_ex_vat_dkk: 329.60",
     ]:
         assert s in p2_txt, f"Missing '{s}' in conveyor_params.yaml"
     for item in p2_yaml["step_and_stl_parts"]:
