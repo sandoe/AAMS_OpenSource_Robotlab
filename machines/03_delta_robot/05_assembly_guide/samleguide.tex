@@ -49,10 +49,10 @@
 {\small
 \begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
   \toprule
-  \textbf{Forventet tidsforbrug} & Ca.\ 2,5--3,5 timer (inkl.\ 12$\times$ smelteindsatse, 180,0 mm stangkalibrering, elektronik og \partid{DELTA\_09} 0,00$^\circ$ nulpunkt). \\
+  \textbf{Forventet tidsforbrug} & Ca.\ 2,5--3,5 timer (inkl.\ 12$\times$ smelteindsatse, 225,0 mm stangkalibrering, elektronik og \partid{DELTA\_09} 0,00$^\circ$ nulpunkt). \\
   \textbf{Tegningssæt (18 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_Delta\_Robot\_Tegningssaet\_Komplet.pdf} \\
   \textbf{Firmware \& Master} & \texttt{06\_firmware/esp32/aams\_delta\_esp32\_firmware.ino} $|$ \texttt{06\_firmware/python/delta\_serial\_master.py} \\
-  \textbf{Kinematisk nøgle} & $R_{\text{base}} = 75{,}0\text{ mm}$, $R_{\text{eff}} = 32{,}0\text{ mm}$, $L_{\text{bicep}} = 90{,}0\text{ mm}$, $L_{\text{forearm}} = 180{,}0\text{ mm}$, $Z_{\text{top}} = 350{,}0\text{ mm}$ $\Rightarrow$ $Z_{\text{eff}}(0^\circ) = 228{,}71\text{ mm}$ ($Z_{\text{TCP}} = 190{,}71\text{ mm}$). \\
+  \textbf{Kinematisk nøgle} & $R_{\text{base}} = 75{,}0\text{ mm}$, $R_{\text{eff}} = 32{,}0\text{ mm}$, $L_{\text{bicep}} = 90{,}0\text{ mm}$, $L_{\text{forearm}} = 225{,}0\text{ mm}$ ($193{,}0\text{ mm}$ printet stang), $Z_{\text{top}} = 350{,}0\text{ mm}$ $\Rightarrow$ $Z_{\text{eff}}(0^\circ) = 168{,}52\text{ mm}$ ($Z_{\text{TCP}} = 130{,}52\text{ mm}$; når både bundbakke $Z_{\text{TCP}} = 17\text{ mm}$ og transportbånd). \\
   \bottomrule
 \end{tabularx}}
 
@@ -284,10 +284,18 @@
   \begin{minipage}[t]{0.49\textwidth}
     \begin{itemize}[leftmargin=1.2em, itemsep=1.5pt, topsep=1pt]
       \item Digitalt multimeter (\textbf{OBLIGATORISK} til \texttt{LM2596S} 5,00 V!)
-      \item Skydelære (eksakt \textbf{180,0 mm C-C} på alle 6 parallelstænger)
+      \item Skydelære (eksakt \textbf{225,0 mm C-C} på alle 6 parallelstænger)
       \item Lille flad skruetrækker (trimmer), skævbider \& USB-C kabel
     \end{itemize}
   \end{minipage}
+\end{tip}
+
+\begin{tip}[VALGFRI 3D-PRINTEDE ADD-ONS (DELTA\_12--16) --- 2026 DK-PRISER \& 3D-KONFIGURATOR]
+  \begin{itemize}[leftmargin=1.2em, itemsep=1.5pt, topsep=1pt]
+    \item \textbf{Valgfri 3D-printede add-ons (\texttt{02\_print\_files/stl/optional\_addons/}):} \partid{DELTA\_12} Sugekop (vakuum-værktøj), \partid{DELTA\_13/14} Loft-/Bjælke-ophæng uden alu-profiler, \partid{DELTA\_15} Elektromagnet-værktøj samt \partid{DELTA\_16} Pen-/Plotter-holder.
+    \item \textbf{2026 verificerede danske webshop-priser (\texttt{BitByg.dk} + \texttt{3DEksperten.dk}):} Ca.\ \textbf{1.172 kr.\ inkl.\ moms} ved enkeltstyks-indkøb og ca.\ \textbf{877 kr.\ inkl.\ moms} ved klassesæt (10+ stk.) --- begge inkl.\ 5 V/10 A strømforsyning.
+    \item \textbf{Interaktiv 3D-konfigurator:} Udforsk arbejdsrum, værktøjer og samling direkte i browseren på \url{https://aams-robotlab.web.app}.
+  \end{itemize}
 \end{tip}
 
 % =============================================================================
@@ -331,11 +339,11 @@
 
 \clearpage
 % --- TRIN 3 ---
-\begin{samletrin}{3}{6$\times$ Parallelstænger (\partid{DELTA\_05}): 12$\times$ \texttt{M3$\times$5$\times$4} smelteindsatse \& 12$\times$ \texttt{POS3} (180,0 mm)}{25 min}
+\begin{samletrin}{3}{6$\times$ Parallelstænger (\partid{DELTA\_05}): 12$\times$ \texttt{M3$\times$5$\times$4} smelteindsatse \& 12$\times$ \texttt{POS3} (225,0 mm)}{25 min}
   \ikeapanel{ikea_step_03.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
-    \item \chk \textbf{Indsmelt 12$\times$ \texttt{M3$\times$5$\times$4} messingindsatse:} Opvarm loddekolben til \textbf{220--240\,$^\circ$C} og pres én indsats helt lige og plan ind i hvert $\varnothing 4{,}0\times 5{,}0\text{ mm}$ sæde i begge ender af de 6$\times$ \partid{DELTA\_05} stænger ($L = 148{,}0\text{ mm}$, udtræk $S_F = 29{,}5$). Lad køle helt af.
-    \item \chk \textbf{Montér 12$\times$ \texttt{POS3} (\texttt{SA3T/K}, M3 han-gevind) kugleled til eksakt $L_{\text{forearm}} = 180{,}0\text{ mm}$ C-C:} \textcolor{aamswarnbd}{\textbf{Brug KUN \texttt{POS3} (han-gevind) direkte i \texttt{M3$\times$5$\times$4} smelteindsatse --- IKKE \texttt{PHS3} (hun-gevind)!}} Skru en \texttt{ISO 4032 M3} kontramøtrik på hvert \texttt{POS3}-led, skru 2 stk.\ ind i hver stang og indstil alle 6 stænger til \textbf{$180{,}0 \pm 0{,}2\text{ mm}$} (kuglecenter til kuglecenter).
+    \item \chk \textbf{Indsmelt 12$\times$ \texttt{M3$\times$5$\times$4} messingindsatse:} Opvarm loddekolben til \textbf{220--240\,$^\circ$C} og pres én indsats helt lige og plan ind i hvert $\varnothing 4{,}0\times 5{,}0\text{ mm}$ sæde i begge ender af de 6$\times$ \partid{DELTA\_05} stænger ($L = 193{,}0\text{ mm}$ printet stang, udtræk $S_F = 29{,}5$). Lad køle helt af.
+    \item \chk \textbf{Montér 12$\times$ \texttt{POS3} (\texttt{SA3T/K}, M3 han-gevind) kugleled til eksakt $L_{\text{forearm}} = 225{,}0\text{ mm}$ C-C:} \textcolor{aamswarnbd}{\textbf{Brug KUN \texttt{POS3} (han-gevind) direkte i \texttt{M3$\times$5$\times$4} smelteindsatse --- IKKE \texttt{PHS3} (hun-gevind)!}} Skru en \texttt{ISO 4032 M3} kontramøtrik på hvert \texttt{POS3}-led, skru 2 stk.\ ind i hver stang og indstil alle 6 stænger til \textbf{$225{,}0 \pm 0{,}2\text{ mm}$} (kuglecenter til kuglecenter --- så griberen når både bundbakke $Z_{\text{tcp}} = 17\text{ mm}$ og transportbånd).
     \item \chk \textbf{Lås med parallelle øjer:} Drej de to kugleøjer på hver stang \textbf{$0^\circ$ parallelt} i samme plan og spænd kontramøtrikkerne fast mod endefladen af \partid{DELTA\_05}.
   \end{itemize}
   \dwg{AAMS-DLT-UNIT-05, AAMS-DLT-COTS-04}
@@ -393,7 +401,7 @@
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
     \item \chk \textbf{Lås alle 3 skulderservoer i 0,00$^\circ$ (\texttt{1500}\,\textmu s):} Kontrollér at \pin{GPIO 26} firmwarebaseret NC-stop er sluttet til \pin{GND}, flash firmwaren (Afsnit~\ref{sec:fat}) og tænd 5--6 V servo-forsyning. Firmwaren starter automatisk i \texttt{STATE\_CALIB\_ZERO\_JIG} (eller send ASCII \texttt{'C'}) og sender eksakt \textbf{1500\,\textmu s} til alle 3 skulderservoer.
     \item \chk \textbf{Placér \partid{DELTA\_09\_Calibration\_Jig}:} Sæt sekskant-navet på \partid{DELTA\_09} ned i toppladens centrum og læg alle 3 overarme (\partid{DELTA\_04}) vandret på stifterne ved $R = 101{,}0\text{ mm}$ ($\theta_1 = \theta_2 = \theta_3 = 0{,}00^\circ$).
-    \item \chk \textbf{Spænd 3$\times$ M3 centerbolte \& FJERN JIG:} Spænd de 3 M3-centerbolte fast med en 2,5 mm unbrakonøgle gennem $\varnothing 2{,}6\text{ mm}$ hullet i hver kontratap. \textbf{Fjern straks \partid{DELTA\_09}!} End-Effector platformen (\partid{DELTA\_06}) skal nu måle eksakt \textbf{$Z_{\text{eff}} = 228{,}71\text{ mm}$} ($Z_{\text{tcp}} = 190{,}71\text{ mm}$) over arbejdsbordet!
+    \item \chk \textbf{Spænd 3$\times$ M3 centerbolte \& FJERN JIG:} Spænd de 3 M3-centerbolte fast med en 2,5 mm unbrakonøgle gennem $\varnothing 2{,}6\text{ mm}$ hullet i hver kontratap. \textbf{Fjern straks \partid{DELTA\_09}!} End-Effector platformen (\partid{DELTA\_06}) skal nu måle eksakt \textbf{$Z_{\text{eff}} = 168{,}52\text{ mm}$} ($Z_{\text{tcp}} = 130{,}52\text{ mm}$) over arbejdsbordet!
   \end{itemize}
   \dwg{AAMS-DLT-UNIT-09, AAMS-DLT-ASM-00}
 \end{samletrin}
@@ -549,10 +557,10 @@ For at undgå spændingsdyk (brown-out reset af ESP32) når de tre \texttt{MG996
   Når alle 3 skulderservoer står i \textbf{1500\,\textmu s} ($\theta_i = 0{,}00^\circ$, overarme vandret i \partid{DELTA\_09} ved $R = 101{,}0\text{ mm}$), er den vandrette afstand fra albue ($75 + 90 = 165\text{ mm}$) til håndled ($32\text{ mm}$) eksakt $133{,}0\text{ mm}$, hvilket giver:
   \begin{align*}
     Z_{\text{eff,cal}} &= Z_{\text{top}} - \sqrt{L_{\text{forearm}}^2 - (R_{\text{base}} + L_{\text{bicep}} - R_{\text{eff}})^2} \\
-    &= 350{,}0 - \sqrt{180{,}0^2 - 133{,}0^2} = \mathbf{228{,}71\text{ mm}}
-    \qquad (Z_{\text{tcp}} = \mathbf{190{,}71\text{ mm}}).
+    &= 350{,}0 - \sqrt{225{,}0^2 - 133{,}0^2} = \mathbf{168{,}52\text{ mm}}
+    \qquad (Z_{\text{tcp}} = \mathbf{130{,}52\text{ mm}}).
   \end{align*}
-  Fjern \textbf{altid} \partid{DELTA\_09} før første bevægelse! De 3 forsænkede $\varnothing 36\text{ mm}$ sorteringsskåle i \partid{DELTA\_02} ligger i: \textbf{Rød} $(-28, -8)$, \textbf{Grøn} $(+6, -23)$ og \textbf{Blå} $(+40, -8)\text{ mm}$ ved $Z_{\text{eff,pick}} = 82{,}0\text{ mm}$ ($Z_{\text{tcp}} = 44{,}0\text{ mm}$).
+  Fjern \textbf{altid} \partid{DELTA\_09} før første bevægelse! De 3 forsænkede $\varnothing 36\text{ mm}$ sorteringsskåle i \partid{DELTA\_02} ligger i: \textbf{Rød} $(-28, -8)$, \textbf{Grøn} $(+6, -23)$ og \textbf{Blå} $(+40, -8)\text{ mm}$ ved $Z_{\text{eff,pick}} = 55{,}0\text{ mm}$ ($Z_{\text{tcp}} = 17{,}0\text{ mm}$, når både bundbakke og transportbånd).
 \end{tip}
 
 \subsection{Godkendelsestjekliste før drift (Factory Acceptance Test)}
@@ -560,9 +568,9 @@ For at undgå spændingsdyk (brown-out reset af ESP32) når de tre \texttt{MG996
 \begin{resultat}[SLUT-TJEKLISTE --- KRYDS ALLE PUNKTER AF FØR LÅGET (\partid{DELTA\_11}) LUKKES]
   \begin{itemize}[leftmargin=0em, label={}, itemsep=3.5pt, topsep=2pt]
     \item \chk \textbf{1.\ Spændingskontrol:} \texttt{LM2596S} (Zone 4) er målt til \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} før tilslutning af ESP32/W5500, og \texttt{PCA9685 V+} forsynes separat med 5--6 V DC (min.\ 3 A) + fælles stjerne-GND.
-    \item \chk \textbf{2.\ Parallelstænger \& clevis-gafler:} Alle 6 \partid{DELTA\_05} stænger måler \textbf{$180{,}0 \pm 0{,}2\text{ mm}$ C-C} med låste M3 kontramøtrikker, og alle 12 \texttt{POS3}-kugleled (\texttt{SA3T/K}) roterer frit uden slør i de 8,0 mm gafler (\texttt{M3$\times$16} + Nyloc).
+    \item \chk \textbf{2.\ Parallelstænger \& clevis-gafler:} Alle 6 \partid{DELTA\_05} stænger måler \textbf{$225{,}0 \pm 0{,}2\text{ mm}$ C-C} ($193{,}0\text{ mm}$ printet stang) med låste M3 kontramøtrikker, og alle 12 \texttt{POS3}-kugleled (\texttt{SA3T/K}) roterer frit uden slør i de 8,0 mm gafler (\texttt{M3$\times$16} + Nyloc).
     \item \chk \textbf{3.\ Firmwarebaseret NC-stop (\pin{GPIO 26}):} Åbning af NC-sløjfen udløser øjeblikkeligt \texttt{STATE\_ESTOP} (alle 4 servoer momentløse; ikke hardware fail-safe efter ISO 13849-1). Frigivelse af stop + aktiv reset (\texttt{'R'}, \texttt{CMD\_HOME} eller $\ge 2\text{ s}$ på \pin{GPIO 25}) starter \emph{ikke} bevægelse før en særskilt startkommando (fx \texttt{'A'} eller \texttt{CMD\_MOVE}).
-    \item \chk \textbf{4.\ \partid{DELTA\_09} 0,00$^\circ$ nulpunkt:} Alle 3 M3-centerbolte er spændt ved \texttt{1500}\,\textmu s i \partid{DELTA\_09}, jiggen er \textbf{fjernet}, og \partid{DELTA\_06} står plant ved \textbf{$Z_{\text{eff}} = 228{,}71 \pm 1{,}5\text{ mm}$}.
+    \item \chk \textbf{4.\ \partid{DELTA\_09} 0,00$^\circ$ nulpunkt:} Alle 3 M3-centerbolte er spændt ved \texttt{1500}\,\textmu s i \partid{DELTA\_09}, jiggen er \textbf{fjernet}, og \partid{DELTA\_06} står plant ved \textbf{$Z_{\text{eff}} = 168{,}52 \pm 1{,}5\text{ mm}$}.
     \item \chk \textbf{5.\ Parallelgriber (\partid{DELTA\_07/08}):} \texttt{SG90} åbner ($\ge 38\text{ mm}$) og griber en $\varnothing 35\text{ mm}$ puck sikkert uden at T-noten eller Scotch-Yoke kulissen binder.
     \item \chk \textbf{6.\ Lokal Pick \& Place demo:} Send ASCII \texttt{'A'} ved \texttt{921600 baud} — robotten kører roligt mellem Rød, Grøn og Blå skål i \partid{DELTA\_02} uden kollision eller brown-out.
     \item \chk \textbf{7.\ Kabelføring \& afslutning:} Verificér frit kabelslæk i hele arbejdsområdet (ingen stramme forlængerkabler eller klemt \texttt{SG90}-sløjfe i yderstillinger), sikr bundtet i Søjle 1's $+X$-rille med 150\,mm strips, og skru \partid{DELTA\_11} låget fast med \textbf{4$\times$ \texttt{M3$\times$10}}!

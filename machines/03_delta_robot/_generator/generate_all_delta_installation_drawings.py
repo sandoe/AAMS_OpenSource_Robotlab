@@ -93,7 +93,7 @@ def build_cots_or_asm_shape(builder_name: str) -> bd.Shape:
         ]
     }
     posed_home, thetas_home, elbows_home, wrists_home = vdi.build_posed_delta_assembly(
-        base_parts, 0.0, 0.0, 205.0, grip_open_mm=16.0
+        base_parts, 0.0, 0.0, 168.52, grip_open_mm=16.0
     )
 
     # COTS MG996R/DS3218 Servos + 25T Horns + 625ZZ Counter-Bearings
@@ -132,13 +132,13 @@ def build_cots_or_asm_shape(builder_name: str) -> bd.Shape:
                         bd.Sphere(radius=5.5)
                 pos3_3d.append(pos_bp.part)
 
-    # COTS SG90 Micro Servo + 2-Arm Horn at TCP (0, 0, 205)
+    # COTS SG90 Micro Servo + 2-Arm Horn at Home/Calib Z_eff = 168.52 mm
     with bd.BuildPart() as sg90_bp:
-        with bd.Locations((0.0, 5.4, 205.0 - 8.5)):
+        with bd.Locations((0.0, 5.4, 168.52 - 8.5)):
             bd.Box(12.2, 22.8, 22.5)
-        with bd.Locations((0.0, 5.4, 205.0 - 10.3)):
+        with bd.Locations((0.0, 5.4, 168.52 - 10.3)):
             bd.Box(12.2, 32.2, 2.5)
-        with bd.Locations((0.0, 0.0, 205.0 - 21.8)):
+        with bd.Locations((0.0, 0.0, 168.52 - 21.8)):
             bd.Box(32.0, 7.0, 3.0)
 
     # COTS 4-Zone Electronics inside DELTA_10_Control_Box_Base at Pos(0, 170, 0) (ESP32, PCA9685, W5500, LM2596S)
@@ -225,14 +225,14 @@ SHEETS: list[SheetSpec] = [
     SheetSpec(
         1, "AAMS-DLT-ASM-00", "AAMS-DLT-ASM-00_Assembly",
         "ASM_00: Komplet 3-Armet Clavel Delta Pick & Place Robot",
-        "R_BASE=75 | R_EFF=32 | L_BICEP=90 | L_FOREARM=180 mm | Rev H",
+        "R_BASE=75 | R_EFF=32 | L_BICEP=90 | L_FOREARM=225 mm | Rev H",
         None,
         material="PETG (DELTA_04/05/07/08/10) + PLA+ (øvrige) + COTS | ISO 2768-m (FDM ±0,20 mm)",
         custom_builder="ASM_00",
         extra_top_dims=[(-108.25, -158.1, 108.25, -158.1, 8.5, "216,5 mm")],
         cad_notes=[
             "SAMLET 3-ARMET CLAVEL DELTA PICK & PLACE ROBOT MED LUKKET ELEKTRONIKBOKS (REV H):",
-            "1. Kinematik: R_BASE=75,0 mm (0/120/240°), R_EFF=32,0 mm, L_BICEP=90,0 mm, L_FOREARM=180,0 mm (12× POS3 SA3T/K)",
+            "1. Kinematik: R_BASE=75,0 mm (0/120/240°), R_EFF=32,0 mm, L_BICEP=90,0 mm, L_FOREARM=225,0 mm (12× POS3 SA3T/K)",
             "2. Ramme & Lejer: 3× 2020 V-Slot alu-søjler L=350 mm (60/180/300°, R=125 mm) + 3× 625ZZ kontralejer (SF=12,0 dyn./6,6 MG996R/3,11 DS3218)",
             "3. Aktuatorer: Std. 3× MG996R (200 g) | 1,0 kg-udgave: 3× DS3218 (20 kg·cm, 1:1, a≤3 m/s²)",
             "4. Kabler & Sikkerhed: 4× 22 AWG JR servo-forlængere (2×50 + 60 + 70 cm) + 5× 150 mm strips; firmwarebaseret NC-stop (GPIO 26, ikke ISO 13849-1)",
@@ -301,16 +301,16 @@ SHEETS: list[SheetSpec] = [
     ),
     SheetSpec(
         6, "AAMS-DLT-UNIT-05", "AAMS-DLT-UNIT-05_Forearm_Rod_x6",
-        "DELTA_05: Parallel-Underarmsstang L=180 mm m. M3x5x4 (6 stk.)",
-        "BBox: L=148,0 x Ø9,0 mm (Roteret 90° vandret) | L_FOREARM=180,0 mm | Rev H",
+        "DELTA_05: Parallel-Underarmsstang L=225 mm m. M3x5x4 (6 stk.)",
+        "BBox: L=193,0 x Ø9,0 mm (Roteret 90° vandret) | L_FOREARM=225,0 mm | Rev H",
         "DELTA_05_Forearm_Rod_x6",
         material="PETG | Printretning: Liggende i XY m. brim (fiber langs stang)",
         rotate_90_y=True,
         cad_notes=[
             "PARALLEL-UNDERARMSSTANG MED M3×5×4 MESSING-SMELTEINDSATSE (6 STK. — ROTERET 90° — REV H):",
-            "1. Kinematisk Længde: Printet stang 148,0 mm + 2× 16,0 mm POS3 (SA3T/K, M3 han-gevind) + 12× ISO 4032 M3 kontramøtrikker = 180,0 mm C-C",
+            "1. Kinematisk Længde: Printet stang 193,0 mm + 2× 16,0 mm POS3 (SA3T/K, M3 han-gevind) + 12× ISO 4032 M3 kontramøtrikker = 225,0 mm C-C",
             "2. Smelteindsats: Ø9,0×13,0 mm ferruler om Ø4,0×5,0 mm M3×5×4 → 282,7 N (SF = 53,5 dyn. / 29,5 MG996R)",
-            "3. Knæk-Stabilitet: Ø7,0 mm PETG-skaft (I = 117,9 mm^4) → Euler F_cr = 75,4 N (SF = 14,3 dyn. / 7,9 MG996R)",
+            "3. Knæk-Stabilitet: Ø7,0 mm PETG-skaft (I = 117,9 mm^4) → Euler F_cr = 48,3 N (SF = 9,1 dyn. / 5,0 MG996R)",
             "4. Fri Bevægelighed: Separate enkeltstænger uden tværbro sikrer 100% fri parallelogram-vinkling i hele arbejdsrummet",
         ],
     ),
@@ -451,16 +451,16 @@ SHEETS: list[SheetSpec] = [
     SheetSpec(
         16, "AAMS-DLT-COTS-04", "AAMS-DLT-COTS-04_POS3_Ball_Joints_and_Rods",
         "COTS_04: 12x POS3 (SA3T/K) M3 Kugleled, 12x ISO 4032 M3 & M3x5x4",
-        "6x DELTA_05 (L=180 mm) + 12x POS3 (SA3T/K, M3 han) + 12x ISO 4032 M3 | Rev H",
+        "6x DELTA_05 (L=225 mm) + 12x POS3 (SA3T/K, M3 han) + 12x ISO 4032 M3 | Rev H",
         None,
         material="COTS POS3 (SA3T/K, M3 han) + 12× ISO 4032 M3 + M3×5×4 Messing + PETG",
         custom_builder="COTS_04",
         cad_notes=[
             "COTS INSTALLATION 04 — 12× POS3 (SA3T/K, M3 HAN-GEVIND) KUGLELED & PARALLELLOGRAM-LED:",
-            "1. Stænger: 12× M3×5×4 indsatse i DELTA_05 (220 °C) + 12× POS3 (SA3T/K, M3 han) + 12× ISO 4032 M3 kontramøtrikker = 180,0 mm C-C",
+            "1. Stænger: 12× M3×5×4 indsatse i DELTA_05 (220 °C) + 12× POS3 (SA3T/K, M3 han) + 12× ISO 4032 M3 kontramøtrikker = 225,0 mm C-C",
             "2. Gaffel-Indbygning: 8,00 +0,2/-0,0 mm gab (⫽ 0,2 parallelitet) i DELTA_04 og DELTA_06 passer til POS3 kuglering",
             "3. Bolte & Låsemøtrikker: 12× ISO 4762 M3×16 SHCS udefra + 12× DIN 985 M3 Nyloc indvendigt (23,2 mm fri nøgleafstand)",
-            "4. Styrke: Smelteindsats 282,7 N (SF = 53,5 dyn. / 29,5 MG996R); Euler F_cr = 75,4 N (SF = 14,3 dyn. / 7,9 MG996R)",
+            "4. Styrke: Smelteindsats 282,7 N (SF = 53,5 dyn. / 29,5 MG996R); Euler F_cr = 48,3 N (SF = 9,1 dyn. / 5,0 MG996R)",
         ],
     ),
     SheetSpec(
