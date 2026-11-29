@@ -431,8 +431,8 @@ def _build_sheets() -> list[SheetSpec]:
                 # Z4 Snit A-A: spor & lejenæser
                 LinDim("Z4", Ext("Y", "min", -25.2), Ext("Y", "max", 25.2), "H", offset=-8.5),
                 LinDim("Z4", Pt(0.0, 0.0, -4.08), Pt(0.0, 0.0, 4.08), "V", offset=9.5, prefix="Ø", tol_str=" (+0,15/-0,05)"),
-                # Z5 Detalje B: DIN 916 pinolboring
-                DiaDim("Z5", Ax(-2.45, -12.8, 9.13, 1.6), angle_deg=45.0, leader_len=18.0, shelf_dir=1, prefix="2× ", tol_str=" (DIN 916 M3×8)"),
+                # Z5 Detalje B: Split-clamp klemnav M3x14
+                DiaDim("Z5", Ax(0.0, -13.75, 8.5, 1.65), angle_deg=45.0, leader_len=18.0, shelf_dir=1, prefix="2× ", tol_str=" (M3×14 Split-Clamp)"),
             ],
             sections=[
                 SectionSpec("Z4", "A", "Z1", bd.Plane.YZ, title="SNIT A-A · NAV & NÆSER (SKALA 1:1)", scale=1.0, keep_side="BOTTOM"),
@@ -442,7 +442,7 @@ def _build_sheets() -> list[SheetSpec]:
             ],
             notes=[
                 "12 tænder ved p = 15,0 mm giver 180,0 mm/omdr. og delecirkel D = 57,96 mm.",
-                "Låses med 2× 90°-forskudte DIN 916 M3×8 pinolskruer + M3 møtrikker mod Ø8 aksel.",
+                "Låses med 2× 90°-forskudte 360° PETG split-clamp klemnav (1,2 mm spalte + M3×14 + M3 møtrik) mod Ø8 aksel.",
                 "Integrerede Ø11,2 mm lejenæser (Y = ±25,2) trykker kun på 608ZZ inderring.",
                 "PETG anbefales pga. akselvarme fra NEMA 17 gennem metalkoblingen.",
             ],
@@ -463,7 +463,7 @@ def _build_sheets() -> list[SheetSpec]:
                 DiaDim("Z3", Ax(0.0, 25.2, 0.0, 5.6), angle_deg=135.0, leader_len=36.0, shelf_dir=-1),
                 LinDim("Z4", Ext("Y", "min", -25.2), Ext("Y", "max", 25.2), "H", offset=-8.5),
                 LinDim("Z4", Pt(0.0, 0.0, -4.08), Pt(0.0, 0.0, 4.08), "V", offset=9.5, prefix="Ø", tol_str=" (+0,15/-0,05)"),
-                DiaDim("Z5", Ax(-2.45, 12.8, 9.13, 1.6), angle_deg=45.0, leader_len=16.0, shelf_dir=1, prefix="1× ", tol_str=" (DIN 916 M3×8)"),
+                DiaDim("Z5", Ax(0.0, 13.75, 8.5, 1.65), angle_deg=45.0, leader_len=16.0, shelf_dir=1, prefix="1× ", tol_str=" (M3×14 Split-Clamp)"),
             ],
             sections=[
                 SectionSpec("Z4", "A", "Z1", bd.Plane.YZ, title="SNIT A-A · NAV & NÆSER (SKALA 1:1)", scale=1.0, keep_side="BOTTOM"),
@@ -473,7 +473,7 @@ def _build_sheets() -> list[SheetSpec]:
             ],
             notes=[
                 "Identisk tandprofil med drivhjul (12T, 180,0 mm/omdr.); overfører rotation til encoder.",
-                "Låses fast på medløberaksel med 1× DIN 916 M3×8 pinolskrue + M3 møtrik.",
+                "Låses fast på medløberaksel med 1× PETG split-clamp klemnav (M3×14 + M3 møtrik, nul akselgrater).",
                 "Rund Ø8,16 mm boring kræver ingen D-slibning på Ø8 × 95 mm rustfri aksel.",
                 "PETG anbefales for langvarig krybefri fastspænding af pinolskruen.",
             ],
@@ -484,7 +484,7 @@ def _build_sheets() -> list[SheetSpec]:
             "CONV_06_Chain_Link · 20,0 × 48,0 × 6,7 mm",
             "CONV_06_Chain_Link",
             qty_str="44 (+2 res.) / 64 / 84",
-            material="PLA+ (støtteløs)",
+            material="PETG (4-5 vægge, støtteløs)",
             print_info="Uden støtte · Plade 4A/4B",
             cl_rmin=0.9,
             dims=[
@@ -493,9 +493,9 @@ def _build_sheets() -> list[SheetSpec]:
                 LinDim("Z1", Ext("Z", "min", -3.7), Pl("Z", 3.0), "V", offset=-9.0),
                 LinDim("Z2", Ext("Y", "min", -24.0), Ext("Y", "max", 24.0), "V", offset=9.0),
                 LinDim("Z3", Ext("Y", "min", -24.0), Ext("Y", "max", 24.0), "H", offset=8.0),
-                LinDim("Z4", Pt(7.5, -20.5, -2.23), Pt(7.5, -20.5, -0.17), "V", offset=-9.5, label="2× Ø2,06"),
-                LinDim("Z4", Pt(7.5, -6.8, -2.38), Pt(7.5, -6.8, -0.02), "V", offset=9.5, label="2× Ø2,36"),
-                LinDim("Z5", Pt(-7.5, 0.0, -2.38), Pt(-7.5, 0.0, -0.02), "V", offset=9.5, label="3× Ø2,36"),
+                LinDim("Z4", Pt(7.5, -20.4, -2.175), Pt(7.5, -20.4, -0.179), "V", offset=-9.5, label="2× 2,00 TD"),
+                LinDim("Z4", Pt(7.5, -6.8, -2.38), Pt(7.5, -6.8, 0.366), "V", offset=9.5, label="2× 2,75 TD"),
+                LinDim("Z5", Pt(-7.5, 0.0, -2.38), Pt(-7.5, 0.0, 0.366), "V", offset=9.5, label="3× 2,75 TD"),
             ],
             sections=[
                 SectionSpec("Z4", "A", "Z2", bd.Plane(origin=(7.5, 0.0, -1.2), x_dir=(0.0, 1.0, 0.0), y_dir=(0.0, 0.0, 1.0)), title="SNIT A-A · AKSE X=+7,5 (SKALA 2:1)", scale=2.0, keep_side="BOTTOM"),
@@ -503,7 +503,7 @@ def _build_sheets() -> list[SheetSpec]:
             ],
             notes=[
                 "Deling p = 15,0 mm mellem hængselaksler; samlet kædebredde 48,0 mm.",
-                "2 yderøjer Ø2,06 (tæt pasning) og indre øjer Ø2,36 (frit løb) til Ø2,0 × 47,6 mm stift; afprøv på Testplade 0 og bor evt. op med Ø2,0 bor.",
+                "Rev K2 (PETG): 2 yderøjer Ø1,95 (prespasning) + indre øjer Ø2,36 (frit løb) m. 45° teardrop-top til Ø2,0 × 47,6 mm stift.",
                 "Test pasning på Testplade 0 før serieprint af 44 (+2 reserve) stk.",
                 "Printes fladt uden støttemateriale; undgå støtte i stifthuller.",
             ],
@@ -565,7 +565,7 @@ def _build_sheets() -> list[SheetSpec]:
                 LinDim("Z4", Pl("Y", -18.0), Pl("Y", -8.0), "H", offset=9.0),
                 LinDim("Z4", Pl("Y", -15.88), Pl("Y", -10.12), "H", offset=-8.5),
                 # Z5 Detalje B: spalter
-                DiaDim("Z5", Ax(0.0, -13.0, 9.0, 1.6), angle_deg=45.0, leader_len=18.0, shelf_dir=1, tol_str=" (DIN 916 M3×6)"),
+                DiaDim("Z5", Ax(3.5, -13.0, 6.9, 1.65), angle_deg=45.0, leader_len=18.0, shelf_dir=1, tol_str=" (M3×14 Split-Clamp)"),
             ],
             sections=[
                 SectionSpec("Z4", "A", "Z1", bd.Plane.YZ, title="SNIT A-A · KRAVE & SPACER (SKALA 2:1)", scale=2.0, keep_side="BOTTOM"),
@@ -575,7 +575,7 @@ def _build_sheets() -> list[SheetSpec]:
             ],
             notes=[
                 "20 optiske spalter (18° deling, R 10,7..16,4 mm) giver 9,0 mm båndvandring pr. spalte.",
-                "10,0 mm bred Ø19,4 mm klemkrave har >= 2,12 mm sidevægge om M3-møtrik + DIN 916 M3×6 pinol.",
+                "10,0 mm bred Ø19,4 mm split-clamp klemkrave (1,2 mm spalte + M3×14 + M3 møtrik) sikrer nul akselgrater.",
                 "Indbygget Ø11,2 mm spacer (1,7 mm) holder fri afstand til højre 608ZZ kugleleje.",
                 "Printes fladt på skivesiden uden støttemateriale.",
             ],
@@ -684,14 +684,14 @@ def _build_sheets() -> list[SheetSpec]:
         SheetSpec(
             21, "13", "AAMS-CONV-13_Electronics_Box_Lid",
             "Ventileret låg til styreboks",
-            "CONV_13_Electronics_Box_Lid · 147,4 × 62,0 × 3,7 mm",
+            "CONV_13_Electronics_Box_Lid · 147,4 × 62,0 × 7,2 mm (m. Returskinner)",
             "CONV_13_Electronics_Box_Lid",
             qty_str="1 / 1 / 1 stk.",
-            material="PLA+ (eller PETG)",
-            print_info="Overside ned · støtteløs",
+            material="PETG (anbefalet)",
+            print_info="Integrerede returskinner · Plade 3",
             dims=[
                 LinDim("Z1", Ext("X", "min", -73.7), Ext("X", "max", 73.7), "H", offset=9.0),
-                LinDim("Z1", Ext("Z", "min", -2.45), Ext("Z", "max", 1.25), "V", offset=-9.0),
+                LinDim("Z1", Ext("Z", "min", -2.45), Ext("Z", "max", 4.75), "V", offset=-9.0),
                 LinDim("Z2", Ext("Y", "min", -31.0), Ext("Y", "max", 31.0), "V", offset=-9.0),
                 LinDim("Z2", Ax(-66.5, -22.0, -0.3, 1.7), Ax(66.5, -22.0, -0.3, 1.7), "H", offset=8.5),
                 LinDim("Z2", Ax(-66.5, -22.0, -0.3, 1.7), Ax(-66.5, 22.0, -0.3, 1.7), "V", offset=9.0),
@@ -700,7 +700,7 @@ def _build_sheets() -> list[SheetSpec]:
                 DiaDim("Z4", Ax(-66.5, -22.0, -0.3, 1.7), angle_deg=135.0, leader_len=18.0, shelf_dir=-1, prefix="4× ", tol_str=" (M3×8)"),
                 DiaDim("Z4", Ax(-66.5, -22.0, -0.05, 3.1), angle_deg=-45.0, leader_len=18.0, shelf_dir=1, prefix="4× "),
                 # Z5 Snit A-A: skruehoved & tykkelse
-                LinDim("Z5", Ext("Z", "min", -2.45), Ext("Z", "max", 1.25), "V", offset=-9.0),
+                LinDim("Z5", Ext("Z", "min", -2.45), Ext("Z", "max", 4.75), "V", offset=-9.0),
             ],
             sections=[
                 SectionSpec("Z5", "A", "Z2", bd.Plane(origin=(0.0, -22.0, 0.0), x_dir=(1.0, 0.0, 0.0), y_dir=(0.0, 0.0, 1.0)), title="SNIT A-A · HUL-TVÆRSNIT (SKALA 1:2)", scale=0.5, keep_side="BOTTOM"),
@@ -1332,7 +1332,7 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
         SheetSpec(
             27, "COTS-03", "AAMS-CONV-COTS-03_Akselstakke",
             "Lejer, Stopringe, Shims & Akselstakke (Driv + Medløber)",
-            "4× 608ZZ (8×22×7) + 2× DIN 705 A8 + 2× Shims + 3× Ø12 Skiver",
+            "4× 608ZZ (8×22×7) + 2× Trykfjedre + 3× Ø12 Skiver (Split-Clamp Rev K2)",
             None, custom_builder="COTS_03",
             qty_str="4 + 2 + 2 + 3 stk.",
             material="Kuglelejestål / AISI 304",
@@ -1483,7 +1483,7 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
         SheetSpec(
             31, "COTS-07", "AAMS-CONV-COTS-07_Fastgoerelse",
             "Komplet Befæstelses-Master (58 Skruer) & Elektronik",
-            "54× ISO 4762 + 4× DIN 916 = 58 Skruer · 19 Møtrikker · 20 T-Møtrikker",
+            "Rev K2: 58× ISO 4762 (Split-Clamp + 6,5 mm Fjederstrammer) · 22 Møtrikker · 20 T-Møtrikker",
             None, table_only=True,
             qty_str="58 skruer + 19 + 20",
             material="Stål 12,9 / A2 & PCB",
