@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
+  Box,
   Check,
   Copy,
   Cpu,
@@ -9,6 +10,7 @@ import {
   ExternalLink,
   FileText,
   Layers,
+  Maximize2,
   Moon,
   Play,
   Printer,
@@ -28,6 +30,7 @@ import {
 } from "./data/machines";
 import { buildBomLines } from "./data/bom";
 import LiveConfigPreview from "./components/LiveConfigPreview";
+import Interactive3DViewer from "./components/Interactive3DViewer";
 import BomTable from "./components/BomTable";
 
 const PRINTER_LABELS: Record<PrinterId, string> = {
@@ -39,17 +42,42 @@ const PRINTER_LABELS: Record<PrinterId, string> = {
 const SPRING = { type: "spring" as const, stiffness: 380, damping: 32 };
 
 export default function App() {
+  const sp = new URLSearchParams(window.location.search);
+  const v = sp.get("viewer") as MachineId | null;
+  if (v && ["delta", "dof6", "conveyor", "house"].includes(v)) {
+    let parsedCfg = INITIAL_CONFIG;
+    const rawCfg = sp.get("cfg");
+    if (rawCfg) {
+      try {
+        parsedCfg = { ...INITIAL_CONFIG, ...JSON.parse(atob(rawCfg)) };
+      } catch {
+        // fallback to default
+      }
+    }
+    return <Interactive3DViewer fullscreen machineId={v} config={parsedCfg} />;
+  }
+  return <ConfiguratorApp />;
+}
+
+function ConfiguratorApp() {
+
   const [dark, setDark] = useState(true);
   const [activeId, setActiveId] = useState<MachineId>("delta");
   const [printer, setPrinter] = useState<PrinterId>("bambu_orca");
   const [priceMode, setPriceMode] = useState<PriceMode>("student");
   const [config, setConfig] = useState<ConfigState>(INITIAL_CONFIG);
-  const [mediaIdx, setMediaIdx] = useState<number>(-1); // -1 = Live 3D Blender Preview
+  const [mediaIdx, setMediaIdx] = useState<number>(-2); // -2 = Interactive 3D, -1 = Blender Photo, 0+ = media[]
   const [copied, setCopied] = useState(false);
 
   function updateConfig(updater: (prev: ConfigState) => ConfigState) {
     setConfig(updater);
-    setMediaIdx(-1);
+    if (mediaIdx >= 0) setMediaIdx(-2); // Auto-switch back to live 3D when tweaking options from video/knolling
+  }
+
+  function open3DNewWindow() {
+    const encoded = btoa(JSON.stringify(config));
+    const url = `${window.location.origin}${window.location.pathname}?viewer=${activeId}&cfg=${encodeURIComponent(encoded)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   useEffect(() => {
@@ -57,7 +85,7 @@ export default function App() {
   }, [dark]);
 
   useEffect(() => {
-    setMediaIdx(-1);
+    setMediaIdx(-2);
     setCopied(false);
   }, [activeId]);
 
@@ -254,7 +282,22 @@ export default function App() {
                 <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900/70">
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0b1120]">
                     <AnimatePresence mode="wait">
-                      {mediaIdx === -1 ? (
+                      {mediaIdx === -2 ? (
+                        <motion.div
+                          key={`3d-${activeMachine.id}`}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="h-full w-full"
+                        >
+                          <Interactive3DViewer
+                            machineId={activeMachine.id}
+                            config={config}
+                            onOpenNewWindow={open3DNewWindow}
+                          />
+                        </motion.div>
+                      ) : mediaIdx === -1 ? (
                         <motion.div
                           key={`live-${activeMachine.id}`}
                           initial={{ opacity: 0 }}
@@ -297,36 +340,56 @@ export default function App() {
                   </div>
 
                   {/* Gallery Switcher Pills */}
-                  <div className="flex gap-2 overflow-x-auto border-t border-slate-200/80 p-3 dark:border-slate-800">
-                    <button
-                      onClick={() => setMediaIdx(-1)}
-                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                        mediaIdx === -1
-                          ? "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
-                          : "border-slate-200 text-slate-500 hover:border-slate-300 dark:border-slate-800 dark:text-slate-400"
-                      }`}
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      3D Live-Billede
-                    </button>
-                    {activeMachine.media.map((g, i) => (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 p-3 dark:border-slate-800">
+                    <div className="flex gap-1.5 overflow-x-auto">
                       <button
-                        key={g.label}
-                        onClick={() => setMediaIdx(i)}
+                        onClick={() => setMediaIdx(-2)}
                         className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                          i === mediaIdx
-                            ? "border-sky-500 bg-sky-500/10 text-sky-600 dark:text-sky-300"
+                          mediaIdx === -2
+                            ? "border-sky-500 bg-sky-500/15 text-sky-600 dark:text-sky-300"
                             : "border-slate-200 text-slate-500 hover:border-slate-300 dark:border-slate-800 dark:text-slate-400"
                         }`}
                       >
-                        {g.type === "video" ? (
-                          <Play className="h-3.5 w-3.5 fill-current" />
-                        ) : (
-                          <Layers className="h-3.5 w-3.5" />
-                        )}
-                        {g.label}
+                        <Box className="h-3.5 w-3.5" />
+                        3D Interaktiv
                       </button>
-                    ))}
+                      <button
+                        onClick={() => setMediaIdx(-1)}
+                        className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                          mediaIdx === -1
+                            ? "border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                            : "border-slate-200 text-slate-500 hover:border-slate-300 dark:border-slate-800 dark:text-slate-400"
+                        }`}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Blender-Foto
+                      </button>
+                      {activeMachine.media.map((g, i) => (
+                        <button
+                          key={g.label}
+                          onClick={() => setMediaIdx(i)}
+                          className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                            i === mediaIdx
+                              ? "border-sky-500 bg-sky-500/10 text-sky-600 dark:text-sky-300"
+                              : "border-slate-200 text-slate-500 hover:border-slate-300 dark:border-slate-800 dark:text-slate-400"
+                          }`}
+                        >
+                          {g.type === "video" ? (
+                            <Play className="h-3.5 w-3.5 fill-current" />
+                          ) : (
+                            <Layers className="h-3.5 w-3.5" />
+                          )}
+                          {g.label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      onClick={open3DNewWindow}
+                      className="inline-flex items-center gap-1 rounded-xl border border-sky-500/35 bg-sky-500/10 px-2.5 py-1.5 text-xs font-bold text-sky-600 transition hover:bg-sky-500/20 dark:text-sky-300 cursor-pointer"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5" />
+                      3D i nyt vindue ↗
+                    </button>
                   </div>
                 </div>
 

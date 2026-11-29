@@ -1,0 +1,777 @@
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import {
+  Maximize2,
+  Pause,
+  Play,
+  RotateCcw,
+  Sliders,
+  Sparkles,
+  X,
+} from "lucide-react";
+import type { ConfigState, MachineId } from "../data/machines";
+import {
+  buildConveyorScene,
+  buildDeltaScene,
+  buildDof6Scene,
+  buildHouseScene,
+  type ConveyorHandle,
+  type ConveyorSensorStatus,
+  type DeltaHandle,
+  type Dof6Handle,
+  type HouseHandle,
+  type HouseState,
+} from "../three/buildMachines";
+
+interface Props {
+  machineId: MachineId;
+  config: ConfigState;
+  fullscreen?: boolean;
+  onOpenNewWindow?: () => void;
+}
+
+export default function Interactive3DViewer({
+  machineId,
+  config,
+  fullscreen = false,
+  onOpenNewWindow,
+}: Props) {
+  const mountRef = useRef<HTMLDivElement>(null);
+  const [hudOpen, setHudOpen] = useState(fullscreen);
+  const [autoDemo, setAutoDemo] = useState(machineId === "conveyor");
+  const [dragHint, setDragHint] = useState<string | null>(null);
+
+  // Delta state
+  const [deltaPos, setDeltaPos] = useState<[number, number, number]>([0, 0, 210]);
+  const [toolActive, setToolActive] = useState(false);
+  const [gripperOpen, setGripperOpen] = useState(0.55);
+
+  // 6-DOF state
+  const [dof6Joints, setDof6Joints] = useState<
+    [number, number, number, number, number, number]
+  >([15, -24, -68, 0, -25, 0]);
+
+  // Conveyor state
+  const [convSpeed, setConvSpeed] = useState(75); // mm/s
+  const [convRunning, setConvRunning] = useState(true);
+  const [convSensors, setConvSensors] = useState<ConveyorSensorStatus>({
+    encoderPulses: 0,
+    irBlocked: false,
+    metalDetected: false,
+    colorDetected: "Ingen",
+    tofHeightMm: 0,
+    ultrasonicDetected: false,
+  });
+
+  // House state
+  const [houseState, setHouseState] = useState<HouseState>({
+    doorOpen: false,
+    windowOpen: false,
+    damperOpen: false,
+    fanPwm: 45,
+    heaterOn: false,
+    rgbHex: 0x38bdf8,
+    lightsOn: true,
+  });
+
+  // Refs synced to animation loop (avoid recreating WebGL scene on slider moves!)
+  const stateRef = useRef({
+    deltaPos,
+    toolActive,
+    gripperOpen,
+    dof6Joints,
+    convSpeed,
+    convRunning,
+    houseState,
+    autoDemo,
+  });
+  stateRef.current = {
+    deltaPos,
+    toolActive,
+    gripperOpen,
+    dof6Joints,
+    convSpeed,
+    convRunning,
+    houseState,
+    autoDemo,
+  };
+
+  const resetCamRef = useRef<() => void>(() => {});
+  const clearTrailRef = useRef<() => void>(() => {});
+
+  // Rebuild 3D scene ONLY when machineId or physical config changes
+  const configKey = JSON.stringify(
+    machineId === "delta"
+      ? config.delta
+      : machineId === "dof6"
+      ? config.dof6
+      : machineId === "conveyor"
+      ? config.conveyor
+      : config.house
+  );
+
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const width = container.clientWidth || 640;
+    const height = container.clientHeight || 400;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.01, 20);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 0.18;
+    controls.maxDistance = 1.8;
+
+    // Studio Lighting
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    key.position.set(0.7, 1.2, 0.8);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0x38bdf8, 0.7);
+    rim.position.set(-0.8, 0.6, -0.7);
+    scene.add(rim);
+
+    // Subtle Lab Grid Floor
+    const grid = new THREE.GridHelper(1.2, 24, 0x334155, 0x1e293b);
+    grid.position.y = -0.001;
+    scene.add(grid);
+
+    const floorPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShadowMaterial({ opacity: 0.35 })
+    );
+    floorPlane.rotation.x = -Math.PI / 2;
+    floorPlane.receiveShadow = true;
+    scene.add(floorPlane);
+
+    // Build Selected Machine
+    let deltaH: DeltaHandle | null = null;
+    let dof6H: Dof6Handle | null = null;
+    let convH: ConveyorHandle | null = null;
+    let houseH: HouseHandle | null = null;
+
+    const setDefaultCamera = () => {
+      if (machineId === "delta") {
+        camera.position.set(0.42, 0.36, 0.44);
+        controls.target.set(0, 0.2, 0);
+      } else if (machineId === "dof6") {
+        camera.position.set(0.36, 0.34, 0.42);
+        controls.target.set(0, 0.16, 0);
+      } else if (machineId === "conveyor") {
+        const d = config.conveyor.length === "600" ? 0.56 : 0.44;
+        camera.position.set(d * 0.65, 0.3, d);
+        controls.target.set(0, 0.08, 0);
+      } else {
+        camera.position.set(0.36, 0.28, 0.42);
+        controls.target.set(0, 0.11, 0);
+      }
+      controls.update();
+    };
+    resetCamRef.current = setDefaultCamera;
+
+    if (machineId === "delta") {
+      deltaH = buildDeltaScene(config.delta);
+      scene.add(deltaH.root);
+      clearTrailRef.current = deltaH.clearTrail;
+    } else if (machineId === "dof6") {
+      dof6H = buildDof6Scene(config.dof6);
+      scene.add(dof6H.root);
+    } else if (machineId === "conveyor") {
+      convH = buildConveyorScene(config.conveyor);
+      scene.add(convH.root);
+    } else {
+      houseH = buildHouseScene();
+      scene.add(houseH.root);
+    }
+    setDefaultCamera();
+
+    // Direct 3D Raycast Dragging for Delta TCP & 6-DOF Joints
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const dragPlane = new THREE.Plane();
+    const hitPoint = new THREE.Vector3();
+    let draggingDelta = false;
+    let draggingDof6Joint: number | null = null;
+    let dragStartX = 0;
+    let dragStartVal = 0;
+
+    const updatePointer = (ev: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    };
+
+    const onPointerDown = (ev: PointerEvent) => {
+      updatePointer(ev);
+      raycaster.setFromCamera(pointer, camera);
+
+      if (deltaH) {
+        const hits = raycaster.intersectObject(deltaH.dragTarget, false);
+        if (hits.length > 0) {
+          draggingDelta = true;
+          controls.enabled = false;
+          setAutoDemo(false);
+          const camDir = new THREE.Vector3();
+          camera.getWorldDirection(camDir);
+          dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hits[0].point);
+          setDragHint("Trækker Delta TCP i 3D...");
+          return;
+        }
+      }
+
+      if (dof6H) {
+        const meshes = dof6H.jointHandles.map((j) => j.mesh);
+        const hits = raycaster.intersectObjects(meshes, false);
+        if (hits.length > 0) {
+          const found = dof6H.jointHandles.find((j) => j.mesh === hits[0].object);
+          if (found) {
+            draggingDof6Joint = found.index;
+            dragStartX = ev.clientX;
+            dragStartVal = stateRef.current.dof6Joints[found.index];
+            controls.enabled = false;
+            setAutoDemo(false);
+            setDragHint(`Drejer ${found.name} — træk vandret`);
+          }
+        }
+      }
+    };
+
+    const onPointerMove = (ev: PointerEvent) => {
+      if (draggingDelta && deltaH) {
+        updatePointer(ev);
+        raycaster.setFromCamera(pointer, camera);
+        if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+          // Convert Three.js Y-up meters back to robot Z-up mm
+          const rx = Math.max(-72, Math.min(72, hitPoint.x * 1000));
+          const ry = Math.max(-72, Math.min(72, -hitPoint.z * 1000));
+          const rz = Math.max(135, Math.min(242, hitPoint.y * 1000 + 18));
+          const rad = Math.hypot(rx, ry);
+          const scale = rad > 72 ? 72 / rad : 1;
+          const nx = Math.round(rx * scale);
+          const ny = Math.round(ry * scale);
+          const nz = Math.round(rz);
+          if (deltaH.updatePose(nx, ny, nz, stateRef.current.toolActive, stateRef.current.gripperOpen)) {
+            setDeltaPos([nx, ny, nz]);
+          }
+        }
+        return;
+      }
+
+      if (draggingDof6Joint !== null && dof6H) {
+        const deltaDeg = (ev.clientX - dragStartX) * 0.6;
+        const clamped = Math.max(-135, Math.min(135, Math.round(dragStartVal + deltaDeg)));
+        setDof6Joints((prev) => {
+          const next = [...prev] as [number, number, number, number, number, number];
+          next[draggingDof6Joint!] = clamped;
+          return next;
+        });
+      }
+    };
+
+    const onPointerUp = () => {
+      if (draggingDelta || draggingDof6Joint !== null) {
+        draggingDelta = false;
+        draggingDof6Joint = null;
+        controls.enabled = true;
+        setDragHint(null);
+      }
+    };
+
+    renderer.domElement.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+
+    // Resize observer
+    const ro = new ResizeObserver(() => {
+      if (!container) return;
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 400;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+    ro.observe(container);
+
+    // Animation loop
+    let raf = 0;
+    let lastT = performance.now();
+    let demoT = 0;
+    let sensorUiAccum = 0;
+
+    const animate = (now: number) => {
+      raf = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      const st = stateRef.current;
+
+      if (deltaH) {
+        if (st.autoDemo && !draggingDelta) {
+          demoT += dt;
+          const x = Math.cos(demoT * 1.4) * 52;
+          const y = Math.sin(demoT * 1.4) * 52;
+          const z = 195 + Math.sin(demoT * 2.8) * 32;
+          deltaH.updatePose(x, y, z, st.toolActive, 0.5 + 0.45 * Math.sin(demoT * 2.8));
+        } else {
+          deltaH.updatePose(
+            st.deltaPos[0],
+            st.deltaPos[1],
+            st.deltaPos[2],
+            st.toolActive,
+            st.gripperOpen
+          );
+        }
+      }
+
+      if (dof6H) {
+        if (st.autoDemo && draggingDof6Joint === null) {
+          demoT += dt;
+          dof6H.updateJoints(
+            [
+              Math.sin(demoT * 0.9) * 55,
+              -20 + Math.sin(demoT * 1.3) * 24,
+              -62 + Math.cos(demoT * 1.3) * 28,
+              Math.sin(demoT * 1.7) * 45,
+              -25 + Math.sin(demoT * 1.5) * 30,
+              Math.sin(demoT * 2.0) * 60,
+            ],
+            st.toolActive,
+            0.5 + 0.45 * Math.sin(demoT * 2.5)
+          );
+        } else {
+          dof6H.updateJoints(st.dof6Joints, st.toolActive, st.gripperOpen);
+        }
+      }
+
+      if (convH) {
+        const spd = st.convRunning ? st.convSpeed : 0;
+        const status = convH.step(dt, spd);
+        sensorUiAccum += dt;
+        if (sensorUiAccum > 0.12) {
+          sensorUiAccum = 0;
+          setConvSensors(status);
+        }
+      }
+
+      if (houseH) {
+        houseH.step(dt, st.houseState);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    raf = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      controls.dispose();
+      renderer.dispose();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [machineId, configKey]);
+
+  const toolButtonLabel =
+    machineId === "delta"
+      ? config.delta.tool === "suction"
+        ? toolActive
+          ? "Vakuum: TÆNDT"
+          : "Tænd Vakuum"
+        : config.delta.tool === "magnet"
+        ? toolActive
+          ? "Elektromagnet: TÆNDT"
+          : "Tænd Elektromagnet"
+        : config.delta.tool === "pen"
+        ? toolActive
+          ? "Tegn-spor: TÆNDT"
+          : "Start Tegn-spor"
+        : null
+      : machineId === "dof6" && config.dof6.tool === "suction"
+      ? toolActive
+        ? "Vakuum: TÆNDT"
+        : "Tænd Vakuum"
+      : null;
+
+  return (
+    <div
+      className={`relative flex flex-col overflow-hidden bg-[#0b1120] ${
+        fullscreen ? "h-screen w-screen" : "h-full w-full"
+      }`}
+    >
+      {/* WebGL Canvas */}
+      <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+
+      {/* Top Overlay Toolbar */}
+      <div className="pointer-events-none absolute top-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-slate-950/80 px-3 py-1 text-[11px] font-bold text-sky-300 backdrop-blur-md">
+            <Sparkles className="h-3 w-3" />
+            {dragHint ??
+              (machineId === "delta"
+                ? "3D Interaktiv · Træk i kuglen eller drej 360°"
+                : machineId === "dof6"
+                ? "3D Interaktiv · Træk i messing-led eller drej 360°"
+                : machineId === "conveyor"
+                ? "3D Interaktiv · Live sensorer & bånd"
+                : "3D Interaktiv · Styr dør, vindue, blæser & lys")}
+          </span>
+        </div>
+
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          {(machineId === "delta" || machineId === "dof6") && (
+            <button
+              onClick={() => setAutoDemo((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
+                autoDemo
+                  ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                  : "border-white/15 bg-slate-950/80 text-slate-200 hover:border-sky-400/50"
+              }`}
+            >
+              {autoDemo ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+              Demo
+            </button>
+          )}
+
+          <button
+            onClick={() => setHudOpen((o) => !o)}
+            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
+              hudOpen
+                ? "border-sky-400/60 bg-sky-500/25 text-sky-200"
+                : "border-white/15 bg-slate-950/80 text-slate-200 hover:border-sky-400/50"
+            }`}
+          >
+            <Sliders className="h-3 w-3" />
+            Aktuatorer
+          </button>
+
+          <button
+            onClick={() => resetCamRef.current()}
+            title="Nulstil kamera"
+            className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-slate-950/80 p-1.5 text-slate-200 backdrop-blur-md transition hover:border-sky-400/50 cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+
+          {!fullscreen && onOpenNewWindow && (
+            <button
+              onClick={onOpenNewWindow}
+              title="Åbn 3D-simulering i nyt fuldskærmsvindue"
+              className="inline-flex items-center gap-1 rounded-xl border border-sky-400/50 bg-sky-500/20 px-2.5 py-1 text-[11px] font-bold text-sky-200 backdrop-blur-md transition hover:bg-sky-500/35 cursor-pointer"
+            >
+              <Maximize2 className="h-3 w-3" />
+              Nyt vindue
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Live Conveyor Sensor Readout Bar (Bottom Left) */}
+      {machineId === "conveyor" && (
+        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+          <span className="rounded-lg border border-white/15 bg-slate-950/80 px-2 py-1 text-[10px] font-mono text-slate-200 backdrop-blur-md">
+            ENC: {convSensors.encoderPulses}
+          </span>
+          <span
+            className={`rounded-lg border px-2 py-1 text-[10px] font-bold backdrop-blur-md ${
+              convSensors.irBlocked
+                ? "border-emerald-400/60 bg-emerald-500/25 text-emerald-200"
+                : "border-white/15 bg-slate-950/80 text-slate-400"
+            }`}
+          >
+            IR: {convSensors.irBlocked ? "EMNE" : "FRI"}
+          </span>
+          {config.conveyor.sensors.inductiveM12 && (
+            <span
+              className={`rounded-lg border px-2 py-1 text-[10px] font-bold backdrop-blur-md ${
+                convSensors.metalDetected
+                  ? "border-amber-400/70 bg-amber-500/30 text-amber-200"
+                  : "border-white/15 bg-slate-950/80 text-slate-400"
+              }`}
+            >
+              M12 METAL: {convSensors.metalDetected ? "JA!" : "NEJ"}
+            </span>
+          )}
+          {config.conveyor.sensors.colorTcs && (
+            <span className="rounded-lg border border-emerald-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-emerald-200 backdrop-blur-md">
+              FARVE: {convSensors.colorDetected}
+            </span>
+          )}
+          {config.conveyor.sensors.tofVl53 && (
+            <span className="rounded-lg border border-sky-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-sky-200 backdrop-blur-md">
+              ToF: {convSensors.tofHeightMm > 0 ? `${convSensors.tofHeightMm} mm` : "Bånd"}
+            </span>
+          )}
+          {config.conveyor.sensors.ultrasonic && (
+            <span className="rounded-lg border border-indigo-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-indigo-200 backdrop-blur-md">
+              ULTRALYD: {convSensors.ultrasonicDetected ? "DETEKTERET" : "FRI"}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Interactive Actuator Control Panel (HUD) */}
+      {hudOpen && (
+        <div className="absolute right-3 bottom-3 z-20 max-h-[75%] w-64 overflow-y-auto rounded-2xl border border-white/15 bg-slate-950/88 p-3.5 text-xs text-slate-100 shadow-2xl backdrop-blur-xl">
+          <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2">
+            <span className="font-bold text-sky-300">Aktuator-styring</span>
+            <button
+              onClick={() => setHudOpen(false)}
+              className="rounded p-0.5 text-slate-400 hover:text-white cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {machineId === "delta" && (
+            <div className="space-y-2.5">
+              {(["X", "Y", "Z"] as const).map((axis, idx) => (
+                <div key={axis}>
+                  <div className="flex justify-between text-[11px]">
+                    <span>{axis}-position</span>
+                    <span className="font-mono text-sky-300">{deltaPos[idx]} mm</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={idx === 2 ? 135 : -68}
+                    max={idx === 2 ? 240 : 68}
+                    value={deltaPos[idx]}
+                    onChange={(e) => {
+                      setAutoDemo(false);
+                      const v = Number(e.target.value);
+                      setDeltaPos((p) => {
+                        const n = [...p] as [number, number, number];
+                        n[idx] = v;
+                        return n;
+                      });
+                    }}
+                    className="w-full accent-sky-400"
+                  />
+                </div>
+              ))}
+
+              {config.delta.tool === "gripper" ? (
+                <div>
+                  <div className="flex justify-between text-[11px]">
+                    <span>SG90 Griber</span>
+                    <span className="font-mono text-emerald-300">
+                      {Math.round(gripperOpen * 100)} %
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(gripperOpen * 100)}
+                    onChange={(e) => setGripperOpen(Number(e.target.value) / 100)}
+                    className="w-full accent-emerald-400"
+                  />
+                </div>
+              ) : (
+                toolButtonLabel && (
+                  <div className="flex gap-1.5">
+                    <button
+                      onClick={() => setToolActive((a) => !a)}
+                      className={`flex-1 rounded-xl py-1.5 font-bold transition cursor-pointer ${
+                        toolActive
+                          ? "bg-emerald-500 text-slate-950"
+                          : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+                      }`}
+                    >
+                      {toolButtonLabel}
+                    </button>
+                    {config.delta.tool === "pen" && (
+                      <button
+                        onClick={() => clearTrailRef.current()}
+                        className="rounded-xl bg-slate-800 px-2.5 py-1.5 text-[11px] hover:bg-slate-700 cursor-pointer"
+                      >
+                        Ryd
+                      </button>
+                    )}
+                  </div>
+                )
+              )}
+            </div>
+          )}
+
+          {machineId === "dof6" && (
+            <div className="space-y-2">
+              {["J1 Base", "J2 Skulder", "J3 Albue", "J4 Roll", "J5 Pitch", "J6 Tool"].map(
+                (label, idx) => (
+                  <div key={label}>
+                    <div className="flex justify-between text-[11px]">
+                      <span>{label}</span>
+                      <span className="font-mono text-sky-300">{dof6Joints[idx]}°</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-120}
+                      max={120}
+                      value={dof6Joints[idx]}
+                      onChange={(e) => {
+                        setAutoDemo(false);
+                        const v = Number(e.target.value);
+                        setDof6Joints((p) => {
+                          const n = [...p] as [number, number, number, number, number, number];
+                          n[idx] = v;
+                          return n;
+                        });
+                      }}
+                      className="w-full accent-sky-400"
+                    />
+                  </div>
+                )
+              )}
+
+              {config.dof6.tool === "gripper" ? (
+                <div>
+                  <div className="flex justify-between text-[11px]">
+                    <span>Griber-kæber</span>
+                    <span className="font-mono text-emerald-300">
+                      {Math.round(gripperOpen * 100)} %
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(gripperOpen * 100)}
+                    onChange={(e) => setGripperOpen(Number(e.target.value) / 100)}
+                    className="w-full accent-emerald-400"
+                  />
+                </div>
+              ) : (
+                toolButtonLabel && (
+                  <button
+                    onClick={() => setToolActive((a) => !a)}
+                    className={`w-full rounded-xl py-1.5 font-bold transition cursor-pointer ${
+                      toolActive ? "bg-sky-400 text-slate-950" : "bg-slate-800 text-slate-200"
+                    }`}
+                  >
+                    {toolButtonLabel}
+                  </button>
+                )
+              )}
+            </div>
+          )}
+
+          {machineId === "conveyor" && (
+            <div className="space-y-2.5">
+              <div className="flex gap-1.5">
+                <button
+                  onClick={() => setConvRunning((r) => !r)}
+                  className={`flex-1 rounded-xl py-1.5 font-bold cursor-pointer ${
+                    convRunning ? "bg-rose-500/80 text-white" : "bg-emerald-500 text-slate-950"
+                  }`}
+                >
+                  {convRunning ? "Stop Bånd" : "Start Bånd"}
+                </button>
+                <button
+                  onClick={() => setConvSpeed((s) => -s)}
+                  className="rounded-xl bg-slate-800 px-3 py-1.5 font-semibold hover:bg-slate-700 cursor-pointer"
+                >
+                  Vend
+                </button>
+              </div>
+              <div>
+                <div className="flex justify-between text-[11px]">
+                  <span>NEMA 17 Hastighed</span>
+                  <span className="font-mono text-sky-300">{convSpeed} mm/s</span>
+                </div>
+                <input
+                  type="range"
+                  min={-140}
+                  max={140}
+                  value={convSpeed}
+                  onChange={(e) => setConvSpeed(Number(e.target.value))}
+                  className="w-full accent-sky-400"
+                />
+              </div>
+            </div>
+          )}
+
+          {machineId === "house" && (
+            <div className="space-y-2">
+              {(
+                [
+                  ["doorOpen", "Hoveddør (Servo)"],
+                  ["windowOpen", "Stuevindue (Servo)"],
+                  ["damperOpen", "Tagspjæld (Servo)"],
+                  ["heaterOn", "Varmelegeme (12 V)"],
+                  ["lightsOn", "WS2812B Rumlys"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  onClick={() =>
+                    setHouseState((h) => ({ ...h, [key]: !h[key] }))
+                  }
+                  className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 font-semibold transition cursor-pointer ${
+                    houseState[key]
+                      ? "bg-sky-500/25 text-sky-200 border border-sky-400/40"
+                      : "bg-slate-800/80 text-slate-400 border border-transparent"
+                  }`}
+                >
+                  <span>{label}</span>
+                  <span>{houseState[key] ? "ÅBEN / TÆNDT" : "LUKKET"}</span>
+                </button>
+              ))}
+              <div>
+                <div className="flex justify-between text-[11px]">
+                  <span>4010 Blæser PWM</span>
+                  <span className="font-mono text-sky-300">{houseState.fanPwm} %</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={houseState.fanPwm}
+                  onChange={(e) =>
+                    setHouseState((h) => ({ ...h, fanPwm: Number(e.target.value) }))
+                  }
+                  className="w-full accent-sky-400"
+                />
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-[11px]">RGB Farve:</span>
+                <div className="flex gap-1.5">
+                  {[0x38bdf8, 0x22c55e, 0xf59e0b, 0xf43f5e, 0xa855f7].map((hex) => (
+                    <button
+                      key={hex}
+                      onClick={() => setHouseState((h) => ({ ...h, rgbHex: hex, lightsOn: true }))}
+                      style={{ backgroundColor: `#${hex.toString(16).padStart(6, "0")}` }}
+                      className={`h-4 w-4 rounded-full cursor-pointer ${
+                        houseState.rgbHex === hex ? "ring-2 ring-white" : ""
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
