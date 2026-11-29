@@ -300,12 +300,21 @@ export function buildBomLines(
     const lines: BomLine[] = [
       {
         id: "c-nema",
-        name: "NEMA 17 Stepper (17HS4401) + 5×8 mm Akselkobling",
-        spec: "1,7 A 40 mm motor + fleksibel alu-kobling",
-        qty: "1 sæt",
+        name: "NEMA 17 Steppermotor (17HS4401, 1,7 A / 40 mm)",
+        spec: "Ny standard NEMA 17 med Ø5 mm aksel",
+        qty: "1 stk.",
         supplier: "3deksperten",
-        searchQuery: "NEMA 17 17HS4401 kobling 5x8",
-        priceIncVat: s ? 25 : 103,
+        searchQuery: "NEMA 17 17HS4401",
+        priceIncVat: s ? 149 : 169,
+      },
+      {
+        id: "c-coupler",
+        name: "5×8 mm Fleksibel Aluminium Akselkobling",
+        spec: "Kobler Ø5 mm NEMA 17 til Ø8 mm drivaksel",
+        qty: "1 stk.",
+        supplier: "3deksperten",
+        searchQuery: "akselkobling 5x8",
+        priceIncVat: s ? 19 : 25,
       },
       {
         id: "c-mech",
