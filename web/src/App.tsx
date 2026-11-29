@@ -191,7 +191,7 @@ function ConfiguratorApp() {
                     />
                   )}
                   <span className="relative z-10">
-                    {mode === "student" ? "Studenter" : "Lab"}
+                    {mode === "student" ? "Klassesæt (10+)" : "Enkeltstk. (DK)"}
                   </span>
                 </button>
               ))}
@@ -453,7 +453,7 @@ function ConfiguratorApp() {
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3">
                     <div>
                       <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                        Ca. samlet komponentpris ({priceMode === "student" ? "Studenter / Klassesæt" : "Lab / Enkeltstk."})
+                        Ca. samlet komponentpris ({priceMode === "student" ? "Klassesæt 10+ stk. / bulk" : "Enkeltstk. dansk webshop"})
                       </div>
                       <div className="flex items-baseline gap-2">
                         <motion.span
@@ -540,7 +540,7 @@ function ConfiguratorApp() {
                               }
                               title="Elektromagnet (P20/15)"
                               subtitle="DELTA_15 · 5 V / 24 V løftemagnet til metal"
-                              badge="+45 kr."
+                              badge="~69 kr."
                             />
                             <OptionCard
                               selected={config.delta.tool === "pen"}
@@ -549,7 +549,7 @@ function ConfiguratorApp() {
                               }
                               title="Pen / Plotter-holder"
                               subtitle="DELTA_16 · Ø10–12 mm tusch til kinematik-lab"
-                              badge="Gratis STL"
+                              badge="~19 kr."
                               badgeGreen
                             />
                           </div>
@@ -576,9 +576,9 @@ function ConfiguratorApp() {
                                         delta: { ...c.delta, vacuumSrc: "ejector24v" },
                                       }))
                                     }
-                                    title="24 V Vakuum-ejektor"
-                                    subtitle="Lab trykluft + 24 V ventil (kun slange på robot)"
-                                    badge="~45 kr."
+                                    title="24 V Lab-ejektor (sugekop + slange)"
+                                    subtitle="Til eksist. trykluft-ejektor (ny ejektor +300 kr.)"
+                                    badge="~49 kr."
                                   />
                                   <OptionCard
                                     selected={config.delta.vacuumSrc === "pump5v"}
@@ -590,7 +590,7 @@ function ConfiguratorApp() {
                                     }
                                     title="5 V Mini-vakuumpumpe"
                                     subtitle="Standalone + 1-ch MOSFET-modul (0 trykluft)"
-                                    badge="~75 kr."
+                                    badge="~95 kr."
                                   />
                                 </div>
                               </div>
@@ -605,7 +605,7 @@ function ConfiguratorApp() {
                           }
                           title="24 V PLC Side-udvidelse (PC817 optokobler)"
                           subtitle="Boltes direkte på DELTA_10 (180°-søjlen) · W5500 Ethernet bevares altid"
-                          delta="+55 kr."
+                          delta="+49 kr."
                         />
                       </div>
                     )}
@@ -633,7 +633,7 @@ function ConfiguratorApp() {
                               }
                               title="Sugekop-tool"
                               subtitle="DOF6_OPT_01 bajonet"
-                              badge="+60 kr."
+                              badge="~95 kr."
                             />
                             <OptionCard
                               selected={config.dof6.tool === "pen"}
@@ -642,7 +642,7 @@ function ConfiguratorApp() {
                               }
                               title="Pen / Kalibrator"
                               subtitle="DOF6_OPT_02 TCP-pind"
-                              badge="Gratis STL"
+                              badge="~19 kr."
                               badgeGreen
                             />
                           </div>
@@ -664,7 +664,7 @@ function ConfiguratorApp() {
                           }
                           title="24 V PLC Side-udvidelse (PC817 optokobler)"
                           subtitle="Boltes direkte på MB1's 2× M3 (40 mm C-C) side-interface · 0 løse modstande"
-                          delta="+55 kr."
+                          delta="+49 kr."
                         />
                       </div>
                     )}
@@ -683,7 +683,7 @@ function ConfiguratorApp() {
                                 }
                                 title={`${len} mm`}
                                 subtitle={len === "300" ? "Standard" : len === "450" ? "+1 midter" : "+2 midter"}
-                                badge={len === "300" ? "Basis" : len === "450" ? "+40 kr." : "+80 kr."}
+                                badge={len === "300" ? "Basis" : len === "450" ? "+45 kr." : "+90 kr."}
                               />
                             ))}
                           </div>
@@ -703,8 +703,8 @@ function ConfiguratorApp() {
                                 }))
                               }
                               title="M12 Induktiv Metalsensor (LJ12A3-4-Z/BX)"
-                              subtitle="CONV_OPT_01 · Industriel 24 V metaldetektion (kræver PC817 til ESP32)"
-                              delta="+40 kr."
+                              subtitle="Sidder lodret i CONV_07's Ø12,2 mm hul · 24 V metaldetektion (via PC817)"
+                              delta="+49 kr."
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.colorTcs}
@@ -715,8 +715,8 @@ function ConfiguratorApp() {
                                 }))
                               }
                               title="TCS34725 RGB Farvesensor (I2C)"
-                              subtitle="CONV_OPT_02 · Med lysskærm til sortering af røde/grønne/blå pucks"
-                              delta="+35 kr."
+                              subtitle="Sidder planforsænket i toppen af CONV_07 til rød/grøn/blå puck-sortering"
+                              delta="+49 kr."
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.tofVl53}
@@ -728,7 +728,7 @@ function ConfiguratorApp() {
                               }
                               title="VL53L0X Laser Time-of-Flight (I2C)"
                               subtitle="CONV_OPT_03 · Præcis laser-afstands- og højdemåling (3,3 V)"
-                              delta="+35 kr."
+                              delta="+69 kr."
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.ultrasonic}
@@ -740,7 +740,7 @@ function ConfiguratorApp() {
                               }
                               title="HC-SR04P Ultralydssensor (3,3 V–5 V)"
                               subtitle="CONV_OPT_04 · Tilstedeværelses- og niveaudetektion uden løse modstande"
-                              delta="+20 kr."
+                              delta="+29 kr."
                             />
                           </div>
                         </div>
@@ -752,7 +752,7 @@ function ConfiguratorApp() {
                           }
                           title="24 V PLC Side-udvidelse (PC817 optokobler)"
                           subtitle="Boltes på CONV_09 · W5500 Modbus TCP kører fortsat over netværk uden PLC"
-                          delta="+55 kr."
+                          delta="+49 kr."
                         />
                       </div>
                     )}
