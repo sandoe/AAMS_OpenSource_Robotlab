@@ -20,19 +20,19 @@ kinematics_and_dimensions:
   shoulder_base_radius_mm: 75.0        # R_BASE = 75.0 mm (center til de 3 skulderaksler ved 0°, 120°, 240°)
   effector_wrist_radius_mm: 32.0       # R_EFF = 32.0 mm (TCP-center til de 3 håndleds-åk ved 0°, 120°, 240°)
   bicep_length_mm: 90.0                # L_BICEP = 90.0 mm (skulderaksel til albue-kugleled, udadpegende, 13x12 mm bjælke)
-  forearm_parallel_length_mm: 180.0    # L_FOREARM = 180.0 mm (POS3 kuglecenter til POS3 kuglecenter)
+  forearm_parallel_length_mm: 225.0    # L_FOREARM = 225.0 mm (193 mm stang + 2x16 mm POS3 -> når både bundbakke Z=17 mm OG transportbånd!)
   parallelogram_yoke_spacing_mm: 36.0  # D_YOKE = 36.0 mm (tangentiel afstand y_t = +-18.0 mm mellem parallelstænger)
   shoulder_axis_height_z_mm: 350.0     # Z_TOP = 350.0 mm over arbejdsbordet (standard 350 mm 2020 V-Slot til Conveyor-samspil!)
   tcp_offset_below_effector_mm: 38.0   # Z_TCP_OFF = 38.0 mm (SG90 + DELTA_07/08 under DELTA_06)
-  calib_zero_jig_z_eff_mm: 228.7111    # Z_eff ved theta = (0.00°, 0.00°, 0.00°) i DELTA_09 (Z_tcp = 190.7111 mm — 58 mm over puck på bånd!)
+  calib_zero_jig_z_eff_mm: 168.5172    # Z_eff ved theta = (0.00°, 0.00°, 0.00°) i DELTA_09 (Z_tcp = 130.52 mm — over både bånd & bundbakke!)
   vslot_pillar_radius_mm: 125.0        # R_PILLAR = 125.0 mm symmetrisk ved 60°, 180°, 300° (216.5 mm fri åbning mellem søjler!)
   sorting_bowl_centers_xy_mm:          # 3 kalibrerede Ø35 mm puck-sorteringsbakker (gulv z = 6.0 mm)
     bowl_1_red:   [-28.0,  -8.0]
     bowl_2_green: [  6.0, -23.0]
     bowl_3_blue:  [ 40.0,  -8.0]
-  effector_home_pose_xyz_mm: [0.0, 0.0, 228.71]
-  effector_hero_pose_xyz_mm: [12.0, 15.0, 193.0]
-  effector_pick_z_mm: 167.0            # Z_eff = 167.0 mm -> Z_tcp = 129.0 mm (direkte over puck på Conveyor!)
+  effector_home_pose_xyz_mm: [0.0, 0.0, 168.52]
+  effector_hero_pose_xyz_mm: [12.0, 15.0, 135.0]
+  effector_pick_z_mm: 55.0             # Z_eff = 55.0 mm -> Z_tcp = 17.0 mm (griber direkte om pucks i DELTA_02 bundbakken!)
 
 step_and_stl_parts:
   - pos: 1
@@ -58,8 +58,8 @@ step_and_stl_parts:
   - pos: 5
     id: "DELTA_05_Forearm_Rod_x6"
     qty: 6
-    bbox_mm: [9.0, 9.0, 148.0]
-    role: "Parallel underarmsstang (z in [16, 164] mm for L=180 mm) m. Ø9.0 mm ender og Ø4.0x5.0 mm sæder til M3x5x4 mm messing smelteindsatse (pull-out SF = 53.5 dyn. / 29.5 MG996R stall)"
+    bbox_mm: [9.0, 9.0, 193.0]
+    role: "Forlænget parallel underarmsstang (z in [16, 209] mm for L=225 mm -> når helt ned til bundbakke & bånd ved Z=350 mm) m. Ø9.0 mm ender og Ø4.0x5.0 mm sæder til M3x5x4 mm messing smelteindsatse"
   - pos: 6
     id: "DELTA_06_End_Effector_Platform"
     qty: 1

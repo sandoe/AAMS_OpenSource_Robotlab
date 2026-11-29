@@ -42,10 +42,10 @@
 static constexpr float R_BASE_MM       = 75.0f;
 static constexpr float R_EFF_MM        = 32.0f;
 static constexpr float L_BICEP_MM      = 90.0f;
-static constexpr float L_FOREARM_MM    = 180.0f;
+static constexpr float L_FOREARM_MM    = 225.0f;
 static constexpr float Z_TOP_MM        = 350.0f;
 static constexpr float Z_TCP_OFF_MM    = 38.0f;
-static constexpr float Z_EFF_CALIB_MM  = 228.71112f; // 350.0 - sqrt(180^2 - 133^2) ved theta=0° (Z_TCP = 190.7 mm over bånd!)
+static constexpr float Z_EFF_CALIB_MM  = 168.5172f; // 350.0 - sqrt(225^2 - 133^2) ved theta=0° (når både bundbakke Z=17 mm & bånd!)
 static constexpr float RAD2DEG_F       = 57.2957795f;
 static constexpr float DEG2RAD_F       = 0.0174532925f;
 
@@ -184,7 +184,7 @@ static uint16_t calc_crc16_ccitt(const uint8_t* data, size_t len) {
  *      theta = atan2(B, A) + acos(C / sqrt(A^2 + B^2))
  */
 static bool solve_delta_arm_ik(uint8_t arm_idx, float x_mm, float y_mm, float z_eff_mm, float& out_theta_deg) {
-  if (z_eff_mm < 125.0f || z_eff_mm > 238.0f) {
+  if (z_eff_mm < 50.0f || z_eff_mm > 205.0f) {
     return false;
   }
   float alpha_rad = ARM_ALPHA_DEG[arm_idx] * DEG2RAD_F;

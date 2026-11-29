@@ -348,7 +348,7 @@ export function buildDeltaScene(cfg: ConfigState["delta"]): DeltaHandle {
     return true;
   }
 
-  updatePose(0, 0, 215, false, 0.5);
+  updatePose(0, 0, 145, false, 0.5);
 
   return {
     root,

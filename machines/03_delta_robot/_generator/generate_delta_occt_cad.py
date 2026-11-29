@@ -47,7 +47,7 @@ STEP_DIR = os.path.join(HERE, "step")
 R_BASE    = 75.0    # Distance from center to the 3 shoulder motor shafts in DELTA_01 (at 0°, 120°, 240°)
 R_EFF     = 32.0    # Distance from TCP center to the 3 wrist yokes on DELTA_06 (at 0°, 120°, 240°)
 L_BICEP   = 90.0    # Upper arm length (shoulder shaft center to elbow ball-joint center)
-L_FOREARM = 180.0   # Parallel forearm rod length (ball-joint center to ball-joint center)
+L_FOREARM = 225.0   # Parallel forearm rod length (ball-joint center to ball-joint center, reaches both floor tray & conveyor at Z_TOP=350 mm)
 D_YOKE    = 36.0    # Center-to-center spacing between parallel forearm rods per arm (y_t = ±18.0 mm)
 Z_TOP     = 350.0   # Height of shoulder motor shafts above workbench datum (350 mm standard 2020 V-Slot for Conveyor clearance)
 R_PILLAR  = 125.0   # Radial position of the 3 vertical 2020 V-Slot columns (symmetrical at 60°, 180°, 300°)
@@ -420,7 +420,7 @@ def build_delta_forearm_rod():
             with Locations((0.0, 0.0, z_b)):
                 Cylinder(radius=1.60, height=6.5, mode=Mode.SUBTRACT)
         # AAMS Signatur-DNA: to 0.45 mm anti-backlash elastik-riller (bevarer kærne > R3.05 mm for Z-audit)
-        for z_el in (45.0, 135.0):
+        for z_el in (55.0, L_FOREARM - 55.0):
             with Locations((0.0, 0.0, z_el)):
                 Cylinder(radius=3.6, height=1.2, mode=Mode.SUBTRACT)
             with Locations((0.0, 0.0, z_el)):

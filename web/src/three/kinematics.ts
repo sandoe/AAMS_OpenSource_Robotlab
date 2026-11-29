@@ -4,7 +4,7 @@
 export const DELTA_R_BASE = 75.0;
 export const DELTA_R_EFF = 32.0;
 export const DELTA_L_BICEP = 90.0;
-export const DELTA_L_FOREARM = 180.0;
+export const DELTA_L_FOREARM = 225.0; // Extended 193 mm rod + 2x16 mm POS3 -> reaches floor pucks (Z_tcp=6 mm) AND conveyor!
 export const DELTA_Z_TOP = 350.0;
 export const DELTA_D_YOKE = 36.0;
 export const DELTA_ARM_ANGLES_DEG = [0, 120, 240] as const;

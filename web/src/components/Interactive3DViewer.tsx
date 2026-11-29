@@ -42,8 +42,8 @@ export default function Interactive3DViewer({
   const [autoDemo, setAutoDemo] = useState(machineId === "conveyor");
   const [dragHint, setDragHint] = useState<string | null>(null);
 
-  // Delta state
-  const [deltaPos, setDeltaPos] = useState<[number, number, number]>([0, 0, 210]);
+  // Delta state (starts at Z_eff = 135 mm, reaches all the way down to Z_eff = 55 mm -> Z_tcp = 17 mm on floor pucks!)
+  const [deltaPos, setDeltaPos] = useState<[number, number, number]>([0, 0, 135]);
   const [toolActive, setToolActive] = useState(false);
   const [gripperOpen, setGripperOpen] = useState(0.55);
 
@@ -264,7 +264,7 @@ export default function Interactive3DViewer({
           // Convert Three.js Y-up meters back to robot Z-up mm
           const rx = Math.max(-72, Math.min(72, hitPoint.x * 1000));
           const ry = Math.max(-72, Math.min(72, -hitPoint.z * 1000));
-          const rz = Math.max(135, Math.min(242, hitPoint.y * 1000 + 18));
+          const rz = Math.max(55, Math.min(200, hitPoint.y * 1000 + 18));
           const rad = Math.hypot(rx, ry);
           const scale = rad > 72 ? 72 / rad : 1;
           const nx = Math.round(rx * scale);
@@ -327,10 +327,31 @@ export default function Interactive3DViewer({
       if (deltaH) {
         if (st.autoDemo && !draggingDelta) {
           demoT += dt;
-          const x = Math.cos(demoT * 1.4) * 52;
-          const y = Math.sin(demoT * 1.4) * 52;
-          const z = 195 + Math.sin(demoT * 2.8) * 32;
-          deltaH.updatePose(x, y, z, st.toolActive, 0.5 + 0.45 * Math.sin(demoT * 2.8));
+          // Cycle smoothly over the 3 pucks on DELTA_02: dip right down to Z_eff = 58 mm (Z_tcp = 20 mm) to grab each puck!
+          const bowls: [number, number][] = [[-32, -10], [6, -28], [42, -10]];
+          const phase = (demoT * 0.45) % 3;
+          const idx = Math.floor(phase);
+          const u = phase - idx; // 0..1 within one bowl visit
+          const cur = bowls[idx];
+          const nxt = bowls[(idx + 1) % 3];
+          let x: number, y: number, z: number, grip: number;
+          if (u < 0.35) {
+            // Dip down onto puck
+            const k = Math.sin((u / 0.35) * Math.PI);
+            x = cur[0];
+            y = cur[1];
+            z = 148 - k * 90; // dips to Z_eff = 58 mm (Z_tcp = 20 mm — right on puck!)
+            grip = u > 0.17 ? 0.15 : 0.85;
+          } else {
+            // Smooth transit arc to next puck
+            const t = (u - 0.35) / 0.65;
+            const s = t * t * (3 - 2 * t);
+            x = cur[0] + (nxt[0] - cur[0]) * s;
+            y = cur[1] + (nxt[1] - cur[1]) * s;
+            z = 148 + Math.sin(t * Math.PI) * 28;
+            grip = 0.85;
+          }
+          deltaH.updatePose(x, y, z, u < 0.35 && u > 0.12, grip);
         } else {
           deltaH.updatePose(
             st.deltaPos[0],
@@ -554,8 +575,8 @@ export default function Interactive3DViewer({
                   </div>
                   <input
                     type="range"
-                    min={idx === 2 ? 135 : -68}
-                    max={idx === 2 ? 240 : 68}
+                    min={idx === 2 ? 55 : -68}
+                    max={idx === 2 ? 200 : 68}
                     value={deltaPos[idx]}
                     onChange={(e) => {
                       setAutoDemo(false);

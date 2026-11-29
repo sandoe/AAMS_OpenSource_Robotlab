@@ -243,8 +243,8 @@ def main() -> None:
         "shoulder_base_radius_mm: 75.0",
         "effector_wrist_radius_mm: 32.0",
         "bicep_length_mm: 90.0",
-        "forearm_parallel_length_mm: 180.0",
-        "calib_zero_jig_z_eff_mm: 228.7111",
+        "forearm_parallel_length_mm: 225.0",
+        "calib_zero_jig_z_eff_mm: 168.5172",
         "single_unit_ex_vat_dkk: 174.40",
         "single_unit_ex_vat_dkk: 419.20",
     ]:
