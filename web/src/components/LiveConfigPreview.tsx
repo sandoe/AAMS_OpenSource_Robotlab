@@ -3,6 +3,7 @@ import { Cpu, Ruler } from "lucide-react";
 import { RAW, type ConfigState, type MachineId } from "../data/machines";
 
 const SPRING = { type: "spring" as const, stiffness: 420, damping: 32 };
+const RENDER_REV = "20261129v3";
 
 interface Props {
   machineId: MachineId;
@@ -17,7 +18,7 @@ export default function LiveConfigPreview({ machineId, config }: Props) {
 }
 
 function DeltaLivePreview({ config }: { config: ConfigState["delta"] }) {
-  const renderSrc = `/renders/delta_${config.mount}_${config.tool}.png`;
+  const renderSrc = `/renders/delta_${config.mount}_${config.tool}.png?v=${RENDER_REV}`;
 
   const mountLabel =
     config.mount === "overhead" ? "Loft / Bjælke (0 alu)" : "3× 2020 Alu (350 mm)";
@@ -74,7 +75,7 @@ function DeltaLivePreview({ config }: { config: ConfigState["delta"] }) {
 }
 
 function Dof6LivePreview({ config }: { config: ConfigState["dof6"] }) {
-  const renderSrc = `/renders/dof6_${config.tool}.png`;
+  const renderSrc = `/renders/dof6_${config.tool}.png?v=${RENDER_REV}`;
   const toolLabel =
     config.tool === "gripper"
       ? "J6 Servo-griber"
@@ -134,17 +135,17 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
     Number(s.tofVl53) +
     Number(s.ultrasonic);
 
-  let renderSrc = "/renders/conveyor_base.png";
+  let renderSrc = `/renders/conveyor_base.png?v=${RENDER_REV}`;
   if (activeCount > 1) {
-    renderSrc = "/renders/conveyor_all_sensors.png";
+    renderSrc = `/renders/conveyor_all_sensors.png?v=${RENDER_REV}`;
   } else if (s.inductiveM12) {
-    renderSrc = "/renders/conveyor_m12.png";
+    renderSrc = `/renders/conveyor_m12.png?v=${RENDER_REV}`;
   } else if (s.colorTcs) {
-    renderSrc = "/renders/conveyor_color.png";
+    renderSrc = `/renders/conveyor_color.png?v=${RENDER_REV}`;
   } else if (s.tofVl53) {
-    renderSrc = "/renders/conveyor_tof.png";
+    renderSrc = `/renders/conveyor_tof.png?v=${RENDER_REV}`;
   } else if (s.ultrasonic) {
-    renderSrc = "/renders/conveyor_ultrasonic.png";
+    renderSrc = `/renders/conveyor_ultrasonic.png?v=${RENDER_REV}`;
   }
 
   const activeNames = [

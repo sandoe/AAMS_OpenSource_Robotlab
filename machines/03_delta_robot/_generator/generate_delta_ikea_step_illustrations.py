@@ -37,11 +37,11 @@ import verify_delta_interferences as vdi
 R_BASE = float(vdi.R_BASE)        # 75.0 mm
 R_EFF = float(vdi.R_EFF)          # 32.0 mm
 L_BICEP = float(vdi.L_BICEP)      # 90.0 mm
-L_FOREARM = float(vdi.L_FOREARM)  # 180.0 mm
+L_FOREARM = float(vdi.L_FOREARM)  # 225.0 mm
 D_YOKE = float(vdi.D_YOKE)        # 36.0 mm
 Z_TOP = float(vdi.Z_TOP)          # 350.0 mm
 R_PILLAR = float(vdi.R_PILLAR)    # 125.0 mm
-Z_CALIB = 228.7111                # 350.0 - sqrt(180^2 - 133^2) ved theta = 0.00 deg
+Z_CALIB = 168.5172                # 350.0 - sqrt(225^2 - 133^2) ved theta = 0.00 deg
 
 
 # ==============================================================================
@@ -718,29 +718,29 @@ def generate_all_delta_ikea_steps() -> None:
     save_step_fig(fig, "ikea_step_02")
 
     # --------------------------------------------------------------------------
-    # TRIN 3: 6x Parallelstænger (DELTA_05) — 12x M3x5x4 Smelteindsatse & 12x PHS3 (180,0 mm C-C)
+    # TRIN 3: 6x Parallelstænger (DELTA_05) — 12x M3x5x4 Smelteindsatse & 12x PHS3 (225,0 mm C-C)
     # --------------------------------------------------------------------------
     fig, ax_m, ax_i = create_ikea_figure()
-    cam3 = (220.0, -290.0, 170.0)
-    tgt3 = (0.0, 0.0, 90.0)
+    cam3 = (220.0, -290.0, 192.5)
+    tgt3 = (0.0, 0.0, 0.5 * L_FOREARM)
     p_t3, u3, v3, _ = compute_camera_basis(cam3, tgt3)
 
     rod_raw = base_parts["DELTA_05_Forearm_Rod_x6"]
     ins_raw = build_cots_insert_m3()
 
-    # Vis 3 parallelstænger i par-opstilling (venstre = færdig 180 mm, midt = eksploderet, højre = færdig)
+    # Vis 3 parallelstænger i par-opstilling (venstre = færdig 225 mm, midt = eksploderet, højre = færdig)
     rod_l = rod_raw.moved(bd.Pos(-44.0, 0.0, 0.0))
-    phs_l_top = phs3_local.moved(bd.Pos(-44.0, 0.0, 180.0))
+    phs_l_top = phs3_local.moved(bd.Pos(-44.0, 0.0, L_FOREARM))
     phs_l_bot = phs3_local.moved(bd.Rot(180, 0, 0)).moved(bd.Pos(-44.0, 0.0, 0.0))
 
     rod_mid = rod_raw.moved(bd.Pos(0.0, 0.0, 0.0))
-    ins_top_exp = ins_raw.moved(bd.Pos(0.0, 0.0, 178.0))
+    ins_top_exp = ins_raw.moved(bd.Pos(0.0, 0.0, L_FOREARM - 2.0))
     ins_bot_exp = ins_raw.moved(bd.Pos(0.0, 0.0, 2.0))
-    phs_mid_top = phs3_local.moved(bd.Pos(0.0, 0.0, 208.0))
+    phs_mid_top = phs3_local.moved(bd.Pos(0.0, 0.0, L_FOREARM + 28.0))
     phs_mid_bot = phs3_local.moved(bd.Rot(180, 0, 0)).moved(bd.Pos(0.0, 0.0, -28.0))
 
     rod_r = rod_raw.moved(bd.Pos(44.0, 0.0, 0.0))
-    phs_r_top = phs3_local.moved(bd.Pos(44.0, 0.0, 180.0))
+    phs_r_top = phs3_local.moved(bd.Pos(44.0, 0.0, L_FOREARM))
     phs_r_bot = phs3_local.moved(bd.Rot(180, 0, 0)).moved(bd.Pos(44.0, 0.0, 0.0))
 
     poly_ctx3 = extract_hlr_polylines(bd.Compound([rod_l, phs_l_top, phs_l_bot, rod_r, phs_r_top, phs_r_bot]), cam3, tgt3)
@@ -748,32 +748,32 @@ def generate_all_delta_ikea_steps() -> None:
     plot_polylines(ax_m, poly_ctx3, "#64748B", 0.90, zorder=10)
     plot_polylines(ax_m, poly_act3, "#0284C7", 1.45, zorder=20, halo_lw=2.8)
 
-    draw_explosion_arrow_3d(ax_m, (0.0, 0.0, 198.0), (0.0, 0.0, 166.0), p_t3, u3, v3)
+    draw_explosion_arrow_3d(ax_m, (0.0, 0.0, L_FOREARM + 18.0), (0.0, 0.0, L_FOREARM - 14.0), p_t3, u3, v3)
     draw_explosion_arrow_3d(ax_m, (0.0, 0.0, -18.0), (0.0, 0.0, 14.0), p_t3, u3, v3)
 
-    draw_callout_3d(ax_m, (0.0, 0.0, 90.0), (62.0, 6.0), "6x DELTA_05 Stang\n(148,0 mm, Ø4,0x5,0 sæde)", p_t3, u3, v3)
-    draw_callout_3d(ax_m, (0.0, 0.0, 178.0), (-64.0, 20.0), "12x M3x5x4 Smelteindsats\n(220–240 °C loddekolbe!)", p_t3, u3, v3, bg_color="#EA580C")
-    draw_callout_3d(ax_m, (0.0, 0.0, 208.0), (66.0, 12.0), "12x POS3 M3 Kugleled (han)\n+ M3 kontramøtrik", p_t3, u3, v3, bg_color="#0284C7")
-    draw_callout_3d(ax_m, (-44.0, 0.0, 90.0), (-64.0, -28.0), "L_FOREARM = 180,0 mm C-C!\n(±0,2 mm på ALLE 6 stænger)", p_t3, u3, v3, bg_color="#047857")
+    draw_callout_3d(ax_m, (0.0, 0.0, 0.5 * L_FOREARM), (96.0, 6.0), "6x DELTA_05 Stang\n(193,0 mm, Ø4,0x5,0 sæde)", p_t3, u3, v3)
+    draw_callout_3d(ax_m, (0.0, 0.0, L_FOREARM - 2.0), (-96.0, 10.0), "12x M3x5x4 Smelteindsats\n(220–240 °C loddekolbe!)", p_t3, u3, v3, bg_color="#EA580C")
+    draw_callout_3d(ax_m, (0.0, 0.0, L_FOREARM + 28.0), (96.0, 4.0), "12x POS3 M3 Kugleled (han)\n+ M3 kontramøtrik", p_t3, u3, v3, bg_color="#0284C7")
+    draw_callout_3d(ax_m, (-44.0, 0.0, 0.5 * L_FOREARM), (-74.0, -28.0), "L_FOREARM = 225,0 mm C-C!\n(±0,2 mm på ALLE 6 stænger)", p_t3, u3, v3, bg_color="#047857")
 
-    ax_m.set_xlim(-155, 165)
-    ax_m.set_ylim(-135, 145)
-    draw_step_badge(ax_m, 3, "6x Parallelstænger (DELTA_05): 12x M3x5x4 Smelteindsatse & 12x POS3 (180,0 mm)")
+    ax_m.set_xlim(-185, 195)
+    ax_m.set_ylim(-160, 170)
+    draw_step_badge(ax_m, 3, "6x Parallelstænger (DELTA_05): 12x M3x5x4 Smelteindsatse & 12x POS3 (225,0 mm)")
 
-    draw_info_header(ax_i, "DETALJE-LUP: EKSAKT 180,0 MM C-C & SMELTEINDSATS", "Alle 6 stænger SKAL have identisk 180,0 mm kuglecenter-afstand!")
+    draw_info_header(ax_i, "DETALJE-LUP: EKSAKT 225,0 MM C-C & SMELTEINDSATS", "Alle 6 stænger SKAL have identisk 225,0 mm kuglecenter-afstand!")
     ax_i.add_patch(Circle((18, 64), 6.5, facecolor="#FED7AA", edgecolor="#EA580C", lw=1.3, zorder=4))
     ax_i.add_patch(Circle((18, 64), 2.5, facecolor="white", edgecolor="#0F172A", lw=1.0, zorder=5))
     ax_i.add_patch(Rectangle((24.5, 61.5), 51.0, 5.0, facecolor="#DBEAFE", edgecolor="#1E40AF", lw=1.2, zorder=3))
     ax_i.add_patch(Circle((82, 64), 6.5, facecolor="#FED7AA", edgecolor="#EA580C", lw=1.3, zorder=4))
     ax_i.add_patch(Circle((82, 64), 2.5, facecolor="white", edgecolor="#0F172A", lw=1.0, zorder=5))
     ax_i.annotate("", xy=(18, 76), xytext=(82, 76), arrowprops={"arrowstyle": "<->", "color": "#047857", "lw": 1.6})
-    ax_i.text(50, 79.5, "EKSAKT 180,0 mm C-C (±0,2 mm)", fontsize=6.4, fontweight="bold", color="#047857", ha="center", zorder=5)
+    ax_i.text(50, 79.5, "EKSAKT 225,0 mm C-C (±0,2 mm)", fontsize=6.4, fontweight="bold", color="#047857", ha="center", zorder=5)
     ax_i.text(50, 53.5, "M3x5x4 messing smelteindsats (220–240 °C) i begge ender\n+ POS3 M3 (han) låses med M3 kontramøtrik, øjer PARALLELLE!", fontsize=5.5, fontweight="bold", color="#0F172A", ha="center", va="center", zorder=5)
 
     draw_ok_not_ok_box(
         ax_i, 4.0, 38.0,
-        "180,0 mm & Parallelle Øjer",
-        ["Indsats plan m. endeflade (240°C)", "Alle 6 stænger = 180,0 mm C-C", "Øjer 0° parallelle + kontramøtrik"],
+        "225,0 mm & Parallelle Øjer",
+        ["Indsats plan m. endeflade (240°C)", "Alle 6 stænger = 225,0 mm C-C", "Øjer 0° parallelle + kontramøtrik"],
         "Skæv Længde / Skæv Indsats",
         ["Længdeforskel >0,5 mm (vipper TCP)", "Smelteindsats skævt el. >280 °C", "Glemte M3 kontramøtrik (løsner)"],
     )
@@ -1020,7 +1020,7 @@ def generate_all_delta_ikea_steps() -> None:
     save_step_fig(fig, "ikea_step_07")
 
     # --------------------------------------------------------------------------
-    # TRIN 8: 0,00° Nulpunktskalibrering med DELTA_09 Calibration Jig (1500 us -> Z_eff=143,71 mm)
+    # TRIN 8: 0,00° Nulpunktskalibrering med DELTA_09 Calibration Jig (1500 us -> Z_eff=168,52 mm)
     # --------------------------------------------------------------------------
     fig, ax_m, ax_i = create_ikea_figure()
     cam8 = (350.0, -440.0, 470.0)
@@ -1052,7 +1052,7 @@ def generate_all_delta_ikea_steps() -> None:
         draw_explosion_arrow_3d(ax_m, s_i - 40.0 * e_t, s_i - 15.0 * e_t, p_t8, u8, v8, color="#0284C7")
 
     draw_callout_3d(ax_m, (0.0, 0.0, Z_TOP + 46.0), (-68.0, 34.0), "DELTA_09 Calibration Jig\n(Ø6,8 mm stifter ved R=101 mm)", p_t8, u8, v8, bg_color="#EA580C")
-    draw_callout_3d(ax_m, (R_BASE + 55.0, 0.0, Z_TOP), (56.0, 12.0), "Alle 3 Overarme = 0,00°\n(1500 µs -> Z_eff = 143,71 mm!)", p_t8, u8, v8, bg_color="#047857")
+    draw_callout_3d(ax_m, (R_BASE + 55.0, 0.0, Z_TOP), (56.0, 12.0), "Alle 3 Overarme = 0,00°\n(1500 µs -> Z_eff = 168,52 mm!)", p_t8, u8, v8, bg_color="#047857")
     draw_callout_3d(ax_m, (R_BASE, -36.0, Z_TOP), (54.0, -40.0), "Spænd 3x M3 Centerbolte\ngennem Ø2,6 mm unbrakohul!", p_t8, u8, v8, bg_color="#0284C7")
 
     ax_m.set_xlim(-210, 215)
@@ -1063,12 +1063,12 @@ def generate_all_delta_ikea_steps() -> None:
     ax_i.add_patch(FancyBboxPatch((8, 50), 84, 32, boxstyle="round,pad=0.3,rounding_size=2.0", facecolor="#ECFDF5", edgecolor="#047857", lw=1.3, zorder=3))
     ax_i.text(50, 74, "1. Tænd ESP32 -> STATE_CALIB_ZERO_JIG (1500 µs = 0,00°).", fontsize=6.0, fontweight="bold", color="#065F46", ha="center", zorder=4)
     ax_i.text(50, 65, "2. Sæt DELTA_09 i toppladen -> læg alle 3 biceps på R=101 mm.", fontsize=6.0, fontweight="bold", color="#0F172A", ha="center", zorder=4)
-    ax_i.text(50, 56, "3. Spænd 3x M3 centerbolte -> FJERN JIG -> Z_eff = 143,71 mm!", fontsize=6.0, fontweight="bold", color="#EA580C", ha="center", zorder=4)
+    ax_i.text(50, 56, "3. Spænd 3x M3 centerbolte -> FJERN JIG -> Z_eff = 168,52 mm!", fontsize=6.0, fontweight="bold", color="#EA580C", ha="center", zorder=4)
 
     draw_ok_not_ok_box(
         ax_i, 4.0, 38.0,
         "1500 µs & Fjernet Jig",
-        ["Alle 3 servoer i 1500 µs før spænd", "DELTA_06 ligger i Z_eff=143,71 mm", "DELTA_09 fjernet før første bevæg."],
+        ["Alle 3 servoer i 1500 µs før spænd", "DELTA_06 ligger i Z_eff=168,52 mm", "DELTA_09 fjernet før første bevæg."],
         "Jig Efterladt / Forkert 0°",
         ["Kører bevægelse med DELTA_09 på!", "Spændt uden strøm på servoer", "Uens armvinkler -> skæv TCP"],
     )
