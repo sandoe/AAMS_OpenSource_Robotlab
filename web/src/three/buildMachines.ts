@@ -48,6 +48,15 @@ function createCadRoot(): { root: THREE.Group; cad: THREE.Group } {
   return { root, cad };
 }
 
+function makeCable(pts: [number, number, number][], radiusMm: number, colorHex: number): THREE.Mesh {
+  const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+  const geo = new THREE.TubeGeometry(curve, 24, radiusMm, 8, false);
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55, metalness: 0.1 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  return mesh;
+}
+
 function makePivotMatrix(pivot: [number, number, number], axis: "X" | "Y" | "Z", deg: number): THREE.Matrix4 {
   const t1 = new THREE.Matrix4().makeTranslation(pivot[0], pivot[1], pivot[2]);
   const r = new THREE.Matrix4();
@@ -211,9 +220,72 @@ export function buildDeltaScene(cfg: ConfigState["delta"]): DeltaHandle {
       cad.add(plc);
     }
 
-    // 3x Real Bicep Arms + 6x Real 193mm Forearm Rods
+    // 3x Real Bicep Arms + Physical MG996R/DS3218 Shoulder Servos + Routed Servo Cables to DELTA_10!
+    const boxZ = cfg.mount === "overhead" ? DELTA_Z_TOP + 36 : 22;
     for (let i = 0; i < 3; i++) {
       bicepGroups[i].add(makeMesh(bicepG, m.petgSky));
+      const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
+      // Physical shoulder servo body
+      const srv = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
+      srv.position.set(
+        (DELTA_R_BASE - 8) * Math.cos(phi) - 14 * Math.sin(phi),
+        (DELTA_R_BASE - 8) * Math.sin(phi) + 14 * Math.cos(phi),
+        DELTA_Z_TOP + 2
+      );
+      srv.rotation.z = phi;
+      srv.castShadow = true;
+      cad.add(srv);
+
+      // Servo cable routed from each servo to 180° pillar (-125, 0) and down/across to DELTA_10 (-160, 0, boxZ)
+      const sx = (DELTA_R_BASE - 15) * Math.cos(phi);
+      const sy = (DELTA_R_BASE - 15) * Math.sin(phi);
+      const cableColors = [0x111827, 0xd97706, 0x334155];
+      cad.add(
+        makeCable(
+          [
+            [sx, sy, DELTA_Z_TOP + 6],
+            [-75, sy * 0.45, DELTA_Z_TOP + 10],
+            [-135, (i - 1) * 6, DELTA_Z_TOP - 8],
+            [-138, (i - 1) * 6, (DELTA_Z_TOP + boxZ) * 0.5],
+            [-152, (i - 1) * 8, boxZ + 12],
+          ],
+          2.0,
+          cableColors[i]
+        )
+      );
+    }
+    // W5500 Ethernet LAN cable + 5V Power cable entering DELTA_10
+    cad.add(
+      makeCable([[-242, -20, boxZ + 14], [-275, -35, boxZ + 10], [-305, -55, Math.max(4, boxZ - 14)]], 2.6, 0x2563eb),
+      makeCable([[-242, 20, boxZ + 14], [-275, 35, boxZ + 10], [-305, 50, Math.max(4, boxZ - 14)]], 2.4, 0x111827)
+    );
+    // Blue PU Vacuum Hose or Power Lead when Suction / Magnet is active
+    if (cfg.tool === "suction") {
+      cad.add(
+        makeCable(
+          [
+            [0, 0, 155],
+            [-28, 12, 235],
+            [-110, 18, DELTA_Z_TOP - 20],
+            [-165, 24, boxZ + 20],
+          ],
+          2.2,
+          0x0ea5e9
+        )
+      );
+    } else if (cfg.tool === "magnet") {
+      cad.add(
+        makeCable(
+          [
+            [0, 0, 155],
+            [-24, -12, 235],
+            [-110, -16, DELTA_Z_TOP - 20],
+            [-165, -20, boxZ + 20],
+          ],
+          1.8,
+          0xf59e0b
+        )
+      );
     }
     for (let k = 0; k < 6; k++) {
       forearmGroups[k].add(makeMesh(rodG, m.alu));
@@ -410,20 +482,26 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
     const geos = await Promise.all(names.map((n) => loadSTL(`${base}/${n}.stl`)));
     const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
 
-    // Static base
+    // Static base + USB/5V power cables entering MB1
     for (const n of ["MB1", "MB1R", "MB2", "MB3", "MB4", "S1", "S2"]) {
       gBase.add(makeMesh(map[n], n.startsWith("MB") ? m.petgCharcoal : m.petgNavy));
     }
+    gBase.add(
+      makeCable([[-250, -58, -182.5], [-290, -64, -195], [-330, -72, -210]], 2.5, 0x111827),
+      makeCable([[-250, -58, -165], [-290, -64, -155], [-330, -72, -145]], 2.2, 0x2563eb)
+    );
     if (cfg.plc24v) {
       const plc = new THREE.Mesh(new THREE.BoxGeometry(24, 28, 52), m.amber);
       plc.position.set(-100, -52, -182.5);
       gBase.add(plc);
     }
 
-    // J1..J6 articulated links
+    // J1..J6 articulated links + routed servo cable loom along upper arm & forearm
     for (const n of ["B1", "B2"]) gJ1.add(makeMesh(map[n], m.petgNavy));
     for (const n of ["M1", "M2"]) gJ2.add(makeMesh(map[n], m.petgSky));
+    gJ2.add(makeCable([[-185, -10, -162], [-150, 8, -158], [-108, 6, -162]], 2.2, 0x111827));
     for (const n of ["F1", "F2"]) gJ3.add(makeMesh(map[n], m.petgNavy));
+    gJ3.add(makeCable([[-108, 6, -164], [-145, 24, -164], [-182, 34, -166]], 2.0, 0x111827));
     gJ4.add(makeMesh(map["J4_RINNEGAN_ROLL"], m.brass));
     gJ5.add(makeMesh(map["J5_RINNEGAN_WRIST"], m.petgCharcoal));
     gJ6.add(makeMesh(map["J6_QUICK_CHANGE"], m.brass));
@@ -626,12 +704,31 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, -29, DECK_Z], [Math.PI, 0, 0]);
     place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, 29, DECK_Z]);
     place(map["CONV_03_Motor_Mount"], m.petgNavy, [0, -53, DECK_Z]);
-    // NEMA 17 Motor body behind CONV_03
+    // NEMA 17 Motor body behind CONV_03 + 4-wire stepper loom into CONV_09
     const nema = new THREE.Mesh(new THREE.BoxGeometry(42, 42, 42), m.servoDark);
     nema.position.set(0, -82, DECK_Z);
     asm.add(nema);
+    asm.add(
+      makeCable([[0, -82, 60], [18, -76, 38], [55, -56, 24], [85, -38, 18]], 2.2, 0x111827),
+      // W5500 Ethernet LAN + 12V/24V Power into CONV_09
+      makeCable([[120, -48, 16], [120, -82, 12], [132, -118, 6]], 2.6, 0x2563eb),
+      makeCable([[145, -48, 16], [156, -82, 12], [172, -112, 6]], 2.2, 0x111827)
+    );
+
+    // Physical FC-03 Optical Fork Sensor straddling CONV_08 20-slot Encoder Wheel + cable
+    const fc03 = new THREE.Mesh(new THREE.BoxGeometry(14, 18, 22), m.servoDark);
+    fc03.position.set(CENTER_DIST + 14, 52.5, DECK_Z + 12);
+    asm.add(fc03);
+    asm.add(makeCable([[CENTER_DIST + 14, 52.5, DECK_Z], [220, 48, 42], [170, 38, 22], [148, 24, 18]], 1.6, 0x334155));
 
     place(map["CONV_07_Sensor_Gantry"], m.petgNavy, [120, 0, 89.5]);
+    // Physical IR emitter/receiver pods on CONV_07 gantry + cable to CONV_09
+    for (const sy of [-31, 31]) {
+      const irPod = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 14), m.servoDark);
+      irPod.position.set(120, sy, 122);
+      asm.add(irPod);
+    }
+    asm.add(makeCable([[120, 34, 118], [120, 44, 72], [120, 38, 32], [120, 26, 18]], 1.6, 0x111827));
     place(map["CONV_09_Electronics_Box_ESP32"], m.petgNavy, [120, 0, 0]);
     place(map["CONV_13_Electronics_Box_Lid"], m.petgSky, [120, 0, 32.75]);
     place(map["CONV_10_Sorting_Chute_End"], m.petgSlate, [276.5, 0, 94]);
@@ -655,45 +752,76 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       p.grp.add(makeMesh(map["CONV_12_Workpiece_Puck_35mm"], p.mat));
     }
 
-    // Optional Real STL Sensor Mounts along the 2020 V-Slot Rail!
+    // Optional Real STL Sensor Mounts + Physical COTS Sensor Bodies + Routed Cables along 2020 V-Slot Rail!
     if (cfg.sensors.inductiveM12) {
       const g = await loadSTL(`${base}/CONV_OPT_01_Inductive_M12_Mount.stl`);
       place(g, m.amber, [m12X, 46, 86]);
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 46, 16), m.chrome);
-      cyl.position.set(m12X, 58, 98);
-      asm.add(cyl);
+      // Chrome M12 threaded barrel + orange sensing tip + brass locknuts + cable
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 48, 16), m.chrome);
+      cyl.rotation.x = Math.PI / 2;
+      cyl.position.set(m12X, 24, 122);
+      const tip = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 6, 16), m.amber);
+      tip.rotation.x = Math.PI / 2;
+      tip.position.set(m12X, 0, 122);
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 5, 6), m.brass);
+      nut.rotation.x = Math.PI / 2;
+      nut.position.set(m12X, 34, 122);
+      asm.add(cyl, tip, nut);
       m12Led = new THREE.MeshBasicMaterial({ color: 0x334155 });
-      const led = new THREE.Mesh(new THREE.SphereGeometry(4, 10, 10), m12Led);
-      led.position.set(m12X, 74, 114);
+      const led = new THREE.Mesh(new THREE.SphereGeometry(3.8, 10, 10), m12Led);
+      led.position.set(m12X, 50, 122);
       asm.add(led);
+      asm.add(makeCable([[m12X, 50, 122], [m12X + 12, 54, 72], [95, 46, 36], [112, 28, 18]], 1.8, 0x111827));
     }
     if (cfg.sensors.colorTcs) {
       const g = await loadSTL(`${base}/CONV_OPT_02_TCS34725_Color_Sensor_Mount.stl`);
       place(g, m.emerald, [tcsX, -46, 86], [0, 0, Math.PI]);
+      // Blue TCS34725 PCB + white LED chip + I2C ribbon cable
+      const pcb = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 3), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 }));
+      pcb.position.set(tcsX, 0, 138);
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(6, 6, 3), m.chrome);
+      lens.position.set(tcsX, 0, 135);
+      asm.add(pcb, lens);
       tcsLed = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25 });
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(16, 28, 16), tcsLed);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(16, 24, 16), tcsLed);
       cone.rotation.x = Math.PI / 2;
-      cone.position.set(tcsX, 0, 126);
+      cone.position.set(tcsX, 0, 124);
       asm.add(cone);
+      asm.add(makeCable([[tcsX, -10, 138], [tcsX, -48, 106], [148, -46, 46], [134, -28, 18]], 1.7, 0x10b981));
     }
     if (cfg.sensors.tofVl53) {
       const g = await loadSTL(`${base}/CONV_OPT_03_VL53L0X_ToF_Laser_Mount.stl`);
       place(g, m.petgSky, [tofX, 46, 86]);
+      // Purple VL53L0X PCB + laser beam + I2C cable
+      const pcb = new THREE.Mesh(new THREE.BoxGeometry(18, 14, 3), m.violet);
+      pcb.position.set(tofX, 0, 140);
+      asm.add(pcb);
       tofBeam = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.1, 1.1, 34, 8),
+        new THREE.CylinderGeometry(1.1, 1.1, 28, 8),
         new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.8 })
       );
       tofBeam.rotation.x = Math.PI / 2;
-      tofBeam.position.set(tofX, 0, 128);
+      tofBeam.position.set(tofX, 0, 126);
       asm.add(tofBeam);
+      asm.add(makeCable([[tofX, 10, 140], [tofX, 48, 102], [176, 48, 46], [142, 28, 18]], 1.6, 0x0ea5e9));
     }
     if (cfg.sensors.ultrasonic) {
       const g = await loadSTL(`${base}/CONV_OPT_04_HCSR04_Ultrasonic_Mount.stl`);
       place(g, m.violet, [usX, -46, 86], [0, 0, Math.PI]);
-      usCone = new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.14 });
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(20, 46, 16), usCone);
-      cone.position.set(usX, -14, 120);
+      // Blue HC-SR04P PCB + twin silver ultrasonic cylinders + cable
+      const pcb = new THREE.Mesh(new THREE.BoxGeometry(45, 4, 20), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 }));
+      pcb.position.set(usX, -40, 120);
+      asm.add(pcb);
+      for (const dx of [-13, 13]) {
+        const tx = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 7.8, 12, 16), m.chrome);
+        tx.position.set(usX + dx, -32, 120);
+        asm.add(tx);
+      }
+      usCone = new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.16 });
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(20, 44, 16), usCone);
+      cone.position.set(usX, -10, 120);
       asm.add(cone);
+      asm.add(makeCable([[usX, -44, 114], [usX + 16, -50, 62], [82, -44, 28], [104, -28, 18]], 1.6, 0x8b5cf6));
     }
   })();
 

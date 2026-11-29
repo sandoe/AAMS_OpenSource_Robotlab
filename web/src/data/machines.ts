@@ -39,8 +39,8 @@ export const INITIAL_CONFIG: ConfigState = {
     length: "300",
     plc24v: false,
     sensors: {
-      inductiveM12: false,
-      colorTcs: false,
+      inductiveM12: true,
+      colorTcs: true,
       tofVl53: false,
       ultrasonic: false,
     },
