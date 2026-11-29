@@ -29,3 +29,4 @@ __pycache__/
 web/node_modules/
 web/dist/
 web/.firebase/
+!web/public/videos/*.mp4

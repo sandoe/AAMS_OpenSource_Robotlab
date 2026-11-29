@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertTriangle,
   Check,
   Copy,
   Cpu,
@@ -9,6 +10,7 @@ import {
   FileText,
   Layers,
   Moon,
+  Play,
   Plus,
   Printer,
   ShoppingBag,
@@ -53,7 +55,7 @@ export default function App() {
   const [printer, setPrinter] = useState<PrinterId>("bambu_orca");
   const [priceMode, setPriceMode] = useState<PriceMode>("student");
   const [config, setConfig] = useState<ConfigState>(INITIAL_CONFIG);
-  const [imgIdx, setImgIdx] = useState(0);
+  const [mediaIdx, setMediaIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -63,7 +65,7 @@ export default function App() {
   }, [dark]);
 
   useEffect(() => {
-    setImgIdx(0);
+    setMediaIdx(0);
     setCopied(false);
   }, [activeId]);
 
@@ -76,6 +78,8 @@ export default function App() {
     () => computeMachineDetails(activeId, config, printer, priceMode),
     [activeId, config, printer, priceMode]
   );
+
+  const activeMedia = activeMachine.media[mediaIdx] ?? activeMachine.media[0];
 
   const cartTotals = useMemo(() => {
     const ex = cart.reduce((acc, i) => acc + i.priceExVat, 0);
@@ -145,7 +149,11 @@ export default function App() {
                 className="bg-transparent font-medium outline-none cursor-pointer"
               >
                 {Object.entries(PRINTER_LABELS).map(([k, v]) => (
-                  <option key={k} value={k} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+                  <option
+                    key={k}
+                    value={k}
+                    className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                  >
                     {v}
                   </option>
                 ))}
@@ -215,7 +223,7 @@ export default function App() {
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
               <Sparkles className="h-3.5 w-3.5" />
-              0 løse modstande/kondensatorer · Plug-and-Play til alle 3 fag
+              0 løse modstande/kondensatorer · Modulære Tools &amp; Sensorer
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
               Byg og tilpas din egen{" "}
@@ -224,9 +232,8 @@ export default function App() {
               </span>
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400 sm:text-base">
-              Vælg maskine nedenfor og afkryds værktøj (fx sugekop vs. parallelgriber), ophæng
-              (alu-profiler vs. loft/bjælke) og 24 V PLC-interface. Filer, pris og firmware
-              opdateres i realtid.
+              Se showcase-videoen for hver maskine og afkryds frit værktøj (sugekop, elektromagnet,
+              pen/plotter), ophæng og transportbåndssensorer. Filer, pris og firmware opdateres i realtid.
             </p>
           </div>
 
@@ -277,40 +284,64 @@ export default function App() {
             transition={{ duration: 0.22, ease: "easeOut" }}
             className="grid grid-cols-1 gap-8 lg:grid-cols-12"
           >
-            {/* LEFT: Studio Gallery & Specs */}
+            {/* LEFT: Studio Video & Gallery + Specs */}
             <div className="space-y-5 lg:col-span-6">
               <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900/70">
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200/70 dark:from-slate-900 dark:to-[#070a10]">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0b1120]">
                   <AnimatePresence mode="wait">
-                    <motion.img
-                      key={activeMachine.gallery[imgIdx]?.src}
-                      src={activeMachine.gallery[imgIdx]?.src}
-                      alt={activeMachine.title}
-                      initial={{ opacity: 0, scale: 0.97 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 1.02 }}
-                      transition={{ duration: 0.25 }}
-                      className="h-full w-full object-contain p-4"
-                    />
+                    {activeMedia.type === "video" ? (
+                      <motion.video
+                        key={activeMedia.src}
+                        src={activeMedia.src}
+                        poster={activeMedia.poster}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <motion.img
+                        key={activeMedia.src}
+                        src={activeMedia.src}
+                        alt={activeMachine.title}
+                        initial={{ opacity: 0, scale: 0.97 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 1.02 }}
+                        transition={{ duration: 0.25 }}
+                        className="h-full w-full object-contain p-3"
+                      />
+                    )}
                   </AnimatePresence>
-                  <div className="absolute top-4 left-4 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
-                    {activeMachine.badge}
-                  </div>
+                  {activeMedia.type === "image" && (
+                    <div className="absolute top-3 left-3 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
+                      {activeMachine.badge}
+                    </div>
+                  )}
                 </div>
 
-                {/* Gallery Thumbnails */}
+                {/* Gallery Switcher Pills */}
                 <div className="flex gap-2 overflow-x-auto border-t border-slate-200/80 p-3 dark:border-slate-800">
-                  {activeMachine.gallery.map((g, i) => (
+                  {activeMachine.media.map((g, i) => (
                     <button
                       key={g.label}
-                      onClick={() => setImgIdx(i)}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                        i === imgIdx
+                      onClick={() => setMediaIdx(i)}
+                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                        i === mediaIdx
                           ? "border-sky-500 bg-sky-500/10 text-sky-600 dark:text-sky-300"
                           : "border-slate-200 text-slate-500 hover:border-slate-300 dark:border-slate-800 dark:text-slate-400"
                       }`}
                     >
-                      <Layers className="h-3.5 w-3.5" />
+                      {g.type === "video" ? (
+                        <Play className="h-3.5 w-3.5 fill-current" />
+                      ) : (
+                        <Layers className="h-3.5 w-3.5" />
+                      )}
                       {g.label}
                     </button>
                   ))}
@@ -364,15 +395,13 @@ export default function App() {
             {/* RIGHT: Live Configurator, Price, Downloads & Firmware */}
             <div className="space-y-5 lg:col-span-6">
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900/70">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <h2 className="text-2xl font-extrabold tracking-tight">
-                      {activeMachine.title}
-                    </h2>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                      {activeMachine.tagline}
-                    </p>
-                  </div>
+                <div>
+                  <h2 className="text-2xl font-extrabold tracking-tight">
+                    {activeMachine.title}
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    {activeMachine.tagline}
+                  </p>
                 </div>
 
                 {/* Live Price Strip */}
@@ -412,7 +441,6 @@ export default function App() {
 
                   {activeId === "delta" && (
                     <div className="space-y-4">
-                      {/* Mount Selector */}
                       <div>
                         <div className="mb-2 text-xs font-semibold">1. Ophæng / Ramme</div>
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -438,7 +466,6 @@ export default function App() {
                         </div>
                       </div>
 
-                      {/* Tool Selector */}
                       <div>
                         <div className="mb-2 text-xs font-semibold">
                           2. End-Effector Værktøj (DELTA_06 · 32×18 mm M3-flange)
@@ -460,12 +487,30 @@ export default function App() {
                             }
                             title="Sugekop-adapter"
                             subtitle="DELTA_12 til M5 / Ø4 mm PU-vakuumslange"
-                            badge="Valgfrit tool"
+                            badge="Vakuum"
+                          />
+                          <OptionCard
+                            selected={config.delta.tool === "magnet"}
+                            onClick={() =>
+                              setConfig((c) => ({ ...c, delta: { ...c.delta, tool: "magnet" } }))
+                            }
+                            title="Elektromagnet (P20/15)"
+                            subtitle="DELTA_15 · 5 V / 24 V løftemagnet til metal"
+                            badge="+45 kr."
+                          />
+                          <OptionCard
+                            selected={config.delta.tool === "pen"}
+                            onClick={() =>
+                              setConfig((c) => ({ ...c, delta: { ...c.delta, tool: "pen" } }))
+                            }
+                            title="Pen / Plotter-holder"
+                            subtitle="DELTA_16 · Ø10–12 mm tusch til kinematik-lab"
+                            badge="Gratis STL"
+                            badgeGreen
                           />
                         </div>
                       </div>
 
-                      {/* Animated Vacuum Source Sub-panel */}
                       <AnimatePresence>
                         {config.delta.tool === "suction" && (
                           <motion.div
@@ -509,7 +554,6 @@ export default function App() {
                         )}
                       </AnimatePresence>
 
-                      {/* 24V PLC Toggle */}
                       <ToggleRow
                         checked={config.delta.plc24v}
                         onChange={(v) =>
@@ -523,7 +567,43 @@ export default function App() {
                   )}
 
                   {activeId === "dof6" && (
-                    <div className="space-y-3">
+                    <div className="space-y-4">
+                      <div>
+                        <div className="mb-2 text-xs font-semibold">
+                          1. Håndleds-værktøj (J6 Quick-Change Bajonet)
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <OptionCard
+                            selected={config.dof6.tool === "gripper"}
+                            onClick={() =>
+                              setConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "gripper" } }))
+                            }
+                            title="Servo-griber"
+                            subtitle="Standard parallelgriber"
+                            badge="Standard"
+                          />
+                          <OptionCard
+                            selected={config.dof6.tool === "suction"}
+                            onClick={() =>
+                              setConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "suction" } }))
+                            }
+                            title="Sugekop-tool"
+                            subtitle="DOF6_OPT_01 bajonet"
+                            badge="+45 kr."
+                          />
+                          <OptionCard
+                            selected={config.dof6.tool === "pen"}
+                            onClick={() =>
+                              setConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "pen" } }))
+                            }
+                            title="Pen / Kalibrator"
+                            subtitle="DOF6_OPT_02 TCP-pind"
+                            badge="Gratis STL"
+                            badgeGreen
+                          />
+                        </div>
+                      </div>
+
                       <ToggleRow
                         checked={config.dof6.mimic}
                         onChange={(v) =>
@@ -564,6 +644,63 @@ export default function App() {
                           ))}
                         </div>
                       </div>
+
+                      <div>
+                        <div className="mb-2 text-xs font-semibold">
+                          2. Valgfrie Sensor-beslag (boltes på 2020-skinnen med M4)
+                        </div>
+                        <div className="space-y-2">
+                          <ToggleRow
+                            checked={config.conveyor.sensors.inductiveM12}
+                            onChange={(v) =>
+                              setConfig((c) => ({
+                                ...c,
+                                conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, inductiveM12: v } },
+                              }))
+                            }
+                            title="M12 Induktiv Metalsensor (LJ12A3-4-Z/BX)"
+                            subtitle="CONV_OPT_01 · Industriel 24 V metaldetektion (kræver PC817 til ESP32)"
+                            delta="+40 kr."
+                          />
+                          <ToggleRow
+                            checked={config.conveyor.sensors.colorTcs}
+                            onChange={(v) =>
+                              setConfig((c) => ({
+                                ...c,
+                                conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, colorTcs: v } },
+                              }))
+                            }
+                            title="TCS34725 RGB Farvesensor (I2C)"
+                            subtitle="CONV_OPT_02 · Med lysskærm til sortering af røde/grønne/blå pucks"
+                            delta="+35 kr."
+                          />
+                          <ToggleRow
+                            checked={config.conveyor.sensors.tofVl53}
+                            onChange={(v) =>
+                              setConfig((c) => ({
+                                ...c,
+                                conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, tofVl53: v } },
+                              }))
+                            }
+                            title="VL53L0X Laser Time-of-Flight (I2C)"
+                            subtitle="CONV_OPT_03 · Præcis laser-afstands- og højdemåling (3,3 V)"
+                            delta="+35 kr."
+                          />
+                          <ToggleRow
+                            checked={config.conveyor.sensors.ultrasonic}
+                            onChange={(v) =>
+                              setConfig((c) => ({
+                                ...c,
+                                conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, ultrasonic: v } },
+                              }))
+                            }
+                            title="HC-SR04P Ultralydssensor (3,3 V–5 V)"
+                            subtitle="CONV_OPT_04 · Tilstedeværelses- og niveaudetektion uden løse modstande"
+                            delta="+20 kr."
+                          />
+                        </div>
+                      </div>
+
                       <ToggleRow
                         checked={config.conveyor.plc24v}
                         onChange={(v) =>
@@ -587,6 +724,30 @@ export default function App() {
                     />
                   )}
                 </div>
+
+                {/* Smart Engineering Tips (auto-generated for ticked options) */}
+                <AnimatePresence>
+                  {details.tips.length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="mt-5 overflow-hidden"
+                    >
+                      <div className="space-y-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-200">
+                        <div className="flex items-center gap-1.5 font-bold">
+                          <AlertTriangle className="h-4 w-4 text-amber-500" />
+                          Teknisk tip til dine valgte moduler
+                        </div>
+                        <ul className="list-disc space-y-1 pl-5">
+                          {details.tips.map((t) => (
+                            <li key={t}>{t}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 {/* Dynamic File Downloads */}
                 <div className="mt-6">
@@ -681,7 +842,8 @@ export default function App() {
               <div className="mt-4 flex-1 space-y-3 overflow-y-auto">
                 {cart.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">
-                    Din kurv er tom. Konfigurér en maskine og klik <strong>Tilføj til Lab-Kurv</strong> for at samle et helt klassesæt.
+                    Din kurv er tom. Konfigurér en maskine og klik{" "}
+                    <strong>Tilføj til Lab-Kurv</strong> for at samle et helt klassesæt.
                   </div>
                 ) : (
                   cart.map((item) => (
@@ -772,7 +934,7 @@ function OptionCard({
       <div className="flex w-full items-center justify-between gap-2">
         <span className="text-sm font-bold">{title}</span>
         <span
-          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
             badgeGreen
               ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
               : "bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
