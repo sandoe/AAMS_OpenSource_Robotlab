@@ -643,16 +643,16 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   ];
   for (const p of pucks) asm.add(p.grp);
 
-  // Sensor visual indicators
+  // Exact CAD sensor X positions matching CONV_07 built-in seats (TCS34725 @ X=110, M12 @ X=135)
   const irX = 120;
-  const m12X = 75;
-  const tcsX = 158;
-  const tofX = 198;
-  const usX = 42;
+  const tcsX = 110;
+  const m12X = 135;
+  const tofX = 192;
+  const usX = 52;
 
   const irBeam = new THREE.Mesh(
     new THREE.CylinderGeometry(1.1, 1.1, 66, 8),
-    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.6 })
+    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.55 })
   );
   irBeam.position.set(irX, 0, 122);
   asm.add(irBeam);
@@ -752,76 +752,113 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       p.grp.add(makeMesh(map["CONV_12_Workpiece_Puck_35mm"], p.mat));
     }
 
-    // Optional Real STL Sensor Mounts + Physical COTS Sensor Bodies + Routed Cables along 2020 V-Slot Rail!
+    // Standard Rev K2 sensors seated DIRECTLY into CONV_07's real molded pockets + optional V-Slot rail sensors!
     if (cfg.sensors.inductiveM12) {
-      const g = await loadSTL(`${base}/CONV_OPT_01_Inductive_M12_Mount.stl`);
-      place(g, m.amber, [m12X, 46, 86]);
-      // Chrome M12 threaded barrel + orange sensing tip + brass locknuts + cable
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 48, 16), m.chrome);
+      // LJ12A3-4-Z/BX M12 threaded VERTICALLY right through CONV_07's built-in Ø12.2 mm bore at (X=135, Y=0, Z=152)!
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(6.0, 6.0, 56, 20), m.chrome);
       cyl.rotation.x = Math.PI / 2;
-      cyl.position.set(m12X, 24, 122);
-      const tip = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 6, 16), m.amber);
+      cyl.position.set(m12X, 0, 162);
+      const tip = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 5, 20), m.amber);
       tip.rotation.x = Math.PI / 2;
-      tip.position.set(m12X, 0, 122);
-      const nut = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 5, 6), m.brass);
-      nut.rotation.x = Math.PI / 2;
-      nut.position.set(m12X, 34, 122);
-      asm.add(cyl, tip, nut);
+      tip.position.set(m12X, 0, 134);
+      const nutTop = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 9.5, 4.5, 6), m.brass);
+      nutTop.rotation.x = Math.PI / 2;
+      nutTop.position.set(m12X, 0, 155.5);
+      const nutBot = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 9.5, 4.5, 6), m.brass);
+      nutBot.rotation.x = Math.PI / 2;
+      nutBot.position.set(m12X, 0, 140.5);
+      asm.add(cyl, tip, nutTop, nutBot);
+
       m12Led = new THREE.MeshBasicMaterial({ color: 0x334155 });
-      const led = new THREE.Mesh(new THREE.SphereGeometry(3.8, 10, 10), m12Led);
-      led.position.set(m12X, 50, 122);
+      const led = new THREE.Mesh(new THREE.SphereGeometry(4.2, 12, 12), m12Led);
+      led.position.set(m12X, 0, 191);
       asm.add(led);
-      asm.add(makeCable([[m12X, 50, 122], [m12X + 12, 54, 72], [95, 46, 36], [112, 28, 18]], 1.8, 0x111827));
+      // Cable neatly routed from top of M12 barrel down CONV_07's +Y leg into CONV_09
+      asm.add(
+        makeCable(
+          [
+            [m12X, 0, 192],
+            [m12X, 26, 198],
+            [m12X, 49, 156],
+            [m12X, 50, 96],
+            [m12X, 42, 42],
+            [130, 26, 18],
+          ],
+          1.8,
+          0x111827
+        )
+      );
     }
+
     if (cfg.sensors.colorTcs) {
-      const g = await loadSTL(`${base}/CONV_OPT_02_TCS34725_Color_Sensor_Mount.stl`);
-      place(g, m.emerald, [tcsX, -46, 86], [0, 0, Math.PI]);
-      // Blue TCS34725 PCB + white LED chip + I2C ribbon cable
-      const pcb = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 3), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 }));
-      pcb.position.set(tcsX, 0, 138);
-      const lens = new THREE.Mesh(new THREE.BoxGeometry(6, 6, 3), m.chrome);
-      lens.position.set(tcsX, 0, 135);
-      asm.add(pcb, lens);
+      // TCS34725 RGB PCB seated FLUSH on CONV_07's built-in square pad at (X=110, Y=0, Z=152)!
+      const pcb = new THREE.Mesh(
+        new THREE.BoxGeometry(20.4, 20.4, 2.6),
+        new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4, metalness: 0.15 })
+      );
+      pcb.position.set(tcsX, 0, 153.2);
+      const header = new THREE.Mesh(new THREE.BoxGeometry(4, 16, 6), m.servoDark);
+      header.position.set(tcsX - 7, 0, 157);
+      asm.add(pcb, header);
+
       tcsLed = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25 });
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(16, 24, 16), tcsLed);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(14, 24, 16), tcsLed);
       cone.rotation.x = Math.PI / 2;
-      cone.position.set(tcsX, 0, 124);
+      cone.position.set(tcsX, 0, 130);
       asm.add(cone);
-      asm.add(makeCable([[tcsX, -10, 138], [tcsX, -48, 106], [148, -46, 46], [134, -28, 18]], 1.7, 0x10b981));
+      // I2C cable neatly routed from TCS34725 across CONV_07 and down -Y leg into CONV_09
+      asm.add(
+        makeCable(
+          [
+            [tcsX - 7, 0, 159],
+            [tcsX - 7, -34, 160],
+            [tcsX - 7, -50, 138],
+            [tcsX - 7, -50, 86],
+            [tcsX, -42, 38],
+            [110, -26, 18],
+          ],
+          1.6,
+          0x10b981
+        )
+      );
     }
+
     if (cfg.sensors.tofVl53) {
+      // Optional CONV_OPT_03 bolted FLUSH to +Y 2020 V-Slot rail (Y=+46, Z=46) rotated 180° to point INWARD!
       const g = await loadSTL(`${base}/CONV_OPT_03_VL53L0X_ToF_Laser_Mount.stl`);
-      place(g, m.petgSky, [tofX, 46, 86]);
-      // Purple VL53L0X PCB + laser beam + I2C cable
-      const pcb = new THREE.Mesh(new THREE.BoxGeometry(18, 14, 3), m.violet);
-      pcb.position.set(tofX, 0, 140);
+      place(g, m.petgSky, [tofX, 46, 46], [0, 0, Math.PI]);
+      const pcb = new THREE.Mesh(new THREE.BoxGeometry(18, 4, 14), m.violet);
+      pcb.position.set(tofX, 24, 62);
       asm.add(pcb);
       tofBeam = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.1, 1.1, 28, 8),
-        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.8 })
+        new THREE.CylinderGeometry(1.1, 1.1, 24, 8),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.85 })
       );
-      tofBeam.rotation.x = Math.PI / 2;
-      tofBeam.position.set(tofX, 0, 126);
+      tofBeam.position.set(tofX, 12, 122);
       asm.add(tofBeam);
-      asm.add(makeCable([[tofX, 10, 140], [tofX, 48, 102], [176, 48, 46], [142, 28, 18]], 1.6, 0x0ea5e9));
+      asm.add(makeCable([[tofX, 34, 56], [tofX - 16, 48, 42], [160, 42, 24], [142, 26, 18]], 1.5, 0x0ea5e9));
     }
+
     if (cfg.sensors.ultrasonic) {
+      // Optional CONV_OPT_04 bolted FLUSH to -Y 2020 V-Slot rail (Y=-46, Z=46) pointing INWARD (+Y)!
       const g = await loadSTL(`${base}/CONV_OPT_04_HCSR04_Ultrasonic_Mount.stl`);
-      place(g, m.violet, [usX, -46, 86], [0, 0, Math.PI]);
-      // Blue HC-SR04P PCB + twin silver ultrasonic cylinders + cable
-      const pcb = new THREE.Mesh(new THREE.BoxGeometry(45, 4, 20), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 }));
-      pcb.position.set(usX, -40, 120);
+      place(g, m.violet, [usX, -46, 46], [0, 0, 0]);
+      const pcb = new THREE.Mesh(
+        new THREE.BoxGeometry(45, 3, 20),
+        new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 })
+      );
+      pcb.position.set(usX, -28, 62);
       asm.add(pcb);
       for (const dx of [-13, 13]) {
-        const tx = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 7.8, 12, 16), m.chrome);
-        tx.position.set(usX + dx, -32, 120);
+        const tx = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.6, 10, 16), m.chrome);
+        tx.position.set(usX + dx, -22, 62);
         asm.add(tx);
       }
       usCone = new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.16 });
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(20, 44, 16), usCone);
-      cone.position.set(usX, -10, 120);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(16, 36, 16), usCone);
+      cone.position.set(usX, -4, 62);
       asm.add(cone);
-      asm.add(makeCable([[usX, -44, 114], [usX + 16, -50, 62], [82, -44, 28], [104, -28, 18]], 1.6, 0x8b5cf6));
+      asm.add(makeCable([[usX, -36, 54], [usX + 18, -48, 38], [86, -42, 22], [104, -26, 18]], 1.5, 0x8b5cf6));
     }
   })();
 
