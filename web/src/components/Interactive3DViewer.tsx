@@ -2,15 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
+  Cable,
   Maximize2,
+  Moon,
+  Orbit,
   Pause,
   Play,
   RotateCcw,
   Sliders,
   Sparkles,
+  Sun,
   X,
 } from "lucide-react";
 import type { ConfigState, MachineId } from "../data/machines";
+import { setupWorkbenchEnvironment, type WorkbenchEnvHandle } from "../three/workbenchEnv";
 import {
   buildConveyorScene,
   buildDeltaScene,
@@ -40,6 +45,9 @@ export default function Interactive3DViewer({
   const mountRef = useRef<HTMLDivElement>(null);
   const [hudOpen, setHudOpen] = useState(fullscreen);
   const [autoDemo, setAutoDemo] = useState(machineId === "conveyor");
+  const [showcaseOrbit, setShowcaseOrbit] = useState(false);
+  const [darkLab, setDarkLab] = useState(false);
+  const [showCables, setShowCables] = useState(true);
   const [dragHint, setDragHint] = useState<string | null>(null);
   const [loadingStl, setLoadingStl] = useState(true);
 
@@ -86,6 +94,9 @@ export default function Interactive3DViewer({
     convRunning,
     houseState,
     autoDemo,
+    showcaseOrbit,
+    darkLab,
+    showCables,
   });
   stateRef.current = {
     deltaPos,
@@ -96,10 +107,25 @@ export default function Interactive3DViewer({
     convRunning,
     houseState,
     autoDemo,
+    showcaseOrbit,
+    darkLab,
+    showCables,
   };
 
   const resetCamRef = useRef<() => void>(() => {});
   const clearTrailRef = useRef<() => void>(() => {});
+  const envRef = useRef<WorkbenchEnvHandle | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+
+  useEffect(() => {
+    envRef.current?.setDarkMode(darkLab);
+  }, [darkLab]);
+
+  useEffect(() => {
+    sceneRef.current?.traverse((obj) => {
+      if (obj.userData?.isCable) obj.visible = showCables;
+    });
+  }, [showCables, loadingStl]);
 
   // Rebuild 3D scene ONLY when machineId or physical config changes
   const configKey = JSON.stringify(
@@ -120,50 +146,32 @@ export default function Interactive3DViewer({
     const height = container.clientHeight || 400;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1120);
+    sceneRef.current = scene;
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.01, 20);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.01, 20);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.08;
 
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.minDistance = 0.18;
-    controls.maxDistance = 1.8;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 0.16;
+    controls.maxDistance = 1.65;
+    controls.maxPolarAngle = Math.PI * 0.495; // keep camera above oak workbench
+    controls.autoRotateSpeed = 1.1;
 
-    // Studio Lighting
-    scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
-    const key = new THREE.DirectionalLight(0xffffff, 1.5);
-    key.position.set(0.7, 1.2, 0.8);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    scene.add(key);
-
-    const rim = new THREE.DirectionalLight(0x38bdf8, 0.7);
-    rim.position.set(-0.8, 0.6, -0.7);
-    scene.add(rim);
-
-    // Subtle Lab Grid Floor
-    const grid = new THREE.GridHelper(1.2, 24, 0x334155, 0x1e293b);
-    grid.position.y = -0.001;
-    scene.add(grid);
-
-    const floorPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(2, 2),
-      new THREE.ShadowMaterial({ opacity: 0.35 })
-    );
-    floorPlane.rotation.x = -Math.PI / 2;
-    floorPlane.receiveShadow = true;
-    scene.add(floorPlane);
+    // Grounded AAMS Oak Workbench + Green Cutting Mat + RoomEnvironment Studio IBL + 2048px Shadows
+    const workbenchEnv = setupWorkbenchEnvironment(scene, renderer);
+    envRef.current = workbenchEnv;
+    workbenchEnv.setDarkMode(stateRef.current.darkLab);
 
     // Build Selected Machine
     let deltaH: DeltaHandle | null = null;
@@ -405,6 +413,7 @@ export default function Interactive3DViewer({
         houseH.step(dt, st.houseState);
       }
 
+      controls.autoRotate = st.showcaseOrbit && !draggingDelta && draggingDof6Joint === null;
       controls.update();
       renderer.render(scene, camera);
     };
@@ -417,6 +426,9 @@ export default function Interactive3DViewer({
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      workbenchEnv.dispose();
+      envRef.current = null;
+      sceneRef.current = null;
       controls.dispose();
       renderer.dispose();
     };
@@ -503,6 +515,42 @@ export default function Interactive3DViewer({
           >
             <Sliders className="h-3 w-3" />
             Aktuatorer
+          </button>
+
+          <button
+            onClick={() => setShowcaseOrbit((v) => !v)}
+            title="Showcase auto-orbit (360° drejebord)"
+            className={`inline-flex items-center justify-center rounded-xl border p-1.5 backdrop-blur-md transition cursor-pointer ${
+              showcaseOrbit
+                ? "border-sky-400/60 bg-sky-500/25 text-sky-200"
+                : "border-white/15 bg-slate-950/80 text-slate-200 hover:border-sky-400/50"
+            }`}
+          >
+            <Orbit className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            onClick={() => setShowCables((v) => !v)}
+            title={showCables ? "Skjul kabler" : "Vis kabler"}
+            className={`inline-flex items-center justify-center rounded-xl border p-1.5 backdrop-blur-md transition cursor-pointer ${
+              showCables
+                ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                : "border-white/15 bg-slate-950/80 text-slate-400 hover:border-sky-400/50"
+            }`}
+          >
+            <Cable className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            onClick={() => setDarkLab((v) => !v)}
+            title={darkLab ? "Tænd værkstedslys" : "Sluk værkstedslys (nat-tilstand)"}
+            className={`inline-flex items-center justify-center rounded-xl border p-1.5 backdrop-blur-md transition cursor-pointer ${
+              darkLab
+                ? "border-amber-400/60 bg-amber-500/25 text-amber-200"
+                : "border-white/15 bg-slate-950/80 text-slate-200 hover:border-sky-400/50"
+            }`}
+          >
+            {darkLab ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
 
           <button

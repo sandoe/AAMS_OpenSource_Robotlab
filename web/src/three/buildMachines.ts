@@ -12,29 +12,29 @@ import { loadSTL, makeMesh } from "./stlCache";
 
 const DEG2RAD = Math.PI / 180;
 
-// Shared industrial PBR materials matching AAMS PETG / PLA+ / Alu / Brass aesthetic
+// Shared industrial PBR materials matching AAMS Cycles RTX 4060 studio palette
 function createMaterials() {
   return {
-    petgCharcoal: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.14 }),
-    petgNavy: new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.38, metalness: 0.18 }),
-    petgSky: new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.34, metalness: 0.18 }),
-    petgSlate: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.44, metalness: 0.15 }),
-    plaLight: new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.45, metalness: 0.08 }),
-    alu: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.88 }),
-    brass: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.85 }),
-    chrome: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.95 }),
-    servoDark: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.2 }),
-    amber: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.22 }),
-    emerald: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.35, metalness: 0.18 }),
-    violet: new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.35, metalness: 0.18 }),
-    rubberBlue: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.52, metalness: 0.08 }),
-    woodBeam: new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.72, metalness: 0.05 }),
-    redPuck: new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.1 }),
-    greenPuck: new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.32, metalness: 0.55 }),
-    bluePuck: new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35, metalness: 0.1 }),
-    houseShell: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, metalness: 0.05 }),
-    houseDoor: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.1 }),
-    houseWin: new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, roughness: 0.15 }),
+    petgCharcoal: new THREE.MeshStandardMaterial({ color: 0x242a34, roughness: 0.44, metalness: 0.12 }),
+    petgNavy: new THREE.MeshStandardMaterial({ color: 0x1b3e66, roughness: 0.36, metalness: 0.16 }),
+    petgSky: new THREE.MeshStandardMaterial({ color: 0xf26a1b, roughness: 0.34, metalness: 0.10 }), // Safety Orange accents (grippers/encoder/tensioners)
+    petgSlate: new THREE.MeshStandardMaterial({ color: 0xcbd2da, roughness: 0.42, metalness: 0.08 }), // Light-grey PETG chain links / chute contrast
+    plaLight: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.44, metalness: 0.06 }),
+    alu: new THREE.MeshStandardMaterial({ color: 0xd8dde5, roughness: 0.22, metalness: 0.90 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xd4a24c, roughness: 0.24, metalness: 0.88 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xe8edf3, roughness: 0.14, metalness: 0.96 }),
+    servoDark: new THREE.MeshStandardMaterial({ color: 0x151922, roughness: 0.48, metalness: 0.22 }),
+    amber: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.32, metalness: 0.24 }),
+    emerald: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.34, metalness: 0.16 }),
+    violet: new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.34, metalness: 0.16 }),
+    rubberBlue: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.50, metalness: 0.06 }),
+    woodBeam: new THREE.MeshStandardMaterial({ color: 0x9a6234, roughness: 0.72, metalness: 0.04 }),
+    redPuck: new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.34, metalness: 0.08 }),
+    greenPuck: new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.30, metalness: 0.48 }),
+    bluePuck: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.34, metalness: 0.08 }),
+    houseShell: new THREE.MeshStandardMaterial({ color: 0xe5e9f0, roughness: 0.52, metalness: 0.05 }),
+    houseDoor: new THREE.MeshStandardMaterial({ color: 0x1b3e66, roughness: 0.38, metalness: 0.12 }),
+    houseWin: new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.48, roughness: 0.10, metalness: 0.08 }),
   };
 }
 
@@ -51,9 +51,10 @@ function createCadRoot(): { root: THREE.Group; cad: THREE.Group } {
 function makeCable(pts: [number, number, number][], radiusMm: number, colorHex: number): THREE.Mesh {
   const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
   const geo = new THREE.TubeGeometry(curve, 24, radiusMm, 8, false);
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55, metalness: 0.1 });
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.52, metalness: 0.08 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
+  mesh.userData.isCable = true;
   return mesh;
 }
 
