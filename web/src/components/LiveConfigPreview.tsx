@@ -141,11 +141,11 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
 
   let renderSrc = `/renders/conveyor_base.png?v=${RENDER_REV}`;
   if (isHD && config.diverter) {
-    renderSrc = `/renders/conveyor_hd_diverter.png?v=20261130g`;
+    renderSrc = `/renders/conveyor_hd_diverter.png?v=20261130h`;
   } else if (isHD) {
-    renderSrc = `/renders/conveyor_hd_base.png?v=20261130g`;
+    renderSrc = `/renders/conveyor_hd_base.png?v=20261130h`;
   } else if (config.diverter) {
-    renderSrc = `/renders/conveyor_diverter.png?v=20261130g`;
+    renderSrc = `/renders/conveyor_diverter.png?v=20261130h`;
   } else if (activeCount > 1) {
     renderSrc = `/renders/conveyor_all_sensors.png?v=${RENDER_REV}`;
   } else if (s.inductiveM12) {

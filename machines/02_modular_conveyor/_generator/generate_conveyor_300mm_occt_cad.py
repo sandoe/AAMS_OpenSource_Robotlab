@@ -976,23 +976,39 @@ def build_conveyor_support_leg():
 
 def build_conveyor_cross_brace():
     """
-    CONV_15_Cross_Brace_x2 (Rev L — NEW):
-      - Rigid PETG cross-brace (72.0 mm C-C matching 2020 V-Slot at Y = +-36.0 mm)
-      - 2x M4 vertical bolt holes (Ø4.4 mm + Ø8.0 x 3.0 mm counterbore) into 2020 top/bottom slots
-      - 14.0 mm wide x 8.0 mm thick main beam with 4.0 x 4.0 mm central stiffening rib (Z in [8.0, 12.0])
-      - Eliminates frame torsion under eccentric loads; prints flat on Z = 0 with 0 supports!
+    CONV_15_Cross_Brace_x2 (Rev L — Hex-Locking Internal Cross-Brace):
+      - Mounts at world (X = 65.0 & 176.0 mm, Y = 0.0, Z = 82.0 mm) spanning between CONV_01 and CONV_02!
+      - Central beam: 14.0 mm (X) x 50.6 mm (Y in [-25.3, +25.3]) x 9.8 mm (Z_local in [-5.8, +4.0] -> world Z in [76.2, 86.0]).
+      - Twin clipped hexagonal locking pegs (r = 6.75 mm, |Y| in [25.3, 31.8]) slide cleanly into CONV_01/02's
+        existing r = 7.00 mm hex-truss windows at X = 65.0 & 176.0 (0.25 mm radial clearance -> 0.000 mm³ collision!).
+      - Flat top (Z_local = +4.0 -> world Z = 86.0 mm) & flat bottom (Z_local = -5.8 -> world Z = 76.2 mm) -> prints flat with 0 supports!
+      - 2x vertical M4 mounting holes at Y = +-12.0 mm + underside captive ISO 4032 M4 hex nut pockets (7.35 mm AF)
+        so CONV_HD_05_Full_Slide_Bed bolts straight down onto both cross-braces inside the frame!
     """
     with BuildPart() as p:
-        # Main beam: 14.0 x 88.0 x 8.0 mm (y in [-44.0, +44.0], z in [0.0, 8.0])
-        _rounded_box(0.0, 0.0, 4.0, 14.0, 88.0, 8.0, r=3.0, axis="Z")
-        # Central stiffening rib strictly between the two 2020 rails (|Y| <= 25.0 mm, z in [8.0, 12.0])
-        _rounded_box(0.0, 0.0, 10.0, 4.0, 50.0, 4.0, r=1.2, axis="Z")
-        # 2x M4 vertical bolt holes at Y = +-36.0 mm (72.0 mm C-C) + Ø8.0 mm top counterbore
-        for sy in (-36.0, 36.0):
-            with Locations((0.0, sy, 4.0)):
-                Cylinder(radius=2.2, height=12.0, mode=Mode.SUBTRACT)
-            with Locations((0.0, sy, 6.5)):
-                Cylinder(radius=4.0, height=3.2, mode=Mode.SUBTRACT)
+        # 1. Central beam strictly between CONV_01/02 inner walls (|Y| <= 25.3 mm, Z_local in [-5.8, +4.0])
+        _rounded_box(0.0, 0.0, -0.9, 14.0, 50.6, 9.8, r=2.0, axis="Z")
+
+        # 2. Twin clipped hexagonal locking pegs engaging CONV_01/02 hex-truss windows (r = 6.75 mm < 7.00 mm window)
+        #    Clipped to Z_local in [-5.8, +4.0] so top & bottom faces are 100% coplanar with central beam!
+        with BuildSketch(Plane.XZ.offset(-31.8)):
+            RegularPolygon(radius=6.75, side_count=6)
+        extrude(amount=63.6)
+        # Clip top above z = +4.0 and bottom below z = -5.8 so entire part is flat on z = -5.8 and z = +4.0
+        with Locations((0.0, 0.0, 9.0)):
+            Box(20.0, 70.0, 10.0, mode=Mode.SUBTRACT)
+        with Locations((0.0, 0.0, -10.8)):
+            Box(20.0, 70.0, 10.0, mode=Mode.SUBTRACT)
+
+        # 3. 2x vertical M4 bolt holes at Y = +-12.0 mm + underside captive ISO 4032 M4 hex nut pockets
+        for sy in (-12.0, 12.0):
+            with Locations((0.0, sy, -0.9)):
+                Cylinder(radius=2.2, height=14.0, mode=Mode.SUBTRACT)
+            with BuildSketch(Plane.XY.offset(-5.9)):
+                with Locations((0.0, sy)):
+                    RegularPolygon(radius=M4_HEX_AF / math.sqrt(3.0), side_count=6)
+            extrude(amount=3.5, mode=Mode.SUBTRACT)
+
     return p.part
 
 

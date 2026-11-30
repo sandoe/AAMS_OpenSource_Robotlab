@@ -37,15 +37,24 @@ def build_pipeline(root: Path) -> list[Stage]:
     gen = root / "_generator"
     params = gen / "conveyor_params.yaml"
     cad = gen / "generate_conveyor_300mm_occt_cad.py"
+    hd_cad = gen / "generate_conveyor_hd_cad.py"
     drawing = gen / "generate_conveyor_drawings.py"
     drawing_kit = gen / "drawing_kit.py"
     # Read manifests through AST: importing these generators would load CAD code.
-    names = sorted({
+    std_names = sorted({
         node.args[1].value for node in ast.walk(source_tree(cad))
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
         and node.func.id == "save_cad" and len(node.args) > 1
         and isinstance(node.args[1], ast.Constant)
         and isinstance(node.args[1].value, str)
+    })
+    hd_names = sorted({
+        node.args[1].value for node in ast.walk(source_tree(hd_cad))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        and node.func.id == "save_part" and len(node.args) > 1
+        and isinstance(node.args[1], ast.Constant)
+        and isinstance(node.args[1].value, str)
+        and node.args[1].value not in std_names
     })
     stems = sorted({
         node.args[2].value for node in ast.walk(source_tree(drawing))
@@ -54,26 +63,30 @@ def build_pipeline(root: Path) -> list[Stage]:
         and isinstance(node.args[2], ast.Constant)
         and isinstance(node.args[2].value, str)
     })
-    if len(names) != 24 or len(stems) != 31:
-        raise ValueError(f"Forventede 24 CAD-dele og 31 ark; fandt {len(names)} / {len(stems)}")
-    models = [root / "03_cad_and_drawings/step" / f"{name}.step" for name in names]
-    models += [root / "02_print_files/stl" / f"{name}.stl" for name in names]
-    verify = gen / "verify_conveyor_report.txt"
-    audit = gen / "audit_all_59_fasteners_report.txt"
+    if len(std_names) != 25 or len(hd_names) != 8 or len(stems) != 41:
+        raise ValueError(
+            f"Forventede 25 Std + 8 HD CAD-dele (33 i alt) og 41 ark; "
+            f"fandt {len(std_names)} + {len(hd_names)} / {len(stems)}"
+        )
+    models = [root / "03_cad_and_drawings/step" / f"{name}.step" for name in std_names]
+    models += [root / "02_print_files/stl" / f"{name}.stl" for name in std_names]
+    models += [root / "03_cad_and_drawings/heavy_duty/step" / f"{name}.step" for name in hd_names]
+    models += [root / "03_cad_and_drawings/heavy_duty/stl" / f"{name}.stl" for name in hd_names]
+    verify_hd = gen / "verify_conveyor_hd_report.txt"
     sheets = [root / "03_cad_and_drawings/2d_pdf" / f"{stem}.pdf" for stem in stems]
     sheets += [root / "03_cad_and_drawings/2d_vector/svg" / f"{stem}.svg" for stem in stems]
+    sheets += [root / "03_cad_and_drawings/2d_vector/dxf" / f"{stem}.dxf" for stem in stems]
     sheets += [root / "03_cad_and_drawings/2d_pdf/AAMS_Conveyor_300mm_Tegningssaet_Komplet.pdf"]
     return [
-        Stage("CAD-kilde", [cad], [params]),
-        Stage("STEP/STL", models, dependencies=(0,)),
-        Stage("Verifikation + 58 skruer", [verify, audit], [
-            gen / "verify_conveyor_interferences.py",
-            gen / "audit_all_59_fasteners.py",
+        Stage("CAD-kilde (Rev L + HD)", [cad, hd_cad], [params]),
+        Stage("STEP/STL (25 Std + 8 HD = 33 dele)", models, dependencies=(0,)),
+        Stage("B-Rep Verifikation (Rev L + HD + Diverter)", [verify_hd], [
+            gen / "verify_conveyor_hd_interferences.py",
+            gen / "hd_assembly_transforms.json",
         ], (1,), {
-            verify: ("RESULTAT: ALLE 5 GATES", "BESTÅET MED 0 FEJL!"),
-            audit: ("ALL 17 FASTENER GROUPS & ALL 58 INSTALLED SCREWS PASSED WITH ZERO INTERFERENCE, ZERO BOTTOM-OUT & BOM/README SYNC!",),
+            verify_hd: ("RESULT: 100% PASS — 0.000 mm³ B-REP INTERFERENCE ACROSS ENTIRE HD + DIVERTER ASSEMBLY!",),
         }),
-        Stage("2D PDF/SVG (31 ark)", sheets, [drawing, drawing_kit], (1, 2)),
+        Stage("2D PDF/SVG/DXF (41 ark)", sheets, [drawing, drawing_kit], (1, 2)),
     ]
 
 

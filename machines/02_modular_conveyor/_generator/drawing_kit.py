@@ -676,10 +676,10 @@ def draw_iso_frame_and_title_block(
     canvas.add_text("Mål i mm", 133.0, -120.8, font_size=2.25, tag="title_unit", check_overlap=False)
 
     cell_hdr("REV.", 148.0, -113.5, "rev")
-    canvas.add_text("K1", 158.0, -120.8, font_size=2.6, bold=True, tag="title_rev", check_overlap=False)
+    canvas.add_text("Rev L", 158.0, -120.8, font_size=2.5, bold=True, tag="title_rev", check_overlap=False)
 
     cell_hdr("DATO", 168.0, -113.5, "dato")
-    canvas.add_text("2026-11-24", 184.0, -120.8, font_size=2.2, tag="title_date", check_overlap=False)
+    canvas.add_text("2026-11-30", 184.0, -120.8, font_size=2.2, tag="title_date", check_overlap=False)
 
     # Række 4: Tegnet, Kontrol (tom til signatur), Volumen, Ark
     cell_hdr("TEGNET AF", 20.0, -126.0, "tegnet")

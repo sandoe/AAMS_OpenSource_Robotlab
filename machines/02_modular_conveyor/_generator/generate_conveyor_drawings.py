@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-AAMS Pakke 2: ISO 128 1.-Vinkel A3 Vektor-CAD Tegningsgenerator (Rev K1)
-========================================================================
-Genererer det komplette 31-arks A3 fremstillings-, kontrol- og samlingssæt
-direkte fra OpenCASCADE 8.0 STEP-modellerne via drawing_kit.py.
+AAMS Pakke 2: ISO 128 1.-Vinkel A3 Vektor-CAD Tegningsgenerator (Rev L)
+======================================================================
+Genererer det komplette 41-arks A3 fremstillings-, kontrol- og samlingssæt
+(31 Standard Rev L + 10 Heavy-Duty 3:1 & MG996R Diverter) direkte fra
+OpenCASCADE 8.0 STEP-modellerne via drawing_kit.py.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import math
 from pathlib import Path
 import subprocess
@@ -19,6 +21,8 @@ import build123d as bd
 THIS_DIR = Path(__file__).resolve().parent
 ROOT_DIR = THIS_DIR.parent
 STEP_DIR = ROOT_DIR / "03_cad_and_drawings" / "step"
+HD_STEP_DIR = ROOT_DIR / "03_cad_and_drawings" / "heavy_duty" / "step"
+TRANSFORMS_JSON = THIS_DIR / "hd_assembly_transforms.json"
 OUT_PDF_DIR = ROOT_DIR / "03_cad_and_drawings" / "2d_pdf"
 SVG_DIR = ROOT_DIR / "03_cad_and_drawings" / "2d_vector" / "svg"
 DXF_DIR = ROOT_DIR / "03_cad_and_drawings" / "2d_vector" / "dxf"
@@ -432,7 +436,7 @@ def _build_sheets() -> list[SheetSpec]:
                 LinDim("Z4", Ext("Y", "min", -25.2), Ext("Y", "max", 25.2), "H", offset=-8.5),
                 LinDim("Z4", Pt(0.0, 0.0, -4.08), Pt(0.0, 0.0, 4.08), "V", offset=9.5, prefix="Ø", tol_str=" (+0,15/-0,05)"),
                 # Z5 Detalje B: Split-clamp klemnav M3x14
-                DiaDim("Z5", Ax(0.0, -13.75, 8.5, 1.65), angle_deg=45.0, leader_len=18.0, shelf_dir=1, prefix="2× ", tol_str=" (M3×14 Split-Clamp)"),
+                DiaDim("Z5", Ax(-0.84, -13.5, 3.14, 1.6), angle_deg=45.0, leader_len=18.0, shelf_dir=1, prefix="2× ", tol_str=" (M3×14 Split-Clamp)"),
             ],
             sections=[
                 SectionSpec("Z4", "A", "Z1", bd.Plane.YZ, title="SNIT A-A · NAV & NÆSER (SKALA 1:1)", scale=1.0, keep_side="BOTTOM"),
@@ -463,7 +467,7 @@ def _build_sheets() -> list[SheetSpec]:
                 DiaDim("Z3", Ax(0.0, 25.2, 0.0, 5.6), angle_deg=135.0, leader_len=36.0, shelf_dir=-1),
                 LinDim("Z4", Ext("Y", "min", -25.2), Ext("Y", "max", 25.2), "H", offset=-8.5),
                 LinDim("Z4", Pt(0.0, 0.0, -4.08), Pt(0.0, 0.0, 4.08), "V", offset=9.5, prefix="Ø", tol_str=" (+0,15/-0,05)"),
-                DiaDim("Z5", Ax(0.0, 13.75, 8.5, 1.65), angle_deg=45.0, leader_len=16.0, shelf_dir=1, prefix="1× ", tol_str=" (M3×14 Split-Clamp)"),
+                DiaDim("Z5", Ax(-3.14, 13.5, -0.84, 1.6), angle_deg=45.0, leader_len=16.0, shelf_dir=1, prefix="1× ", tol_str=" (M3×14 Split-Clamp)"),
             ],
             sections=[
                 SectionSpec("Z4", "A", "Z1", bd.Plane.YZ, title="SNIT A-A · NAV & NÆSER (SKALA 1:1)", scale=1.0, keep_side="BOTTOM"),
@@ -489,8 +493,8 @@ def _build_sheets() -> list[SheetSpec]:
             cl_rmin=0.9,
             dims=[
                 LinDim("Z1", Ax(-7.5, 0.0, -1.2, 1.18), Ax(7.5, 6.8, -1.2, 1.18), "H", offset=-8.0),
-                LinDim("Z1", Ext("X", "min", -10.0), Ext("X", "max", 10.0), "H", offset=8.5),
-                LinDim("Z1", Ext("Z", "min", -3.7), Pl("Z", 3.0), "V", offset=-9.0),
+                LinDim("Z1", Ext("X", "min", -10.53), Ext("X", "max", 10.53), "H", offset=8.5),
+                LinDim("Z1", Ext("Z", "min", -4.23), Pl("Z", 3.0), "V", offset=-9.0),
                 LinDim("Z2", Ext("Y", "min", -24.0), Ext("Y", "max", 24.0), "V", offset=9.0),
                 LinDim("Z3", Ext("Y", "min", -24.0), Ext("Y", "max", 24.0), "H", offset=8.0),
                 LinDim("Z4", Pt(7.5, -20.4, -2.175), Pt(7.5, -20.4, -0.179), "V", offset=-9.5, label="2× 2,00 TD"),
@@ -520,10 +524,10 @@ def _build_sheets() -> list[SheetSpec]:
             print_info="Støtteløs (-X ned) · Plade 3",
             dims=[
                 LinDim("Z1", Ext("X", "min", -22.0), Ext("X", "max", 25.5), "H", offset=9.0),
-                LinDim("Z1", Ext("Z", "min", -43.5), Ext("Z", "max", 64.0), "V", offset=-8.5),
+                LinDim("Z1", Ext("Z", "min", -57.0), Ext("Z", "max", 64.0), "V", offset=-8.5),
                 LinDim("Z1", Ax(-11.5, -48.6, -33.5, 2.1), Ax(7.5, -48.6, -33.5, 2.1), "H", offset=-8.0),
-                # Z2 Plan: bredde 103,4 og M12 / RGB adskillelse 25,0
-                LinDim("Z2", Ext("Y", "min", -51.7), Ext("Y", "max", 51.7), "V", offset=-9.0),
+                # Z2 Plan: bredde 110,3 og M12 / RGB adskillelse 25,0
+                LinDim("Z2", Ext("Y", "min", -54.7), Ext("Y", "max", 55.6), "V", offset=-9.0),
                 LinDim("Z2", Ax(-10.0, 0.0, 56.95, 4.5), Ax(15.0, 0.0, 58.5, 6.1), "H", offset=8.5),
                 # Z3 Side: puck-styr 37,5
                 LinDim("Z3", Pl("Y", -18.75), Pl("Y", 18.75), "H", offset=-8.0),
@@ -625,23 +629,23 @@ def _build_sheets() -> list[SheetSpec]:
             part_transform=bd.Rot(0.0, 0.0, 90.0),
             dims=[
                 # Koordinater efter Rot(0,0,90): gammel Y -> ny -X, gammel X -> ny +Y
-                LinDim("Z1", Ext("X", "min", -59.0), Ext("X", "max", 59.0), "H", offset=9.0),
+                LinDim("Z1", Ext("X", "min", -65.0), Ext("X", "max", 65.0), "H", offset=9.0),
                 LinDim("Z1", Ax(-48.4, 0.0, 56.0, 2.1), Ax(48.4, 0.0, 56.0, 2.1), "H", offset=-8.5),
                 LinDim("Z1", Ext("Z", "min", 0.0), Ext("Z", "max", 64.0), "V", offset=-8.5),
-                LinDim("Z2", Ax(-54.9, 0.0, 5.0, 2.1), Ax(54.9, 0.0, 5.0, 2.1), "H", offset=-8.5),
+                LinDim("Z2", Ax(-58.0, 0.0, 5.0, 2.2), Ax(58.0, 0.0, 5.0, 2.2), "H", offset=-8.5),
                 LinDim("Z2", Ext("Y", "min", -9.0), Ext("Y", "max", 9.0), "V", offset=-8.5),
                 LinDim("Z3", Ext("Y", "min", -9.0), Ext("Y", "max", 9.0), "H", offset=8.0),
                 # Z4 Snit A-A: V-Slot støtte Z=46..64
                 LinDim("Z4", Pl("Z", 46.0), Pl("Z", 64.0), "V", offset=9.5),
                 DiaDim("Z4", Ax(-48.4, 0.0, 56.0, 2.1), angle_deg=135.0, leader_len=10.0, shelf_dir=-1, prefix="2× ", tol_str=" (M4×10)"),
                 # Z5 Detalje B: fodflange m. valgfri bordhul
-                DiaDim("Z5", Ax(-54.9, 0.0, 5.0, 2.1), angle_deg=30.0, leader_len=22.0, shelf_dir=1, prefix="2× ", tol_str=" (bord M4)"),
+                DiaDim("Z5", Ax(-58.0, 0.0, 5.0, 2.2), angle_deg=30.0, leader_len=22.0, shelf_dir=1, prefix="2× ", tol_str=" (bord M4)"),
             ],
             sections=[
                 SectionSpec("Z4", "A", "Z2", bd.Plane.XZ, title="SNIT A-A · SØJLEPROFIL (SKALA 1:2)", scale=0.5, keep_side="BOTTOM"),
             ],
             details=[
-                DetailSpec("Z5", "B", "Z2", center_3d=(-54.9, 0.0, 5.0), box_size=(16.0, 18.0, 16.0), view="top", scale=2.0, circle_r_parent=5.5, title="DETALJE B · FODHUL (SKALA 2:1)", label_offset_mm=(-10.0, -10.0)),
+                DetailSpec("Z5", "B", "Z2", center_3d=(-58.0, 0.0, 5.0), box_size=(16.0, 18.0, 16.0), view="top", scale=2.0, circle_r_parent=5.5, title="DETALJE B · FODHUL (SKALA 2:1)", label_offset_mm=(-10.0, -10.0)),
             ],
             notes=[
                 "Løfter 2020 V-Slot til centerhøjde Z = 56,0 og båndaksel til DECK_Z = 82,0 over bordplade.",
@@ -724,14 +728,14 @@ def _build_sheets() -> list[SheetSpec]:
             material="PETG",
             print_info="Uden støtte · møtriklomme op",
             dims=[
-                LinDim("Z1", Ext("X", "min", -12.8), Ext("X", "max", 19.8), "H", offset=9.0),
-                LinDim("Z1", Ext("Z", "min", -13.4), Ext("Z", "max", 13.4), "V", offset=-8.5),
+                LinDim("Z1", Ext("X", "min", -14.5), Ext("X", "max", 19.8), "H", offset=9.0),
+                LinDim("Z1", Ext("Z", "min", -14.5), Ext("Z", "max", 14.5), "V", offset=-8.5),
                 DiaDim("Z1", Ax(0.0, 0.0, 0.0, 11.075), angle_deg=-42.0, leader_len=24.0, shelf_dir=1, tol_str=" (±0,10)"),
                 LinDim("Z2", Ext("Y", "min", -3.5), Ext("Y", "max", 3.5), "V", offset=-9.0),
-                DiaDim("Z3", Ax(10.85, 0.0, 0.0, 1.7), angle_deg=35.0, leader_len=8.5, shelf_dir=1, tol_str=" (M3)"),
+                DiaDim("Z3", Ax(18.76, 0.0, 0.0, 1.7), angle_deg=35.0, leader_len=8.5, shelf_dir=1, tol_str=" (M3)"),
                 LinDim("Z4", Ext("Y", "min", -3.5), Ext("Y", "max", 3.5), "V", offset=-8.5),
-                LinDim("Z4", Ax(10.85, 0.0, 0.0, 1.7), Ext("X", "max", 19.8), "H", offset=-8.5),
-                LinDim("Z5", Pt(0.0, 0.0, 11.075), Pt(0.0, 0.0, 13.4), "V", offset=-9.5, label="2,325"),
+                LinDim("Z4", Ax(12.96, 0.0, 0.0, 1.7), Ext("X", "max", 19.8), "H", offset=-8.5),
+                LinDim("Z5", Pt(0.0, 0.0, 11.075), Pt(0.0, 0.0, 14.5), "V", offset=-9.5, label="3,425"),
                 DiaDim("Z5", Ax(0.0, 0.0, 0.0, 11.075), angle_deg=-45.0, leader_len=24.0, shelf_dir=1, tol_str=" (±0,10)"),
             ],
             sections=[
@@ -777,7 +781,7 @@ def _build_sheets() -> list[SheetSpec]:
                 "Printes stående på flad udløbslæbe uden støttemateriale (68° selvstøttende).",
             ],
         ),
-    ] + _build_asm_and_cots_sheets()
+    ] + _build_asm_and_cots_sheets() + _build_hd_and_diverter_sheets()
 
 
 def _make_vslot_profile(length: float) -> bd.Shape:
@@ -1005,6 +1009,88 @@ def build_cots_or_asm_shape(builder_name: str, step_cache: dict[str, bd.Shape]) 
             sub["fc03"],
         ])
 
+    if builder_name == "ASM_02":
+        # Heavy-Duty 3:1 Geared Edition + Ø8x120.5 mm Shaft Stack-Up + CONV_15/HD_05 + MG996R Diverter
+        tf = json.loads(TRANSFORMS_JSON.read_text(encoding="utf-8"))
+
+        def _place_ssot(part_shape: bd.Shape, key: str) -> bd.Shape:
+            e = tf[key]
+            rx, ry, rz = e["rot_xyz_deg"]
+            px, py, pz = e["pos_mm"]
+            return part_shape.moved(bd.Rot(rx, ry, rz)).moved(bd.Pos(px, py, pz))
+
+        hd_req = [
+            "CONV_15_Cross_Brace_x2",
+            "CONV_HD_01_Geared_Motor_Housing",
+            "CONV_HD_02_Pinion_18T",
+            "CONV_HD_03_Bull_Gear_54T",
+            "CONV_HD_05_Full_Slide_Bed",
+            "CONV_OPT_05a_Diverter_Base_MG996R",
+            "CONV_OPT_05b_Diverter_Arm",
+            "CONV_OPT_05c_Side_Exit_Chute",
+        ]
+        hd_parts = {k: load_step_cached(k, step_cache) for k in hd_req}
+
+        vslot = _make_vslot_profile(188.0)
+        v_l = vslot.moved(bd.Pos(0.5 * vci.CENTER_DIST, -vci.VSLOT_Y, vci.VSLOT_Z))
+        v_r = vslot.moved(bd.Pos(0.5 * vci.CENTER_DIST, vci.VSLOT_Y, vci.VSLOT_Z))
+
+        # HD Ø8 x 120.5 mm drive shaft: Y in [-72.0, +48.5] (center Y = -11.75)
+        with bd.BuildPart() as hd_sh_bp:
+            with bd.Locations(bd.Pos(0.0, -11.75, vci.DECK_Z) * bd.Rot(90, 0, 0)):
+                bd.Cylinder(radius=4.0, height=120.5)
+
+        # Outboard 608ZZ inside CONV_HD_01 (Y = -44.0) + Top 608ZZ inside CONV_OPT_05a (Z = 110.3)
+        with bd.BuildPart() as b608_hd_bp:
+            with bd.Locations(bd.Pos(0.0, -44.0, vci.DECK_Z) * bd.Rot(90, 0, 0)):
+                bd.Cylinder(radius=11.0, height=7.0)
+                bd.Cylinder(radius=4.0, height=9.0, mode=bd.Mode.SUBTRACT)
+        with bd.BuildPart() as b608_div_bp:
+            with bd.Locations(bd.Pos(175.0, -62.5, 110.3)):
+                bd.Cylinder(radius=11.0, height=7.0)
+                bd.Cylinder(radius=4.0, height=9.0, mode=bd.Mode.SUBTRACT)
+
+        # COTS NEMA 17 HD at (-54.0, -43.0, 82.0): body Y in [-43, -3], shaft Y in [-67, -43]
+        with bd.BuildPart() as nema_hd_bp:
+            with bd.Locations((-54.0, -23.0, vci.DECK_Z)):
+                bd.Box(42.0, 40.0, 42.0)
+            with bd.Locations(bd.Pos(-54.0, -55.0, vci.DECK_Z) * bd.Rot(90, 0, 0)):
+                bd.Cylinder(radius=2.5, height=24.0)
+
+        # COTS MG996R servo at (165.0, -62.5, 82.0): body Z in [55.5, 98.4], flange Z in [82.0, 84.5], spline at (175, -62.5)
+        with bd.BuildPart() as mg_bp:
+            with bd.Locations((165.0, -62.5, 76.95)):
+                bd.Box(40.7, 19.7, 42.9)
+            with bd.Locations((165.0, -62.5, 83.25)):
+                bd.Box(54.0, 19.7, 2.5)
+            with bd.Locations((175.0, -62.5, 101.2)):
+                bd.Cylinder(radius=3.0, height=5.6)
+
+        items = [
+            parts["CONV_01A_Frame_Side_L_Front"].moved(bd.Pos(0.0, -vci.RAIL_Y, vci.DECK_Z)),
+            parts["CONV_01B_Frame_Side_L_Rear"].moved(bd.Pos(0.0, -vci.RAIL_Y, vci.DECK_Z)),
+            parts["CONV_02A_Frame_Side_R_Front"].moved(bd.Pos(0.0, vci.RAIL_Y, vci.DECK_Z)),
+            parts["CONV_02B_Frame_Side_R_Rear"].moved(bd.Pos(0.0, vci.RAIL_Y, vci.DECK_Z)),
+            parts["CONV_14_Tensioner_Slider_x2"].moved(bd.Rot(180.0, 0.0, 0.0)).moved(bd.Pos(vci.CENTER_DIST, -vci.RAIL_Y, vci.DECK_Z)),
+            parts["CONV_14_Tensioner_Slider_x2"].moved(bd.Pos(vci.CENTER_DIST, vci.RAIL_Y, vci.DECK_Z)),
+            parts["CONV_04_Drive_Sprocket_12T"].moved(bd.Pos(0.0, 0.0, vci.DECK_Z)),
+            parts["CONV_05_Idler_Sprocket_12T"].moved(bd.Pos(vci.CENTER_DIST, 0.0, vci.DECK_Z)),
+            parts["CONV_11_Support_Leg_x2"].moved(bd.Pos(35.0, 0.0, 0.0)),
+            parts["CONV_11_Support_Leg_x2"].moved(bd.Pos(vci.CENTER_DIST - 35.0, 0.0, 0.0)),
+            _place_ssot(hd_parts["CONV_15_Cross_Brace_x2"], "CONV_15_Cross_Brace_Front"),
+            _place_ssot(hd_parts["CONV_15_Cross_Brace_x2"], "CONV_15_Cross_Brace_Rear"),
+            _place_ssot(hd_parts["CONV_HD_01_Geared_Motor_Housing"], "CONV_HD_01_Geared_Motor_Housing"),
+            _place_ssot(hd_parts["CONV_HD_02_Pinion_18T"], "CONV_HD_02_Pinion_18T"),
+            _place_ssot(hd_parts["CONV_HD_03_Bull_Gear_54T"], "CONV_HD_03_Bull_Gear_54T"),
+            _place_ssot(hd_parts["CONV_HD_05_Full_Slide_Bed"], "CONV_HD_05_Full_Slide_Bed"),
+            _place_ssot(hd_parts["CONV_OPT_05a_Diverter_Base_MG996R"], "CONV_OPT_05a_Diverter_Base_MG996R"),
+            _place_ssot(hd_parts["CONV_OPT_05b_Diverter_Arm"], "CONV_OPT_05b_Diverter_Arm_Sweep90"),
+            _place_ssot(hd_parts["CONV_OPT_05c_Side_Exit_Chute"], "CONV_OPT_05c_Side_Exit_Chute"),
+            v_l, v_r, hd_sh_bp.part, sub["idler_sh"], b608_hd_bp.part, b608_div_bp.part,
+            nema_hd_bp.part, mg_bp.part,
+        ] + sub["bearings"] + sub["collars"] + sub["shims"]
+        return bd.Compound(items)
+
     raise ValueError(f"Ukendt builder: {builder_name}")
 
 
@@ -1048,7 +1134,7 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
         SheetSpec(
             1, "ASM-00", "AAMS-CONV-ASM-00_Samling_300mm",
             "Komplet 300 mm Kæde-Transportbånd (Samling)",
-            "AAMS Pakke 2 Rev K1 · 351,5 (300 vange / 348,7 m. sliske) × 176,5 × 195,6 mm",
+            "AAMS Pakke 2 Rev L · 351,5 (300 vange / 348,7 m. sliske) × 176,5 × 195,6 mm",
             None, custom_builder="ASM_00",
             qty_str="1 komplet 300 mm enhed",
             material="PLA+ / PETG + Rustfri / Alu",
@@ -1093,35 +1179,36 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
         # --- ARK 2: STYKLISTE, VARIANTER & KONKORDANS ---
         SheetSpec(
             2, "ASM-01", "AAMS-CONV-ASM-01_Stykliste_og_Varianter",
-            "Hovedstykliste, Varianter (S/M/L) & Ark-Konkordans",
-            "AAMS Pakke 2 Rev K1 · Komplet 3D-Print, COTS & Tegningsoversigt (Ark 1–31)",
+            "Stykliste: Standard Rev L & Heavy-Duty 3:1 + Diverter",
+            "AAMS Pakke 2 Rev L · Komplet 3D-Print, COTS & Tegningsoversigt (Ark 1–41)",
             None, table_only=True,
-            qty_str="300 / 450 / 600 mm",
+            qty_str="Std 1 kg / HD 3–5 kg",
             material="Se tabel",
-            print_info="Oversigtsskema",
+            print_info="Oversigtsskema (41 ark)",
             tables=[
                 TableCellSpec(
-                    "STYKLISTE — 3D-PRINTEDE DELE (MK4 MODULER) & COTS-ENHEDER",
+                    "STANDARD REV L (1 KG) — 3D-PRINTEDE DELE (MK4 MODULER) & COTS (ARK 1–32)",
                     ["Pos", "Komponent / Filnavn", "Ark", "300", "450", "600", "Materiale / Bemærkning"],
                     [
                         ["01A/B", "CONV_01A + 01B For-/Bagvange V", "4, 6", "1+1", "1+1", "1+1", "PLA+ (ell. 1× CONV_01 Ark 3)"],
                         ["02A/B", "CONV_02A + 02B For-/Bagvange H", "8, 10", "1+1", "1+1", "1+1", "PLA+ (ell. 1× CONV_02 Ark 7)"],
                         ["01M/02M", "CONV_01M + 02M Midtervange +150", "5, 9", "0", "1+1", "2+2", "PLA+ (+4 M4×12+4 M4×10+4 møt+4 T)"],
-                        ["03", "CONV_03_Motor_Mount (41 mm)", "11", "1", "1", "1", "PETG (varmekrav NEMA 17)"],
+                        ["03", "CONV_03_Motor_Mount (41 mm)", "11", "1", "1", "1", "PETG (erstattes af HD-01 i HD-kit)"],
                         ["04 / 05", "CONV_04 Drivhjul & CONV_05 Medløber", "12, 13", "1+1", "1+1", "1+1", "PETG (04 krav / 05 anbef.)"],
-                        ["06", "CONV_06_Chain_Link (p = 15,0)", "14", "44+2", "64+2", "84+2", "PLA+ (støtteløs, +2 res.)"],
+                        ["06", "CONV_06_Chain_Link (p = 15,0, Ø2)", "14", "44+2", "64+2", "84+2", "PETG (støtteløs; HD-04 i HD-kit)"],
                         ["07", "CONV_07_Sensor_Gantry (25 mm C-C)", "15", "1", "1", "1", "PLA+ (støtteløs, -X ned)"],
-                        ["08", "CONV_08_Encoder_Wheel_20Slot", "16", "1", "1", "1", "PLA+ (Ø19,4 mm krave)"],
-                        ["09 / 13", "CONV_09 Styreboks + CONV_13 Låg", "17, 21", "1+1", "1+1", "1+1", "PETG boks / PLA+ låg"],
+                        ["08", "CONV_08_Encoder_Wheel_20Slot", "16", "1", "1", "1", "PLA+ (Ø19,4 mm split-clamp krave)"],
+                        ["09 / 13", "CONV_09 Styreboks + CONV_13 Låg", "17, 21", "1+1", "1+1", "1+1", "PETG boks / PETG låg m. skinner"],
                         ["10 / 11", "CONV_10 Sliske + CONV_11 Støtteben", "18, 19", "1+2", "1+2", "1+2", "PLA+ (ben løfter t. DECK_Z 82)"],
                         ["12 / 14", "CONV_12 Pucks Ø35 + CONV_14 Slæder", "20, 22", "5+2", "5+2", "5+2", "Mat PLA (M601 skiver) / PETG slæder"],
-                        ["C1..C7", "NEMA17, 2020 V-Slot, 608ZZ, Aksler, Sensor, El", "25..31", "1 sæt", "1 sæt", "1 sæt", "2020 L=188 / 338 / 488; 58 skruer"],
+                        ["15", "CONV_15_Cross_Brace (Rev L hex-lås)", "32", "2", "2", "2", "PETG (X=65/176, 2× M4 f. HD-05)"],
+                        ["C1..C7", "NEMA17, 2020 V-Slot, 608ZZ, Aksler, El", "25..31", "1 sæt", "1 sæt", "1 sæt", "2020 L=188/338/488; 58 skruer"],
                     ],
                     [16.0, 58.0, 14.0, 12.0, 12.0, 12.0, 62.0],
-                    x=-185.0, y_top=124.0, row_h=4.9, font_size=1.95,
+                    x=-185.0, y_top=124.0, row_h=4.6, font_size=1.85,
                 ),
                 TableCellSpec(
-                    "LÆNGDEVARIANTER (VERSION S / M / L)",
+                    "LÆNGDEVARIANTER (VERSION S / M / L — 300 / 450 / 600 MM)",
                     ["Udgave", "Vange L", "Med sliske", "Aksel C", "Kædeled", "2020 V-Slot", "Midtermoduler"],
                     [
                         ["Ver. S (Basis)", "300", "348,7", "240", "44 (660)", "2× 188", "0 sæt (58 skr / 19 møt / 20 T)"],
@@ -1129,29 +1216,45 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
                         ["Ver. L (Inline)", "600", "648,7", "540", "84 (1260)", "2× 488", "2 sæt (74 skr / 27 møt / 28 T)"],
                     ],
                     [28.0, 18.0, 20.0, 18.0, 24.0, 24.0, 54.0],
-                    x=-185.0, y_top=46.0, row_h=5.2, font_size=2.0,
+                    x=-185.0, y_top=36.0, row_h=5.0, font_size=1.95,
                 ),
                 TableCellSpec(
-                    "KONKORDANS (24-ARKS SÆT -> 31-ARKS SÆT REV K1)",
-                    ["Tidligere ark (24-arks sæt)", "Nyt Ark (Rev K1)", "Ændring"],
+                    "HEAVY-DUTY 3:1 (3–5 KG) & OPTIONAL MG996R DIVERTER (ARK 32–41)",
+                    ["Pos", "Komponent / Filnavn", "Ark", "Antal", "Materiale & Nøglefunktion (0,000 mm³ B-Rep)"],
                     [
-                        ["AAMS-CONV-ASM-00_Assembly", "Ark 1 & Ark 2", "Delt MK4 samling + ny ASM-01 stykliste"],
-                        ["AAMS-CONV-UNIT-01 / 02", "Ark 3 / Ark 7", "Valgfri 1-styk 300 mm vanger"],
-                        ["AAMS-CONV-UNIT-03..13", "Ark 11–21", "Enkeltparter 03..13 m. snit & detaljer"],
-                        ["AAMS-CONV-UNIT-14 (01A/M/B)", "Ark 4–6 & Ark 23", "Hver moduldel på eget ark + ASM-L"],
-                        ["AAMS-CONV-UNIT-15 (02A/M/B)", "Ark 8–10 & Ark 24", "Hver moduldel på eget ark + ASM-R"],
-                        ["AAMS-CONV-UNIT-16 (Slider)", "Ark 22", "Omdøbt til CONV_14 enkeltpart-ark"],
-                        ["AAMS-CONV-COTS-01..07", "Ark 25–31", "Opdateret COTS + 58-skrueoversigt"],
+                        ["15", "CONV_15_Cross_Brace_x2", "32", "2", "PETG · Hex-lås Z=76,2..86,0; 2× M4 @ Y=±12"],
+                        ["HD-01", "CONV_HD_01_Geared_Motor_Housing", "33", "1", "PETG · C=54,0 NEMA17 + ydre 608ZZ + frigang"],
+                        ["HD-02", "CONV_HD_02_Pinion_18T (m=1,5)", "34", "1", "PETG · 18T Dp=27,0; Ø5,15 D-flade; M3 z=16,0"],
+                        ["HD-03", "CONV_HD_03_Bull_Gear_54T (m=1,5)", "35", "1", "PETG · 54T Dp=81,0; Ø8,16; 2× 90° M3 z=16,5"],
+                        ["HD-04", "CONV_HD_04_Heavy_Chain_Link", "36", "44+2", "PETG · p=15,0; Ø3,0 stift; Ø6,8 øje; 0,8 stop"],
+                        ["HD-05", "CONV_HD_05_Full_Slide_Bed", "37", "1", "PETG · 170×42×21,1; 4× M4 ned i CONV_15"],
+                        ["OPT-5a", "CONV_OPT_05a_Diverter_Base_MG996R", "38", "1", "PETG · -Y 2020; 42,9 mm servo + top 608ZZ bro"],
+                        ["OPT-5b", "CONV_OPT_05b_Diverter_Arm", "39", "1", "PETG · 92 mm arm; Ø8 tap; Ø6,05 25T + M3 bolt"],
+                        ["OPT-5c", "CONV_OPT_05c_Side_Exit_Chute", "40", "1", "PETG · 60 mm 22° sliske + integreret +Y 2020"],
+                        ["ASM-02", "Heavy-Duty 3:1 & Diverter Samling", "41", "1", "Ø8×120,5 drivaksel + HD-01..05 + OPT-05a..c"],
                     ],
-                    [56.0, 42.0, 88.0],
-                    x=10.0, y_top=124.0, row_h=5.4, font_size=1.9,
+                    [15.0, 58.0, 12.0, 13.0, 88.0],
+                    x=10.0, y_top=124.0, row_h=4.8, font_size=1.8,
+                ),
+                TableCellSpec(
+                    "VARIANTSAMMENLIGNING: STANDARD REV L vs. HEAVY-DUTY 3:1 + DIVERTER",
+                    ["Parameter", "Standard Rev L (1 kg)", "Heavy-Duty 3:1 (3–5 kg) + Diverter"],
+                    [
+                        ["Nyttelast / Drivlinje", "1 kg · 1:1 direkte (kobling 5×8)", "3–5 kg · 3:1 m=1,5 (18T/54T, C=54,0 mm)"],
+                        ["Drivaksel & Lejer", "Ø8×95 mm · 4× 608ZZ", "Ø8×120,5 mm · 5× 608ZZ (+1 i OPT-05a)"],
+                        ["Kæde & Stifter", "CONV_06 · Ø2,0×47,6 mm stifter", "CONV_HD_04 · Ø3,0×47,6 mm stifter"],
+                        ["Båndstøtte / Ramme", "Side-glideskinner + 2× CONV_15", "CONV_HD_05 fuld glidebund på 2× CONV_15"],
+                        ["Aktiv Sortering", "Kun endesliske (CONV_10)", "Tilvalg: MG996R Diverter (OPT-05a/b/c)"],
+                    ],
+                    [36.0, 62.0, 88.0],
+                    x=10.0, y_top=46.0, row_h=5.2, font_size=1.85,
                 ),
             ],
             notes=[
-                "Basis studenter-kit (300 mm) bruger alle MK4-modulerne (01A+01B, 02A+02B) plus 2 kædestrammere.",
-                "Opgradering til 450/600 mm kræver kun 2020 V-Slot længde (338/488), midtermoduler (01M/02M) & +20/+40 led.",
-                "Samlet skruetal i 300 mm kit: 58 monterede skruer (54× ISO 4762 + 4× DIN 916) + 19 møtrikker + 20 T-møtrikker.",
-                "Se enkeltark 3–31 for præcise kontrolmål, snit og printretninger.",
+                "Standard Rev L (1 kg) bruger MK4-moduler (01A/B, 02A/B), 2× CONV_15 tværstivere og 58 skruer (Ark 1–32).",
+                "Heavy-Duty 3:1 (3–5 kg) opgraderer med HD-01..05, Ø8×120,5 mm drivaksel og Ø3,0 mm kædestifter (Ark 33–37, 41).",
+                "Optional MG996R Diverter (OPT-05a/b/c, Ark 38–40) passer direkte på 2020 V-Slot i både Standard og Heavy-Duty.",
+                "Hele Rev L + HD + Diverter samlingen er 100 % B-Rep interferensverificeret (0,000 mm³ kollision).",
             ],
         ),
 
@@ -1296,9 +1399,9 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
             dims=[
                 LinDim("Z1", Ext("X", "min", 26.0), Ext("X", "max", 214.0), "H", offset=9.0, tol_str=" (300; 338/488)"),
                 LinDim("Z1", Ext("Z", "min", 0.0), Pt(120.0, -27.8, 56.0), "V", offset=-9.0, tol_str=" (V-Slot C)"),
-                LinDim("Z1", Ax(35.0, -54.9, 5.0, 2.1), Ax(205.0, -54.9, 5.0, 2.1), "H", offset=-8.5, tol_str=" (152 frit)"),
+                LinDim("Z1", Ax(35.0, -58.0, 5.0, 2.2), Ax(205.0, -58.0, 5.0, 2.2), "H", offset=-8.5, tol_str=" (152 frit)"),
                 LinDim("Z2", Pt(120.0, -36.0, 64.2), Pt(120.0, 36.0, 64.2), "V", offset=-9.5, tol_str=" C-C"),
-                LinDim("Z3", Ext("Y", "min", -59.0), Ext("Y", "max", 59.0), "H", offset=-8.5),
+                LinDim("Z3", Ext("Y", "min", -65.0), Ext("Y", "max", 65.0), "H", offset=-8.5),
                 LinDim("Z4", Pl("Z", 46.0), Pl("Z", 66.0), "V", offset=9.5, tol_str=" (profil)"),
             ],
             sections=[
@@ -1381,7 +1484,7 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
             dims=[
                 LinDim("Z1", Ext("X", "min", -47.5), Ext("X", "max", 47.5), "H", offset=9.0, tol_str=" (aksel)"),
                 LinDim("Z1", Pt(-23.8, 0.0, -8.0), Pt(23.8, 0.0, -8.0), "H", offset=-8.5, tol_str=" (stift)"),
-                LinDim("Z2", Ext("Y", "min", -10.0), Ext("Y", "max", 10.0), "V", offset=-9.0, tol_str=" (led)"),
+                LinDim("Z2", Ext("Y", "min", -10.53), Ext("Y", "max", 10.53), "V", offset=-9.0, tol_str=" (led)"),
                 DiaDim("Z3", Ax(0.0, 0.0, 12.0, 4.0), angle_deg=45.0, leader_len=12.0, shelf_dir=1, tol_str=" (AISI 304)"),
                 LinDim("Z4", Pl("X", -24.0), Pl("X", 24.0), "H", offset=9.0, tol_str=" (kædebredde)"),
             ],
@@ -1417,8 +1520,8 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
             print_info="25 mm adskillelse",
             dims=[
                 LinDim("Z1", Ax(110.0, 0.0, 146.45, 4.5), Ax(135.0, 0.0, 148.0, 6.1), "H", offset=-7.5, tol_str=" C-C"),
-                LinDim("Z1", Ext("Z", "min", 46.0), Ext("Z", "max", 195.59), "V", offset=-8.5),
-                LinDim("Z2", Ext("Y", "min", -51.7), Ext("Y", "max", 51.7), "V", offset=-9.0),
+                LinDim("Z1", Ext("Z", "min", 32.5), Ext("Z", "max", 195.59), "V", offset=-8.5),
+                LinDim("Z2", Ext("Y", "min", -54.7), Ext("Y", "max", 55.6), "V", offset=-9.0),
                 LinDim("Z3", Pl("Y", -18.75), Pl("Y", 18.75), "H", offset=-10.0, tol_str=" (puck-styr)"),
                 LinDim("Z4", Ax(110.0, 0.0, 146.45, 4.5), Ax(135.0, 0.0, 148.0, 6.1), "H", offset=-9.5, tol_str=" (4,49 fri)"),
             ],
@@ -1553,6 +1656,406 @@ def _build_asm_and_cots_sheets() -> list[SheetSpec]:
     ]
 
 
+def _build_hd_and_diverter_sheets() -> list[SheetSpec]:
+    """Ark 32..41: Rev L tværstiver + Heavy-Duty 3:1 (3-5 kg) + Optional MG996R Diverter."""
+    return [
+        # --- ARK 32: CONV_15 CROSS BRACE ---
+        SheetSpec(
+            32, "15", "AAMS-CONV-15_Cross_Brace",
+            "Indvendig hex-låsende tværstiver (Rev L)",
+            "CONV_15_Cross_Brace_x2 · 63,6 × 14,0 × 9,8 mm (Z = 76,2..86,0)",
+            "CONV_15_Cross_Brace_x2",
+            qty_str="2 / 2 / 2 stk.",
+            material="PETG (4 vægge)",
+            print_info="Flad bund · støtteløs",
+            part_transform=bd.Rot(0.0, 0.0, 90.0),
+            dims=[
+                # Efter Rot(0,0,90): X=[-31.8, 31.8] (gl. Y), Y=[-7.0, 7.0] (gl. X), Z=[-5.8, 4.0]
+                LinDim("Z1", Ext("X", "min", -31.8), Ext("X", "max", 31.8), "H", offset=9.0),
+                LinDim("Z1", Pl("X", -25.3), Pl("X", 25.3), "H", offset=-8.5, tol_str=" (bjælke)"),
+                LinDim("Z1", Ext("Z", "min", -5.8), Ext("Z", "max", 4.0), "V", offset=-8.5, tol_str=" (76,2..86,0)"),
+                LinDim("Z2", Ax(-12.0, 0.0, -0.9, 2.2), Ax(12.0, 0.0, -0.9, 2.2), "H", offset=8.5, tol_str=" (Y=±12)"),
+                LinDim("Z2", Ext("Y", "min", -7.0), Ext("Y", "max", 7.0), "V", offset=-8.5),
+                DiaDim("Z2", Ax(12.0, 0.0, -0.9, 2.2), angle_deg=45.0, leader_len=12.0, shelf_dir=1, prefix="2× ", tol_str=" (M4)"),
+                LinDim("Z3", Ext("Y", "min", -7.0), Ext("Y", "max", 7.0), "H", offset=8.0),
+                # Z4 Snit A-A ved X=+12 (M4 gennemføring + ISO 4032 M4 6-kantlomme)
+                LinDim("Z4", Ext("Z", "min", -5.8), Ext("Z", "max", 4.0), "V", offset=-9.5),
+                LinDim("Z4", Pl("Z", -5.8), Pl("Z", -2.4), "V", offset=9.5, label="3,4 (M4 hex)"),
+                # Z5 Snit B-B ved hex-låsetap X=+28,5
+                LinDim("Z5", Ext("Z", "min", -5.8), Ext("Z", "max", 4.0), "V", offset=-9.5),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z1", bd.Plane(origin=(12.0, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), y_dir=(0.0, 0.0, 1.0)), title="SNIT A-A · M4 LOMME (SKALA 2:1)", scale=2.0, keep_side="BOTTOM"),
+                SectionSpec("Z5", "B", "Z1", bd.Plane(origin=(28.5, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), y_dir=(0.0, 0.0, 1.0)), title="SNIT B-B · HEX-LÅSETAP (SKALA 2:1)", scale=2.0, keep_side="BOTTOM"),
+            ],
+            notes=[
+                "Monteret ved X = 65,0 og X = 176,0 i CONV_01/02's eksisterende r = 7,0 mm hex-fagværksvinduer.",
+                "Afskårne sekskant-låsetapper (r = 6,75 mm) giver 0,25 mm radial frigang og 0,000 mm³ kollision.",
+                "2× M4 huller ved Y = ±12,0 mm med indlagte ISO 4032 M4 møtriklommer bærer CONV_HD_05 glidebund.",
+                "Plan underside (Z = 76,2) og plan topflade (Z = 86,0) printes helt uden støttemateriale.",
+            ],
+        ),
+
+        # --- ARK 33: CONV_HD_01 GEARED MOTOR HOUSING ---
+        SheetSpec(
+            33, "HD-01", "AAMS-CONV-HD-01_Geared_Motor_Housing",
+            "Heavy-Duty 3:1 Gear-Motorhus (C = 54,0 mm)",
+            "CONV_HD_01_Geared_Motor_Housing · 111,0 × 16,0 × 52,0 mm",
+            "CONV_HD_01_Geared_Motor_Housing",
+            qty_str="1 (HD-kit)",
+            material="PETG (varmekrav)",
+            print_info="Plan -Y flade · støtteløs",
+            dims=[
+                LinDim("Z1", Ext("X", "min", -78.0), Ext("X", "max", 33.0), "H", offset=15.0),
+                LinDim("Z1", Ax(-54.0, -12.0, 0.0, 11.5), Ax(0.0, -7.6, 0.0, 11.075), "H", offset=8.5, prefix="C = "),
+                LinDim("Z1", Ax(-25.0, -8.0, 0.0, 2.2), Ax(25.0, -8.0, 0.0, 2.2), "H", offset=-8.5, tol_str=" (M4 vange)"),
+                LinDim("Z1", Ext("Z", "min", -26.0), Ext("Z", "max", 26.0), "V", offset=-8.5),
+                DiaDim("Z1", Ax(-54.0, -12.0, 0.0, 11.5), angle_deg=135.0, leader_len=21.0, shelf_dir=-1, tol_str=" (NEMA17)"),
+                # Z2 Plan
+                LinDim("Z2", Ext("Y", "min", -16.0), Ext("Y", "max", 0.0), "V", offset=-8.5),
+                LinDim("Z2", Pl("Y", -16.0), Pl("Y", -8.0), "V", offset=8.5, tol_str=" (plade)"),
+                # Z3 Side
+                LinDim("Z3", Ext("Y", "min", -16.0), Ext("Y", "max", 0.0), "H", offset=8.0),
+                LinDim("Z3", Ax(-69.5, -12.0, -15.5, 1.7), Ax(-69.5, -12.0, 15.5, 1.7), "V", offset=9.0, tol_str=" (NEMA M3)"),
+                # Z4 Snit A-A: 5,5 mm flange + 608ZZ lomme + M4 forsænkning
+                LinDim("Z4", Pl("Y", -16.0), Pl("Y", -10.5), "V", offset=-9.5, label="5,5 (flange)"),
+                LinDim("Z4", Ax(-54.0, -12.0, 0.0, 11.5), Ax(0.0, -7.6, 0.0, 11.075), "H", offset=9.0, prefix="C = "),
+                # Z5 Detalje B: Ydre 608ZZ lejesæde & frigangsudskæring
+                DiaDim("Z5", Ax(0.0, -7.6, 0.0, 11.075), angle_deg=135.0, leader_len=19.0, shelf_dir=-1, tol_str=" (±0,10 608ZZ)"),
+                LinDim("Z5", Ax(0.0, -7.6, 0.0, 11.075), Pl("Z", -9.5), "V", offset=9.5, label="9,5 (trin-frigang)"),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z1", bd.Plane.XY, title="SNIT A-A · MOTORFLANGE & 608ZZ (SKALA 1:2)", scale=0.5, keep_side="BOTTOM"),
+            ],
+            details=[
+                DetailSpec("Z5", "B", "Z1", center_3d=(4.0, -8.0, -3.0), box_size=(48.0, 20.0, 44.0), view="front", scale=1.0, circle_r_parent=9.5, title="DETALJE B · 608ZZ & FRIGANG (SKALA 1:1)", label_offset_mm=(10.0, 12.0)),
+            ],
+            notes=[
+                "Eksakt tandhjuls-centerafstand C = 54,0 mm mellem NEMA 17 (18T) og drivaksel (54T) ved m = 1,5 mm.",
+                "Indbygget ydre 608ZZ kuglelejesæde (Ø22,15 × 7,2 mm) eliminerer udkraget bøjning på Ø8×120,5 mm aksel.",
+                "Trinvis frigangsudskæring (x <= +25,0 ved z <= -9,5) giver >= 1,0 mm fri til vangehylde, 2020 V-Slot & CONV_11.",
+                "2,5 mm forsænket motorlomme (5,5 mm flange) placerer NEMA 17 v. Y = -43,0; printes fladt på -Y uden støtte.",
+            ],
+        ),
+
+        # --- ARK 34: CONV_HD_02 PINION 18T ---
+        SheetSpec(
+            34, "HD-02", "AAMS-CONV-HD-02_Pinion_18T",
+            "Heavy-Duty 18T Drev-Pinion (m = 1,5)",
+            "CONV_HD_02_Pinion_18T · Ø30,0 × 20,0 mm (Dp = 27,0, Ø5,15 D-aksel)",
+            "CONV_HD_02_Pinion_18T",
+            qty_str="1 (HD-kit)",
+            material="PETG (5 vægge, 40 %)",
+            print_info="Flad bund z=0 · støtteløs",
+            dims=[
+                LinDim("Z1", Ext("X", "min", -15.0), Ext("X", "max", 15.0), "H", offset=9.0, prefix="Ø", tol_str=" (Da; Dp=27,0)"),
+                LinDim("Z1", Ext("Z", "min", 0.0), Ext("Z", "max", 20.0), "V", offset=-9.0),
+                LinDim("Z1", Pl("Z", 0.0), Pl("Z", 12.0), "V", offset=9.0, tol_str=" (tandbredde)"),
+                # Z2 Plan
+                DiaDim("Z2", Ax(0.0, 0.0, 16.0, 9.0), angle_deg=135.0, leader_len=14.0, shelf_dir=-1, tol_str=" (nav)"),
+                DiaDim("Z2", Ax(0.0, 0.0, 10.0, 2.575), angle_deg=-45.0, leader_len=18.0, shelf_dir=1, tol_str=" (D @ +2,075)"),
+                # Z3 Side
+                LinDim("Z3", Ext("Z", "min", 0.0), Ext("Z", "max", 20.0), "V", offset=9.0),
+                # Z4 Snit A-A: koaksial M3 pinol & møtriklomme ved z = 16,0
+                LinDim("Z4", Pl("Z", 0.0), Ax(7.9, 0.0, 16.0, 1.6), "V", offset=10.0, tol_str=" (M3 koaksial)"),
+                DiaDim("Z4", Ax(7.9, 0.0, 16.0, 1.6), angle_deg=35.0, leader_len=14.0, shelf_dir=1, tol_str=" (M3 pinol)"),
+                # Z5 Detalje B: D-boring & M3 6-kantlomme
+                LinDim("Z5", Pl("X", 4.2), Pl("X", 6.8), "H", offset=9.5, label="2,60 (M3 møt.)"),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z2", bd.Plane.XZ, title="SNIT A-A · M3 MØTRIKLOMME Z=16 (SKALA 2:1)", scale=2.0, keep_side="BOTTOM"),
+            ],
+            details=[
+                DetailSpec("Z5", "B", "Z2", center_3d=(2.0, 0.0, 16.0), box_size=(18.0, 18.0, 10.0), view="top", scale=2.0, circle_r_parent=7.0, title="DETALJE B · D-AKSEL & LOMME (SKALA 2:1)", label_offset_mm=(10.0, -10.0)),
+            ],
+            notes=[
+                "Evolvent tandhjul: modul m = 1,5 mm, z = 18 tænder, indgrebsvinkel 20°, delecirkel Dp = 27,0 mm, Da = 30,0 mm.",
+                "Ø5,15 mm D-akselboring med flade ved x = +2,075 mm (4,65 mm over flade) til NEMA 17 Ø5×24 mm motoraksel.",
+                "Indlagt ISO 4032 M3 sekskantlomme (5,65 × 2,60 mm) og radial M3 pinol er 100 % koaksiale ved z = 16,0 mm.",
+                "0,12 mm tandspillerum sikrer glidende 3:1 indgreb med CONV_HD_03; printes i PETG uden støttemateriale.",
+            ],
+        ),
+
+        # --- ARK 35: CONV_HD_03 BULL GEAR 54T ---
+        SheetSpec(
+            35, "HD-03", "AAMS-CONV-HD-03_Bull_Gear_54T",
+            "Heavy-Duty 54T Stort Tandhjul (3:1, m = 1,5)",
+            "CONV_HD_03_Bull_Gear_54T · Ø84,0 × 21,0 mm (Dp = 81,0, Ø8,16 boring)",
+            "CONV_HD_03_Bull_Gear_54T",
+            qty_str="1 (HD-kit)",
+            material="PETG (5 vægge, 40 %)",
+            print_info="Flad bund z=0 · støtteløs",
+            dims=[
+                LinDim("Z1", Ext("X", "min", -42.0), Ext("X", "max", 42.0), "H", offset=9.0, prefix="Ø", tol_str=" (Da; Dp=81,0)"),
+                LinDim("Z1", Ext("Z", "min", 0.0), Ext("Z", "max", 21.0), "V", offset=-9.0),
+                LinDim("Z1", Pl("Z", 0.0), Pl("Z", 12.0), "V", offset=9.0, tol_str=" (tandbredde)"),
+                # Z2 Plan
+                DiaDim("Z2", Ax(0.0, 0.0, 10.5, 4.08), angle_deg=-45.0, leader_len=36.0, shelf_dir=1, tol_str=" (+0,15/-0,05)"),
+                DiaDim("Z2", Ax(0.0, 0.0, 10.5, 13.0), angle_deg=135.0, leader_len=24.0, shelf_dir=-1, tol_str=" (nav)"),
+                DiaDim("Z2", Ax(20.35, 11.75, 3.25, 6.2), angle_deg=35.0, leader_len=16.0, shelf_dir=1, prefix="6× "),
+                # Z3 Side
+                LinDim("Z3", Ext("Z", "min", 0.0), Ext("Z", "max", 21.0), "V", offset=9.0),
+                # Z4 Snit A-A: 6,5 mm forsænket skive + koaksial M3 ved z = 16,5
+                LinDim("Z4", Pl("Z", 0.0), Ax(11.05, 0.0, 16.5, 1.6), "V", offset=9.5, tol_str=" (2× 90° M3)"),
+                LinDim("Z4", Pl("Z", 0.0), Pl("Z", 6.5), "V", offset=-9.5, tol_str=" (skive)"),
+                # Z5 Detalje B: Twin 90° M3 møtriklommer ved z = 16,5
+                DiaDim("Z5", Ax(0.0, 0.0, 10.5, 4.08), angle_deg=-135.0, leader_len=14.0, shelf_dir=-1, tol_str=" (Ø8 aksel)"),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z2", bd.Plane.XZ, title="SNIT A-A · NAV & M3 LOMMER (SKALA 1:1)", scale=1.0, keep_side="BOTTOM"),
+            ],
+            details=[
+                DetailSpec("Z5", "B", "Z2", center_3d=(2.0, 2.0, 16.5), box_size=(28.0, 28.0, 10.0), view="top", scale=2.0, circle_r_parent=10.0, title="DETALJE B · 2× 90° M3 LOMMER (SKALA 2:1)", label_offset_mm=(12.0, -12.0)),
+            ],
+            notes=[
+                "Evolvent tandhjul: m = 1,5 mm, z = 54 tænder (3:1 udveksling), Dp = 81,0 mm, Da = 84,0 mm, bredde 12,0 mm.",
+                "Ø8,16 mm central boring med dobbelte 90°-forskudte koaksiale ISO 4032 M3 sekskantlommer ved z = 16,5 mm.",
+                "6× Ø12,4 mm letningshuller ved R = 23,5 mm og plan bundflade z = 0,0 -> 100 % støtteløst print.",
+                "Giver 3× højere båndmoment (3–5 kg nyttelast) og holder 0,7 mm frigang til CONV_11 forreste støtteben.",
+            ],
+        ),
+
+        # --- ARK 36: CONV_HD_04 HEAVY CHAIN LINK ---
+        SheetSpec(
+            36, "HD-04", "AAMS-CONV-HD-04_Heavy_Chain_Link",
+            "Heavy-Duty Kædeled (p = 15,0 · Ø3,0 mm stift)",
+            "CONV_HD_04_Heavy_Chain_Link · 21,8 × 48,0 × 8,0 mm (3–5 kg)",
+            "CONV_HD_04_Heavy_Chain_Link",
+            qty_str="44 (+2 res.) / 64 / 84",
+            material="PETG (5 vægge, støtteløs)",
+            print_info="Flad top · Plade 3 HD",
+            cl_rmin=1.2,
+            dims=[
+                LinDim("Z1", Ax(-7.5, 0.0, -1.2, 1.675), Ax(7.5, 6.8, -1.2, 1.675), "H", offset=-8.5, prefix="p = "),
+                LinDim("Z1", Ext("X", "min", -10.9), Ext("X", "max", 10.9), "H", offset=8.5),
+                LinDim("Z1", Ext("Z", "min", -4.6), Ext("Z", "max", 3.4), "V", offset=-9.0),
+                DiaDim("Z1", Ax(7.5, 6.8, -1.2, 3.4), angle_deg=45.0, leader_len=14.0, shelf_dir=1, tol_str=" (øje OD)"),
+                LinDim("Z2", Ext("Y", "min", -24.0), Ext("Y", "max", 24.0), "V", offset=9.0),
+                LinDim("Z3", Ext("Y", "min", -24.0), Ext("Y", "max", 24.0), "H", offset=8.0),
+                # Z4 Snit A-A ved X = +7,5 (yderøjer Ø3,04 + 0,8 mm blind end-stop på +Y)
+                LinDim("Z4", Pt(7.5, -20.4, -2.72), Pt(7.5, -20.4, 0.95), "V", offset=-9.5, label="3,67 (Ø3,04 TD)"),
+                LinDim("Z4", Pl("Y", 22.5), Pl("Y", 23.3), "H", offset=9.5, label="0,8 stop"),
+                # Z5 Snit B-B ved X = -7,5 (indre frie øjer Ø3,35)
+                LinDim("Z5", Pt(-7.5, 0.0, -2.875), Pt(-7.5, 0.0, 1.17), "V", offset=9.5, label="4,05 (Ø3,35 TD)"),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z2", bd.Plane(origin=(7.5, 0.0, -1.2), x_dir=(0.0, 1.0, 0.0), y_dir=(0.0, 0.0, 1.0)), title="SNIT A-A · X=+7,5 & 0,8 STOP (SKALA 2:1)", scale=2.0, keep_side="BOTTOM"),
+                SectionSpec("Z5", "B", "Z2", bd.Plane(origin=(-7.5, 0.0, -1.2), x_dir=(0.0, 1.0, 0.0), y_dir=(0.0, 0.0, 1.0)), title="SNIT B-B · X=-7,5 FRIE ØJER (SKALA 2:1)", scale=2.0, keep_side="BOTTOM"),
+            ],
+            notes=[
+                "Forstærket kædeled (p = 15,0 mm, bredde 48,0 mm) opgraderet til Ø3,0 × 47,0 mm rustfri hængselstifter.",
+                "Ø6,80 mm øje-ydre giver 1,88 mm væg omkring Ø3,04 mm presøjer; indre øjer er Ø3,35 mm med 45° teardrop.",
+                "Integreret 0,80 mm blindt endestop på +Y yderøje (X = +7,5) forhindrer stiftvandring under 3–5 kg last.",
+                "3,8 mm forstærket topplade + 3 underside-ribber glider direkte på CONV_HD_05; printes helt uden støtte.",
+            ],
+        ),
+
+        # --- ARK 37: CONV_HD_05 FULL SLIDE BED ---
+        SheetSpec(
+            37, "HD-05", "AAMS-CONV-HD-05_Full_Slide_Bed",
+            "Heavy-Duty Fuld Glidebund (3–5 kg Lastfordeling)",
+            "CONV_HD_05_Full_Slide_Bed · 170,0 × 42,0 × 21,15 mm",
+            "CONV_HD_05_Full_Slide_Bed",
+            qty_str="1 (HD-kit)",
+            material="PETG (glat PEI top)",
+            print_info="Vendt z=0 ned · støtteløs",
+            dims=[
+                LinDim("Z1", Ext("X", "min", -85.0), Ext("X", "max", 85.0), "H", offset=15.0),
+                LinDim("Z1", Ax(-55.5, -12.0, 17.12, 2.2), Ax(55.5, -12.0, 17.12, 2.2), "H", offset=8.5, label="111 (X=65 / 176)"),
+                LinDim("Z1", Ext("Z", "min", 0.0), Ext("Z", "max", 21.15), "V", offset=-8.5),
+                LinDim("Z1", Pl("Z", 0.0), Pl("Z", 8.0), "V", offset=8.5, tol_str=" (dæk)"),
+                # Z2 Plan
+                LinDim("Z2", Ext("Y", "min", -21.0), Ext("Y", "max", 21.0), "V", offset=-8.5),
+                LinDim("Z2", Ax(55.5, -12.0, 17.12, 2.2), Ax(55.5, 12.0, 17.12, 2.2), "V", offset=8.5, tol_str=" (M4)"),
+                # Z3 Side
+                LinDim("Z3", Ext("Y", "min", -21.0), Ext("Y", "max", 21.0), "H", offset=8.0),
+                # Z4 Snit A-A ved ben X = +55,5
+                DiaDim("Z4", Ax(55.5, 12.0, 17.12, 2.2), angle_deg=45.0, leader_len=14.0, shelf_dir=1, prefix="4× ", tol_str=" (M4×20)"),
+                LinDim("Z4", Ext("Z", "min", 0.0), Ext("Z", "max", 21.15), "V", offset=-9.5),
+                # Z5 Detalje B: 15° indløbsrampe & indre ben
+                LinDim("Z5", Pt(76.0, 0.0, 0.0), Ext("X", "max", 85.0), "H", offset=-8.5, label="9,0 (15° rampe)"),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z1", bd.Plane(origin=(55.5, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), y_dir=(0.0, 0.0, 1.0)), title="SNIT A-A · STØTTEBEN X=±55,5 (SKALA 1:1)", scale=1.0, keep_side="BOTTOM"),
+            ],
+            details=[
+                DetailSpec("Z5", "B", "Z1", center_3d=(68.0, 0.0, 10.5), box_size=(42.0, 44.0, 26.0), view="front", scale=1.0, circle_r_parent=9.0, title="DETALJE B · RAMPE & BEN (SKALA 1:1)", label_offset_mm=(-14.0, 12.0)),
+            ],
+            notes=[
+                "42,0 mm bred central glidebund (|Y| <= 21,0) giver 1,5 mm frigang pr. side til vangehylder (|Y| = 22,5).",
+                "Monteret vendt 180° (glat PEI glideflade i Z = 107,15 mm) med 15° ind-/udløbsramper mod kædeled.",
+                "Indre tværben ved X = ±55,5 (verden X = 65 & 176) boltes ned i 2× CONV_15 med 4× forsænkede M4×20.",
+                "29,5 mm frihøjde over returkæde; 3 langsgående ribber sikrer bøjningsstivhed ved 3–5 kg punktlast.",
+            ],
+        ),
+
+        # --- ARK 38: CONV_OPT_05a DIVERTER BASE MG996R ---
+        SheetSpec(
+            38, "OPT-05a", "AAMS-CONV-OPT-05a_Diverter_Base_MG996R",
+            "MG996R Aktiv Diverter-Base m. Koaksial 608ZZ Bro",
+            "CONV_OPT_05a_Diverter_Base_MG996R · 65,0 × 29,0 × 68,0 mm",
+            "CONV_OPT_05a_Diverter_Base_MG996R",
+            qty_str="1 (Tilvalg)",
+            material="PETG (4 vægge)",
+            print_info="Plan +Y flade · støtteløs",
+            dims=[
+                LinDim("Z1", Ext("X", "min", -42.5), Ext("X", "max", 22.5), "H", offset=9.0),
+                LinDim("Z1", Ax(-14.0, -3.0, 0.0, 2.2), Ax(14.0, -3.0, 0.0, 2.2), "H", offset=-8.5, tol_str=" (2020 M4)"),
+                LinDim("Z1", Ext("Z", "min", -10.0), Ext("Z", "max", 58.0), "V", offset=-8.5),
+                LinDim("Z1", Pl("Z", 26.0), Pl("Z", 50.0), "V", offset=9.0, label="24 (7,6 fri o. servo)"),
+                # Z2 Plan
+                LinDim("Z2", Ext("Y", "min", -29.0), Ext("Y", "max", 0.0), "V", offset=-8.5),
+                DiaDim("Z2", Ax(0.0, -16.5, 54.5, 11.075), angle_deg=45.0, leader_len=14.0, shelf_dir=1, tol_str=" (±0,10 608ZZ)"),
+                # Z3 Side
+                LinDim("Z3", Ext("Y", "min", -29.0), Ext("Y", "max", 0.0), "H", offset=8.0),
+                # Z4 Snit A-A ved Y = -16,5 (koaksial 608ZZ bro + MG996R servohylde)
+                LinDim("Z4", Pl("Z", 20.0), Pl("Z", 26.0), "V", offset=-9.5, label="6,0 (hylde)"),
+                LinDim("Z4", Pl("Z", 50.0), Pl("Z", 58.0), "V", offset=9.5, label="8,0 (608ZZ bro)"),
+                # Z5 Detalje B: MG996R 40,8 x 20,4 lomme & 4x M3
+                LinDim("Z5", Ax(-34.5, -21.5, 23.0, 1.55), Ax(14.5, -21.5, 23.0, 1.55), "H", offset=-8.5, tol_str=" (4× M3)"),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z2", bd.Plane(origin=(0.0, -16.5, 0.0), x_dir=(1.0, 0.0, 0.0), y_dir=(0.0, 0.0, 1.0)), title="SNIT A-A · SERVO & 608ZZ AKSE (SKALA 1:2)", scale=0.5, keep_side="BOTTOM"),
+            ],
+            details=[
+                DetailSpec("Z5", "B", "Z2", center_3d=(-10.0, -16.5, 23.0), box_size=(66.0, 30.0, 10.0), view="top", scale=1.0, circle_r_parent=10.0, title="DETALJE B · MG996R LOMME (SKALA 1:1)", label_offset_mm=(-12.0, -12.0)),
+            ],
+            notes=[
+                "Spændes på -Y 2020 V-Slot (verden X = 148..194) med 2× M4×10 + T-møtrikker (10 mm fri til portal).",
+                "Dimensioneret til ægte 40,7 × 19,7 × 42,9 mm MG996R servo (flange Z = 82,0; 4× M3 på 49,0 × 10,0 mm).",
+                "Koaksial øvre 608ZZ lejebro (Z = 106..114, 7,6 mm fri over servo) optager alle sidekræfter fra emner.",
+                "Printes fladt på +Y bagplade (Rot -90° om X) med 0 overhangs og 0 støttemateriale.",
+            ],
+        ),
+
+        # --- ARK 39: CONV_OPT_05b DIVERTER ARM ---
+        SheetSpec(
+            39, "OPT-05b", "AAMS-CONV-OPT-05b_Diverter_Arm",
+            "MG996R Diverter-Arm (92 mm · Ø8 tap · 25T spline)",
+            "CONV_OPT_05b_Diverter_Arm · 100,5 × 17,0 × 35,0 mm",
+            "CONV_OPT_05b_Diverter_Arm",
+            qty_str="1 (Tilvalg)",
+            material="PETG (5 vægge)",
+            print_info="Flad top z=0 · støtteløs",
+            dims=[
+                LinDim("Z1", Ext("X", "min", -8.5), Ext("X", "max", 92.0), "H", offset=15.0),
+                LinDim("Z1", Ax(0.0, 0.0, 27.4, 3.95), Ext("X", "max", 92.0), "H", offset=8.5, tol_str=" (feje-radius)"),
+                LinDim("Z1", Ext("Z", "min", 0.0), Ext("Z", "max", 35.0), "V", offset=-8.5),
+                LinDim("Z1", Pl("Z", 0.0), Pl("Z", 17.0), "V", offset=9.0, tol_str=" (skovl)"),
+                # Z2 Plan
+                LinDim("Z2", Ext("Y", "min", -8.5), Ext("Y", "max", 8.5), "V", offset=-8.5, prefix="Ø"),
+                DiaDim("Z2", Ax(0.0, 0.0, 12.0, 3.2), angle_deg=135.0, leader_len=12.0, shelf_dir=-1, tol_str=" (M3 adgang)"),
+                # Z3 Side
+                DiaDim("Z3", Ax(0.0, 0.0, 27.4, 3.95), angle_deg=35.0, leader_len=18.0, shelf_dir=1, tol_str=" (608ZZ tap)"),
+                # Z4 Snit A-A: koaksial kraftstak
+                LinDim("Z4", Pl("Z", 19.8), Pl("Z", 35.0), "V", offset=-9.5, label="15,2 (Ø8 tap)"),
+                LinDim("Z4", Pl("Z", 28.0), Pl("Z", 35.0), "V", offset=9.5, label="7,0 (25T)"),
+                # Z5 Detalje B: 25T spline-sokkel & M3 centerbolt
+                DiaDim("Z5", Ax(0.0, 0.0, 31.75, 3.025), angle_deg=-45.0, leader_len=14.0, shelf_dir=1, tol_str=" (25T spline)"),
+                DiaDim("Z5", Ax(0.0, 0.0, 26.05, 1.65), angle_deg=135.0, leader_len=14.0, shelf_dir=-1, tol_str=" (M3×12)"),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z2", bd.Plane.XZ, title="SNIT A-A · KOAKSIAL KRAFTSTAK (SKALA 1:1)", scale=1.0, keep_side="BOTTOM"),
+            ],
+            details=[
+                DetailSpec("Z5", "B", "Z4", center_3d=(0.0, 0.0, 27.0), box_size=(22.0, 20.0, 20.0), view="front", scale=2.0, circle_r_parent=9.0, title="DETALJE B · Ø8 TAP & 25T SPLINE (SKALA 2:1)", label_offset_mm=(16.0, 10.0)),
+            ],
+            notes=[
+                "92,0 mm skovl (verden Z = 117..134) fejer tværs over hele båndet til Y = +29,5 ved 90° udslag.",
+                "Ø7,9 mm (Ø8 nom.) tap løber direkte gennem top-608ZZ lejet (Z = 106,8..113,8) og aflaster servo-akslen.",
+                "Nederste Ø6,05 mm 25T spline-sokkel (Z = 98,5..106,0) spændes direkte på MG996R messing-spline m. M3×12.",
+                "Gennemgående Ø6,4 mm top-adgangshul giver direkte unbrakonøgle-adgang; printes vendt (z=0 ned) uden støtte.",
+            ],
+        ),
+
+        # --- ARK 40: CONV_OPT_05c SIDE EXIT CHUTE ---
+        SheetSpec(
+            40, "OPT-05c", "AAMS-CONV-OPT-05c_Side_Exit_Chute",
+            "Side-Udløbssliske 22° m. Integreret +Y 2020 Beslag",
+            "CONV_OPT_05c_Side_Exit_Chute · 60,0 × 83,0 × 81,4 mm",
+            "CONV_OPT_05c_Side_Exit_Chute",
+            qty_str="1 (Tilvalg)",
+            material="PETG / PLA+",
+            print_info="Rot +22° (68° ben) · støtteløs",
+            dims=[
+                LinDim("Z1", Ext("X", "min", -30.0), Ext("X", "max", 30.0), "H", offset=9.0, tol_str=" (sliske)"),
+                LinDim("Z1", Pl("X", -26.5), Pl("X", 26.5), "H", offset=-8.5, tol_str=" (indre bredde)"),
+                LinDim("Z1", Ext("Z", "min", -10.0), Ext("Z", "max", 71.408), "V", offset=-8.5),
+                # Z2 Plan
+                LinDim("Z2", Ext("Y", "min", -21.349), Ext("Y", "max", 61.648), "V", offset=-9.0),
+                # Z3 Side (-Y, Z)
+                LinDim("Z3", Ext("Y", "min", -21.349), Ext("Y", "max", 61.648), "H", offset=8.5),
+                # Z4 Snit A-A: 22° faldvinkel & 2020 montageben
+                AngDim("Z4", Pt(0.0, 56.029, 26.782), 158.0, 180.0, radius_mm=16.0, label="22°"),
+                LinDim("Z4", Pl("Y", 0.0), Pl("Y", 6.0), "H", offset=-9.5, label="6,0 (beslag)"),
+                # Z5 Detalje B: +Y 2020 V-Slot beslag (2× M4, 24,0 C-C)
+                LinDim("Z5", Ax(-12.0, 3.0, 0.0, 2.2), Ax(12.0, 3.0, 0.0, 2.2), "H", offset=-8.5, tol_str=" (2020 M4)"),
+                DiaDim("Z5", Ax(12.0, 3.0, 0.0, 2.2), angle_deg=45.0, leader_len=12.0, shelf_dir=1, prefix="2× ", tol_str=" (M4×10)"),
+            ],
+            sections=[
+                SectionSpec("Z4", "A", "Z1", bd.Plane.YZ, title="SNIT A-A · 22° SLISKE & BEN (SKALA 1:2)", scale=0.5, keep_side="BOTTOM"),
+            ],
+            details=[
+                DetailSpec("Z5", "B", "Z1", center_3d=(0.0, 3.0, 0.0), box_size=(46.0, 12.0, 26.0), view="front", scale=1.0, circle_r_parent=9.0, title="DETALJE B · +Y 2020 BESLAG (SKALA 1:1)", label_offset_mm=(16.0, 12.0)),
+            ],
+            notes=[
+                "60,0 mm bred 22° side-udløbssliske (53,0 mm lysning) opfanger Ø35 mm pucks skubbet ud af OPT-05b.",
+                "Indløb ved verden Y = +26,0, Z = 113,5 giver 2,0 mm fri til kæde og 2,47 mm fri over højre vange CONV_02.",
+                "Integreret nedadgående +Y 2020 V-Slot montageplade (X = 155..194) med 2× M4×10 + T-møtrikker + 2 ribber.",
+                "Printes med Rot(+22°, 0, 0) fladt på sliskebund (montageben hælder 68° = selvstøttende uden støtte).",
+            ],
+        ),
+
+        # --- ARK 41: ASM-02 HEAVY-DUTY 3:1 & DIVERTER SAMLING ---
+        SheetSpec(
+            41, "ASM-02", "AAMS-CONV-ASM-02_Heavy_Duty_3to1_og_Diverter_Samling",
+            "Heavy-Duty 3:1 Geardrift & MG996R Diverter (Samling)",
+            "AAMS Pakke 2 Rev L · 3:1 (18T/54T, C=54) + Ø8×120,5 Aksel + HD-05 + Diverter (0,000 mm³)",
+            None, custom_builder="ASM_02",
+            qty_str="1 HD + Diverter samling",
+            material="PETG / PLA+ / AISI 304",
+            print_info="Se stykliste Ark 2",
+            show_hidden=False,
+            hide_auto_cl=True,
+            dims=[
+                LinDim("Z1", Ext("X", "min", -78.0), Ext("X", "max", 270.0), "H", offset=15.0, tol_str=" (HD samlet)"),
+                LinDim("Z1", Ax(-54.0, -55.0, 82.0, 2.5), Ax(0.0, -11.75, 82.0, 4.0), "H", offset=-8.5, prefix="C = "),
+                LinDim("Z1", Ax(0.0, 0.0, 82.0, 4.0), Ax(240.0, 0.0, 82.0, 4.0), "H", offset=8.5, tol_str=" (bånd C)"),
+                LinDim("Z1", Ext("Z", "min", 0.0), Ax(0.0, 0.0, 82.0, 4.0), "V", offset=-8.5, prefix="DECK_Z "),
+                # Z2 Plan: HD drivaksel 120,5 & total dybde inkl. diverter + sidesliske
+                LinDim("Z2", Pt(0.0, -72.0, 82.0), Pt(0.0, 48.5, 82.0), "V", offset=-9.5, label="120,5 (HD aksel)"),
+                LinDim("Z2", Ext("Y", "min", -75.0), Ext("Y", "max", 107.6), "V", offset=9.5, tol_str=" (m. diverter)"),
+                # Z3 Side
+                LinDim("Z3", Ext("Z", "min", 0.0), Ext("Z", "max", 134.0), "V", offset=-9.0),
+                # Z4 Detalje A: 3:1 Gear & Ø8×120,5 akselstak
+                LinDim("Z4", Pt(0.0, -72.0, 82.0), Pt(0.0, 48.5, 82.0), "V", offset=-9.5, label="120,5 (HD aksel)"),
+                # Z5 Detalje B: MG996R Diverter & Side-Sliske
+                LinDim("Z5", Ax(175.0, -62.5, 110.3, 11.0), Pt(175.0, 29.5, 117.0), "V", offset=-9.5, label="92,0 (90° fejning)"),
+            ],
+            details=[
+                DetailSpec("Z4", "A", "Z2", center_3d=(-27.0, -20.0, 82.0), box_size=(115.0, 145.0, 90.0), view="top", scale=0.5, circle_r_parent=12.0, title="DETALJE A · 3:1 GEAR & Ø8×120,5 STAK (SKALA 1:2)", label_offset_mm=(-14.0, -14.0)),
+                DetailSpec("Z5", "B", "Z2", center_3d=(175.0, 10.0, 95.0), box_size=(90.0, 195.0, 95.0), view="top", scale=0.5, circle_r_parent=12.0, title="DETALJE B · MG996R DIVERTER & SLISKE (SKALA 1:2)", label_offset_mm=(12.0, 12.0)),
+            ],
+            balloons=[
+                BalloonSpec("Z1", "HD1", (-25.0, -45.0, 105.0), (-14.0, 12.0)),
+                BalloonSpec("Z1", "HD2", (-54.0, -58.0, 70.0), (10.0, -14.0)),
+                BalloonSpec("Z1", "HD3", (0.0, -58.0, 118.0), (10.0, 12.0)),
+                BalloonSpec("Z1", "HD5", (120.0, 0.0, 107.0), (0.0, -18.0)),
+                BalloonSpec("Z1", "15", (65.0, 0.0, 82.0), (-10.0, -14.0)),
+                BalloonSpec("Z1", "5a", (165.0, -62.5, 68.0), (-16.0, -14.0)),
+                BalloonSpec("Z1", "5b", (175.0, -15.0, 132.0), (10.0, 14.0)),
+                BalloonSpec("Z1", "5c", (175.0, 80.0, 95.0), (18.0, 8.0)),
+            ],
+            notes=[
+                "3:1 geardrift (18T/54T, m=1,5, C=54,0) + ydre 608ZZ i HD-01 på Ø8×120,5 mm drivaksel (Y ∈ [-72,0; +48,5]).",
+                "CONV_HD_05 glidebund boltes med 4× M4×20 ned på 2× CONV_15 tværstivere (X = 65 & 176) inde i rammen.",
+                "MG996R Diverter (OPT-05a/b/c) vises i 90° aktiv fejestilling (Y = +29,5) over bånd ind i 22° side-sliske.",
+                "Verificeret 0,000 mm³ B-Rep interferens på samtlige par inkl. både 0° hvilestilling og 90° fuld fejning.",
+            ],
+        ),
+    ]
+
+
 SHEETS: list[SheetSpec] = sorted(_build_sheets(), key=lambda s: s.sheet_num)
 
 
@@ -1560,7 +2063,9 @@ def load_step_cached(step_name: str, cache: dict[str, bd.Shape]) -> bd.Shape:
     if step_name not in cache:
         path = STEP_DIR / f"{step_name}.step"
         if not path.is_file():
-            raise FileNotFoundError(f"Mangler STEP-fil: {path}")
+            path = HD_STEP_DIR / f"{step_name}.step"
+        if not path.is_file():
+            raise FileNotFoundError(f"Mangler STEP-fil: {step_name}.step i {STEP_DIR} eller {HD_STEP_DIR}")
         cache[step_name] = bd.import_step(str(path))
     return cache[step_name]
 
@@ -1588,7 +2093,7 @@ def clean_stale_outputs(active_stems: set[str]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generér AAMS Pakke 2 ISO 128 A3 tegninger")
-    parser.add_argument("--expected-sheets", type=int, default=31, help="QA Check (c): forventet antal ark")
+    parser.add_argument("--expected-sheets", type=int, default=41, help="QA Check (c): forventet antal ark")
     parser.add_argument("--clean-stale", action="store_true", help="Slet forældede AAMS-CONV-* filer")
     parser.add_argument("--qa-only", action="store_true", help="Kør kun geometri + anker + QA uden Typst/PNG eksport")
     args = parser.parse_args()

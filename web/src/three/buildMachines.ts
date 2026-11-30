@@ -681,18 +681,18 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   encGrp.position.set(CENTER_DIST, 52.5, DECK_Z);
   asm.add(driveGrp, idlerGrp, encGrp);
 
-  // Heavy-Duty 3:1 gear groups (18T pinion @ X=-54, 54T bull gear @ X=0)
+  // Heavy-Duty 3:1 gear groups (SSOT: 18T pinion @ (-54, -51.5, 82), 54T bull gear @ (0, -51.5, 82))
   const pinionGrp = new THREE.Group();
-  pinionGrp.position.set(-54, -50, DECK_Z);
+  pinionGrp.position.set(-54, -51.5, DECK_Z);
   const bullGearGrp = new THREE.Group();
-  bullGearGrp.position.set(0, -50, DECK_Z);
+  bullGearGrp.position.set(0, -51.5, DECK_Z);
   if (isHD) {
     asm.add(pinionGrp, bullGearGrp);
   }
 
-  // Active MG996R Sorting Diverter pivot group (downstream of CONV_07 gantry)
+  // Active MG996R Sorting Diverter pivot group (SSOT: CONV_OPT_05b @ (175.0, -62.5, 134.0))
   const diverterArmGrp = new THREE.Group();
-  diverterArmGrp.position.set(156, -36, 122);
+  diverterArmGrp.position.set(175.0, -62.5, 134.0);
   if (cfg.diverter) {
     asm.add(diverterArmGrp);
   }
@@ -807,117 +807,97 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       "CONV_12_Workpiece_Puck_35mm",
       "CONV_13_Electronics_Box_Lid",
       "CONV_14_Tensioner_Slider_x2",
+      "CONV_15_Cross_Brace_x2",
     ];
     const geos = await Promise.all(names.map((n) => loadSTL(`${base}/${n}.stl`)));
     const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
 
-    // 2x 2020 V-Slot Alu Rails
+    // 2x 2020 V-Slot Alu Rails (SSOT: 188 mm length, X in [26, 214], centered at X = 120)
     for (const sy of [-36, 36]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(200, 20, 20), m.alu);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(188, 20, 20), m.alu);
       rail.position.set(120, sy, 56);
       rail.castShadow = true;
       asm.add(rail);
     }
 
-    // Rev L Cross-Braces (CONV_15) cleanly spanning the 2x 2020 rails at Y = ±36 mm
-    const braceXs = isHD ? [55, 120, 185] : [55, 185];
-    for (const bx of braceXs) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(14, 52, 12), m.petgCharcoal);
-      bar.position.set(bx, 0, 56);
-      bar.castShadow = true;
-      asm.add(bar);
-      for (const sy of [-28, 28]) {
-        const flange = new THREE.Mesh(new THREE.BoxGeometry(18, 6, 18), m.petgNavy);
-        flange.position.set(bx, sy, 56);
-        flange.castShadow = true;
-        asm.add(flange);
-      }
-    }
-
     const place = (geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], rot?: [number, number, number]) => {
       const mesh = makeMesh(geo, mat);
       mesh.position.set(pos[0], pos[1], pos[2]);
-      if (rot) mesh.rotation.set(rot[0], rot[1], rot[2]);
+      if (rot) mesh.rotation.set(rot[0], rot[1], rot[2], "XYZ");
       asm.add(mesh);
       return mesh;
     };
+
+    // Real STL Rev L Cross-Braces (SSOT: CONV_15_Cross_Brace_x2 at X = 65.0 and X = 176.0, Z = 82.0 -> Z in [76.2, 86.0])
+    place(map["CONV_15_Cross_Brace_x2"], m.petgSky, [65.0, 0.0, 82.0]);
+    place(map["CONV_15_Cross_Brace_x2"], m.petgSky, [176.0, 0.0, 82.0]);
 
     place(map["CONV_01_Frame_Side_L"], m.petgCharcoal, [0, -29, DECK_Z]);
     place(map["CONV_02_Frame_Side_R"], m.petgCharcoal, [0, 29, DECK_Z]);
     place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, -29, DECK_Z], [Math.PI, 0, 0]);
     place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, 29, DECK_Z]);
 
+    let chainLinkGeo = map["CONV_06_Chain_Link"];
+
     if (isHD) {
-      // Heavy-Duty 3:1 Geared Drive (18T:54T Modul 1.5 PETG + offset NEMA 17 @ C = 54 mm + 608ZZ outboard bearing!)
-      const [hdPinionGeo, hdBullGeo] = await Promise.all([
+      // Heavy-Duty 3:1 Geared Drive — 100% Real OpenCASCADE STLs at exact hd_assembly_transforms.json SSOT!
+      const [hdHousingGeo, hdPinionGeo, hdBullGeo, hdChainGeo, hdSlideBedGeo] = await Promise.all([
+        tryLoadSTL(`${base}/CONV_HD_01_Geared_Motor_Housing.stl`),
         tryLoadSTL(`${base}/CONV_HD_02_Pinion_18T.stl`),
         tryLoadSTL(`${base}/CONV_HD_03_Bull_Gear_54T.stl`),
+        tryLoadSTL(`${base}/CONV_HD_04_Heavy_Chain_Link.stl`),
+        tryLoadSTL(`${base}/CONV_HD_05_Full_Slide_Bed.stl`),
       ]);
 
-      // Heavy navy gear-mount plate bridging NEMA 17 (X=-54) & drive shaft (X=0)
-      const gearPlate = new THREE.Mesh(new THREE.BoxGeometry(108, 8, 56), m.petgNavy);
-      gearPlate.position.set(-27, -64, DECK_Z);
-      gearPlate.castShadow = true;
-      const innerBridge = new THREE.Mesh(new THREE.BoxGeometry(36, 22, 46), m.petgNavy);
-      innerBridge.position.set(0, -40, DECK_Z);
-      innerBridge.castShadow = true;
-      const outboardBoss = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 10, 24), m.petgNavy);
-      outboardBoss.position.set(0, -64, DECK_Z);
-      outboardBoss.castShadow = true;
-      asm.add(gearPlate, innerBridge, outboardBoss);
+      if (hdChainGeo) chainLinkGeo = hdChainGeo;
 
-      // Offset NEMA 17 at C = 54 mm (X = -54)
-      const nemaStator = new THREE.Mesh(new THREE.BoxGeometry(42, 24, 42), m.servoDark);
-      nemaStator.position.set(-54, -88, DECK_Z);
-      const nemaCapFront = new THREE.Mesh(new THREE.BoxGeometry(42, 8, 42), m.alu);
-      nemaCapFront.position.set(-54, -72, DECK_Z);
-      const nemaCapBack = new THREE.Mesh(new THREE.BoxGeometry(42, 8, 42), m.alu);
-      nemaCapBack.position.set(-54, -104, DECK_Z);
-      const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 30, 16), m.chrome);
-      motorShaft.position.set(-54, -55, DECK_Z);
-      asm.add(nemaStator, nemaCapFront, nemaCapBack, motorShaft);
+      if (hdHousingGeo) {
+        place(hdHousingGeo, m.petgCharcoal, [0.0, -32.5, DECK_Z]);
+      }
 
-      // Rotating real STL 18T safety-orange pinion + 54T navy bull gear (rotated to align Z-bore -> Y-axis!)
+      // Offset NEMA 17 on +Y rear side of CONV_HD_01 (SSOT: flange Y = -43.0, body Y in [-43.0, -3.0], Ø5 shaft to Y = -67.0)
+      const nemaCapFront = new THREE.Mesh(new THREE.BoxGeometry(42, 7, 42), m.alu);
+      nemaCapFront.position.set(-54, -39.5, DECK_Z);
+      const nemaStator = new THREE.Mesh(new THREE.BoxGeometry(41.8, 26, 41.8), m.servoDark);
+      nemaStator.position.set(-54, -23.0, DECK_Z);
+      const nemaCapBack = new THREE.Mesh(new THREE.BoxGeometry(42, 7, 42), m.alu);
+      nemaCapBack.position.set(-54, -6.5, DECK_Z);
+      const nemaPilot = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 2, 20), m.alu);
+      nemaPilot.position.set(-54, -44.0, DECK_Z);
+      const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 24, 16), m.chrome);
+      motorShaft.position.set(-54, -55.0, DECK_Z);
+      asm.add(nemaCapFront, nemaStator, nemaCapBack, nemaPilot, motorShaft);
+
+      // Rotating real STL 18T safety-orange pinion + 54T navy bull gear (SSOT: back face Y = -51.5, bull phase +180/54 deg!)
       if (hdPinionGeo) {
         const pm = makeMesh(hdPinionGeo, m.petgSky);
-        pm.rotation.x = Math.PI / 2;
-        pm.position.y = 6;
+        pm.rotation.set(90 * DEG2RAD, 0, 0, "XYZ");
         pinionGrp.add(pm);
       } else {
         pinionGrp.add(makeSpurGearMesh(18, 1.5, 12, 2.6, m.petgSky));
       }
       if (hdBullGeo) {
         const bm = makeMesh(hdBullGeo, m.petgNavy);
-        bm.rotation.x = Math.PI / 2;
-        bm.position.y = 6;
+        bm.rotation.set(90 * DEG2RAD, 0, (180 / 54) * DEG2RAD, "XYZ");
         bullGearGrp.add(bm);
       } else {
         bullGearGrp.add(makeSpurGearMesh(54, 1.5, 12, 4.1, m.petgNavy));
       }
 
-      // Extended Ø8 mm drive shaft + outboard 608ZZ bearing at Y = -64 mm
-      const driveShaftHD = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 112, 16), m.chrome);
-      driveShaftHD.position.set(0, -14, DECK_Z);
+      // Extended Ø8 mm chrome drive shaft (Y in [-72.0, +48.5], 120.5 mm) + outboard 608ZZ bearing at SSOT Y = -44.1 mm
+      const driveShaftHD = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 120.5, 16), m.chrome);
+      driveShaftHD.position.set(0, -11.75, DECK_Z);
       const outboard608 = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 7, 18), m.chrome);
-      outboard608.position.set(0, -64, DECK_Z);
+      outboard608.position.set(0, -44.1, DECK_Z);
       asm.add(driveShaftHD, outboard608);
 
-      // Full-width central slide bed (CONV_HD_05, dark charcoal/UHMW-PE) spanning between 2020 rails under upper chain
-      const slideBed = new THREE.Mesh(new THREE.BoxGeometry(216, 52, 8), m.petgCharcoal);
-      slideBed.position.set(120, 0, DECK_Z + R_POLY - 6.5);
-      slideBed.castShadow = true;
-      slideBed.receiveShadow = true;
-      asm.add(slideBed);
-      for (const sx of [55, 185]) {
-        for (const sy of [-24, 24]) {
-          const rib = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 44), m.petgCharcoal);
-          rib.position.set(sx, sy, 84);
-          asm.add(rib);
-        }
+      // Real STL Full-Width Central Slide Bed (SSOT: CONV_HD_05 at (120.5, 0, 107.15), rot [180, 0, 0])
+      if (hdSlideBedGeo) {
+        place(hdSlideBedGeo, m.petgCharcoal, [120.5, 0.0, 107.15], [Math.PI, 0, 0]);
       }
 
       asm.add(
-        makeCable([[-54, -88, 60], [-20, -82, 36], [42, -58, 24], [85, -38, 18]], 2.2, 0x111827)
+        makeCable([[-54, -3, 62], [-24, -18, 36], [42, -36, 24], [85, -34, 18]], 2.2, 0x111827)
       );
     } else {
       place(map["CONV_03_Motor_Mount"], m.petgNavy, [0, -53, DECK_Z]);
@@ -957,60 +937,50 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       makeCable([[145, -48, 16], [156, -82, 12], [172, -112, 6]], 2.2, 0x111827)
     );
 
-    // Active MG996R Sorting Diverter (CONV_OPT_05) + 608ZZ bearing bridge + opposite side exit chute
+    // Active MG996R Sorting Diverter (SSOT: CONV_OPT_05a/b/c real STLs + true 42.9 mm MG996R + coaxial 608ZZ)
     if (cfg.diverter) {
-      // Servo mount bracket bolted to -Y 2020 rail at X = 156 mm
-      const riser = new THREE.Mesh(new THREE.BoxGeometry(46, 16, 62), m.petgNavy);
-      riser.position.set(156, -44, 86);
-      riser.castShadow = true;
-      // MG996R metal-gear servo body (40×20×40 mm)
-      const servoBody = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
-      servoBody.position.set(156, -40, 96);
+      const [divBaseGeo, divArmGeo, divChuteGeo] = await Promise.all([
+        tryLoadSTL(`${base}/CONV_OPT_05a_Diverter_Base_MG996R.stl`),
+        tryLoadSTL(`${base}/CONV_OPT_05b_Diverter_Arm.stl`),
+        tryLoadSTL(`${base}/CONV_OPT_05c_Side_Exit_Chute.stl`),
+      ]);
+
+      if (divBaseGeo) {
+        place(divBaseGeo, m.petgCharcoal, [175.0, -46.0, 56.0]);
+      }
+      if (divChuteGeo) {
+        place(divChuteGeo, m.petgNavy, [175.0, 46.0, 56.0]);
+      }
+
+      // True 40.7 x 19.7 x 42.9 mm MG996R servo body (SSOT: flange at Z=82.0, body Z in [55.5, 98.4], spline Z in [98.4, 104.0])
+      const servoBody = new THREE.Mesh(new THREE.BoxGeometry(40.7, 19.7, 42.9), m.servoDark);
+      servoBody.position.set(165.0, -62.5, 82.0 - 5.05);
       servoBody.castShadow = true;
-      const servoHornHub = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 6, 16), m.brass);
-      servoHornHub.rotation.x = Math.PI / 2;
-      servoHornHub.position.set(156, -36, 118);
-      // 608ZZ top outboard bearing bridge above diverter pivot
-      const topBridge = new THREE.Mesh(new THREE.BoxGeometry(24, 24, 6), m.petgNavy);
-      topBridge.position.set(156, -40, 134);
+      const servoFlange = new THREE.Mesh(new THREE.BoxGeometry(54.0, 19.7, 2.5), m.servoDark);
+      servoFlange.position.set(165.0, -62.5, 82.0 + 1.25);
+      const servoSpline = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 5.6, 16), m.brass);
+      servoSpline.rotation.x = Math.PI / 2;
+      servoSpline.position.set(175.0, -62.5, 82.0 + 19.2);
+      // Coaxial 608ZZ bearing in CONV_OPT_05a bridge (Z in [106.0, 113.0])
       const topB608 = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 7, 18), m.chrome);
       topB608.rotation.x = Math.PI / 2;
-      topB608.position.set(156, -36, 134);
-      asm.add(riser, servoBody, servoHornHub, topBridge, topB608);
+      topB608.position.set(175.0, -62.5, 109.5);
+      asm.add(servoBody, servoFlange, servoSpline, topB608);
 
-      // Contoured safety-orange diverter arm inside diverterArmGrp (pivots around Z at (156, -36, 122))
-      const armHub = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 14, 18), m.petgSky);
-      armHub.rotation.x = Math.PI / 2;
-      const armBlade = new THREE.Mesh(new THREE.BoxGeometry(48, 5, 16), m.petgSky);
-      armBlade.position.set(24, 2, 0);
-      armBlade.castShadow = true;
-      const armTip = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 16, 12), m.petgSky);
-      armTip.rotation.x = Math.PI / 2;
-      armTip.position.set(48, 2, 0);
-      diverterArmGrp.add(armHub, armBlade, armTip);
-
-      // Opposite side exit chute on +Y rail (X = 172, Y = +40..+105, sloped down in Z)
-      const chuteGrp = new THREE.Group();
-      chuteGrp.position.set(174, 42, 108);
-      chuteGrp.rotation.x = -16 * DEG2RAD;
-      const chuteFloor = new THREE.Mesh(new THREE.BoxGeometry(48, 66, 4), m.petgSlate);
-      chuteFloor.position.set(0, 33, 0);
-      chuteFloor.castShadow = true;
-      chuteFloor.receiveShadow = true;
-      const chuteWallL = new THREE.Mesh(new THREE.BoxGeometry(4, 66, 18), m.petgNavy);
-      chuteWallL.position.set(-22, 33, 9);
-      const chuteWallR = new THREE.Mesh(new THREE.BoxGeometry(4, 66, 18), m.petgNavy);
-      chuteWallR.position.set(22, 33, 9);
-      chuteGrp.add(chuteFloor, chuteWallL, chuteWallR);
-      asm.add(chuteGrp);
+      // Real STL Diverter Arm (SSOT: pivot at (175.0, -62.5, 134.0), base Rx(180°), sweeps 0° -> +90° across belt to Y=+29.5!)
+      if (divArmGeo) {
+        const armMesh = makeMesh(divArmGeo, m.petgSky);
+        armMesh.rotation.set(Math.PI, 0, 0, "XYZ");
+        diverterArmGrp.add(armMesh);
+      }
 
       // Servo cable routed neatly down to CONV_09 electronics box
       asm.add(
         makeCable(
           [
-            [156, -50, 92],
-            [156, -56, 56],
-            [144, -44, 26],
+            [165, -72, 60],
+            [165, -62, 42],
+            [148, -46, 24],
             [132, -26, 18],
           ],
           1.7,
@@ -1050,7 +1020,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     encGrp.add(makeMesh(map["CONV_08_Encoder_Wheel_20Slot"], m.brass));
 
     for (const lg of linkGroups) {
-      lg.add(makeMesh(map["CONV_06_Chain_Link"], m.petgSlate));
+      lg.add(makeMesh(chainLinkGeo, m.petgSlate));
     }
     for (const p of pucks) {
       p.grp.add(makeMesh(map["CONV_12_Workpiece_Puck_35mm"], p.mat));
@@ -1243,7 +1213,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     encGrp.rotation.y = rot;
     if (isHD) {
       bullGearGrp.rotation.y = rot;
-      pinionGrp.rotation.y = -rot * 3 + Math.PI / 18;
+      pinionGrp.rotation.y = -rot * 3;
     }
 
     const stepS = totalPerim / N_LINKS;
@@ -1272,21 +1242,22 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       }
 
       if (cfg.diverter && p.metal) {
-        if (p.x >= 158 && p.x <= 178) {
-          // Smooth bell curve 0 -> 52 deg -> 0 as metal puck crosses diverter zone
-          const phase = (p.x - 158) / 20; // 0..1
-          diverterTargetDeg = Math.max(diverterTargetDeg, Math.sin(phase * Math.PI) * 52);
-          p.y = Math.min(34, p.y + Math.abs(dx) * 1.4);
-        } else if (p.x > 178 && p.y > 0) {
-          // Gently continue sliding toward side exit chute before wrapping
-          p.y = Math.min(54, p.y + Math.abs(dx) * 0.45);
+        if (p.x >= 152 && p.x <= 186) {
+          // Smooth 0° -> 90° -> 0° sweep so 92 mm paddle reaches Y = +29.5 mm and pushes puck onto CONV_OPT_05c
+          const phase = (p.x - 152) / 34; // 0..1
+          diverterTargetDeg = Math.max(diverterTargetDeg, Math.sin(phase * Math.PI) * 90);
+          p.y = Math.min(44, p.y + Math.abs(dx) * 1.55);
+        } else if (p.x > 186 && p.y > 0) {
+          // Gently continue sliding down 22° CONV_OPT_05c side exit chute before wrapping
+          p.y = Math.min(78, p.y + Math.abs(dx) * 0.85);
         }
       } else {
         p.y = 0;
       }
 
-      const zDrop = p.y > 32 ? (p.y - 32) * 0.28 : 0;
-      p.grp.position.set(p.x, p.y, 114.2 - zDrop);
+      const puckBaseZ = isHD ? 115.6 : 114.2;
+      const zDrop = p.y > 26 ? (p.y - 26) * Math.tan(22 * DEG2RAD) : 0;
+      p.grp.position.set(p.x, p.y, puckBaseZ - zDrop);
 
       if (Math.abs(p.x - irX) < 18) irBlocked = true;
       if (cfg.sensors.inductiveM12 && p.metal && Math.abs(p.x - m12X) < 20) metalDetected = true;

@@ -18,6 +18,7 @@ Run with:
 
 from __future__ import annotations
 
+import json
 import math
 import shutil
 from pathlib import Path
@@ -31,6 +32,9 @@ from mathutils import Euler, Matrix, Vector
 SCRIPT_DIR = Path(__file__).resolve().parent
 PKG_DIR = SCRIPT_DIR.parent
 REPO_ROOT = PKG_DIR.parent.parent
+
+TRANSFORMS_JSON = SCRIPT_DIR / "hd_assembly_transforms.json"
+SSOT = json.loads(TRANSFORMS_JSON.read_text(encoding="utf-8"))
 
 STL_DIR = REPO_ROOT / "web" / "public" / "models" / "conveyor"
 OUT_RENDERS = REPO_ROOT / "web" / "public" / "renders"
@@ -54,7 +58,8 @@ VSLOT_Z = 56.0
 RAIL_Y = 29.0
 VSLOT_Y = 36.0
 GANTRY_X = 120.0
-BELT_TOP_Z = 114.20
+BELT_TOP_Z_STD = 114.20
+BELT_TOP_Z_HD = 115.60
 
 
 # ==============================================================================
@@ -216,11 +221,13 @@ def place_stl(
     mat: bpy.types.Material,
     loc_mm: tuple[float, float, float] = (0.0, 0.0, 0.0),
     rot_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    rot_mode: str = "XYZ",
 ) -> bpy.types.Object:
     mesh = load_stl_mesh(filename)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
     obj.location = (loc_mm[0] * S, loc_mm[1] * S, loc_mm[2] * S)
+    obj.rotation_mode = rot_mode
     obj.rotation_euler = (rot_deg[0] * DEG, rot_deg[1] * DEG, rot_deg[2] * DEG)
     if len(obj.data.materials) == 0:
         obj.data.materials.append(mat)
@@ -228,6 +235,21 @@ def place_stl(
         obj.material_slots[0].link = "OBJECT"
         obj.material_slots[0].material = mat
     return obj
+
+
+def place_ssot(
+    ssot_key: str,
+    name: str,
+    mat: bpy.types.Material,
+    filename: str | None = None,
+) -> bpy.types.Object:
+    """Place an STL using exact OpenCASCADE-verified hd_assembly_transforms.json SSOT.
+    build123d Rot(rx, ry, rz) = Intrinsic XYZ = Rx @ Ry @ Rz = Blender rotation_mode 'ZYX'."""
+    entry = SSOT[ssot_key]
+    stl_name = filename or f"{entry.get('part_id', ssot_key)}.stl"
+    px, py, pz = entry["pos_mm"]
+    rx, ry, rz = entry["rot_xyz_deg"]
+    return place_stl(stl_name, name, mat, loc_mm=(px, py, pz), rot_deg=(rx, ry, rz), rot_mode="ZYX")
 
 
 def add_box_mm(
@@ -315,26 +337,23 @@ def build_nema17_motor(
     add_cyl_mm(f"{name}_Shaft", 2.5, shaft_len, (fx, fy - body_dir_y * (0.5 * shaft_len), fz), mats["chrome"], rot_deg=(90.0, 0.0, 0.0))
 
 
-def build_mg996r_servo(name: str, shelf_center_mm: tuple[float, float, float], mats: dict) -> None:
+def build_mg996r_servo(name: str, flange_center_mm: tuple[float, float, float], mats: dict) -> None:
     """
-    Vertical MG996R metal-gear servo seated in CONV_OPT_05a shelf.
-    shelf_center_mm: center of 40.6 x 20.4 mm pocket at top of shelf (Z = 90.0 mm).
-    Output spline is at x - 10.0 mm (when CONV_OPT_05a is rotated 180° around Z).
+    True 40.7 x 19.7 x 42.9 mm MG996R metal-gear servo matching COTS_MG996R_Diverter SSOT:
+      - flange_center_mm: (165.0, -62.5, 82.0) — body XY center, flange bottom Z = 82.0
+      - Body: Z in [55.5, 98.4] (center Z = sz - 5.05)
+      - Flange: 54.0 x 19.7 x 2.5 mm (Z in [82.0, 84.5])
+      - Output spline: Ø6.0 x 5.6 mm at (sx + 10.0, sy, Z in [98.4, 104.0])
     """
-    sx, sy, sz = shelf_center_mm
-    # Main servo body (40.4 x 20.0 x 38.0 mm): extends down below shelf and 10 mm above
-    add_box_mm(f"{name}_Body", (40.2, 20.0, 38.0), (sx, sy, sz - 10.0), mats["servo_black"])
-    # Mounting flange ears (54.0 x 20.0 x 2.6 mm) resting on top of shelf
-    add_box_mm(f"{name}_Flange", (54.0, 20.0, 2.6), (sx, sy, sz + 1.3), mats["servo_black"])
-    # Blue MG996R side label accent
-    add_box_mm(f"{name}_Label", (26.0, 20.3, 12.0), (sx, sy, sz - 10.0), mats["servo_label"])
-    # Top brass output spline + coupler extending up into the 608ZZ bearing & diverter arm
-    add_cyl_mm(f"{name}_SplineBoss", 6.0, 4.0, (sx - 10.0, sy, sz + 10.5), mats["servo_black"])
-    add_cyl_mm(f"{name}_BrassSpline", 3.0, 12.0, (sx - 10.0, sy, sz + 15.0), mats["brass"])
-    # 4x M3 flange screws
+    sx, sy, sz = flange_center_mm
+    add_box_mm(f"{name}_Body", (40.7, 19.7, 42.9), (sx, sy, sz - 5.05), mats["servo_black"])
+    add_box_mm(f"{name}_Flange", (54.0, 19.7, 2.5), (sx, sy, sz + 1.25), mats["servo_black"])
+    add_box_mm(f"{name}_Label", (26.0, 20.0, 12.0), (sx, sy, sz - 8.0), mats["servo_label"])
+    add_cyl_mm(f"{name}_SplineBoss", 5.8, 2.5, (sx + 10.0, sy, sz + 17.2), mats["servo_black"])
+    add_cyl_mm(f"{name}_BrassSpline", 3.0, 5.6, (sx + 10.0, sy, sz + 19.2), mats["brass"])
     for dx in (-24.5, 24.5):
         for dy in (-5.0, 5.0):
-            add_cyl_mm(f"{name}_Screw_{dx}_{dy}", 2.2, 3.0, (sx + dx, sy + dy, sz + 3.6), mats["chrome"])
+            add_cyl_mm(f"{name}_Screw_{dx}_{dy}", 2.0, 2.8, (sx + dx, sy + dy, sz + 3.6), mats["chrome"])
 
 
 def build_sensors(mats: dict) -> None:
@@ -476,9 +495,9 @@ def build_conveyor_scene(heavy_duty: bool, with_diverter: bool) -> None:
     place_stl("CONV_11_Support_Leg_x2.stl", "Leg_Front", mats["charcoal"], loc_mm=(35.0, 0.0, 0.0))
     place_stl("CONV_11_Support_Leg_x2.stl", "Leg_Rear", mats["charcoal"], loc_mm=(205.0, 0.0, 0.0))
 
-    # 3. Rev L Rigid Cross-Braces (CONV_15 x2 bolted flush under V-Slot at Z = 46.0 mm!)
-    place_stl("CONV_15_Cross_Brace_x2.stl", "CrossBrace_Front", mats["orange"], loc_mm=(72.0, 0.0, 46.0), rot_deg=(180.0, 0.0, 0.0))
-    place_stl("CONV_15_Cross_Brace_x2.stl", "CrossBrace_Rear", mats["orange"], loc_mm=(168.0, 0.0, 46.0), rot_deg=(180.0, 0.0, 0.0))
+    # 3. Rev L Rigid Cross-Braces (SSOT: CONV_15_Cross_Brace_x2 at X = 65 & 176, Z = 82)
+    place_ssot("CONV_15_Cross_Brace_Front", "CrossBrace_Front", mats["orange"])
+    place_ssot("CONV_15_Cross_Brace_Rear", "CrossBrace_Rear", mats["orange"])
 
     # 4. Electronics Box & Lid (CONV_09 at Z = 0.0, CONV_13 at Z = 32.75)
     place_stl("CONV_09_Electronics_Box_ESP32.stl", "EBox", mats["charcoal"], loc_mm=(GANTRY_X, 0.0, 0.0))
@@ -512,21 +531,21 @@ def build_conveyor_scene(heavy_duty: bool, with_diverter: bool) -> None:
 
     # 9. Drive System: Heavy-Duty 3:1 Geared Drive vs Standard Direct NEMA 17 Drive
     if heavy_duty:
-        # CONV_HD_01 Geared Motor Housing bolted to CONV_01 outer face at Y = -32.5 mm
-        place_stl("CONV_HD_01_Geared_Motor_Housing.stl", "HD_Motor_Housing", mats["charcoal"], loc_mm=(0.0, -32.5, DECK_Z))
-        # Outboard 608ZZ bearing in CONV_HD_01 pocket (Y in [-47.7, -40.5])
+        # CONV_HD_01 Geared Motor Housing (SSOT: (0, -32.5, 82))
+        place_ssot("CONV_HD_01_Geared_Motor_Housing", "HD_Motor_Housing", mats["charcoal"])
+        # Outboard 608ZZ bearing in CONV_HD_01 pocket (Y = -44.1 mm)
         build_608zz_bearing("Bearing_HD_Outboard", (0.0, -44.1, DECK_Z), mats)
         # Extended Ø8 mm chrome steel drive shaft from Y = -72.0 to +48.5 (length 120.5 mm, center Y = -11.75)
         add_cyl_mm("Shaft_Drive_HD", 4.0, 120.5, (0.0, -11.75, DECK_Z), mats["chrome"], rot_deg=(90.0, 0.0, 0.0))
-        # NEMA 17 mounted on +Y face of gearbox plate (Y = -40.5), body extends in +Y to -0.5, shaft in -Y to -69.5!
-        build_nema17_motor("NEMA17_HD", (-54.0, -40.5, DECK_Z), body_dir_y=+1.0, mats=mats, body_len=40.0, shaft_len=29.0)
-        # 18T Orange Pinion at X = -54.0, Y = -50.0, Z = 82.0 (teeth Y in [-62, -50], hub Y in [-70, -62])
-        place_stl("CONV_HD_02_Pinion_18T.stl", "HD_Pinion_18T", mats["orange"], loc_mm=(-54.0, -50.0, DECK_Z), rot_deg=(90.0, 0.0, 0.0))
-        # 54T Navy Bull Gear at X = 0.0, Y = -50.0, Z = 82.0, phase-rotated +3.333° (half tooth pitch) for exact involute mesh!
-        place_stl("CONV_HD_03_Bull_Gear_54T.stl", "HD_BullGear_54T", mats["navy"], loc_mm=(0.0, -50.0, DECK_Z), rot_deg=(90.0, 3.333, 0.0))
-        # Full-Width Central Slide Bed (CONV_HD_05, upside-down at Z = 107.15 mm -> 4x legs sit flush on V-Slot Z = 66.0!)
-        place_stl("CONV_HD_05_Full_Slide_Bed.stl", "HD_Full_Slide_Bed", mats["slide_bed"], loc_mm=(GANTRY_X, 0.0, 107.15), rot_deg=(180.0, 0.0, 0.0))
-        # 2x M4 bolts on CONV_HD_01 mounting ears + 4x M3 NEMA screws (visual polish)
+        # NEMA 17 on +Y rear side of CONV_HD_01 (SSOT: flange (-54, -43, 82), body Y in [-43, -3], shaft to Y = -67)
+        nema_pos = tuple(SSOT["COTS_NEMA17_HD"]["pos_mm"])
+        build_nema17_motor("NEMA17_HD", nema_pos, body_dir_y=+1.0, mats=mats, body_len=40.0, shaft_len=24.0)
+        # 18T Orange Pinion & 54T Navy Bull Gear (SSOT: Y = -51.5 back face, bull gear +3.333333 deg phase!)
+        place_ssot("CONV_HD_02_Pinion_18T", "HD_Pinion_18T", mats["orange"])
+        place_ssot("CONV_HD_03_Bull_Gear_54T", "HD_BullGear_54T", mats["navy"])
+        # Full-Width Central Slide Bed (SSOT: (120.5, 0, 107.15), rot [180, 0, 0] — internal legs on CONV_15!)
+        place_ssot("CONV_HD_05_Full_Slide_Bed", "HD_Full_Slide_Bed", mats["slide_bed"])
+        # 2x M4 bolts on CONV_HD_01 mounting ears
         for ex in (-25.0, 25.0):
             add_cyl_mm(f"Bolt_HD_Ear_{ex}", 3.4, 3.0, (ex, -47.2, DECK_Z), mats["bolt_dark"], rot_deg=(90.0, 0.0, 0.0))
     else:
@@ -541,62 +560,49 @@ def build_conveyor_scene(heavy_duty: bool, with_diverter: bool) -> None:
     # 10. 44-Link Closed Chain Loop (CONV_HD_04 for HD, CONV_06 for Standard)
     build_chain_loop(heavy_duty=heavy_duty, mats=mats)
 
-    # 11. Optional MG996R Active Sorting Diverter (CONV_OPT_05a/b/c) & Pucks
+    puck_z = BELT_TOP_Z_HD if heavy_duty else BELT_TOP_Z_STD
+
+    # 11. Optional MG996R Active Sorting Diverter (SSOT: CONV_OPT_05a/b/c) & Pucks
     if with_diverter:
-        x_div = 168.5
-        # Diverter Base clamped flush onto -Y 2020 V-Slot (Y = -46.0, Z_holes = 56.0 -> loc = (168.5, -74.0, 58.0), rotZ = 180°)
-        place_stl(
-            "CONV_OPT_05a_Diverter_Base_MG996R.stl",
-            "Diverter_Base",
-            mats["charcoal"],
-            loc_mm=(x_div, -74.0, 58.0),
-            rot_deg=(0.0, 0.0, 180.0),
-        )
+        place_ssot("CONV_OPT_05a_Diverter_Base_MG996R", "Diverter_Base", mats["charcoal"])
         # 2x M4 V-Slot clamping bolts on Diverter Base
-        for mx in (-18.0, 18.0):
-            add_cyl_mm(f"Bolt_Div_{mx}", 3.2, 4.0, (x_div + mx, -53.0, VSLOT_Z), mats["bolt_dark"], rot_deg=(90.0, 0.0, 0.0))
+        for mx in (158.0, 186.0):
+            add_cyl_mm(f"Bolt_Div_{mx}", 3.2, 4.0, (mx, -53.0, VSLOT_Z), mats["bolt_dark"], rot_deg=(90.0, 0.0, 0.0))
 
-        # MG996R Servo mounted in shelf (world center (168.5, -63.0, 90.0))
-        build_mg996r_servo("MG996R_Diverter", (x_div, -63.0, 90.0), mats)
+        # True 42.9 mm MG996R Servo (SSOT: (165.0, -62.5, 82.0))
+        build_mg996r_servo("MG996R_Diverter", tuple(SSOT["COTS_MG996R_Diverter"]["pos_mm"]), mats)
 
-        # Top 608ZZ bearing in CONV_OPT_05a bridge at (X = 158.5, Y = -63.0, Z = 110.4)
-        build_608zz_bearing("Bearing_Diverter_Top", (x_div - 10.0, -63.0, 110.4), mats, axis="Z")
+        # Top coaxial 608ZZ bearing in CONV_OPT_05a bridge at (175.0, -62.5, 109.5)
+        build_608zz_bearing("Bearing_Diverter_Top", (175.0, -62.5, 109.5), mats, axis="Z")
 
-        # Diverter Arm (CONV_OPT_05b) flipped 180° around X so Ø8 journal drops into 608ZZ and 18mm paddle sits at Z = 115..133 mm!
-        # Rotated +54° around Z so paddle actively sweeps downstream across the belt toward the +Y Side Exit Chute!
+        # Diverter Arm (SSOT: Sweep90 — 92 mm paddle sweeping straight across belt to Y = +29.5 mm!)
+        place_ssot("CONV_OPT_05b_Diverter_Arm_Sweep90", "Diverter_Arm", mats["orange"])
+
+        # Side Exit Chute (SSOT: (175.0, 46.0, 56.0) — integral vertical V-Slot bracket on +Y 2020 rail!)
+        place_ssot("CONV_OPT_05c_Side_Exit_Chute", "Side_Exit_Chute", mats["navy"])
+
+        # Pucks: gleaming steel puck just swept onto 22° +Y Side Exit Chute + Blue & Red pucks upstream!
         place_stl(
-            "CONV_OPT_05b_Diverter_Arm.stl",
-            "Diverter_Arm",
-            mats["orange"],
-            loc_mm=(x_div - 10.0, -63.0, 133.0),
-            rot_deg=(180.0, 0.0, 54.0),
+            "CONV_12_Workpiece_Puck_35mm.stl",
+            "Puck_Steel_Diverted",
+            mats["steel_puck"],
+            loc_mm=(175.0, 48.5, 105.0),
+            rot_deg=(-22.0, 0.0, 0.0),
         )
-
-        # Side Exit Chute (CONV_OPT_05c) on +Y side directly opposite diverter sweep (X = 192.0, Y = +35.5, Z = 102.0)
-        place_stl(
-            "CONV_OPT_05c_Side_Exit_Chute.stl",
-            "Side_Exit_Chute",
-            mats["navy"],
-            loc_mm=(192.0, 35.5, 102.0),
-            rot_deg=(0.0, 0.0, 0.0),
-        )
-
-        # Pucks: gleaming steel puck actively being swept onto +Y Side Exit Chute + Blue & Red pucks upstream!
-        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Steel_Diverted", mats["steel_puck"], loc_mm=(198.0, 22.0, BELT_TOP_Z))
-        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Blue", mats["puck_blue"], loc_mm=(55.0, 0.0, BELT_TOP_Z))
-        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Red", mats["puck_red"], loc_mm=(115.0, 0.0, BELT_TOP_Z))
+        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Blue", mats["puck_blue"], loc_mm=(55.0, 0.0, puck_z))
+        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Red", mats["puck_red"], loc_mm=(115.0, 0.0, puck_z))
     else:
-        # 3 colorful sorting pucks riding cleanly along the heavy-duty belt
-        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Blue", mats["puck_blue"], loc_mm=(50.0, 0.0, BELT_TOP_Z))
-        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Green", mats["puck_green"], loc_mm=(120.0, 0.0, BELT_TOP_Z))
-        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Red", mats["puck_red"], loc_mm=(192.0, 0.0, BELT_TOP_Z))
+        # 3 colorful sorting pucks riding cleanly along the belt
+        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Blue", mats["puck_blue"], loc_mm=(50.0, 0.0, puck_z))
+        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Green", mats["puck_green"], loc_mm=(120.0, 0.0, puck_z))
+        place_stl("CONV_12_Workpiece_Puck_35mm.stl", "Puck_Red", mats["puck_red"], loc_mm=(192.0, 0.0, puck_z))
 
     # 12. Studio Lighting & Framing Camera
-    # Front-left (-X, -Y, +Z) 3/4 hero angle showcasing 3:1 gearbox on front-left AND diverter + side chute on right!
+    # Front-left (-X, -Y, +Z) 3/4 hero angle showcasing 3:1 gearbox on front-left AND diverter + side chute + steel puck on right!
     if with_diverter:
-        cam_loc = (-0.190, -0.455, 0.365)
-        cam_target = (0.112, 0.015, 0.075)
-        lens_mm = 46.0
+        cam_loc = (-0.125, -0.435, 0.445)
+        cam_target = (0.122, 0.028, 0.082)
+        lens_mm = 45.0
     else:
         cam_loc = (-0.250, -0.410, 0.295)
         cam_target = (0.095, -0.005, 0.078)
