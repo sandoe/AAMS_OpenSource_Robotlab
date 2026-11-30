@@ -1182,8 +1182,31 @@ export interface ScaraHandle {
 export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
   const m = createMaterials();
   const { root, cad } = createCadRoot();
+  const isHD = cfg.variant === "heavy_duty";
+  const zCarrH = isHD ? 64 : 54;
+  const l1H = isHD ? 42 : 32;
+  const l2H = isHD ? 36 : 28;
   const redHornMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, metalness: 0.72 });
+  const dsRedAnodizedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.24, metalness: 0.84 });
+  const mgnSealGreenMat = new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.42, metalness: 0.14 });
   const darkGrooveMat = new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.6, metalness: 0.3 });
+
+  // Helper: Red/Black anodized DS3218 20 kg servo (40 x 20 x 40.5 mm)
+  const makeDS3218 = (x: number, y: number, z: number): THREE.Group => {
+    const g = new THREE.Group();
+    const mid = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 22), dsRedAnodizedMat);
+    mid.castShadow = true;
+    const topCap = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 9.5), m.servoDark);
+    topCap.position.z = 15.75;
+    topCap.castShadow = true;
+    const botCap = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 9), m.servoDark);
+    botCap.position.z = -15.5;
+    const ears = new THREE.Mesh(new THREE.BoxGeometry(54, 20, 3), m.servoDark);
+    ears.position.z = 10;
+    g.add(mid, topCap, botCap, ears);
+    g.position.set(x, y, z);
+    return g;
+  };
 
   // Helper: Chrome 608ZZ ball bearing (OD 22 mm, ID 8 mm, H 7 mm) aligned along Z
   const make608ZZ = (x: number, y: number, z: number): THREE.Group => {
@@ -1205,11 +1228,11 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
   cad.add(zCarriageGroup);
 
   const j1Group = new THREE.Group();
-  j1Group.position.set(SCARA_J1_X, 0, 54); // Seated flush on top of SCARA_03 (Z=54)
+  j1Group.position.set(SCARA_J1_X, 0, zCarrH); // Seated flush on top of SCARA_03 (Z=54) / SCARA_HD_03 (Z=64)
   zCarriageGroup.add(j1Group);
 
   const j2Group = new THREE.Group();
-  j2Group.position.set(SCARA_L1, 0, -28); // Underslung cleanly beneath SCARA_04
+  j2Group.position.set(SCARA_L1, 0, -l2H); // Underslung cleanly beneath SCARA_04 / SCARA_HD_04
   j1Group.add(j2Group);
 
   const j4Group = new THREE.Group();
@@ -1226,7 +1249,7 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
       wireframe: true,
     })
   );
-  dragTarget.position.set(0, 0, -56);
+  dragTarget.position.set(0, 0, isHD ? -64 : -56);
   dragTarget.name = "SCARA_TCP_DRAG";
   j4Group.add(dragTarget);
 
@@ -1253,6 +1276,35 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
     const slot = new THREE.Mesh(new THREE.BoxGeometry(gw, gd, 298), darkGrooveMat);
     slot.position.set(gx, gy, 150);
     cad.add(slot);
+  }
+
+  // 1b. Heavy Duty: Gleaming Chrome MGN12H 300 mm Linear Steel Rail bolted to rear (-X) of 2020 column
+  if (isHD) {
+    const mgnRail = new THREE.Mesh(new THREE.BoxGeometry(8, 12, 300), m.chrome);
+    mgnRail.position.set(-14, 0, 150);
+    mgnRail.castShadow = true;
+    mgnRail.receiveShadow = true;
+    cad.add(mgnRail);
+
+    // M3 mounting counterbore screw heads every 25 mm along the MGN12 rail
+    for (let rz = 12.5; rz < 295; rz += 25) {
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.2, 12), m.servoDark);
+      bolt.rotation.z = Math.PI / 2;
+      bolt.position.set(-18.1, 0, rz);
+      cad.add(bolt);
+    }
+
+    // Stainless MGN12H carriage block + signature green end-seals attached to zCarriageGroup
+    const mgnBlockGrp = new THREE.Group();
+    const blockBody = new THREE.Mesh(new THREE.BoxGeometry(10, 27, 36), m.chrome);
+    blockBody.castShadow = true;
+    const sealTop = new THREE.Mesh(new THREE.BoxGeometry(10.4, 27.4, 4.8), mgnSealGreenMat);
+    sealTop.position.z = 20.4;
+    const sealBot = new THREE.Mesh(new THREE.BoxGeometry(10.4, 27.4, 4.8), mgnSealGreenMat);
+    sealBot.position.z = -20.4;
+    mgnBlockGrp.add(blockBody, sealTop, sealBot);
+    mgnBlockGrp.position.set(-18.5, 0, zCarrH * 0.5);
+    zCarriageGroup.add(mgnBlockGrp);
   }
 
   // 2. Two-tone NEMA 17 Stepper Motor (42x42x40 mm) seated in SCARA_01 pocket at (26, 0, 0..40)
@@ -1284,57 +1336,70 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
   // 5. Top 608ZZ Leadscrew Bearing in SCARA_02 (Z = 298.8..306)
   cad.add(make608ZZ(26, 0, 302.3));
 
-  // 6. T8 Brass Flange Nut + J1 2x 608ZZ Bearings + J1 MG996R Servo on zCarriageGroup
+  // 6. T8 Brass Flange Nut + J1 2x 608ZZ Bearings + J1 Servo (MG996R or DS3218 20kg) on zCarriageGroup
   const t8Flange = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 3.5, 20), m.brass);
   t8Flange.rotation.x = Math.PI / 2;
-  t8Flange.position.set(26, 0, 52);
+  t8Flange.position.set(26, 0, zCarrH - 2);
   const t8NutBody = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.1, 14, 16), m.brass);
   t8NutBody.rotation.x = Math.PI / 2;
-  t8NutBody.position.set(26, 0, 46);
-  const j1Shaft = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 62, 16), m.chrome);
+  t8NutBody.position.set(26, 0, zCarrH - 8);
+  const j1Shaft = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, zCarrH + 8, 16), m.chrome);
   j1Shaft.rotation.x = Math.PI / 2;
-  j1Shaft.position.set(SCARA_J1_X, 0, 30);
-  const j1Servo = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
-  j1Servo.position.set(50, 29, 23);
-  j1Servo.castShadow = true;
+  j1Shaft.position.set(SCARA_J1_X, 0, zCarrH * 0.5 + 3);
+  const j1Servo: THREE.Object3D = isHD
+    ? makeDS3218(50, 31, 28)
+    : (() => {
+        const s = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
+        s.position.set(50, 29, 23);
+        s.castShadow = true;
+        return s;
+      })();
   const j1Horn = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 4), redHornMat);
-  j1Horn.position.set(59, 29, 44);
+  j1Horn.position.set(59, isHD ? 31 : 29, isHD ? 51 : 44);
   zCarriageGroup.add(
     t8Flange,
     t8NutBody,
     j1Shaft,
     make608ZZ(SCARA_J1_X, 0, 3.6),
-    make608ZZ(SCARA_J1_X, 0, 50.4),
+    make608ZZ(SCARA_J1_X, 0, zCarrH - 3.6),
     j1Servo,
     j1Horn
   );
 
-  // 7. J2 2x 608ZZ Bearings + J2 MG996R Servo w/ Red 25T Horn on j1Group
-  const j2Shaft = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 42, 16), m.chrome);
+  // 7. J2 2x 608ZZ Bearings + J2 Servo (MG996R or DS3218 20kg) w/ Red 25T Horn on j1Group
+  const j2Shaft = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, l1H + 10, 16), m.chrome);
   j2Shaft.rotation.x = Math.PI / 2;
-  j2Shaft.position.set(SCARA_L1, 0, 12);
-  const j2Servo = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
-  j2Servo.position.set(108, 0, 23);
-  j2Servo.castShadow = true;
+  j2Shaft.position.set(SCARA_L1, 0, l1H * 0.5 - 4);
+  const j2Servo: THREE.Object3D = isHD
+    ? makeDS3218(108, 0, 28)
+    : (() => {
+        const s = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
+        s.position.set(108, 0, 23);
+        s.castShadow = true;
+        return s;
+      })();
   const j2Horn = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 4), redHornMat);
-  j2Horn.position.set(118, 0, 44);
+  j2Horn.position.set(118, 0, isHD ? 51 : 44);
   j1Group.add(
     j2Shaft,
     make608ZZ(SCARA_L1, 0, 3.6),
-    make608ZZ(SCARA_L1, 0, 28.4),
+    make608ZZ(SCARA_L1, 0, l1H - 3.6),
     j2Servo,
     j2Horn
   );
 
-  // 8. J4 SG90 Wrist Servo + Chrome J4 Quill Shaft on j2Group / j4Group
-  const j4Servo = new THREE.Mesh(new THREE.BoxGeometry(23, 12.5, 22), m.servoDark);
-  j4Servo.position.set(100, 0, 16);
+  // 8. J4 Wrist Servo (SG90 or MG996R in HD) + Chrome J4 Quill Shaft on j2Group / j4Group
+  const j4Servo = new THREE.Mesh(
+    isHD ? new THREE.BoxGeometry(36, 18, 32) : new THREE.BoxGeometry(23, 12.5, 22),
+    m.servoDark
+  );
+  j4Servo.position.set(isHD ? 96 : 100, 0, isHD ? 20 : 16);
   j4Servo.castShadow = true;
-  j2Group.add(j4Servo, make608ZZ(SCARA_L2, 0, 3.6), make608ZZ(SCARA_L2, 0, 24.4));
+  j2Group.add(j4Servo, make608ZZ(SCARA_L2, 0, 3.6), make608ZZ(SCARA_L2, 0, l2H - 3.6));
 
-  const j4Quill = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 52, 16), m.chrome);
+  const j4Quill = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, l2H + 24, 16), m.chrome);
   j4Quill.rotation.x = Math.PI / 2;
-  j4Quill.position.set(0, 0, 4);
+  j4Quill.position.set(0, 0, isHD ? 8 : 4);
   j4Group.add(j4Quill);
 
   // 9. Optional 24 V PLC PC817 Module on SCARA_09 +Y wall
@@ -1374,14 +1439,14 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
       2.2,
       0x111827
     ),
-    // Servo umbilical harness from SCARA_09 up behind 2020 column
+    // Servo umbilical harness from SCARA_09 up behind 2020 column (clears MGN12H rail in HD)
     makeCable(
       [
         [-115, -40, 22],
-        [-65, -24, 52],
-        [-18, -14, 140],
-        [-14, 18, 170],
-        [36, 30, 155],
+        [-65, -26, 52],
+        [isHD ? -30 : -18, isHD ? -22 : -14, 140],
+        [isHD ? -24 : -14, 22, 175],
+        [36, 32, isHD ? 165 : 155],
       ],
       2.4,
       0xd97706
@@ -1415,7 +1480,7 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
   let fingerR: THREE.Group | null = null;
   let activeGlowRing: THREE.Mesh | null = null;
 
-  // Async load all 11 real OpenCASCADE SCARA STLs (+ Delta tool STL when selected)
+  // Async load all 11 real OpenCASCADE SCARA STLs (+ Heavy Duty / Delta tool STLs when selected)
   const base = "/models/scara";
   const deltaBase = "/models/delta";
   const ready = (async () => {
@@ -1432,9 +1497,21 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
     ] = await Promise.all([
       loadSTL(`${base}/SCARA_01_Base_Pedestal.stl`),
       loadSTL(`${base}/SCARA_02_Column_Top_Cap.stl`),
-      loadSTL(`${base}/SCARA_03_Z_Carriage_Shoulder.stl`),
-      loadSTL(`${base}/SCARA_04_Upper_Arm_L1.stl`),
-      loadSTL(`${base}/SCARA_05_Forearm_L2.stl`),
+      loadSTL(
+        isHD
+          ? `${base}/SCARA_HD_03_Z_Carriage_MGN12H.stl`
+          : `${base}/SCARA_03_Z_Carriage_Shoulder.stl`
+      ),
+      loadSTL(
+        isHD
+          ? `${base}/SCARA_HD_04_Upper_Arm_L1_Heavy.stl`
+          : `${base}/SCARA_04_Upper_Arm_L1.stl`
+      ),
+      loadSTL(
+        isHD
+          ? `${base}/SCARA_HD_05_Forearm_L2_Heavy.stl`
+          : `${base}/SCARA_05_Forearm_L2.stl`
+      ),
       loadSTL(`${base}/SCARA_06_Wrist_Tool_Flange.stl`),
       loadSTL(`${base}/SCARA_09_Electronics_Box_Base.stl`),
       loadSTL(`${base}/SCARA_10_Electronics_Box_Lid.stl`),
@@ -1449,13 +1526,13 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
     topCapMesh.position.set(0, 0, 284);
     cad.add(topCapMesh);
 
-    // SCARA_03 Z-Carriage Shoulder
+    // SCARA_03 / SCARA_HD_03 Z-Carriage Shoulder
     zCarriageGroup.add(makeMesh(zCarrG, m.petgNavy));
 
-    // SCARA_04 Upper Arm L1
+    // SCARA_04 / SCARA_HD_04 Upper Arm L1
     j1Group.add(makeMesh(l1G, m.petgNavy));
 
-    // SCARA_05 Forearm L2
+    // SCARA_05 / SCARA_HD_05 Forearm L2
     j2Group.add(makeMesh(l2G, m.petgCharcoal));
 
     // SCARA_06 Wrist Tool Flange (32x18 mm bottom flange at local Z = -31.5)
@@ -1479,25 +1556,31 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
     // Selected Tool bolted flush onto SCARA_06 32x18 mm flange (Z = -31.5)
     if (cfg.tool === "gripper") {
       const [gbG, gfG] = await Promise.all([
-        loadSTL(`${base}/SCARA_07_Mini_Parallel_Gripper_Body.stl`),
+        loadSTL(
+          isHD
+            ? `${base}/SCARA_HD_07_Heavy_Gripper_MG996R.stl`
+            : `${base}/SCARA_07_Mini_Parallel_Gripper_Body.stl`
+        ),
         loadSTL(`${base}/SCARA_08_Gripper_Fingers_L_R.stl`),
       ]);
       const gBody = makeMesh(gbG, m.petgSky);
-      gBody.position.set(0, 0, -53.5); // top at -31.5 flush with SCARA_06
+      // Standard SCARA_07 is h=22 (top at -31.5 -> Z=-53.5); HD_07 is h=34 (top at -31.5 -> Z=-65.5)
+      gBody.position.set(0, 0, isHD ? -65.5 : -53.5);
       j4Group.add(gBody);
 
+      const fingerZ = isHD ? -58.5 : -46.5;
       fingerL = new THREE.Group();
       const fLMesh = makeMesh(gfG, m.petgSky);
       fLMesh.rotation.x = Math.PI; // jaws point down
       fLMesh.rotation.z = Math.PI; // teeth face inward
       fingerL.add(fLMesh);
-      fingerL.position.set(-12, 0, -46.5);
+      fingerL.position.set(-12, 0, fingerZ);
 
       fingerR = new THREE.Group();
       const fRMesh = makeMesh(gfG, m.petgSky);
       fRMesh.rotation.x = Math.PI; // jaws point down
       fingerR.add(fRMesh);
-      fingerR.position.set(12, 0, -46.5);
+      fingerR.position.set(12, 0, fingerZ);
       j4Group.add(fingerL, fingerR);
     } else if (cfg.tool === "suction") {
       const sucG = await loadSTL(`${deltaBase}/DELTA_12_Suction_Cup_Tool_Adapter.stl`);

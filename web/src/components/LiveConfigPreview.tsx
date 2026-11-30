@@ -233,10 +233,13 @@ function HouseLivePreview() {
 }
 
 function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
-  const renderSrc = `/renders/scara_${config.tool}.png?v=20261130v1`;
+  const isHD = config.variant === "heavy_duty";
+  const renderSrc = `/renders/${isHD ? "scara_hd" : "scara"}_${config.tool}.png?v=20261130v2`;
   const toolLabel =
     config.tool === "gripper"
-      ? "SCARA_07/08 Parallelgriber"
+      ? isHD
+        ? "SCARA_HD_07 MG996R Heavy Griber"
+        : "SCARA_07/08 Parallelgriber"
       : config.tool === "suction"
       ? "DELTA_12 Sugekop (5 V Pumpe)"
       : config.tool === "magnet"
@@ -249,7 +252,7 @@ function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
         <motion.img
           key={renderSrc}
           src={renderSrc}
-          alt={`SCARA Robot — ${toolLabel}`}
+          alt={`SCARA Robot (${isHD ? "Heavy Duty" : "Standard"}) — ${toolLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.01 }}
@@ -259,8 +262,14 @@ function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
       </AnimatePresence>
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
-        <span className="rounded-full border border-violet-400/40 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-violet-300 backdrop-blur-md">
-          R = 280 mm · T8×8 Z-spindel
+        <span
+          className={`rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
+            isHD
+              ? "border-rose-400/50 bg-rose-950/80 text-rose-200"
+              : "border-violet-400/40 bg-slate-950/75 text-violet-300"
+          }`}
+        >
+          {isHD ? "Heavy Duty · MGN12H (1,5–2,0 kg)" : "Standard (250–500 g)"}
         </span>
         <span className="rounded-full border border-emerald-400/35 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
           {toolLabel}

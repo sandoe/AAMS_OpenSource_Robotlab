@@ -614,7 +614,33 @@ function ConfiguratorApp() {
                       <div className="space-y-4">
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            1. Værktøj på J4-flange (32×18 mm — 100 % Delta-kompatibel)
+                            1. Udgave / Nyttelast
+                          </div>
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <OptionCard
+                              selected={config.scara.variant === "standard"}
+                              onClick={() =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, variant: "standard" } }))
+                              }
+                              title="Standard (250–500 g)"
+                              subtitle="2020 glidevogn · 2× MG996R · SG90 griber"
+                              badge="Basis"
+                            />
+                            <OptionCard
+                              selected={config.scara.variant === "heavy_duty"}
+                              onClick={() =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, variant: "heavy_duty" } }))
+                              }
+                              title="Heavy Duty (1,5–2,0 kg)"
+                              subtitle="MGN12H stålskinne · 2× DS3218 · MG996R griber"
+                              badge={priceMode === "student" ? "+302 kr." : "+425 kr."}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            2. Værktøj på J4-flange (32×18 mm — 100 % Delta-kompatibel)
                           </div>
                           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                             <OptionCard
@@ -622,8 +648,16 @@ function ConfiguratorApp() {
                               onClick={() =>
                                 updateConfig((c) => ({ ...c, scara: { ...c.scara, tool: "gripper" } }))
                               }
-                              title="SG90 Parallelgriber"
-                              subtitle="Standard SCARA_07/08 til Ø34 mm pucks"
+                              title={
+                                config.scara.variant === "heavy_duty"
+                                  ? "MG996R Heavy Griber"
+                                  : "SG90 Parallelgriber"
+                              }
+                              subtitle={
+                                config.scara.variant === "heavy_duty"
+                                  ? "Forstærket SCARA_HD_07 til 1,5–2,0 kg emner"
+                                  : "Standard SCARA_07/08 til Ø34 mm pucks"
+                              }
                               badge="Standard"
                             />
                             <OptionCard
@@ -659,7 +693,7 @@ function ConfiguratorApp() {
 
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            2. Strømforsyning, Netværk &amp; PLC (tilvalg)
+                            3. Strømforsyning, Netværk &amp; PLC (tilvalg)
                           </div>
                           <div className="space-y-2">
                             <ToggleRow

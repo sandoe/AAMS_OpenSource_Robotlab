@@ -31,6 +31,7 @@ export interface ConfigState {
     plc24v: boolean;
   };
   scara: {
+    variant: "standard" | "heavy_duty";
     tool: "gripper" | "suction" | "magnet" | "pen";
     elbowRight: boolean;
     psu12v: boolean;
@@ -57,7 +58,7 @@ export const INITIAL_CONFIG: ConfigState = {
     },
   },
   delta: { mount: "alu2020", tool: "gripper", vacuumSrc: "ejector24v", plc24v: false },
-  scara: { tool: "gripper", elbowRight: true, psu12v: false, w5500: false, plc24v: false },
+  scara: { variant: "standard", tool: "gripper", elbowRight: true, psu12v: false, w5500: false, plc24v: false },
   house: { w5500: true },
 };
 
@@ -401,7 +402,9 @@ export function computeMachineDetails(
 
   if (id === "scara") {
     const c = config.scara;
+    const isHD = c.variant === "heavy_duty";
     const baseEx = priceMode === "student" ? 472.0 : 796.0;
+    const variantDelta = isHD ? (priceMode === "student" ? 241.6 : 340.0) : 0;
     const toolDelta =
       c.tool === "suction"
         ? priceMode === "student"
@@ -419,11 +422,13 @@ export function computeMachineDetails(
     const psuDelta = c.psu12v ? (priceMode === "student" ? 63.2 : 95.2) : 0;
     const w5500Delta = c.w5500 ? (priceMode === "student" ? 28.0 : 39.2) : 0;
     const plcDelta = c.plc24v ? (priceMode === "student" ? 28.0 : 39.2) : 0;
-    const priceExVat = baseEx + toolDelta + psuDelta + w5500Delta + plcDelta;
+    const priceExVat = baseEx + variantDelta + toolDelta + psuDelta + w5500Delta + plcDelta;
 
     const toolLabel =
       c.tool === "gripper"
-        ? "SG90 Parallelgriber (SCARA_07/08)"
+        ? isHD
+          ? "MG996R Heavy Griber (SCARA_HD_07)"
+          : "SG90 Parallelgriber (SCARA_07/08)"
         : c.tool === "suction"
         ? "DELTA_12 Sugekop (5 V Pumpe)"
         : c.tool === "magnet"
@@ -431,12 +436,16 @@ export function computeMachineDetails(
         : "DELTA_16 Pen / Plotter";
 
     const summaryTags = [
+      isHD ? "Heavy Duty · MGN12H (1,5–2,0 kg)" : "Standard (250–500 g)",
       toolLabel,
       c.elbowRight ? "Albue-højre (IK)" : "Albue-venstre (IK)",
       c.w5500 ? "W5500 Modbus TCP" : "WiFi Web-UI / USB",
       ...(c.plc24v ? ["24 V PLC (PC817)"] : []),
     ];
 
+    if (isHD) {
+      tips.push("Heavy Duty (1,5–2,0 kg): MGN12H 300 mm stålskinnen boltes på bagsiden (-X) af 2020-søjlen, og 2× DS3218 (20 kg) servoer giver højt holdemoment i J1/J2.");
+    }
     if (c.tool === "magnet") {
       tips.push("P20/15 elektromagnet er en induktiv last: tilslut altid via MOSFET-modul med indbygget flyback-diode på PCA9685 CH4.");
     }
@@ -477,6 +486,15 @@ export function computeMachineDetails(
       },
     ];
 
+    if (isHD) {
+      downloads.push({
+        label: "Heavy Duty 2 kg · MGN12H Opgradering (PETG)",
+        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_HeavyDuty_2kg_MGN12H_Opgradering_PETG.3mf`,
+        kind: "addon",
+        download: true,
+      });
+    }
+
     if (c.tool === "suction") {
       downloads.push({
         label: "DELTA_12 Sugekop-adapter (32×18 mm)",
@@ -511,6 +529,7 @@ export function computeMachineDetails(
       `#define SCARA_L1_MM          150.0f  // Overarm (J1 -> J2)`,
       `#define SCARA_L2_MM          130.0f  // Underarm (J2 -> J4)`,
       `#define SCARA_J1_OFFSET_X    62.0f   // Søjlecenter -> J1`,
+      ...(isHD ? [`#define SCARA_HEAVY_DUTY_2KG 1       // MGN12H + 2x DS3218 (1,5-2,0 kg)`] : []),
       `#define SCARA_TOOL_MODE      "${c.tool.toUpperCase()}"`,
       `#define SCARA_ELBOW_RIGHT    ${c.elbowRight ? 1 : 0}`,
       `#define ENABLE_W5500_MODBUS  ${c.w5500 ? 1 : 0}`,

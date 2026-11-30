@@ -244,4 +244,37 @@ Z-aksen positioneres uafhængigt og direkte på trapezspindlen ($400\text{ micro
   Åbn \textbf{\texttt{https://aams-robotlab.web.app}} for interaktiv 3D SCARA-simulering (træk direkte i TCP-kuglen med live IK!), valg af værktøjer, 3MF-byggeplader og opdaterede danske styklistelinks hos \textbf{BitByg.dk} og \textbf{3DEksperten.dk}.
 \end{tip}
 
+% =============================================================================
+% SIDE 7: HEAVY DUTY OPGRADERING (1,5 - 2,0 KG NYTTELAST)
+% =============================================================================
+\clearpage
+\section{Heavy Duty Opgradering (1,5--2,0 kg Nyttelast --- \texttt{MGN12H} + \texttt{DS3218})}
+
+Til industrielle emner, tungere værktøjer eller højhastigheds-palletering findes en direkte 100\,\% drop-in \textbf{Heavy Duty-opgradering} i \texttt{02\_print\_files/<printer>/Pakke5\_HeavyDuty\_2kg\_MGN12H\_Opgradering\_PETG.3mf} (4 forstærkede PETG-dele, passer på $220\times220\text{ mm}$ byggeplade uden støtte).
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \includegraphics[width=0.86\textwidth, height=68mm, keepaspectratio]{images/scara_heavy_duty_hero.png}%
+  }
+  \caption{AAMS Pakke 5 SCARA \textbf{Heavy Duty (1,5--2,0 kg)} med 300 mm hærdet \texttt{MGN12H} stål-lineærskinne på bagsiden af 2020-søjlen, 2,6$\times$ stivere lukkede boks-arme (\partid{SCARA\_HD\_03/04/05}), 2$\times$ \texttt{DS3218} (20 kg) servoer og \texttt{MG996R} heavy-duty parallelgriber (\partid{SCARA\_HD\_07}).}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} l X X @{}}
+    \toprule
+    \textbf{Egenskab} & \textbf{Standard (Rev A)} & \textbf{Heavy Duty (2 kg Opgradering)} \\
+    \midrule
+    Z-føring på 2020-søjle & PETG glidevogn (\partid{SCARA\_03}) & \textbf{\texttt{MGN12H} 300 mm hærdet stålskinne + vogn} (\partid{SCARA\_HD\_03}) \\
+    Overarm $L_1$ / Underarm $L_2$ & $36\times32\text{ mm}$ / $34\times28\text{ mm}$ & \textbf{$44\times42\text{ mm}$ / $40\times36\text{ mm}$} (2,6$\times$ højere bøjningsstivhed $I_y$) \\
+    J1/J2 Skulder- \& Albueservo & 2$\times$ \texttt{MG996R} (9,4 kg$\cdot$cm) & \textbf{2$\times$ \texttt{DS3218} Metal-Gear (20 kg$\cdot$cm)} \\
+    J4 Håndled \& Parallelgriber & 2$\times$ \texttt{SG90} (1,8 kg$\cdot$cm) & \textbf{2$\times$ \texttt{MG996R} (9,4 kg$\cdot$cm --- 5$\times$ stærkere greb!)} \\
+    Anbefalet nyttelast (griber / magnet) & 150--250 g / 400--600 g & \textbf{1,0--1,5 kg / 1,5--2,0 kg} (0 kantning på Z-aksen) \\
+    Merpris (klassesæt / enkeltstk.) & Basis (590 / 995 kr.) & \textbf{+302 kr. / +425 kr.} (genbruger base, motor, T8, elektronik \& bakke) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 \end{document}

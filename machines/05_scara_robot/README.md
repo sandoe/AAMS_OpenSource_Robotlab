@@ -7,6 +7,7 @@
 - **Rækkevidde:** $L_1 = 150\text{ mm}$, $L_2 = 130\text{ mm}$ → **$R_{\max} = 280\text{ mm}$**
 - **Z-akse (lineær løft):** NEMA 17 + T8×8 trapezspindel (250 mm) + TMC2209 UART/StallGuard4 (`Z_tcp = 15–175 mm`, når både bord-pucks og transportbånd!)
 - **Værktøjsflange:** `32 × 18 mm` (4× M3) — **100 % kompatibel** med alle Delta-værktøjer (Parallelgriber, Sugekop, Elektromagnet, Pen/Plotter)
+- **Nyttelast:** Standard **250–500 g** (maks. 1 kg) · **Heavy Duty-opgradering (`MGN12H` + 2× `DS3218` + `MG996R` griber): 1,5–2,0 kg!** (`Pakke5_HeavyDuty_2kg_MGN12H_Opgradering_PETG.3mf`)
 - **Styring:** ESP32 + PCA9685 + TMC2209 + valgfrit W5500 Ethernet (Modbus TCP) + indbygget Web-UI
 
 ## Mappestruktur

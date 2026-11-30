@@ -318,6 +318,45 @@ export function buildBomLines(
       },
     ];
 
+    if (c.variant === "heavy_duty") {
+      lines.push(
+        {
+          id: "s-hd-rail",
+          name: "MGN12H 300 mm Lineær Stålskinne + Vogn (Z-akse opgradering)",
+          spec: "Boltes på bagsiden (-X) af 2020-søjlen · eliminerer vrid ved 1,5–2,0 kg nyttelast",
+          qty: "1 sæt",
+          supplier: "rs-dk",
+          searchQuery: "MGN12H",
+          priceIncVat: s ? 145 : 195,
+          isAddon: true,
+        },
+        {
+          id: "s-hd-servos",
+          name: "Opgradering: 2× DS3218 (20 kg) J1/J2 + 2× MG996R (J4 & Heavy Griber)",
+          spec: "Merpris ift. standard-servoer · højt holdemoment til 1,5–2,0 kg nyttelast",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "servo",
+          links: [
+            { label: "20 kg Servoer", query: "servo" },
+            { label: "MG996R", query: "MG996R" },
+          ],
+          priceIncVat: s ? 115 : 165,
+          isAddon: true,
+        },
+        {
+          id: "s-hd-fil",
+          name: "Ekstra PETG til Heavy Duty forstærkede boks-arme (~0,35 kg)",
+          spec: "Til SCARA_HD_03, HD_04, HD_05 & HD_07 (Heavy Duty opgraderingsplade)",
+          qty: "0,35 kg",
+          supplier: "3deksperten",
+          searchQuery: "PETG",
+          priceIncVat: s ? 42 : 65,
+          isAddon: true,
+        }
+      );
+    }
+
     if (c.tool === "gripper") {
       lines.push({
         id: "s-sg90",
