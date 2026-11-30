@@ -32,7 +32,10 @@ export default function BomTable({ machineTitle, lines }: Props) {
     const header = `Komponent\tAntal\tLeverandør\tCa. pris inkl. moms (DKK)\tLink`;
     const rows = lines.map((l) => {
       const sup = SUPPLIERS[l.supplier];
-      return `${l.name} (${l.spec})\t${l.qty}\t${sup.name}\t${Math.round(l.priceIncVat)} kr.\t${sup.searchUrl(l.searchQuery)}`;
+      const urls = l.links?.length
+        ? l.links.map((lk) => `${lk.label}: ${sup.searchUrl(lk.query)}`).join(" | ")
+        : sup.searchUrl(l.searchQuery);
+      return `${l.name} (${l.spec})\t${l.qty}\t${sup.name}\t${Math.round(l.priceIncVat)} kr.\t${urls}`;
     });
     const text = [
       `# Indkøbsliste — ${machineTitle}`,
@@ -148,16 +151,34 @@ export default function BomTable({ machineTitle, lines }: Props) {
                     <td className="whitespace-nowrap py-3 px-3 text-xs font-medium text-slate-600 dark:text-slate-300">
                       {line.qty}
                     </td>
-                    <td className="whitespace-nowrap py-3 px-3">
-                      <a
-                        href={sup.searchUrl(line.searchQuery)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition hover:brightness-110 ${sup.badgeClass}`}
-                      >
-                        {sup.name}
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                    <td className="py-3 px-3">
+                      {line.links && line.links.length > 0 ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {line.links.map((lk) => (
+                            <a
+                              key={lk.label}
+                              href={sup.searchUrl(lk.query)}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={`Søg "${lk.query}" hos ${sup.name}`}
+                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition hover:brightness-110 ${sup.badgeClass}`}
+                            >
+                              {sup.name.replace(".dk", "")}: {lk.label}
+                              <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          ))}
+                        </div>
+                      ) : (
+                        <a
+                          href={sup.searchUrl(line.searchQuery)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold transition hover:brightness-110 ${sup.badgeClass}`}
+                        >
+                          {sup.name}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
                     </td>
                     <td className="whitespace-nowrap py-3 pl-3 text-right font-bold tabular-nums">
                       ~{Math.round(line.priceIncVat)} kr.
