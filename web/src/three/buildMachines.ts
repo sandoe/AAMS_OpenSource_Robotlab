@@ -1944,10 +1944,11 @@ export function buildHexapodScene(cfg: ConfigState["hexapod"]): HexapodHandle {
       leg.tibiaGroup.add(makeMesh(tibiaG, m.petgCharcoal));
     }
 
-    // 07: Front Sensor Head mounted on top deck nose (+X) when front sensor is enabled
+    // 07: Front Sensor Head mounted on top deck +Y (90°) front nose — 90° open corridor between front legs (45° & 135°)!
     if (cfg.frontSensor !== "none") {
       const headGroup = new THREE.Group();
-      headGroup.position.set(rOuterLobe - 0.5, 0, -zMid + topZ + tPlate);
+      headGroup.position.set(0, rOuterLobe * 0.90, -zMid + topZ + tPlate);
+      headGroup.rotation.z = Math.PI / 2;
       headGroup.add(makeMesh(headG, m.petgSky));
 
       if (cfg.frontSensor === "ultrasonic") {
@@ -2009,8 +2010,8 @@ export function buildHexapodScene(cfg: ConfigState["hexapod"]): HexapodHandle {
         ? computeHexapodGaitOffset(i, cyclePhase, walkState.gait, strideLen, liftHeight)
         : { dx: 0, dz: 0, inSwing: false };
 
-      // World-frame foot target (striding forward along +X toward the front sensor head)
-      footWorld.set(standR * leg.cosA + gaitOff.dx, standR * leg.sinA, gaitOff.dz);
+      // World-frame foot target (striding forward along +Y toward the 90° front sensor head between the 45° & 135° front legs!)
+      footWorld.set(standR * leg.cosA, standR * leg.sinA + gaitOff.dx, gaitOff.dz);
 
       // Transform into tilted chassis local frame
       footBody.copy(footWorld).sub(bodyGroup.position).applyQuaternion(invQuat);

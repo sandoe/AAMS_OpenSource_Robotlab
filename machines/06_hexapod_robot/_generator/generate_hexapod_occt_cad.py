@@ -18,7 +18,7 @@ LOKALE KOORDINATKONVENTIONER (100% synkroniseret med Blender & Three.js IK):
   - 01_Chassis_Bottom : Center (0,0), Z = 0..t_plate (4 mm Mini / 5 mm Heavy).
                         6x radiale coxa-pivoter i vinkler [45, 0, -45, 135, 180, -135] deg
                         ved r_pivot = 68.0 mm (Mini) / 93.5 mm (Heavy, Ø_max = 211 mm <= 212 mm).
-                        Front sensor-head beslag ved +X.
+                        Front sensor-head beslag ved +Y (90°, midt mellem forbenene ved 45° og 135° = 90° frit synsfelt!).
   - 02_Chassis_Top    : Center (0,0), Z = 0..t_plate (+ lokale leje-/pivotbosser).
                         Matcher 01_Chassis_Bottom 1:1. Heavy har 6x 625ZZ (Ø16.15 mm) lejesæder.
   - 03_Standoff_x6    : Center (0,0), Z = 0..26.0 mm (Mini) / 0..42.0 mm (Heavy).
@@ -187,10 +187,10 @@ def _make_chassis_outline_face(s: VariantSpec) -> bd.Face:
             pad_l = s.servo_hole_span + (10.0 if s.tag == "MINI" else 12.0)
             with bd.Locations(bd.Location((cx, cy), ang)):
                 bd.RectangleRounded(pad_w, pad_l, radius=3.5)
-        # Front +X sensor nose shelf (aligned to +X max without exceeding r_lobe)
-        nose_x = r_lobe - 6.0
-        with bd.Locations((nose_x, 0.0)):
-            bd.RectangleRounded(12.0, s.sensor_mount_y * 2.0 + 12.0, radius=3.0)
+        # Front +Y (90°) sensor nose shelf — centered in the 90° open corridor between front legs (45° & 135°)!
+        nose_y_outer = r_lobe * 0.90
+        with bd.Locations((0.0, nose_y_outer - 10.0)):
+            bd.RectangleRounded(s.sensor_mount_y * 2.0 + 12.0, 20.0, radius=3.0)
     return sk.face()
 
 
@@ -263,10 +263,10 @@ def build_chassis_bottom(s: VariantSpec) -> bd.Part:
                 bd.Circle(1.7)
         bd.extrude(amount=-t, mode=bd.Mode.SUBTRACT)
 
-        # Front +X Sensor Head Mounting Holes (2x M3)
-        nose_hole_x = s.r_outer_lobe - 6.0
+        # Front +Y (90°) Sensor Head Mounting Holes (2x M3, clear of 90° standoff & front legs!)
+        nose_hole_y = s.r_outer_lobe * 0.90 - 5.5
         with bd.BuildSketch(bd.Plane.XY.offset(t)):
-            with bd.Locations((nose_hole_x, -s.sensor_mount_y), (nose_hole_x, s.sensor_mount_y)):
+            with bd.Locations((-s.sensor_mount_y, nose_hole_y), (s.sensor_mount_y, nose_hole_y)):
                 bd.Circle(1.7)
         bd.extrude(amount=-t, mode=bd.Mode.SUBTRACT)
 
@@ -322,10 +322,10 @@ def build_chassis_top(s: VariantSpec) -> bd.Part:
                 bd.Circle(1.7)
         bd.extrude(amount=-t, mode=bd.Mode.SUBTRACT)
 
-        # Front +X Sensor Head Mounting Holes (2x M3)
-        nose_hole_x = s.r_outer_lobe - 6.0
+        # Front +Y (90°) Sensor Head Mounting Holes (2x M3, clear of 90° standoff & front legs!)
+        nose_hole_y = s.r_outer_lobe * 0.90 - 5.5
         with bd.BuildSketch(bd.Plane.XY.offset(t)):
-            with bd.Locations((nose_hole_x, -s.sensor_mount_y), (nose_hole_x, s.sensor_mount_y)):
+            with bd.Locations((-s.sensor_mount_y, nose_hole_y), (s.sensor_mount_y, nose_hole_y)):
                 bd.Circle(1.7)
         bd.extrude(amount=-t, mode=bd.Mode.SUBTRACT)
 
