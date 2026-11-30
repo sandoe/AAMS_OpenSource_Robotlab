@@ -691,7 +691,7 @@ function ConfiguratorApp() {
 
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            2. Valgfrie Sensor-beslag (boltes på 2020-skinnen med M4)
+                            2. Valgfrie Sensorer (tilvalg — vælg efter undervisningsforløb)
                           </div>
                           <div className="space-y-2">
                             <ToggleRow
@@ -703,8 +703,8 @@ function ConfiguratorApp() {
                                 }))
                               }
                               title="M12 Induktiv Metalsensor (LJ12A3-4-Z/BX)"
-                              subtitle="Sidder lodret i CONV_07's Ø12,2 mm hul · 24 V metaldetektion (via PC817)"
-                              delta="+49 kr."
+                              subtitle="Sidder lodret i CONV_07's Ø12,2 mm hul · 6–36 V metaldetektion"
+                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.colorTcs}
@@ -716,7 +716,7 @@ function ConfiguratorApp() {
                               }
                               title="TCS34725 RGB Farvesensor (I2C)"
                               subtitle="Sidder planforsænket i toppen af CONV_07 til rød/grøn/blå puck-sortering"
-                              delta="+49 kr."
+                              delta={priceMode === "student" ? "+22 kr." : "+55 kr."}
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.tofVl53}
@@ -728,7 +728,7 @@ function ConfiguratorApp() {
                               }
                               title="VL53L0X Laser Time-of-Flight (I2C)"
                               subtitle="CONV_OPT_03 · Præcis laser-afstands- og højdemåling (3,3 V)"
-                              delta="+69 kr."
+                              delta={priceMode === "student" ? "+39 kr." : "+69 kr."}
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.ultrasonic}
@@ -740,20 +740,45 @@ function ConfiguratorApp() {
                               }
                               title="HC-SR04P Ultralydssensor (3,3 V–5 V)"
                               subtitle="CONV_OPT_04 · Tilstedeværelses- og niveaudetektion uden løse modstande"
-                              delta="+29 kr."
+                              delta={priceMode === "student" ? "+19 kr." : "+29 kr."}
                             />
                           </div>
                         </div>
 
-                        <ToggleRow
-                          checked={config.conveyor.plc24v}
-                          onChange={(v) =>
-                            updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, plc24v: v } }))
-                          }
-                          title="24 V PLC Side-udvidelse (PC817 optokobler)"
-                          subtitle="Boltes på CONV_09 · W5500 Modbus TCP kører fortsat over netværk uden PLC"
-                          delta="+49 kr."
-                        />
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            3. Strømforsyning, Netværk &amp; PLC (tilvalg)
+                          </div>
+                          <div className="space-y-2">
+                            <ToggleRow
+                              checked={config.conveyor.psu12v}
+                              onChange={(v) =>
+                                updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, psu12v: v } }))
+                              }
+                              title="12 V / 3 A Strømforsyning (hvis du ikke har lab-PSU)"
+                              subtitle="Udelades hvis båndet forsynes fra værkstedets 12 V / 24 V strømforsyning"
+                              delta={priceMode === "student" ? "+79 kr." : "+119 kr."}
+                            />
+                            <ToggleRow
+                              checked={config.conveyor.w5500}
+                              onChange={(v) =>
+                                updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, w5500: v } }))
+                              }
+                              title="W5500 Ethernet LAN-modul (kablet Modbus TCP)"
+                              subtitle="Udelades hvis ESP32 kører over WiFi eller USB"
+                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                            />
+                            <ToggleRow
+                              checked={config.conveyor.plc24v}
+                              onChange={(v) =>
+                                updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, plc24v: v } }))
+                              }
+                              title="24 V PLC Side-udvidelse (PC817 optokobler)"
+                              subtitle="Boltes på CONV_09 til direkte 24 V I/O fra Siemens / WAGO PLC"
+                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                            />
+                          </div>
+                        </div>
                       </div>
                     )}
 

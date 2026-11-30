@@ -15,6 +15,8 @@ export interface ConfigState {
   conveyor: {
     length: "300" | "450" | "600";
     plc24v: boolean;
+    psu12v: boolean;
+    w5500: boolean;
     sensors: {
       inductiveM12: boolean;
       colorTcs: boolean;
@@ -38,9 +40,11 @@ export const INITIAL_CONFIG: ConfigState = {
   conveyor: {
     length: "300",
     plc24v: false,
+    psu12v: false,
+    w5500: false,
     sensors: {
-      inductiveM12: true,
-      colorTcs: true,
+      inductiveM12: false,
+      colorTcs: false,
       tofVl53: false,
       ultrasonic: false,
     },

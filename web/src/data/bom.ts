@@ -313,16 +313,16 @@ export function buildBomLines(
 
   if (machineId === "conveyor") {
     const c = config.conveyor;
-    const lenFactor = c.length === "300" ? 0 : c.length === "450" ? 45 : 90;
+    const lenFactor = c.length === "300" ? 0 : c.length === "450" ? (s ? 32 : 45) : (s ? 64 : 90);
     const lines: BomLine[] = [
       {
         id: "c-nema",
         name: "NEMA 17 Steppermotor (17HS4401, 1,7 A / 40 mm)",
-        spec: "Ny standard NEMA 17 med Ø5 mm aksel (DK-lager)",
+        spec: "Ny standard NEMA 17 med Ø5 mm aksel (85 kr. i 10-pak / 169 kr. løssalg)",
         qty: "1 stk.",
         supplier: "3deksperten",
         searchQuery: "NEMA 17",
-        priceIncVat: s ? 129 : 169,
+        priceIncVat: s ? 85 : 169,
       },
       {
         id: "c-tmc",
@@ -331,7 +331,7 @@ export function buildBomLines(
         qty: "1 stk.",
         supplier: "3deksperten",
         searchQuery: "TMC2209",
-        priceIncVat: s ? 59 : 79,
+        priceIncVat: s ? 45 : 79,
       },
       {
         id: "c-coupler",
@@ -340,63 +340,50 @@ export function buildBomLines(
         qty: "1 stk.",
         supplier: "3deksperten",
         searchQuery: "akselkobling 5x8",
-        priceIncVat: s ? 22 : 29,
+        priceIncVat: s ? 18 : 29,
       },
       {
         id: "c-mech",
         name: `2× 2020 V-Slot (${c.length} mm) + 4× 608ZZ + Ø8 mm Aksler + Skruer`,
-        spec: "4× 608ZZ (60 kr.) + 2020-profiler + kædestifter, fjedre & M3/M4 T-nuts",
+        spec: "2020-profiler + 4× 608ZZ + kædestifter, fjedre & M3/M4 T-nuts",
         qty: "1 sæt",
         supplier: "3deksperten",
         searchQuery: "608ZZ 2020 T-nut",
-        priceIncVat: (s ? 146 : 195) + lenFactor,
+        priceIncVat: (s ? 93 : 165) + lenFactor,
       },
       {
         id: "c-fil",
-        name: `PETG / PLA+ Filament (~${c.length === "300" ? "0,7" : c.length === "450" ? "0,85" : "1,0"} kg — kædeled & vanger)`,
-        spec: `179 kr./kg · Skaleret til ${c.length} mm længde (${c.length === "300" ? "44" : c.length === "450" ? "64" : "84"} kædeled)`,
-        qty: c.length === "300" ? "0,7 kg" : c.length === "450" ? "0,85 kg" : "1,0 kg",
+        name: `PETG / PLA+ Filament (~${c.length === "300" ? "0,65" : c.length === "450" ? "0,8" : "0,95"} kg — kædeled & vanger)`,
+        spec: `Skaleret til ${c.length} mm længde (${c.length === "300" ? "44" : c.length === "450" ? "64" : "84"} kædeled)`,
+        qty: c.length === "300" ? "0,65 kg" : c.length === "450" ? "0,8 kg" : "0,95 kg",
         supplier: "3deksperten",
         searchQuery: "PETG filament 1.75",
         priceIncVat:
           c.length === "300"
-            ? s ? 94 : 125
+            ? s ? 72 : 119
             : c.length === "450"
-            ? s ? 114 : 152
-            : s ? 134 : 179,
+            ? s ? 90 : 145
+            : s ? 108 : 172,
       },
       {
         id: "c-ctrl",
-        name: "ESP32 DevKit + W5500 Ethernet + FC-03 Encoder",
-        spec: "75 + 49 + 25 kr. · Modbus TCP over LAN + hastighedsmåling",
+        name: "ESP32 DevKit + FC-03 Encoder + LM2596S 5 V Buck + WAGO 221",
+        spec: "Basis-styring (WiFi/USB) + hastighedsmåling · klar til 12–24 V lab-PSU",
         qty: "1 sæt",
         supplier: "bitbyg",
-        searchQuery: "ESP32 W5500 FC-03",
-        priceIncVat: s ? 112 : 149,
-      },
-      {
-        id: "c-psu",
-        name: "12 V / 3 A (36 W) Strømforsyning + LM2596S 5 V Buck",
-        spec: "Driver både NEMA 17 / TMC2209 (12 V) og ESP32 (5 V) via WAGO 221",
-        qty: "1 sæt",
-        supplier: "bitbyg",
-        searchQuery: "12V 3A strømforsyning LM2596",
-        priceIncVat: s ? 95 : 129,
+        searchQuery: "ESP32 FC-03 LM2596",
+        priceIncVat: s ? 55 : 109,
       },
     ];
     if (c.sensors.inductiveM12) {
       lines.push({
         id: "c-m12",
-        name: c.plc24v
-          ? "LJ12A3-4-Z/BX M12 Induktiv Metalsensor (6–36 V)"
-          : "LJ12A3-4-Z/BX M12 Induktiv + PC817 24 V→3,3 V Optokobler",
-        spec: c.plc24v
-          ? "Monteres lodret i CONV_07's Ø12,2 mm hul · bruger dit valgte PC817-modul"
-          : "Monteres lodret i CONV_07's Ø12,2 mm hul · inkl. PC817 til sikker 3,3 V ESP32-tilslutning",
-        qty: c.plc24v ? "1 stk." : "1 sæt",
+        name: "LJ12A3-4-Z/BX M12 Induktiv Metalsensor (6–36 V) + BAT85",
+        spec: "Monteres lodret i CONV_07's Ø12,2 mm hul · sikker 3,3 V ESP32-tilslutning",
+        qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "LJ12A3 PC817",
-        priceIncVat: c.plc24v ? (s ? 37 : 49) : (s ? 69 : 89),
+        searchQuery: "LJ12A3",
+        priceIncVat: s ? 35 : 49,
         isAddon: true,
       });
     }
@@ -408,7 +395,7 @@ export function buildBomLines(
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "TCS34725",
-        priceIncVat: s ? 41 : 55,
+        priceIncVat: s ? 22 : 55,
         isAddon: true,
       });
     }
@@ -420,7 +407,7 @@ export function buildBomLines(
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "VL53L0X",
-        priceIncVat: s ? 52 : 69,
+        priceIncVat: s ? 39 : 69,
         isAddon: true,
       });
     }
@@ -432,7 +419,31 @@ export function buildBomLines(
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "HC-SR04",
-        priceIncVat: s ? 22 : 29,
+        priceIncVat: s ? 19 : 29,
+        isAddon: true,
+      });
+    }
+    if (c.w5500) {
+      lines.push({
+        id: "c-w5500",
+        name: "W5500 SPI Ethernet LAN-modul (Modbus TCP over kabel)",
+        spec: "Valgfrit kabelnetværk — udelades hvis ESP32 kører WiFi eller USB",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "W5500 Ethernet",
+        priceIncVat: s ? 35 : 49,
+        isAddon: true,
+      });
+    }
+    if (c.psu12v) {
+      lines.push({
+        id: "c-psu",
+        name: "12 V / 3 A (36 W) Switching Strømforsyning",
+        spec: "Kun nødvendig hvis du ikke bruger værkstedets 12 V / 24 V lab-forsyning",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "12V 3A strømforsyning",
+        priceIncVat: s ? 79 : 119,
         isAddon: true,
       });
     }
@@ -444,7 +455,7 @@ export function buildBomLines(
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "PC817 4 kanal optokobler",
-        priceIncVat: s ? 39 : 49,
+        priceIncVat: s ? 35 : 49,
         isAddon: true,
       });
     }
