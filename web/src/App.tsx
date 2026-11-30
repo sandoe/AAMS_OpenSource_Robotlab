@@ -778,7 +778,7 @@ function ConfiguratorApp() {
                               }
                               title="MPU6050 6-DOF IMU aktiv bølgekompensering"
                               subtitle="50 Hz I2C IMU (0x68) midt i STEW_01 til maritim horisont-stabilisering"
-                              delta={priceMode === "student" ? "Inkl. (~25 kr.)" : "Inkl. (~35 kr.)"}
+                              delta={priceMode === "student" ? "+25 kr." : "+35 kr."}
                             />
                             <ToggleRow
                               checked={config.stewart.w5500}
@@ -801,9 +801,9 @@ function ConfiguratorApp() {
                       <div className="space-y-4">
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            1. Størrelse / Servoer (18-DOF · 6 ben × 3 akser)
+                            1. Udgave / Størrelse (18-DOF · 6 ben × 3 akser)
                           </div>
-                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                             <OptionCard
                               selected={config.hexapod.variant === "mini"}
                               onClick={() =>
@@ -812,9 +812,9 @@ function ConfiguratorApp() {
                                   hexapod: { ...c.hexapod, variant: "mini" },
                                 }))
                               }
-                              title="Kompakt 18× MG90S"
-                              subtitle="Ø 320 mm · 4 PETG-plader · perfekt klassesæt"
-                              badge={priceMode === "student" ? "~795 kr." : "~1.095 kr."}
+                              title="Kompakt / Skrabet (18× MG90S)"
+                              subtitle="Ø 320 mm · 4 PETG-plader · bruger lab-PSU"
+                              badge={priceMode === "student" ? "~680 kr." : "~945 kr."}
                               badgeGreen
                             />
                             <OptionCard
@@ -825,62 +825,126 @@ function ConfiguratorApp() {
                                   hexapod: { ...c.hexapod, variant: "heavy" },
                                 }))
                               }
-                              title="Stor Heavy 18× MG996R"
+                              title="Heavy (18× MG996R)"
                               subtitle="Ø 520 mm · 12× 625ZZ-lejer · 5 PETG-plader"
-                              badge={priceMode === "student" ? "~1.490 kr." : "~1.990 kr."}
+                              badge={priceMode === "student" ? "~1.375 kr." : "~1.840 kr."}
+                            />
+                            <OptionCard
+                              selected={config.hexapod.variant === "carrier"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, variant: "carrier" },
+                                }))
+                              }
+                              title="Carrier 3:1 Gear (bærer Delta / 6-DOF)"
+                              subtitle="Ø 740 mm · 12× 608ZZ · 14T/42T gear · Wave Gait"
+                              badge={priceMode === "student" ? "~1.640 kr." : "~2.190 kr."}
                             />
                           </div>
                         </div>
 
-                        <div>
-                          <div className="mb-2 text-xs font-semibold">
-                            2. Front-sensorhoved (HEX_07 visir på +X næse)
-                          </div>
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                            <OptionCard
-                              selected={config.hexapod.frontSensor === "none"}
-                              onClick={() =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  hexapod: { ...c.hexapod, frontSensor: "none" },
-                                }))
-                              }
-                              title="Ingen"
-                              subtitle="Rent chassis uden sensorhoved"
-                              badge="Basis"
-                            />
-                            <OptionCard
-                              selected={config.hexapod.frontSensor === "ultrasonic"}
-                              onClick={() =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  hexapod: { ...c.hexapod, frontSensor: "ultrasonic" },
-                                }))
-                              }
-                              title="HC-SR04P Ultralyd"
-                              subtitle="Ø16 mm øjne · 3,3 V-kompatibel"
-                              badge={priceMode === "student" ? "+19 kr." : "+29 kr."}
-                            />
-                            <OptionCard
-                              selected={config.hexapod.frontSensor === "tof"}
-                              onClick={() =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  hexapod: { ...c.hexapod, frontSensor: "tof" },
-                                }))
-                              }
-                              title="VL53L0X Laser ToF"
-                              subtitle="Præcis I2C 0x29 laser-afstand"
-                              badge={priceMode === "student" ? "+39 kr." : "+69 kr."}
-                            />
-                          </div>
-                        </div>
+                        <AnimatePresence>
+                          {config.hexapod.variant === "carrier" && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3">
+                                <div className="mb-2 text-xs font-semibold text-amber-600 dark:text-amber-300">
+                                  2. Under-bug Payload (boltes direkte under HEX_CARRIER_02)
+                                </div>
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                  <OptionCard
+                                    selected={config.hexapod.underPayload === "none"}
+                                    onClick={() =>
+                                      updateConfig((c) => ({
+                                        ...c,
+                                        hexapod: { ...c.hexapod, underPayload: "none" },
+                                      }))
+                                    }
+                                    title="Ingen payload"
+                                    subtitle="Ren Carrier 3:1 med 235 mm frihøjde"
+                                    badge="Basis"
+                                  />
+                                  <OptionCard
+                                    selected={config.hexapod.underPayload === "delta"}
+                                    onClick={() =>
+                                      updateConfig((c) => ({
+                                        ...c,
+                                        hexapod: { ...c.hexapod, underPayload: "delta" },
+                                      }))
+                                    }
+                                    title="+ Delta under bugen"
+                                    subtitle="Pakke 3 Delta uden 2020-søjler (3× M5)"
+                                    badge={priceMode === "student" ? "+385 kr." : "+525 kr."}
+                                    badgeGreen
+                                  />
+                                  <OptionCard
+                                    selected={config.hexapod.underPayload === "dof6"}
+                                    onClick={() =>
+                                      updateConfig((c) => ({
+                                        ...c,
+                                        hexapod: { ...c.hexapod, underPayload: "dof6" },
+                                      }))
+                                    }
+                                    title="+ 6-DOF under bugen"
+                                    subtitle="Omvendt Pakke 1 6-DOF arm (4× M4)"
+                                    badge={priceMode === "student" ? "+495 kr." : "+690 kr."}
+                                  />
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
 
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            3. Selv-nivellering &amp; Strømforsyning
+                            3. Valgfrie Sensorer &amp; Strøm
                           </div>
                           <div className="space-y-2.5">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                              <OptionCard
+                                selected={config.hexapod.frontSensor === "none"}
+                                onClick={() =>
+                                  updateConfig((c) => ({
+                                    ...c,
+                                    hexapod: { ...c.hexapod, frontSensor: "none" },
+                                  }))
+                                }
+                                title="Ingen front-sensor"
+                                subtitle="Rent chassis uden sensorhoved"
+                                badge="0 kr."
+                                badgeGreen
+                              />
+                              <OptionCard
+                                selected={config.hexapod.frontSensor === "ultrasonic"}
+                                onClick={() =>
+                                  updateConfig((c) => ({
+                                    ...c,
+                                    hexapod: { ...c.hexapod, frontSensor: "ultrasonic" },
+                                  }))
+                                }
+                                title="HC-SR04P Ultralyd"
+                                subtitle="Ø16 mm øjne · 3,3 V-kompatibel"
+                                badge={priceMode === "student" ? "+19 kr." : "+29 kr."}
+                              />
+                              <OptionCard
+                                selected={config.hexapod.frontSensor === "tof"}
+                                onClick={() =>
+                                  updateConfig((c) => ({
+                                    ...c,
+                                    hexapod: { ...c.hexapod, frontSensor: "tof" },
+                                  }))
+                                }
+                                title="VL53L0X Laser ToF"
+                                subtitle="Præcis I2C 0x29 laser-afstand"
+                                badge={priceMode === "student" ? "+39 kr." : "+69 kr."}
+                              />
+                            </div>
+
                             <ToggleRow
                               checked={config.hexapod.imu}
                               onChange={(v) =>
@@ -894,7 +958,20 @@ function ConfiguratorApp() {
                               delta={priceMode === "student" ? "+25 kr." : "+35 kr."}
                             />
 
-                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                              <OptionCard
+                                selected={config.hexapod.power === "lab"}
+                                onClick={() =>
+                                  updateConfig((c) => ({
+                                    ...c,
+                                    hexapod: { ...c.hexapod, power: "lab" },
+                                  }))
+                                }
+                                title="Lab-PSU (0 kr.)"
+                                subtitle="Bruger værkstedets 5 V forsyning"
+                                badge="0 kr."
+                                badgeGreen
+                              />
                               <OptionCard
                                 selected={config.hexapod.power === "psu5v"}
                                 onClick={() =>
@@ -903,9 +980,9 @@ function ConfiguratorApp() {
                                     hexapod: { ...c.hexapod, power: "psu5v" },
                                   }))
                                 }
-                                title="5 V / 10 A Lab-PSU"
-                                subtitle="Kablet strømforsyning til skrivebord & lab"
-                                badge="Standard"
+                                title="5 V / 10 A PSU"
+                                subtitle="Kablet strømforsyning (50 W)"
+                                badge={priceMode === "student" ? "+115 kr." : "+150 kr."}
                               />
                               <OptionCard
                                 selected={config.hexapod.power === "lipo2s"}
@@ -915,8 +992,8 @@ function ConfiguratorApp() {
                                     hexapod: { ...c.hexapod, power: "lipo2s" },
                                   }))
                                 }
-                                title="2S LiPo + 2× Step-Down"
-                                subtitle="Trådløs drift (2× 5 V/5 A UBEC, erstatter PSU)"
+                                title="2S LiPo + Step-Down"
+                                subtitle="Trådløs drift (2× 5 V/5 A UBEC)"
                                 badge={priceMode === "student" ? "+135 kr." : "+179 kr."}
                               />
                             </div>

@@ -44,10 +44,11 @@ export interface ConfigState {
     w5500: boolean;
   };
   hexapod: {
-    variant: "mini" | "heavy";
+    variant: "mini" | "heavy" | "carrier";
+    underPayload: "none" | "delta" | "dof6";
     imu: boolean;
     frontSensor: "none" | "ultrasonic" | "tof";
-    power: "psu5v" | "lipo2s";
+    power: "lab" | "psu5v" | "lipo2s";
   };
   house: {
     w5500: boolean;
@@ -70,8 +71,8 @@ export const INITIAL_CONFIG: ConfigState = {
   },
   delta: { mount: "alu2020", tool: "gripper", vacuumSrc: "ejector24v", plc24v: false },
   scara: { variant: "standard", tool: "gripper", elbowRight: true, psu12v: false, w5500: false, plc24v: false },
-  stewart: { mode: "linear_ups", imu: true, w5500: false },
-  hexapod: { variant: "mini", imu: true, frontSensor: "ultrasonic", power: "psu5v" },
+  stewart: { mode: "linear_ups", imu: false, w5500: false },
+  hexapod: { variant: "mini", underPayload: "none", imu: false, frontSensor: "none", power: "lab" },
   house: { w5500: true },
 };
 
@@ -197,15 +198,15 @@ export const MACHINES: MachineSpec[] = [
     id: "hexapod",
     badge: "Pakke 6 · 18-DOF (6 Ben × 3 Akser)",
     shortName: "Hexapod 18-DOF",
-    title: "18-DOF Gående Hexapod Robot (Kompakt & Heavy)",
+    title: "18-DOF Gående Hexapod Robot (Kompakt · Heavy · Carrier 3:1)",
     tagline:
-      "6-benet gående robot med 18 servoer (Kompakt 18× MG90S eller Stor Heavy 18× MG996R med 625ZZ-lejer), analytisk 3-DOF ben-IK, Tripod/Wave/Ripple gangarter, MPU6050 selv-nivellering og front-sensorhoved.",
+      "6-benet gående robot med 18 servoer i 3 modulære udgaver — fra helt skrabet Kompakt (18× MG90S) over Stor Heavy (18× MG996R) til Carrier 3:1 Gear (Ø 740 mm) som bærer Delta eller 6-DOF robot under bugen.",
     accent: "from-rose-500 to-orange-400",
     specs: [
       { label: "Frihedsgrader", value: "18-DOF (6×3)" },
       { label: "Gangarter", value: "Tripod · Wave · Ripple" },
-      { label: "Styring", value: "ESP32 + 2× PCA9685" },
-      { label: "Størrelser", value: "Ø 320 / Ø 520 mm" },
+      { label: "Under-bug", value: "Delta / 6-DOF (Carrier)" },
+      { label: "Størrelser", value: "Ø 320 / 520 / 740 mm" },
     ],
     media: [
       {
@@ -708,13 +709,29 @@ export function computeMachineDetails(
   if (id === "hexapod") {
     const c = config.hexapod;
     const isHeavy = c.variant === "heavy";
-    const baseInc = isHeavy
+    const isCarrier = c.variant === "carrier";
+    const baseInc = isCarrier
       ? priceMode === "student"
-        ? 1490
-        : 1990
+        ? 1640
+        : 2190
+      : isHeavy
+      ? priceMode === "student"
+        ? 1375
+        : 1840
       : priceMode === "student"
-      ? 795
-      : 1095;
+      ? 680
+      : 945;
+    const payloadInc = isCarrier
+      ? c.underPayload === "delta"
+        ? priceMode === "student"
+          ? 385
+          : 525
+        : c.underPayload === "dof6"
+        ? priceMode === "student"
+          ? 495
+          : 690
+        : 0
+      : 0;
     const imuInc = c.imu ? (priceMode === "student" ? 25 : 35) : 0;
     const sensorInc =
       c.frontSensor === "ultrasonic"
@@ -726,8 +743,17 @@ export function computeMachineDetails(
           ? 39
           : 69
         : 0;
-    const powerInc = c.power === "lipo2s" ? (priceMode === "student" ? 135 : 179) : 0;
-    const priceIncVat = baseInc + imuInc + sensorInc + powerInc;
+    const powerInc =
+      c.power === "psu5v"
+        ? priceMode === "student"
+          ? 115
+          : 150
+        : c.power === "lipo2s"
+        ? priceMode === "student"
+          ? 135
+          : 179
+        : 0;
+    const priceIncVat = baseInc + payloadInc + imuInc + sensorInc + powerInc;
     const priceExVat = priceIncVat / 1.25;
 
     const sensorLabel =
@@ -737,17 +763,53 @@ export function computeMachineDetails(
         ? "VL53L0X Laser ToF"
         : "Uden front-sensor";
 
+    const powerLabel =
+      c.power === "lipo2s"
+        ? "2S LiPo + 2× Step-Down"
+        : c.power === "psu5v"
+        ? "5 V / 10 A PSU"
+        : "Lab-PSU (0 kr.)";
+
+    const payloadTag =
+      isCarrier && c.underPayload === "delta"
+        ? "+ Delta under bugen"
+        : isCarrier && c.underPayload === "dof6"
+        ? "+ 6-DOF under bugen"
+        : null;
+
     const summaryTags = [
-      isHeavy ? "Stor Heavy (18× MG996R · Ø 520 mm)" : "Kompakt (18× MG90S · Ø 320 mm)",
+      isCarrier
+        ? "Carrier 3:1 Gear (18× MG996R · Ø 740 mm)"
+        : isHeavy
+        ? "Stor Heavy (18× MG996R · Ø 520 mm)"
+        : "Kompakt / Skrabet (18× MG90S · Ø 320 mm)",
+      ...(payloadTag ? [payloadTag] : []),
       sensorLabel,
       ...(c.imu ? ["MPU6050 6-DOF IMU"] : []),
-      c.power === "lipo2s" ? "2S LiPo + 2× Step-Down" : "5 V / 10 A Lab-PSU",
+      powerLabel,
     ];
 
-    if (isHeavy) {
-      tips.push("Heavy-udgaven bruger 12× 625ZZ-kuglelejer som modhold i hofte- og lårled for nul slør ved høj vægt, og chassiset (Ø 211 mm) passer på en standard 220×220 mm printplade.");
+    if (isCarrier) {
+      tips.push(
+        "Carrier 3:1 Gear bruger 14T/42T PETG-tandhjul (m=1,5) + 12× 608ZZ-kuglelejer for 3× hoftemoment og 235 mm frihøjde — kør Wave Gait (5 ben på gulvet samtidig) ved fuld under-bug payload!"
+      );
+      if (c.underPayload === "delta") {
+        tips.push(
+          "Pakke 3 Delta-modulet (DELTA_01) boltes direkte op under HEX_CARRIER_02 med 3× M5 (R = 125 mm @ 60°/180°/300°) — ingen 2020 alu-søjler nødvendige!"
+        );
+      } else if (c.underPayload === "dof6") {
+        tips.push(
+          "Pakke 1 6-DOF robotarmen (MB1) boltes direkte omvendt under HEX_CARRIER_02 (4× M4 @ ±28 mm) med centralt Ø36 mm kabelhul."
+        );
+      }
+    } else if (isHeavy) {
+      tips.push(
+        "Heavy-udgaven bruger 12× 625ZZ-kuglelejer som modhold i hofte- og lårled for nul slør ved høj vægt, og chassiset (Ø 211 mm) passer på en standard 220×220 mm printplade."
+      );
     } else {
-      tips.push("Kompakt 18× MG90S (Ø 320 mm) er ideel til klassesæt på skrivebordet — alle 18 servoer fordeles 9+9 på de to PCA9685-moduler (0x40 og 0x41).");
+      tips.push(
+        "Kompakt 18× MG90S (Ø 320 mm) er helt skrabet og billig som standard — bruger værkstedets 5 V lab-PSU og fordeler alle 18 servoer 9+9 på de to PCA9685-moduler (0x40 og 0x41)."
+      );
     }
     if (c.imu) {
       tips.push("MPU6050 (I2C 0x68) sidder på bunden af chassiset og giver realtids pitch/roll-kompensation ved ujævnt underlag.");
@@ -761,7 +823,40 @@ export function computeMachineDetails(
       tips.push("Ved 2S LiPo-drift forsynes hver PCA9685 fra sin egen 5 V / 5 A Step-Down UBEC (9 servoer pr. UBEC) for helt stabil 5 V uden ESP32-brownout.");
     }
 
-    const downloads: DownloadItem[] = isHeavy
+    const downloads: DownloadItem[] = isCarrier
+      ? [
+          {
+            label: "Carrier Plade 1 (Chassis & Belly Adapter PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade1_Chassis_og_Adapter_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Carrier Plade 1B (Chassis Arc 120° ×3 PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade1b_Chassis_Arc_x3_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Carrier Plade 2 (6× Gearet Coxa & 14T Tandhjul PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade2_6x_Coxa_og_14T_Tandhjul_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Carrier Plade 3 (6× Gearet Femur 42T PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade3_6x_Gearet_Femur_42T_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Carrier Plade 4 (6× Lang Tibia 240 mm PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade4_6x_Lang_Tibia_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+        ]
+      : isHeavy
       ? [
           {
             label: "Heavy Plade 1 (Chassis Bund & 6× Standoffs PETG)",
@@ -834,12 +929,22 @@ export function computeMachineDetails(
         ? "SENSOR_VL53L0X"
         : "SENSOR_NONE";
 
+    const payloadMacro = isCarrier
+      ? c.underPayload === "delta"
+        ? "PAYLOAD_DELTA"
+        : c.underPayload === "dof6"
+        ? "PAYLOAD_DOF6"
+        : "PAYLOAD_NONE"
+      : "PAYLOAD_NONE";
+
     const firmware = [
       `// AAMS Pakke 6: 18-DOF Hexapod Robot — Autogenereret Konfiguration`,
-      `#define HEXAPOD_VARIANT_HEAVY ${isHeavy ? 1 : 0}   // ${isHeavy ? "Stor Heavy 18x MG996R (Ø 520 mm)" : "Kompakt 18x MG90S (Ø 320 mm)"}`,
+      `#define HEXAPOD_CARRIER_3TO1  ${isCarrier ? 1 : 0}   // ${isCarrier ? "Carrier 3:1 PETG Gear (18x MG996R, Ø 740 mm, Wave Gait)" : "Standard direkte drev"}`,
+      `#define HEXAPOD_VARIANT_HEAVY ${isHeavy ? 1 : 0}   // ${isHeavy ? "Stor Heavy 18x MG996R (Ø 520 mm)" : isCarrier ? "Carrier 3:1 Gear aktiv" : "Kompakt 18x MG90S (Ø 320 mm)"}`,
+      `#define UNDER_PAYLOAD         ${payloadMacro}`,
       `#define USE_MPU6050           ${c.imu ? 1 : 0}   // 6-DOF I2C IMU (0x68) selv-nivellering`,
       `#define FRONT_SENSOR          ${frontSensorMacro}`,
-      `#define POWER_LIPO_2S         ${c.power === "lipo2s" ? 1 : 0}   // ${c.power === "lipo2s" ? "2S LiPo + 2x 5V/5A UBEC" : "5V / 10A Lab-PSU"}`,
+      `#define POWER_LIPO_2S         ${c.power === "lipo2s" ? 1 : 0}   // ${powerLabel}`,
       `#define PCA9685_RIGHT_ADDR    0x40 // Ben 0..2 (9 servoer)`,
       `#define PCA9685_LEFT_ADDR     0x41 // Ben 3..5 (9 servoer)`,
     ].join("\n");

@@ -571,8 +571,19 @@ export function buildBomLines(
   if (machineId === "hexapod") {
     const c = config.hexapod;
     const isHeavy = c.variant === "heavy";
+    const isCarrier = c.variant === "carrier";
     const lines: BomLine[] = [
-      isHeavy
+      isCarrier
+        ? {
+            id: "x-servos-carrier",
+            name: "18× MG996R Metal-Gear Standard-Servoer (inkl. 25T horn)",
+            spec: "6 ben × 3 akser m. 3:1 PETG-tandhjulsdrev på hofte-løft (Ø 740 mm Carrier)",
+            qty: "18 stk.",
+            supplier: "bitbyg",
+            searchQuery: "MG996R",
+            priceIncVat: s ? 995 : 1345,
+          }
+        : isHeavy
         ? {
             id: "x-servos-heavy",
             name: "18× MG996R Metal-Gear Standard-Servoer (inkl. 25T horn)",
@@ -580,16 +591,16 @@ export function buildBomLines(
             qty: "18 stk.",
             supplier: "bitbyg",
             searchQuery: "MG996R",
-            priceIncVat: s ? 940 : 1260,
+            priceIncVat: s ? 970 : 1309,
           }
         : {
             id: "x-servos-mini",
             name: "18× MG90S Metal-Gear Mikro-Servoer (inkl. horn & skruer)",
-            spec: "6 ben × 3 akser (Coxa/Femur/Tibia) · kompakt Ø 320 mm skrivebords-hexapod",
+            spec: "6 ben × 3 akser (Coxa/Femur/Tibia) · helt skrabet Ø 320 mm skrivebords-hexapod",
             qty: "18 stk.",
             supplier: "bitbyg",
             searchQuery: "MG90S",
-            priceIncVat: s ? 395 : 540,
+            priceIncVat: s ? 425 : 589,
           },
       {
         id: "x-ctrl",
@@ -604,27 +615,22 @@ export function buildBomLines(
         ],
         priceIncVat: s ? 135 : 189,
       },
-      c.power === "lipo2s"
+      isCarrier
         ? {
-            id: "x-power-lipo",
-            name: "2S 7,4 V LiPo Batteri + 2× 5 V / 5 A Step-Down UBEC (trådløs drift)",
-            spec: "1× Step-Down pr. PCA9685 (9 servoer pr. regulator) — erstatter 5 V lab-PSU",
+            id: "x-mech-carrier",
+            name: "12× 608ZZ Kuglelejer + M3/M4/M5 Skruesæt + M3 Smelteindsatse",
+            spec: "Dobbelte 608ZZ (8×22×7 mm) pr. gearet hofteled + samlebolte til Ø320 mm ring",
             qty: "1 sæt",
-            supplier: "bitbyg",
-            searchQuery: "step down",
-            priceIncVat: s ? 280 : 378,
-            isAddon: true,
+            supplier: "3deksperten",
+            searchQuery: "608ZZ",
+            links: [
+              { label: "608ZZ", query: "608ZZ" },
+              { label: "Gevindindsats", query: "gevindindsats" },
+              { label: "M3 skruer", query: "M3" },
+            ],
+            priceIncVat: s ? 245 : 326,
           }
-        : {
-            id: "x-power-psu",
-            name: "5 V / 10 A (50 W) Switching Strømforsyning",
-            spec: "Stabil lab-forsyning direkte til begge PCA9685 V+ terminaler uden brownout",
-            qty: "1 stk.",
-            supplier: "bitbyg",
-            searchQuery: "strømforsyning",
-            priceIncVat: s ? 145 : 199,
-          },
-      isHeavy
+        : isHeavy
         ? {
             id: "x-mech-heavy",
             name: "12× 625ZZ Kuglelejer + M3 Skruesæt + M3 Smelteindsatse",
@@ -654,16 +660,76 @@ export function buildBomLines(
           },
       {
         id: "x-filament",
-        name: isHeavy
+        name: isCarrier
+          ? "PETG Filament (~1,5 kg til 5 Carrier-plader + 3:1 tandhjul)"
+          : isHeavy
           ? "PETG Filament (~1,1 kg til 5 Heavy-plader)"
           : "PETG Filament (~0,45 kg til 4 Mini-plader)",
-        spec: "Zero-support chassis, 6× coxa, 6× femur, 6× tibia, 6× standoffs & front-visir",
-        qty: isHeavy ? "1,1 kg" : "0,45 kg",
+        spec: isCarrier
+          ? "Ø320 mm 3-delt chassisring, belly-adapter, 6× 14T/42T tandhjul, coxa, femur & 240 mm tibia"
+          : "Zero-support chassis, 6× coxa, 6× femur, 6× tibia, 6× standoffs & front-visir",
+        qty: isCarrier ? "1,5 kg" : isHeavy ? "1,1 kg" : "0,45 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        priceIncVat: isHeavy ? (s ? 145 : 180) : s ? 65 : 88,
+        priceIncVat: isCarrier ? (s ? 265 : 330) : isHeavy ? (s ? 145 : 180) : s ? 65 : 88,
       },
     ];
+
+    if (isCarrier && c.underPayload === "delta") {
+      lines.push({
+        id: "x-payload-delta",
+        name: "Under-bug Payload: Pakke 3 Delta-modul (uden 2020-søjler)",
+        spec: "Boltes direkte under bugen på HEX_CARRIER_02 · 3× MG996R + 1× MG90S + 625ZZ + PETG",
+        qty: "1 modul",
+        supplier: "bitbyg",
+        searchQuery: "MG996R",
+        links: [
+          { label: "MG996R", query: "MG996R" },
+          { label: "MG90S", query: "MG90S" },
+        ],
+        priceIncVat: s ? 385 : 525,
+        isAddon: true,
+      });
+    } else if (isCarrier && c.underPayload === "dof6") {
+      lines.push({
+        id: "x-payload-dof6",
+        name: "Under-bug Payload: Pakke 1 6-DOF Arm-modul",
+        spec: "Boltes direkte under bugen på HEX_CARRIER_02 (4× M4) · servoer + lejer + PETG",
+        qty: "1 modul",
+        supplier: "bitbyg",
+        searchQuery: "MG996R",
+        links: [
+          { label: "MG996R", query: "MG996R" },
+          { label: "MG90S", query: "MG90S" },
+        ],
+        priceIncVat: s ? 495 : 690,
+        isAddon: true,
+      });
+    }
+
+    if (c.power === "psu5v") {
+      lines.push({
+        id: "x-power-psu",
+        name: "5 V / 10 A (50 W) Switching Strømforsyning",
+        spec: "Valgfri strømforsyning (udelades hvis du bruger værkstedets 5 V lab-PSU)",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "strømforsyning",
+        priceIncVat: s ? 115 : 150,
+        isAddon: true,
+      });
+    } else if (c.power === "lipo2s") {
+      lines.push({
+        id: "x-power-lipo",
+        name: "2S 7,4 V LiPo Batteri + 2× 5 V / 5 A Step-Down UBEC (trådløs drift)",
+        spec: "1× Step-Down pr. PCA9685 (9 servoer pr. regulator) til helt trådløs drift",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "step down",
+        priceIncVat: s ? 135 : 179,
+        isAddon: true,
+      });
+    }
 
     if (c.imu) {
       lines.push({

@@ -303,17 +303,34 @@ function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
 
 function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
   const isHeavy = config.variant === "heavy";
-  const renderSrc = `/renders/hexapod_${config.variant}_${config.frontSensor !== "none" ? "sensors" : "base"}.png?v=20261130v1`;
+  const isCarrier = config.variant === "carrier";
+  const renderSrc = isCarrier
+    ? `/renders/hexapod_carrier_${config.underPayload}.png?v=20261130v1`
+    : `/renders/hexapod_${config.variant}_${config.frontSensor !== "none" ? "sensors" : "base"}.png?v=20261130v1`;
 
-  const variantLabel = isHeavy
+  const variantLabel = isCarrier
+    ? "Carrier 3:1 Gear (Wave-gang)"
+    : isHeavy
     ? "Stor Heavy · 18× MG996R (Ø 520 mm)"
     : "Kompakt · 18× MG90S (Ø 320 mm)";
+  const payloadLabel =
+    config.underPayload === "delta"
+      ? "+ Delta under bugen"
+      : config.underPayload === "dof6"
+      ? "+ 6-DOF under bugen"
+      : "Ingen payload";
   const sensorLabel =
     config.frontSensor === "ultrasonic"
       ? "HC-SR04P Ultralyd"
       : config.frontSensor === "tof"
       ? "VL53L0X Laser ToF"
       : "Uden front-sensor";
+  const powerLabel =
+    config.power === "lipo2s"
+      ? "2S LiPo + 2× UBEC"
+      : config.power === "psu5v"
+      ? "5 V / 10 A PSU"
+      : "Lab-PSU (0 kr.)";
 
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
@@ -321,7 +338,7 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
         <motion.img
           key={renderSrc}
           src={renderSrc}
-          alt={`Hexapod 18-DOF — ${variantLabel} + ${sensorLabel}`}
+          alt={`Hexapod 18-DOF — ${variantLabel} + ${isCarrier ? payloadLabel : sensorLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.01 }}
@@ -333,16 +350,25 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
         <span
           className={`rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
-            isHeavy
+            isCarrier
+              ? "border-amber-400/60 bg-amber-950/85 text-amber-200"
+              : isHeavy
               ? "border-rose-400/50 bg-rose-950/80 text-rose-200"
               : "border-orange-400/40 bg-slate-950/75 text-orange-300"
           }`}
         >
           {variantLabel}
         </span>
-        <span className="rounded-full border border-emerald-400/35 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
-          {sensorLabel}
-        </span>
+        {isCarrier && (
+          <span className="rounded-full border border-emerald-400/45 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+            {payloadLabel}
+          </span>
+        )}
+        {config.frontSensor !== "none" && (
+          <span className="rounded-full border border-emerald-400/35 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+            {sensorLabel}
+          </span>
+        )}
         {config.imu && (
           <span className="rounded-full border border-sky-400/35 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-sky-300 backdrop-blur-md">
             + MPU6050 IMU
@@ -352,7 +378,7 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
 
       <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
         <Cpu className="h-3.5 w-3.5 text-orange-400" />
-        ESP32 + 2× PCA9685 · {config.power === "lipo2s" ? "2S LiPo + 2× UBEC" : "5 V / 10 A Lab-PSU"}
+        ESP32 + 2× PCA9685 · {powerLabel}
       </div>
     </div>
   );

@@ -218,7 +218,39 @@ For et lokalt fodpunkt $(x, y, z)$ målt fra benets Coxa-akse med leddene $L_c, 
 \]
 
 \begin{tip}[LIVE GÅENDE 3D-SIMULATOR \& VERIFICEREDE LINKS]
-  Prøv alle 3 gangarter (\textbf{Tripod}, \textbf{Wave}, \textbf{Ripple}), live kropshældning (Pitch/Roll) og skift direkte mellem \textbf{Kompakt (`18$\times$ MG90S`)} og \textbf{Stor Heavy (`18$\times$ MG996R`)} på \textbf{\texttt{https://aams-robotlab.web.app}}!
+  Prøv alle 3 gangarter (\textbf{Tripod}, \textbf{Wave}, \textbf{Ripple}), live kropshældning (Pitch/Roll) og skift direkte mellem \textbf{Kompakt (`18$\times$ MG90S`)}, \textbf{Stor Heavy (`18$\times$ MG996R`)} og \textbf{Carrier 3:1 Gear (med Delta eller 6-DOF under bugen!)} på \textbf{\texttt{https://aams-robotlab.web.app}}!
 \end{tip}
+
+% =============================================================================
+% SIDE 7: CARRIER 3:1 GEAR (BÆRER DELTA ELLER 6-DOF UNDER BUGEN!)
+% =============================================================================
+\clearpage
+\section{Carrier 3:1 Gear-Udgave (Bærer Delta eller 6-DOF under Bugen!)}
+
+Ved at kombinere helt almindelige billige \texttt{MG996R}-servoer med en \textbf{3:1 3D-printet PETG-tandhjulsreduktion} (Modul 1,5: \partid{14T} pinion $\rightarrow$ \partid{42T} sektorhjul, $C = 42{,}0\text{ mm}$, dobbelt \texttt{608ZZ}-leje) og \textbf{Wave-gang} (5 ben i jorden samtidig) opnås ca.\ \textbf{24 kg$\cdot$cm} pr.\ hofteled. Det gør det muligt for Carrier-udgaven langsomt og stabilt at kravle hen til et transportbånd med enten \textbf{Pakke 3 Delta Robot} eller \textbf{Pakke 1 6-DOF Robotarm} monteret direkte under bugen ($\sim 245\text{ mm}$ frihøjde)!
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \includegraphics[width=0.86\textwidth, height=68mm, keepaspectratio]{images/hexapod_carrier_delta_hero.png}%
+  }
+  \caption{AAMS Pakke 6 \textbf{Carrier 3:1 Gear} med synlige orange \texttt{14T}-pinions i indgreb med marineblå \texttt{42T}-sektorhjul, \texttt{608ZZ}-lejer og \textbf{Pakke 3 Delta Robot} boltet direkte under \partid{HEX\_CARRIER\_02} (3$\times$ M5 ved $R = 125\text{ mm}$).}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} l X X X @{}}
+    \toprule
+    \textbf{Egenskab} & \textbf{Kompakt (Skrabet)} & \textbf{Heavy} & \textbf{Carrier 3:1 Gear} \\
+    \midrule
+    Servoer (18 stk.) & 18$\times$ \texttt{MG90S} & 18$\times$ \texttt{MG996R} & 18$\times$ \texttt{MG996R} + \textbf{3:1 PETG-gear (14T:42T)} \\
+    Lejer / Størrelse & Glidelommer · $\varnothing\,320\text{ mm}$ & 12$\times$ \texttt{625ZZ} · $\varnothing\,520\text{ mm}$ & \textbf{12$\times$ \texttt{608ZZ} · $\varnothing\,740\text{ mm}$ · 245 mm frihøjde} \\
+    Under-bug Payload & --- & Top-payload & \textbf{Direkte boltmønster til Delta ($R=125$) \& 6-DOF (\partid{MB1})} \\
+    Anbefalet gangart & Tripod / Wave & Tripod / Wave & \textbf{Wave-gang} (5 ben i jorden = 4,5 kg totalvægt!) \\
+    Klassesæt / Enkeltstk. & \textbf{$\sim$680 / $\sim$945 kr.} & $\sim$1.375 / $\sim$1.840 kr. & \textbf{$\sim$1.640 / $\sim$2.190 kr.} *(ekskl.\ Delta/6-DOF)* \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \end{document}

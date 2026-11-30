@@ -1714,6 +1714,9 @@ export interface HexapodHandle {
 }
 
 export function buildHexapodScene(cfg: ConfigState["hexapod"]): HexapodHandle {
+  if (cfg.variant === "carrier") {
+    return buildHexapodCarrierScene(cfg);
+  }
   const m = createMaterials();
   const { root, cad } = createCadRoot();
   const isHeavy = cfg.variant === "heavy";
@@ -2002,6 +2005,394 @@ export function buildHexapodScene(cfg: ConfigState["hexapod"]): HexapodHandle {
 
   // Set clean initial standing pose immediately
   step(0, { walking: false, gait: "tripod", speed: 1.0, bodyHeight: 1.0, pitchDeg: 0, rollDeg: 0 });
+
+  return { root, ready, step };
+}
+
+function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
+  const m = createMaterials();
+  const { root, cad } = createCadRoot();
+
+  // Exact Carrier 3:1 Geared Heavy Hexapod dimensions (generate_hexapod_carrier_cad.py)
+  const CARRIER_ANGLES_DEG = [30, 90, 150, 210, 270, 330] as const;
+  const rPivot = 148.0;
+  const lCoxa = 52.0;
+  const lFemur = 115.0;
+  const lTibia = 210.0;
+  const Z_CHASSIS = 235.0;
+  const standR = 365.0; // Ø 730–740 mm heavy carrier stance
+  const pinionX = 27.0;
+  const pinionZ = 33.75;
+
+  const bodyGroup = new THREE.Group();
+  bodyGroup.position.set(0, 0, Z_CHASSIS);
+  cad.add(bodyGroup);
+
+  interface CarrierLeg {
+    angRad: number;
+    cosA: number;
+    sinA: number;
+    mountGroup: THREE.Group;
+    coxaGroup: THREE.Group;
+    pinionGroup: THREE.Group;
+    femurGroup: THREE.Group;
+    tibiaGroup: THREE.Group;
+  }
+
+  const legs: CarrierLeg[] = CARRIER_ANGLES_DEG.map((angDeg, idx) => {
+    const angRad = angDeg * DEG2RAD;
+    const cosA = Math.cos(angRad);
+    const sinA = Math.sin(angRad);
+
+    const mountGroup = new THREE.Group();
+    mountGroup.position.set(rPivot * cosA, rPivot * sinA, 0);
+    mountGroup.rotation.z = angRad;
+    bodyGroup.add(mountGroup);
+
+    // Tangential Coxa MG996R servo seated in chassis arc pocket
+    const tangDir = idx % 2 === 0 ? 1 : -1;
+    const coxaSrv = new THREE.Mesh(new THREE.BoxGeometry(20.4, 40.7, 38.0), m.servoDark);
+    coxaSrv.position.set(0, tangDir * 10.0, -5.0);
+    coxaSrv.castShadow = true;
+    mountGroup.add(coxaSrv);
+
+    const coxaGroup = new THREE.Group();
+    mountGroup.add(coxaGroup);
+
+    // 2× 608ZZ chrome bearings (8×22×7 mm) flanking the 42T geared femur pivot at (52, ±11.5, 0)
+    for (const by of [-11.5, 11.5]) {
+      const brg = new THREE.Mesh(new THREE.CylinderGeometry(11.0, 11.0, 7.0, 22), m.chrome);
+      brg.position.set(lCoxa, by, 0);
+      coxaGroup.add(brg);
+    }
+    const hipAxle = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 4.0, 34.0, 14), m.chrome);
+    hipAxle.position.set(lCoxa, 0, 0);
+    coxaGroup.add(hipAxle);
+
+    // MG996R femur drive servo driving the 14T pinion at (27, 0, 33.75)
+    const femurSrv = new THREE.Mesh(new THREE.BoxGeometry(40.7, 20.4, 38.0), m.servoDark);
+    femurSrv.position.set(pinionX - 8.0, 18.0, pinionZ);
+    femurSrv.castShadow = true;
+    coxaGroup.add(femurSrv);
+
+    // 14T Pinion rotating group (axis along Y, rotates at -3× femur angle!)
+    const pinionGroup = new THREE.Group();
+    pinionGroup.position.set(pinionX, 0, pinionZ);
+    coxaGroup.add(pinionGroup);
+
+    const femurGroup = new THREE.Group();
+    femurGroup.position.set(lCoxa, 0, 0);
+    coxaGroup.add(femurGroup);
+
+    // Knee MG996R servo + chrome knee pin
+    const kneeSrv = new THREE.Mesh(new THREE.BoxGeometry(40.7, 20.4, 38.0), m.servoDark);
+    kneeSrv.position.set(lFemur - 10.0, 0, 0);
+    kneeSrv.castShadow = true;
+    femurGroup.add(kneeSrv);
+
+    const kneePin = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 24.0, 12), m.chrome);
+    kneePin.position.set(lFemur, 0, 0);
+    femurGroup.add(kneePin);
+
+    const tibiaGroup = new THREE.Group();
+    tibiaGroup.position.set(lFemur, 0, 0);
+    femurGroup.add(tibiaGroup);
+
+    return { angRad, cosA, sinA, mountGroup, coxaGroup, pinionGroup, femurGroup, tibiaGroup };
+  });
+
+  // Top-deck electronics on chassis ring (ESP32 + 2× PCA9685 + optional MPU6050)
+  const pcbBlueMat = new THREE.MeshStandardMaterial({ color: 0x0e4d92, roughness: 0.38, metalness: 0.18 });
+  const pcbDarkMat = new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.42, metalness: 0.15 });
+  const espBoard = new THREE.Mesh(new THREE.BoxGeometry(50, 26, 3.2), pcbDarkMat);
+  espBoard.position.set(0, -135, 16.5);
+  const espShield = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 3.0), m.chrome);
+  espShield.position.set(-12, -135, 19.3);
+  bodyGroup.add(espBoard, espShield);
+
+  for (const ang of [120, 240]) {
+    const rad = ang * DEG2RAD;
+    const pca = new THREE.Mesh(new THREE.BoxGeometry(60, 24, 3.0), pcbBlueMat);
+    pca.position.set(134 * Math.cos(rad), 134 * Math.sin(rad), 16.5);
+    pca.rotation.z = rad + Math.PI / 2;
+    bodyGroup.add(pca);
+  }
+  if (cfg.imu) {
+    const mpu = new THREE.Mesh(new THREE.BoxGeometry(16, 20, 2.4), pcbBlueMat);
+    mpu.position.set(0, 135, 16.2);
+    const mpuLed = new THREE.Mesh(
+      new THREE.BoxGeometry(3, 3, 1.5),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e })
+    );
+    mpuLed.position.set(4, 135, 18.0);
+    bodyGroup.add(mpu, mpuLed);
+  }
+
+  // Optional under-belly payload animation hooks
+  let updateUnderDelta: ((t: number) => void) | null = null;
+  let updateUnderDof6: ((t: number) => void) | null = null;
+
+  const base = "/models/hexapod";
+  const ready = (async () => {
+    const [arcG, adapterG, coxaG, pinionG, femurG, tibiaG] = await Promise.all([
+      loadSTL(`${base}/HEX_CARRIER_01_Chassis_Arc_120deg_x3.stl`),
+      loadSTL(`${base}/HEX_CARRIER_02_Belly_Adapter_Delta_6DOF.stl`),
+      loadSTL(`${base}/HEX_CARRIER_03_Geared_Coxa_Box_x6.stl`),
+      loadSTL(`${base}/HEX_CARRIER_04_Gear_14T_Pinion_x6.stl`),
+      loadSTL(`${base}/HEX_CARRIER_05_Geared_Femur_42T_x6.stl`),
+      loadSTL(`${base}/HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl`),
+    ]);
+
+    // 3× 120° Chassis Arcs rotated 0°, 120°, 240°
+    for (const deg of [0, 120, 240]) {
+      const arcMesh = makeMesh(arcG, m.petgCharcoal);
+      arcMesh.rotation.z = deg * DEG2RAD;
+      bodyGroup.add(arcMesh);
+    }
+
+    // Belly Adapter mounted directly underneath the Ø320 mm chassis ring
+    const adapterMesh = makeMesh(adapterG, m.petgNavy);
+    adapterMesh.position.set(0, 0, -12.0);
+    bodyGroup.add(adapterMesh);
+
+    // 6 Geared Legs
+    for (const leg of legs) {
+      leg.coxaGroup.add(makeMesh(coxaG, m.petgCharcoal));
+      // 14T Pinion: STL gear axis is +Z (0..10), rotate +90° around X so gear axis is Y (-5..+5)
+      const pMesh = makeMesh(pinionG, m.petgSky);
+      pMesh.rotation.x = Math.PI / 2;
+      pMesh.position.y = 5.0;
+      leg.pinionGroup.add(pMesh);
+
+      leg.femurGroup.add(makeMesh(femurG, m.petgNavy));
+      leg.tibiaGroup.add(makeMesh(tibiaG, m.petgCharcoal));
+    }
+
+    // Under-belly Payload A: Real Pakke 3 Delta Robot hanging underneath HEX_CARRIER_02!
+    if (cfg.underPayload === "delta") {
+      const dBase = "/models/delta";
+      const [dTopG, dBicepG, dRodG, dEffG, dGripBodyG, dGripFingerG] = await Promise.all([
+        loadSTL(`${dBase}/DELTA_01_Top_Motor_Plate.stl`),
+        loadSTL(`${dBase}/DELTA_04_Bicep_Arm_x3.stl`),
+        loadSTL(`${dBase}/DELTA_05_Forearm_Rod_x6.stl`),
+        loadSTL(`${dBase}/DELTA_06_End_Effector_Platform.stl`),
+        loadSTL(`${dBase}/DELTA_07_Mini_Parallel_Gripper_Body.stl`),
+        loadSTL(`${dBase}/DELTA_08_Gripper_Fingers_L_R.stl`),
+      ]);
+
+      // Shift by -DELTA_Z_TOP so DELTA_01 bolts directly to Z = -12 mm (bottom of HEX_CARRIER_02)
+      const deltaMount = new THREE.Group();
+      deltaMount.position.set(0, 0, -12.0 - DELTA_Z_TOP);
+      bodyGroup.add(deltaMount);
+
+      const dTopMesh = makeMesh(dTopG, m.petgCharcoal);
+      dTopMesh.position.set(0, 0, DELTA_Z_TOP);
+      deltaMount.add(dTopMesh);
+
+      const dBiceps: THREE.Group[] = [];
+      const dForearms: THREE.Group[] = [];
+      for (let i = 0; i < 3; i++) {
+        const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
+        const pivot = new THREE.Group();
+        pivot.position.set(DELTA_R_BASE * Math.cos(phi), DELTA_R_BASE * Math.sin(phi), DELTA_Z_TOP);
+        pivot.rotation.z = phi;
+        deltaMount.add(pivot);
+
+        const bGrp = new THREE.Group();
+        bGrp.add(makeMesh(dBicepG, m.petgNavy));
+        pivot.add(bGrp);
+        dBiceps.push(bGrp);
+
+        // Shoulder MG996R servo
+        const srv = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
+        srv.position.set(
+          (DELTA_R_BASE - 8) * Math.cos(phi) - 14 * Math.sin(phi),
+          (DELTA_R_BASE - 8) * Math.sin(phi) + 14 * Math.cos(phi),
+          DELTA_Z_TOP + 2
+        );
+        srv.rotation.z = phi;
+        deltaMount.add(srv);
+
+        for (let j = 0; j < 2; j++) {
+          const fGrp = new THREE.Group();
+          fGrp.add(makeMesh(dRodG, m.petgSlate));
+          deltaMount.add(fGrp);
+          dForearms.push(fGrp);
+        }
+      }
+
+      const dEff = new THREE.Group();
+      dEff.add(makeMesh(dEffG, m.petgCharcoal));
+      const gBody = makeMesh(dGripBodyG, m.petgNavy);
+      gBody.position.set(0, 0, -3.6);
+      dEff.add(gBody);
+      const fL = makeMesh(dGripFingerG, m.petgSky);
+      fL.rotation.z = Math.PI;
+      fL.position.set(-12, 0, -24.8);
+      const fR = makeMesh(dGripFingerG, m.petgSky);
+      fR.position.set(12, 0, -24.8);
+      dEff.add(fL, fR);
+      deltaMount.add(dEff);
+
+      const zAxis = new THREE.Vector3(0, 0, 1);
+      updateUnderDelta = (t: number) => {
+        const dx = Math.sin(t * 1.1) * 26;
+        const dy = Math.cos(t * 0.9) * 26;
+        const dz = 192 + Math.sin(t * 1.6) * 8; // 158 mm below DELTA_01 -> ~65 mm above workbench!
+        const ik = solveDeltaIK(dx, dy, dz);
+        if (!ik.valid) return;
+        dEff.position.set(dx, dy, dz);
+        for (let i = 0; i < 3; i++) {
+          dBiceps[i].rotation.y = ik.thetasRad[i];
+          const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
+          const tx = -Math.sin(phi);
+          const ty = Math.cos(phi);
+          const [ex, ey, ez] = ik.elbows[i];
+          const [wx, wy, wz] = ik.wrists[i];
+          for (let j = 0; j < 2; j++) {
+            const off = (j === 0 ? -1 : 1) * (DELTA_D_YOKE / 2);
+            const pTop = new THREE.Vector3(ex + tx * off, ey + ty * off, ez);
+            const pBot = new THREE.Vector3(wx + tx * off, wy + ty * off, wz);
+            const dir = new THREE.Vector3().subVectors(pTop, pBot).normalize();
+            const grp = dForearms[i * 2 + j];
+            grp.position.copy(pBot);
+            grp.quaternion.setFromUnitVectors(zAxis, dir);
+          }
+        }
+        const openMm = 8 + (0.5 + 0.45 * Math.sin(t * 2.2)) * 10;
+        fL.position.x = -openMm;
+        fR.position.x = openMm;
+      };
+      updateUnderDelta(0);
+    }
+
+    // Under-belly Payload B: Real Pakke 1 6-DOF Robotarm mounted inverted underneath HEX_CARRIER_02!
+    if (cfg.underPayload === "dof6") {
+      const rBase = "/models/dof6";
+      const names = [
+        "MB1", "B1", "M1", "F1",
+        "J4_RINNEGAN_ROLL", "J5_RINNEGAN_WRIST", "J6_QUICK_CHANGE",
+        "G1", "G2", "G3", "G4",
+      ];
+      const geos = await Promise.all(names.map((n) => loadSTL(`${rBase}/${n}.stl`)));
+      const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
+
+      // Inverted mount bolted underneath HEX_CARRIER_02 at Z = -12 mm
+      const dof6Mount = new THREE.Group();
+      dof6Mount.position.set(0, 0, -12.0);
+      dof6Mount.rotation.x = Math.PI;
+      bodyGroup.add(dof6Mount);
+
+      const T_base = new THREE.Matrix4()
+        .makeRotationX(Math.PI / 2)
+        .multiply(new THREE.Matrix4().makeTranslation(190, 76, 182.5));
+
+      const gBase = new THREE.Group();
+      const gJ1 = new THREE.Group();
+      const gJ2 = new THREE.Group();
+      const gJ3 = new THREE.Group();
+      const gJ4 = new THREE.Group();
+      const gJ5 = new THREE.Group();
+      const gJ6 = new THREE.Group();
+      for (const g of [gBase, gJ1, gJ2, gJ3, gJ4, gJ5, gJ6]) {
+        g.matrixAutoUpdate = false;
+        dof6Mount.add(g);
+      }
+
+      gBase.add(makeMesh(map["MB1"], m.petgCharcoal));
+      gJ1.add(makeMesh(map["B1"], m.petgCharcoal));
+      gJ2.add(makeMesh(map["M1"], m.petgNavy));
+      gJ3.add(makeMesh(map["F1"], m.petgCharcoal));
+      gJ4.add(makeMesh(map["J4_RINNEGAN_ROLL"], m.petgNavy));
+      gJ5.add(makeMesh(map["J5_RINNEGAN_WRIST"], m.petgCharcoal));
+      gJ6.add(makeMesh(map["J6_QUICK_CHANGE"], m.brass));
+      gJ6.add(makeMesh(map["G1"], m.petgSky));
+      gJ6.add(makeMesh(map["G2"], m.petgNavy));
+      gJ6.add(makeMesh(map["G3"], m.petgSky));
+      gJ6.add(makeMesh(map["G4"], m.petgSky));
+
+      updateUnderDof6 = (t: number) => {
+        const deg = [
+          Math.sin(t * 0.7) * 35,
+          -34 + Math.sin(t * 0.9) * 10,
+          -86 + Math.cos(t * 0.9) * 12,
+          Math.sin(t * 1.3) * 28,
+          -28 + Math.sin(t * 1.1) * 12,
+          Math.sin(t * 1.5) * 35,
+        ];
+        const T1 = T_base.clone().multiply(makePivotMatrix([-190, -33, -182.5], "Y", deg[0]));
+        const T2 = T1.clone().multiply(makePivotMatrix([-190, 0, -182.5], "Z", deg[1]));
+        const T3 = T2.clone().multiply(makePivotMatrix([-100, 0, -182.5], "Z", deg[2]));
+        const T4 = T3.clone().multiply(makePivotMatrix([-152, 35.5, -182.5], "X", deg[3]));
+        const T5 = T4.clone().multiply(makePivotMatrix([-182.703, 35.5, -182.5], "Z", deg[4]));
+        const T6 = T5.clone().multiply(makePivotMatrix([-236, 35.5, -182.5], "X", deg[5]));
+        gBase.matrix.copy(T_base);
+        gJ1.matrix.copy(T1);
+        gJ2.matrix.copy(T2);
+        gJ3.matrix.copy(T3);
+        gJ4.matrix.copy(T4);
+        gJ5.matrix.copy(T5);
+        gJ6.matrix.copy(T6);
+      };
+      updateUnderDof6(0);
+    }
+  })();
+
+  let cyclePhase = 0;
+  let payloadT = 0;
+  const invQuat = new THREE.Quaternion();
+  const footWorld = new THREE.Vector3();
+  const footBody = new THREE.Vector3();
+
+  function step(dt: number, walkState: HexapodWalkState) {
+    if (walkState.walking) {
+      // Slow, steady crawl speed for heavy geared carrier
+      cyclePhase = (cyclePhase + dt * walkState.speed * 0.55) % 1;
+      payloadT += dt;
+    }
+
+    const zBody = Z_CHASSIS * walkState.bodyHeight;
+    const pitchRad = walkState.pitchDeg * DEG2RAD;
+    const rollRad = walkState.rollDeg * DEG2RAD;
+
+    const bob = walkState.walking ? Math.sin(cyclePhase * Math.PI * 2) * 1.8 : 0;
+    bodyGroup.position.set(0, 0, zBody + bob);
+    bodyGroup.rotation.set(rollRad, -pitchRad, 0, "ZYX");
+
+    invQuat.copy(bodyGroup.quaternion).invert();
+
+    const strideLen = walkState.walking ? 40 : 0;
+    const liftHeight = walkState.walking ? 32 : 0;
+
+    for (let i = 0; i < legs.length; i++) {
+      const leg = legs[i];
+      const gaitOff = walkState.walking
+        ? computeHexapodGaitOffset(i, cyclePhase, walkState.gait, strideLen, liftHeight)
+        : { dx: 0, dz: 0, inSwing: false };
+
+      footWorld.set(standR * leg.cosA + gaitOff.dx, standR * leg.sinA, gaitOff.dz);
+      footBody.copy(footWorld).sub(bodyGroup.position).applyQuaternion(invQuat);
+
+      const dxB = footBody.x - rPivot * leg.cosA;
+      const dyB = footBody.y - rPivot * leg.sinA;
+      const dzB = footBody.z;
+      const lx = dxB * leg.cosA + dyB * leg.sinA;
+      const ly = -dxB * leg.sinA + dyB * leg.cosA;
+      const lz = dzB;
+
+      const ik = solveHexapodLegIK(lx, ly, lz, lCoxa, lFemur, lTibia);
+      leg.coxaGroup.rotation.z = ik.coxaRad;
+      leg.femurGroup.rotation.y = -ik.femurRad;
+      // 14T pinion meshes with 42T femur sector gear -> rotates at exact -3× femur angle!
+      leg.pinionGroup.rotation.y = 3.0 * ik.femurRad;
+      leg.tibiaGroup.rotation.y = ik.tibiaRad;
+    }
+
+    if (updateUnderDelta) updateUnderDelta(payloadT);
+    if (updateUnderDof6) updateUnderDof6(payloadT);
+  }
+
+  step(0, { walking: false, gait: "wave", speed: 1.0, bodyHeight: 1.0, pitchDeg: 0, rollDeg: 0 });
 
   return { root, ready, step };
 }

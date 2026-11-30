@@ -96,15 +96,21 @@ export default function Interactive3DViewer({
     lightsOn: true,
   });
 
-  // Hexapod state (default walking ON with Tripod gait)
+  // Hexapod state (default walking ON; auto-switches to Wave gait on Carrier 3:1)
   const [hexWalk, setHexWalk] = useState<HexapodWalkState>({
     walking: true,
-    gait: "tripod",
+    gait: config.hexapod.variant === "carrier" ? "wave" : "tripod",
     speed: 1.0,
     bodyHeight: 1.0,
     pitchDeg: 0,
     rollDeg: 0,
   });
+
+  useEffect(() => {
+    if (config.hexapod.variant === "carrier") {
+      setHexWalk((w) => (w.gait === "wave" ? w : { ...w, gait: "wave" }));
+    }
+  }, [config.hexapod.variant]);
 
   // Stewart 6-DOF state (Bølge-Demo ON by default)
   const [stewartWave, setStewartWave] = useState(true);
@@ -244,10 +250,15 @@ export default function Interactive3DViewer({
         camera.position.set(0.32, 0.25, 0.34);
         controls.target.set(0, 0.10, 0);
       } else if (machineId === "hexapod") {
-        const isHeavy = config.hexapod.variant === "heavy";
-        const d = isHeavy ? 0.56 : 0.38;
-        camera.position.set(d * 0.85, d * 0.62, d * 0.85);
-        controls.target.set(0, isHeavy ? 0.08 : 0.055, 0);
+        if (config.hexapod.variant === "carrier") {
+          camera.position.set(0.68, 0.48, 0.72);
+          controls.target.set(0, 0.14, 0);
+        } else {
+          const isHeavy = config.hexapod.variant === "heavy";
+          const d = isHeavy ? 0.56 : 0.38;
+          camera.position.set(d * 0.85, d * 0.62, d * 0.85);
+          controls.target.set(0, isHeavy ? 0.08 : 0.055, 0);
+        }
       } else if (machineId === "dof6") {
         camera.position.set(0.36, 0.34, 0.42);
         controls.target.set(0, 0.16, 0);
@@ -1127,7 +1138,14 @@ export default function Interactive3DViewer({
                 <div className="flex justify-between text-[11px]">
                   <span>Kropshøjde</span>
                   <span className="font-mono text-orange-300">
-                    {Math.round((config.hexapod.variant === "heavy" ? 105 : 68) * hexWalk.bodyHeight)} mm
+                    {Math.round(
+                      (config.hexapod.variant === "carrier"
+                        ? 235
+                        : config.hexapod.variant === "heavy"
+                        ? 105
+                        : 68) * hexWalk.bodyHeight
+                    )}{" "}
+                    mm
                   </span>
                 </div>
                 <input
