@@ -1717,6 +1717,9 @@ export function buildHexapodScene(cfg: ConfigState["hexapod"]): HexapodHandle {
   if (cfg.variant === "carrier") {
     return buildHexapodCarrierScene(cfg);
   }
+  if (cfg.variant === "tank") {
+    return buildHexapodTankScene(cfg);
+  }
   const m = createMaterials();
   const { root, cad } = createCadRoot();
   const isHeavy = cfg.variant === "heavy";
@@ -1814,6 +1817,30 @@ export function buildHexapodScene(cfg: ConfigState["hexapod"]): HexapodHandle {
     );
     mpuLed.position.set(mpuX + 4, 4, elecZ + 1.8);
     bodyGroup.add(mpu, mpuLed);
+  }
+
+  if (cfg.w5500) {
+    const wx = isHeavy ? -56 : -38;
+    const wBoard = new THREE.Mesh(new THREE.BoxGeometry(24, 22, 2.6), pcbBlueMat);
+    wBoard.position.set(wx, 0, -zMid + topZ + tPlate + 2.0);
+    const rj45 = new THREE.Mesh(new THREE.BoxGeometry(15, 14, 12), m.chrome);
+    rj45.position.set(wx - 4, 0, -zMid + topZ + tPlate + 8.5);
+    const ledG = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 1.5), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+    ledG.position.set(wx + 7, 5, -zMid + topZ + tPlate + 4.0);
+    bodyGroup.add(wBoard, rj45, ledG);
+  }
+
+  if (cfg.plc24v) {
+    const px = isHeavy ? 18 : 10;
+    const py = isHeavy ? -42 : -28;
+    const plcBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(34, 20, 2.4),
+      new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4, metalness: 0.12 })
+    );
+    plcBoard.position.set(px, py, -zMid + topZ + tPlate + 2.0);
+    const term = new THREE.Mesh(new THREE.BoxGeometry(28, 7, 8), pcbBlueMat);
+    term.position.set(px, py - 5, -zMid + topZ + tPlate + 6.5);
+    bodyGroup.add(plcBoard, term);
   }
 
   // 18 physical servos (6 coxa + 6 femur + 6 tibia) + 625ZZ bearings on Heavy + routed cables
@@ -2009,24 +2036,404 @@ export function buildHexapodScene(cfg: ConfigState["hexapod"]): HexapodHandle {
   return { root, ready, step };
 }
 
+function attachCarrierDeckElectronics(
+  bodyGroup: THREE.Group,
+  cfg: ConfigState["hexapod"],
+  m: ReturnType<typeof createMaterials>
+) {
+  const pcbBlueMat = new THREE.MeshStandardMaterial({ color: 0x0e4d92, roughness: 0.38, metalness: 0.18 });
+  const pcbDarkMat = new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.42, metalness: 0.15 });
+  const pcbGreenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4, metalness: 0.12 });
+
+  // ESP32 DevKit on chassis ring deck (Z = 14 mm top of HEX_CARRIER_01)
+  const espBoard = new THREE.Mesh(new THREE.BoxGeometry(50, 26, 3.2), pcbDarkMat);
+  espBoard.position.set(0, -144, 16.5);
+  const espShield = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 3.0), m.chrome);
+  espShield.position.set(-12, -144, 19.3);
+  bodyGroup.add(espBoard, espShield);
+
+  // 2× PCA9685 PWM drivers (or 1× PCA9685 + Stepper distribution on Tank)
+  for (const ang of [120, 240]) {
+    const rad = ang * DEG2RAD;
+    const pca = new THREE.Mesh(new THREE.BoxGeometry(60, 24, 3.0), pcbBlueMat);
+    pca.position.set(144 * Math.cos(rad), 144 * Math.sin(rad), 16.5);
+    pca.rotation.z = rad + Math.PI / 2;
+    bodyGroup.add(pca);
+  }
+
+  if (cfg.imu) {
+    const mpu = new THREE.Mesh(new THREE.BoxGeometry(16, 20, 2.4), pcbBlueMat);
+    mpu.position.set(0, 144, 16.2);
+    const mpuLed = new THREE.Mesh(
+      new THREE.BoxGeometry(3, 3, 1.5),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e })
+    );
+    mpuLed.position.set(4, 144, 18.0);
+    bodyGroup.add(mpu, mpuLed);
+  }
+
+  if (cfg.w5500) {
+    // W5500 SPI Ethernet LAN module at 60° on chassis deck
+    const rad = 60 * DEG2RAD;
+    const wGrp = new THREE.Group();
+    wGrp.position.set(144 * Math.cos(rad), 144 * Math.sin(rad), 16.0);
+    wGrp.rotation.z = rad;
+    const wBoard = new THREE.Mesh(new THREE.BoxGeometry(28, 24, 2.6), pcbBlueMat);
+    const rj45 = new THREE.Mesh(new THREE.BoxGeometry(16, 15, 13), m.chrome);
+    rj45.position.set(5, 0, 7.2);
+    const ledG = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 1.5), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+    ledG.position.set(-8, 6, 2.0);
+    const ledY = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 1.5), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+    ledY.position.set(-8, -6, 2.0);
+    wGrp.add(wBoard, rj45, ledG, ledY);
+    bodyGroup.add(wGrp);
+  }
+
+  if (cfg.plc24v) {
+    // PC817 4-ch 24V->3.3V Optocoupler board at 300° on chassis deck
+    const rad = 300 * DEG2RAD;
+    const pGrp = new THREE.Group();
+    pGrp.position.set(144 * Math.cos(rad), 144 * Math.sin(rad), 16.0);
+    pGrp.rotation.z = rad;
+    const pBoard = new THREE.Mesh(new THREE.BoxGeometry(24, 42, 2.4), pcbGreenMat);
+    const term = new THREE.Mesh(new THREE.BoxGeometry(8, 34, 8), pcbBlueMat);
+    term.position.set(6, 0, 5.0);
+    for (let k = 0; k < 4; k++) {
+      const ic = new THREE.Mesh(new THREE.BoxGeometry(5, 5, 3.5), m.servoDark);
+      ic.position.set(-3, -12 + k * 8, 2.8);
+      pGrp.add(ic);
+    }
+    pGrp.add(pBoard, term);
+    bodyGroup.add(pGrp);
+  }
+}
+
+async function attachUnderBellyPayload(
+  bodyGroup: THREE.Group,
+  cfg: ConfigState["hexapod"],
+  m: ReturnType<typeof createMaterials>,
+  adapterG: THREE.BufferGeometry
+): Promise<((t: number) => void) | null> {
+  const base = "/models/hexapod";
+
+  // Under-belly Payload A: Pakke 3 Delta on 3× 48 mm Drop-Standoffs (OMIT HEX_CARRIER_02 for open Ø264 mm center!)
+  if (cfg.underPayload === "delta") {
+    const dBase = "/models/delta";
+    const [standoffG, dTopG, dBicepG, dRodG, dEffG, dGripBodyG, dGripFingerG] = await Promise.all([
+      loadSTL(`${base}/HEX_CARRIER_07_Delta_Drop_Standoff_x3.stl`),
+      loadSTL(`${dBase}/DELTA_01_Top_Motor_Plate.stl`),
+      loadSTL(`${dBase}/DELTA_04_Bicep_Arm_x3.stl`),
+      loadSTL(`${dBase}/DELTA_05_Forearm_Rod_x6.stl`),
+      loadSTL(`${dBase}/DELTA_06_End_Effector_Platform.stl`),
+      loadSTL(`${dBase}/DELTA_07_Mini_Parallel_Gripper_Body.stl`),
+      loadSTL(`${dBase}/DELTA_08_Gripper_Fingers_L_R.stl`),
+    ]);
+
+    // 3× 48 mm Drop-Standoffs @ R=125 mm (60°, 180°, 300°): top at Z=0 (chassis bottom), bottom at Z=-48 mm
+    for (const deg of [60, 180, 300]) {
+      const rad = deg * DEG2RAD;
+      const so = makeMesh(standoffG, m.petgSky);
+      so.position.set(125.0 * Math.cos(rad), 125.0 * Math.sin(rad), -48.0);
+      so.rotation.z = rad;
+      bodyGroup.add(so);
+    }
+
+    // Hang DELTA_01 at Z = -48 mm (Z_DELTA_TOP = 330 - 48 = 282 mm above floor!)
+    const deltaMount = new THREE.Group();
+    deltaMount.position.set(0, 0, -48.0 - DELTA_Z_TOP);
+    bodyGroup.add(deltaMount);
+
+    const dTopMesh = makeMesh(dTopG, m.petgCharcoal);
+    dTopMesh.position.set(0, 0, DELTA_Z_TOP);
+    deltaMount.add(dTopMesh);
+
+    const dBiceps: THREE.Group[] = [];
+    const dForearms: THREE.Group[] = [];
+    for (let i = 0; i < 3; i++) {
+      const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
+      const pivot = new THREE.Group();
+      pivot.position.set(DELTA_R_BASE * Math.cos(phi), DELTA_R_BASE * Math.sin(phi), DELTA_Z_TOP);
+      pivot.rotation.z = phi;
+      deltaMount.add(pivot);
+
+      const bGrp = new THREE.Group();
+      bGrp.add(makeMesh(dBicepG, m.petgNavy));
+      pivot.add(bGrp);
+      dBiceps.push(bGrp);
+
+      // Shoulder MG996R servo
+      const srv = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
+      srv.position.set(
+        (DELTA_R_BASE - 8) * Math.cos(phi) - 14 * Math.sin(phi),
+        (DELTA_R_BASE - 8) * Math.sin(phi) + 14 * Math.cos(phi),
+        DELTA_Z_TOP + 2
+      );
+      srv.rotation.z = phi;
+      deltaMount.add(srv);
+
+      for (let j = 0; j < 2; j++) {
+        const fGrp = new THREE.Group();
+        fGrp.add(makeMesh(dRodG, m.petgSlate));
+        deltaMount.add(fGrp);
+        dForearms.push(fGrp);
+      }
+    }
+
+    const dEff = new THREE.Group();
+    dEff.add(makeMesh(dEffG, m.petgCharcoal));
+    const gBody = makeMesh(dGripBodyG, m.petgNavy);
+    gBody.position.set(0, 0, -3.6);
+    dEff.add(gBody);
+    const fL = makeMesh(dGripFingerG, m.petgSky);
+    fL.rotation.z = Math.PI;
+    fL.position.set(-12, 0, -24.8);
+    const fR = makeMesh(dGripFingerG, m.petgSky);
+    fR.position.set(12, 0, -24.8);
+    dEff.add(fL, fR);
+    deltaMount.add(dEff);
+
+    const zAxis = new THREE.Vector3(0, 0, 1);
+    const updateDelta = (t: number) => {
+      // Full collision-free vertical pick-and-place Z-stroke from floor (Z_tcp ~18 mm) up to conveyor clearance!
+      const cycle = (t * 0.42) % 2;
+      const idx = Math.floor(cycle);
+      const u = cycle - idx;
+      const pts: [number, number][] = [[-26, -12], [26, 12]];
+      const cur = pts[idx];
+      const nxt = pts[1 - idx];
+      let dx: number, dy: number, dz: number, openFrac: number;
+      if (u < 0.42) {
+        const k = Math.sin((u / 0.42) * Math.PI);
+        dx = cur[0];
+        dy = cur[1];
+        dz = 192 - k * 68; // sweeps down to dz=124 (Z_tcp ~18 mm) and back up to dz=192!
+        openFrac = u > 0.21 ? 0.15 : 0.9;
+      } else {
+        const s = (u - 0.42) / 0.58;
+        const sm = s * s * (3 - 2 * s);
+        dx = cur[0] + (nxt[0] - cur[0]) * sm;
+        dy = cur[1] + (nxt[1] - cur[1]) * sm;
+        dz = 192 + Math.sin(s * Math.PI) * 10;
+        openFrac = idx === 0 ? 0.15 : 0.9;
+      }
+      const ik = solveDeltaIK(dx, dy, dz);
+      if (!ik.valid) return;
+      dEff.position.set(dx, dy, dz);
+      for (let i = 0; i < 3; i++) {
+        dBiceps[i].rotation.y = ik.thetasRad[i];
+        const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
+        const tx = -Math.sin(phi);
+        const ty = Math.cos(phi);
+        const [ex, ey, ez] = ik.elbows[i];
+        const [wx, wy, wz] = ik.wrists[i];
+        for (let j = 0; j < 2; j++) {
+          const off = (j === 0 ? -1 : 1) * (DELTA_D_YOKE / 2);
+          const pTop = new THREE.Vector3(ex + tx * off, ey + ty * off, ez);
+          const pBot = new THREE.Vector3(wx + tx * off, wy + ty * off, wz);
+          const dir = new THREE.Vector3().subVectors(pTop, pBot).normalize();
+          const grp = dForearms[i * 2 + j];
+          grp.position.copy(pBot);
+          grp.quaternion.setFromUnitVectors(zAxis, dir);
+        }
+      }
+      const openMm = 8 + openFrac * 10;
+      fL.position.x = -openMm;
+      fR.position.x = openMm;
+    };
+    updateDelta(0);
+    return updateDelta;
+  }
+
+  // For none / dof6 / stewart: mount HEX_CARRIER_02 belly adapter directly underneath chassis ring
+  const adapterMesh = makeMesh(adapterG, m.petgNavy);
+  adapterMesh.position.set(0, 0, -12.0);
+  bodyGroup.add(adapterMesh);
+
+  // Under-belly Payload B: Real Pakke 1 6-DOF Robotarm mounted inverted underneath HEX_CARRIER_02
+  if (cfg.underPayload === "dof6") {
+    const rBase = "/models/dof6";
+    const names = [
+      "MB1", "B1", "M1", "F1",
+      "J4_RINNEGAN_ROLL", "J5_RINNEGAN_WRIST", "J6_QUICK_CHANGE",
+      "G1", "G2", "G3", "G4",
+    ];
+    const geos = await Promise.all(names.map((n) => loadSTL(`${rBase}/${n}.stl`)));
+    const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
+
+    const dof6Mount = new THREE.Group();
+    dof6Mount.position.set(-38.5, 0, -12.0); // Compensate MB1 +38.5 mm X-offset so base centers over HEX_CARRIER_02 bosses
+    dof6Mount.rotation.x = Math.PI;
+    bodyGroup.add(dof6Mount);
+
+    const T_base = new THREE.Matrix4()
+      .makeRotationX(Math.PI / 2)
+      .multiply(new THREE.Matrix4().makeTranslation(190, 76, 182.5));
+
+    const gBase = new THREE.Group();
+    const gJ1 = new THREE.Group();
+    const gJ2 = new THREE.Group();
+    const gJ3 = new THREE.Group();
+    const gJ4 = new THREE.Group();
+    const gJ5 = new THREE.Group();
+    const gJ6 = new THREE.Group();
+    for (const g of [gBase, gJ1, gJ2, gJ3, gJ4, gJ5, gJ6]) {
+      g.matrixAutoUpdate = false;
+      dof6Mount.add(g);
+    }
+
+    gBase.add(makeMesh(map["MB1"], m.petgCharcoal));
+    gJ1.add(makeMesh(map["B1"], m.petgCharcoal));
+    gJ2.add(makeMesh(map["M1"], m.petgNavy));
+    gJ3.add(makeMesh(map["F1"], m.petgCharcoal));
+    gJ4.add(makeMesh(map["J4_RINNEGAN_ROLL"], m.petgNavy));
+    gJ5.add(makeMesh(map["J5_RINNEGAN_WRIST"], m.petgCharcoal));
+    gJ6.add(makeMesh(map["J6_QUICK_CHANGE"], m.brass));
+    gJ6.add(makeMesh(map["G1"], m.petgSky));
+    gJ6.add(makeMesh(map["G2"], m.petgNavy));
+    gJ6.add(makeMesh(map["G3"], m.petgSky));
+    gJ6.add(makeMesh(map["G4"], m.petgSky));
+
+    const updateDof6 = (t: number) => {
+      const deg = [
+        Math.sin(t * 0.7) * 35,
+        -34 + Math.sin(t * 0.9) * 10,
+        -86 + Math.cos(t * 0.9) * 12,
+        Math.sin(t * 1.3) * 28,
+        -28 + Math.sin(t * 1.1) * 12,
+        Math.sin(t * 1.5) * 35,
+      ];
+      const T1 = T_base.clone().multiply(makePivotMatrix([-190, -33, -182.5], "Y", deg[0]));
+      const T2 = T1.clone().multiply(makePivotMatrix([-190, 0, -182.5], "Z", deg[1]));
+      const T3 = T2.clone().multiply(makePivotMatrix([-100, 0, -182.5], "Z", deg[2]));
+      const T4 = T3.clone().multiply(makePivotMatrix([-152, 35.5, -182.5], "X", deg[3]));
+      const T5 = T4.clone().multiply(makePivotMatrix([-182.703, 35.5, -182.5], "Z", deg[4]));
+      const T6 = T5.clone().multiply(makePivotMatrix([-236, 35.5, -182.5], "X", deg[5]));
+      gBase.matrix.copy(T_base);
+      gJ1.matrix.copy(T1);
+      gJ2.matrix.copy(T2);
+      gJ3.matrix.copy(T3);
+      gJ4.matrix.copy(T4);
+      gJ5.matrix.copy(T5);
+      gJ6.matrix.copy(T6);
+    };
+    updateDof6(0);
+    return updateDof6;
+  }
+
+  // Under-belly Payload C: Real Pakke 7 6-DOF Stewart Platform bolted at 6× M5 @ R=98.5 mm under HEX_CARRIER_02!
+  if (cfg.underPayload === "stewart") {
+    const sBase = "/models/stewart";
+    const [baseG, platG, cylG, pisG, clevG] = await Promise.all([
+      loadSTL(`${sBase}/STEW_01_Base_Plate.stl`),
+      loadSTL(`${sBase}/STEW_02_Top_Platform.stl`),
+      loadSTL(`${sBase}/STEW_05_UPS_Actuator_Cylinder_x6.stl`),
+      loadSTL(`${sBase}/STEW_06_UPS_Actuator_Piston_x6.stl`),
+      loadSTL(`${sBase}/STEW_07_Universal_Joint_Clevis_x12.stl`),
+    ]);
+
+    const stewMount = new THREE.Group();
+    stewMount.position.set(0, 0, -12.0);
+    stewMount.rotation.x = Math.PI; // Inverted hanging underneath HEX_CARRIER_02!
+    bodyGroup.add(stewMount);
+
+    const piTitanium = new THREE.MeshStandardMaterial({ color: 0x3b4859, roughness: 0.34, metalness: 0.65 });
+    stewMount.add(makeMesh(baseG, m.petgCharcoal));
+
+    const platGroup = new THREE.Group();
+    platGroup.add(makeMesh(platG, m.petgSky));
+    stewMount.add(platGroup);
+
+    // 6× lower clevises in STEW_01
+    STEWART_BASE_ANGLES_DEG.forEach((angDeg) => {
+      const bRad = angDeg * DEG2RAD;
+      const clev = makeMesh(clevG, piTitanium);
+      clev.position.set(STEWART_R_BASE * Math.cos(bRad), STEWART_R_BASE * Math.sin(bRad), 21.0);
+      clev.rotation.z = bRad + Math.PI / 2;
+      stewMount.add(clev);
+    });
+
+    // 6× upper clevises on STEW_02
+    STEWART_PLAT_ANGLES_DEG.forEach((pDeg) => {
+      const pRad = pDeg * DEG2RAD;
+      const clev = makeMesh(clevG, piTitanium);
+      clev.position.set(STEWART_R_PLAT * Math.cos(pRad), STEWART_R_PLAT * Math.sin(pRad), 0.0);
+      clev.rotation.set(Math.PI, 0, pRad + Math.PI / 2, "ZXY");
+      platGroup.add(clev);
+    });
+
+    const legGroups: THREE.Group[] = [];
+    const pistonGroups: THREE.Group[] = [];
+    for (let i = 0; i < 6; i++) {
+      const lg = new THREE.Group();
+      lg.add(makeMesh(cylG, piTitanium));
+      const pg = new THREE.Group();
+      pg.add(makeMesh(pisG, m.chrome));
+      lg.add(pg);
+      stewMount.add(lg);
+      legGroups.push(lg);
+      pistonGroups.push(pg);
+    }
+
+    const upZ = new THREE.Vector3(0, 0, 1);
+    const vDir = new THREE.Vector3();
+    const mRot = new THREE.Matrix4();
+
+    const updateStewart = (t: number) => {
+      // Live 6-DOF heave / roll / pitch wave-compensation underneath the walking carrier!
+      const sx = Math.sin(t * 0.85) * 9;
+      const sy = Math.cos(t * 0.7) * 9;
+      const sz = Math.sin(t * 1.25) * 14;
+      const sRoll = Math.sin(t * 1.1) * 11;
+      const sPitch = Math.cos(t * 0.95) * 10;
+      const sYaw = Math.sin(t * 0.55) * 12;
+
+      const ik = solveStewartIK(sx, sy, sz, sRoll, sPitch, sYaw);
+      platGroup.position.set(ik.platPos[0], ik.platPos[1], ik.platPos[2]);
+      const r = ik.rotMat;
+      mRot.set(r[0], r[1], r[2], 0, r[3], r[4], r[5], 0, r[6], r[7], r[8], 0, 0, 0, 0, 1);
+      platGroup.quaternion.setFromRotationMatrix(mRot);
+
+      for (let i = 0; i < 6; i++) {
+        const b = ik.baseAnchors[i];
+        const p = ik.platAnchors[i];
+        const lg = legGroups[i];
+        lg.position.set(b[0], b[1], b[2]);
+        vDir.set(p[0] - b[0], p[1] - b[1], p[2] - b[2]);
+        const len = vDir.length();
+        if (len > 1e-3) {
+          vDir.divideScalar(len);
+          lg.quaternion.setFromUnitVectors(upZ, vDir);
+        }
+        pistonGroups[i].position.set(0, 0, Math.max(18.0, len - 76.0));
+      }
+    };
+    updateStewart(0);
+    return updateStewart;
+  }
+
+  return null;
+}
+
 function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
   const m = createMaterials();
   const { root, cad } = createCadRoot();
 
-  // Exact Carrier 3:1 Geared Heavy Hexapod dimensions (generate_hexapod_carrier_cad.py)
+  // Exact Carrier v2 3:1 Geared Heavy Hexapod dimensions (Z_CHASSIS = 330 mm, L_TIBIA = 275 mm)
   const CARRIER_ANGLES_DEG = [30, 90, 150, 210, 270, 330] as const;
-  const rPivot = 148.0;
+  const rPivot = 158.0;
   const lCoxa = 52.0;
   const lFemur = 115.0;
-  const lTibia = 210.0;
-  const Z_CHASSIS = 235.0;
-  const standR = 365.0; // Ø 730–740 mm heavy carrier stance
+  const lTibia = 275.0;
+  const Z_CHASSIS = 330.0;
+  const standR = 320.0;
   const pinionX = 27.0;
   const pinionZ = 33.75;
 
   const bodyGroup = new THREE.Group();
   bodyGroup.position.set(0, 0, Z_CHASSIS);
   cad.add(bodyGroup);
+
+  const ds3218Mat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.35, metalness: 0.45 });
 
   interface CarrierLeg {
     angRad: number;
@@ -2049,9 +2456,9 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
     mountGroup.rotation.z = angRad;
     bodyGroup.add(mountGroup);
 
-    // Tangential Coxa MG996R servo seated in chassis arc pocket
+    // Tangential Coxa DS3218 270° servo seated in chassis arc pocket
     const tangDir = idx % 2 === 0 ? 1 : -1;
-    const coxaSrv = new THREE.Mesh(new THREE.BoxGeometry(20.4, 40.7, 38.0), m.servoDark);
+    const coxaSrv = new THREE.Mesh(new THREE.BoxGeometry(20.4, 40.7, 38.0), ds3218Mat);
     coxaSrv.position.set(0, tangDir * 10.0, -5.0);
     coxaSrv.castShadow = true;
     mountGroup.add(coxaSrv);
@@ -2069,8 +2476,8 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
     hipAxle.position.set(lCoxa, 0, 0);
     coxaGroup.add(hipAxle);
 
-    // MG996R femur drive servo driving the 14T pinion at (27, 0, 33.75)
-    const femurSrv = new THREE.Mesh(new THREE.BoxGeometry(40.7, 20.4, 38.0), m.servoDark);
+    // DS3218 femur drive servo driving the 14T pinion at (27, 0, 33.75)
+    const femurSrv = new THREE.Mesh(new THREE.BoxGeometry(40.7, 20.4, 38.0), ds3218Mat);
     femurSrv.position.set(pinionX - 8.0, 18.0, pinionZ);
     femurSrv.castShadow = true;
     coxaGroup.add(femurSrv);
@@ -2084,8 +2491,8 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
     femurGroup.position.set(lCoxa, 0, 0);
     coxaGroup.add(femurGroup);
 
-    // Knee MG996R servo + chrome knee pin
-    const kneeSrv = new THREE.Mesh(new THREE.BoxGeometry(40.7, 20.4, 38.0), m.servoDark);
+    // Knee DS3218 servo + chrome knee pin
+    const kneeSrv = new THREE.Mesh(new THREE.BoxGeometry(40.7, 20.4, 38.0), ds3218Mat);
     kneeSrv.position.set(lFemur - 10.0, 0, 0);
     kneeSrv.castShadow = true;
     femurGroup.add(kneeSrv);
@@ -2101,36 +2508,9 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
     return { angRad, cosA, sinA, mountGroup, coxaGroup, pinionGroup, femurGroup, tibiaGroup };
   });
 
-  // Top-deck electronics on chassis ring (ESP32 + 2× PCA9685 + optional MPU6050)
-  const pcbBlueMat = new THREE.MeshStandardMaterial({ color: 0x0e4d92, roughness: 0.38, metalness: 0.18 });
-  const pcbDarkMat = new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.42, metalness: 0.15 });
-  const espBoard = new THREE.Mesh(new THREE.BoxGeometry(50, 26, 3.2), pcbDarkMat);
-  espBoard.position.set(0, -135, 16.5);
-  const espShield = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 3.0), m.chrome);
-  espShield.position.set(-12, -135, 19.3);
-  bodyGroup.add(espBoard, espShield);
+  attachCarrierDeckElectronics(bodyGroup, cfg, m);
 
-  for (const ang of [120, 240]) {
-    const rad = ang * DEG2RAD;
-    const pca = new THREE.Mesh(new THREE.BoxGeometry(60, 24, 3.0), pcbBlueMat);
-    pca.position.set(134 * Math.cos(rad), 134 * Math.sin(rad), 16.5);
-    pca.rotation.z = rad + Math.PI / 2;
-    bodyGroup.add(pca);
-  }
-  if (cfg.imu) {
-    const mpu = new THREE.Mesh(new THREE.BoxGeometry(16, 20, 2.4), pcbBlueMat);
-    mpu.position.set(0, 135, 16.2);
-    const mpuLed = new THREE.Mesh(
-      new THREE.BoxGeometry(3, 3, 1.5),
-      new THREE.MeshBasicMaterial({ color: 0x22c55e })
-    );
-    mpuLed.position.set(4, 135, 18.0);
-    bodyGroup.add(mpu, mpuLed);
-  }
-
-  // Optional under-belly payload animation hooks
-  let updateUnderDelta: ((t: number) => void) | null = null;
-  let updateUnderDof6: ((t: number) => void) | null = null;
+  let updatePayload: ((t: number) => void) | null = null;
 
   const base = "/models/hexapod";
   const ready = (async () => {
@@ -2140,25 +2520,19 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
       loadSTL(`${base}/HEX_CARRIER_03_Geared_Coxa_Box_x6.stl`),
       loadSTL(`${base}/HEX_CARRIER_04_Gear_14T_Pinion_x6.stl`),
       loadSTL(`${base}/HEX_CARRIER_05_Geared_Femur_42T_x6.stl`),
-      loadSTL(`${base}/HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl`),
+      loadSTL(`${base}/HEX_CARRIER_06_Tall_Tibia_275mm_x6.stl`),
     ]);
 
-    // 3× 120° Chassis Arcs rotated 0°, 120°, 240°
+    // 3× 120° Chassis Arcs forming open-center Ø264 mm ring
     for (const deg of [0, 120, 240]) {
       const arcMesh = makeMesh(arcG, m.petgCharcoal);
       arcMesh.rotation.z = deg * DEG2RAD;
       bodyGroup.add(arcMesh);
     }
 
-    // Belly Adapter mounted directly underneath the Ø320 mm chassis ring
-    const adapterMesh = makeMesh(adapterG, m.petgNavy);
-    adapterMesh.position.set(0, 0, -12.0);
-    bodyGroup.add(adapterMesh);
-
-    // 6 Geared Legs
+    // 6 Geared Legs with 275 mm Tall Tibias
     for (const leg of legs) {
       leg.coxaGroup.add(makeMesh(coxaG, m.petgCharcoal));
-      // 14T Pinion: STL gear axis is +Z (0..10), rotate +90° around X so gear axis is Y (-5..+5)
       const pMesh = makeMesh(pinionG, m.petgSky);
       pMesh.rotation.x = Math.PI / 2;
       pMesh.position.y = 5.0;
@@ -2168,174 +2542,7 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
       leg.tibiaGroup.add(makeMesh(tibiaG, m.petgCharcoal));
     }
 
-    // Under-belly Payload A: Real Pakke 3 Delta Robot hanging underneath HEX_CARRIER_02!
-    if (cfg.underPayload === "delta") {
-      const dBase = "/models/delta";
-      const [dTopG, dBicepG, dRodG, dEffG, dGripBodyG, dGripFingerG] = await Promise.all([
-        loadSTL(`${dBase}/DELTA_01_Top_Motor_Plate.stl`),
-        loadSTL(`${dBase}/DELTA_04_Bicep_Arm_x3.stl`),
-        loadSTL(`${dBase}/DELTA_05_Forearm_Rod_x6.stl`),
-        loadSTL(`${dBase}/DELTA_06_End_Effector_Platform.stl`),
-        loadSTL(`${dBase}/DELTA_07_Mini_Parallel_Gripper_Body.stl`),
-        loadSTL(`${dBase}/DELTA_08_Gripper_Fingers_L_R.stl`),
-      ]);
-
-      // Shift by -DELTA_Z_TOP so DELTA_01 bolts directly to Z = -12 mm (bottom of HEX_CARRIER_02)
-      const deltaMount = new THREE.Group();
-      deltaMount.position.set(0, 0, -12.0 - DELTA_Z_TOP);
-      bodyGroup.add(deltaMount);
-
-      const dTopMesh = makeMesh(dTopG, m.petgCharcoal);
-      dTopMesh.position.set(0, 0, DELTA_Z_TOP);
-      deltaMount.add(dTopMesh);
-
-      const dBiceps: THREE.Group[] = [];
-      const dForearms: THREE.Group[] = [];
-      for (let i = 0; i < 3; i++) {
-        const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
-        const pivot = new THREE.Group();
-        pivot.position.set(DELTA_R_BASE * Math.cos(phi), DELTA_R_BASE * Math.sin(phi), DELTA_Z_TOP);
-        pivot.rotation.z = phi;
-        deltaMount.add(pivot);
-
-        const bGrp = new THREE.Group();
-        bGrp.add(makeMesh(dBicepG, m.petgNavy));
-        pivot.add(bGrp);
-        dBiceps.push(bGrp);
-
-        // Shoulder MG996R servo
-        const srv = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
-        srv.position.set(
-          (DELTA_R_BASE - 8) * Math.cos(phi) - 14 * Math.sin(phi),
-          (DELTA_R_BASE - 8) * Math.sin(phi) + 14 * Math.cos(phi),
-          DELTA_Z_TOP + 2
-        );
-        srv.rotation.z = phi;
-        deltaMount.add(srv);
-
-        for (let j = 0; j < 2; j++) {
-          const fGrp = new THREE.Group();
-          fGrp.add(makeMesh(dRodG, m.petgSlate));
-          deltaMount.add(fGrp);
-          dForearms.push(fGrp);
-        }
-      }
-
-      const dEff = new THREE.Group();
-      dEff.add(makeMesh(dEffG, m.petgCharcoal));
-      const gBody = makeMesh(dGripBodyG, m.petgNavy);
-      gBody.position.set(0, 0, -3.6);
-      dEff.add(gBody);
-      const fL = makeMesh(dGripFingerG, m.petgSky);
-      fL.rotation.z = Math.PI;
-      fL.position.set(-12, 0, -24.8);
-      const fR = makeMesh(dGripFingerG, m.petgSky);
-      fR.position.set(12, 0, -24.8);
-      dEff.add(fL, fR);
-      deltaMount.add(dEff);
-
-      const zAxis = new THREE.Vector3(0, 0, 1);
-      updateUnderDelta = (t: number) => {
-        const dx = Math.sin(t * 1.1) * 26;
-        const dy = Math.cos(t * 0.9) * 26;
-        const dz = 192 + Math.sin(t * 1.6) * 8; // 158 mm below DELTA_01 -> ~65 mm above workbench!
-        const ik = solveDeltaIK(dx, dy, dz);
-        if (!ik.valid) return;
-        dEff.position.set(dx, dy, dz);
-        for (let i = 0; i < 3; i++) {
-          dBiceps[i].rotation.y = ik.thetasRad[i];
-          const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;
-          const tx = -Math.sin(phi);
-          const ty = Math.cos(phi);
-          const [ex, ey, ez] = ik.elbows[i];
-          const [wx, wy, wz] = ik.wrists[i];
-          for (let j = 0; j < 2; j++) {
-            const off = (j === 0 ? -1 : 1) * (DELTA_D_YOKE / 2);
-            const pTop = new THREE.Vector3(ex + tx * off, ey + ty * off, ez);
-            const pBot = new THREE.Vector3(wx + tx * off, wy + ty * off, wz);
-            const dir = new THREE.Vector3().subVectors(pTop, pBot).normalize();
-            const grp = dForearms[i * 2 + j];
-            grp.position.copy(pBot);
-            grp.quaternion.setFromUnitVectors(zAxis, dir);
-          }
-        }
-        const openMm = 8 + (0.5 + 0.45 * Math.sin(t * 2.2)) * 10;
-        fL.position.x = -openMm;
-        fR.position.x = openMm;
-      };
-      updateUnderDelta(0);
-    }
-
-    // Under-belly Payload B: Real Pakke 1 6-DOF Robotarm mounted inverted underneath HEX_CARRIER_02!
-    if (cfg.underPayload === "dof6") {
-      const rBase = "/models/dof6";
-      const names = [
-        "MB1", "B1", "M1", "F1",
-        "J4_RINNEGAN_ROLL", "J5_RINNEGAN_WRIST", "J6_QUICK_CHANGE",
-        "G1", "G2", "G3", "G4",
-      ];
-      const geos = await Promise.all(names.map((n) => loadSTL(`${rBase}/${n}.stl`)));
-      const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
-
-      // Inverted mount bolted underneath HEX_CARRIER_02 at Z = -12 mm
-      const dof6Mount = new THREE.Group();
-      dof6Mount.position.set(0, 0, -12.0);
-      dof6Mount.rotation.x = Math.PI;
-      bodyGroup.add(dof6Mount);
-
-      const T_base = new THREE.Matrix4()
-        .makeRotationX(Math.PI / 2)
-        .multiply(new THREE.Matrix4().makeTranslation(190, 76, 182.5));
-
-      const gBase = new THREE.Group();
-      const gJ1 = new THREE.Group();
-      const gJ2 = new THREE.Group();
-      const gJ3 = new THREE.Group();
-      const gJ4 = new THREE.Group();
-      const gJ5 = new THREE.Group();
-      const gJ6 = new THREE.Group();
-      for (const g of [gBase, gJ1, gJ2, gJ3, gJ4, gJ5, gJ6]) {
-        g.matrixAutoUpdate = false;
-        dof6Mount.add(g);
-      }
-
-      gBase.add(makeMesh(map["MB1"], m.petgCharcoal));
-      gJ1.add(makeMesh(map["B1"], m.petgCharcoal));
-      gJ2.add(makeMesh(map["M1"], m.petgNavy));
-      gJ3.add(makeMesh(map["F1"], m.petgCharcoal));
-      gJ4.add(makeMesh(map["J4_RINNEGAN_ROLL"], m.petgNavy));
-      gJ5.add(makeMesh(map["J5_RINNEGAN_WRIST"], m.petgCharcoal));
-      gJ6.add(makeMesh(map["J6_QUICK_CHANGE"], m.brass));
-      gJ6.add(makeMesh(map["G1"], m.petgSky));
-      gJ6.add(makeMesh(map["G2"], m.petgNavy));
-      gJ6.add(makeMesh(map["G3"], m.petgSky));
-      gJ6.add(makeMesh(map["G4"], m.petgSky));
-
-      updateUnderDof6 = (t: number) => {
-        const deg = [
-          Math.sin(t * 0.7) * 35,
-          -34 + Math.sin(t * 0.9) * 10,
-          -86 + Math.cos(t * 0.9) * 12,
-          Math.sin(t * 1.3) * 28,
-          -28 + Math.sin(t * 1.1) * 12,
-          Math.sin(t * 1.5) * 35,
-        ];
-        const T1 = T_base.clone().multiply(makePivotMatrix([-190, -33, -182.5], "Y", deg[0]));
-        const T2 = T1.clone().multiply(makePivotMatrix([-190, 0, -182.5], "Z", deg[1]));
-        const T3 = T2.clone().multiply(makePivotMatrix([-100, 0, -182.5], "Z", deg[2]));
-        const T4 = T3.clone().multiply(makePivotMatrix([-152, 35.5, -182.5], "X", deg[3]));
-        const T5 = T4.clone().multiply(makePivotMatrix([-182.703, 35.5, -182.5], "Z", deg[4]));
-        const T6 = T5.clone().multiply(makePivotMatrix([-236, 35.5, -182.5], "X", deg[5]));
-        gBase.matrix.copy(T_base);
-        gJ1.matrix.copy(T1);
-        gJ2.matrix.copy(T2);
-        gJ3.matrix.copy(T3);
-        gJ4.matrix.copy(T4);
-        gJ5.matrix.copy(T5);
-        gJ6.matrix.copy(T6);
-      };
-      updateUnderDof6(0);
-    }
+    updatePayload = await attachUnderBellyPayload(bodyGroup, cfg, m, adapterG);
   })();
 
   let cyclePhase = 0;
@@ -2346,7 +2553,6 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
 
   function step(dt: number, walkState: HexapodWalkState) {
     if (walkState.walking) {
-      // Slow, steady crawl speed for heavy geared carrier
       cyclePhase = (cyclePhase + dt * walkState.speed * 0.55) % 1;
       payloadT += dt;
     }
@@ -2362,7 +2568,7 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
     invQuat.copy(bodyGroup.quaternion).invert();
 
     const strideLen = walkState.walking ? 40 : 0;
-    const liftHeight = walkState.walking ? 32 : 0;
+    const liftHeight = walkState.walking ? 34 : 0;
 
     for (let i = 0; i < legs.length; i++) {
       const leg = legs[i];
@@ -2383,16 +2589,220 @@ function buildHexapodCarrierScene(cfg: ConfigState["hexapod"]): HexapodHandle {
       const ik = solveHexapodLegIK(lx, ly, lz, lCoxa, lFemur, lTibia);
       leg.coxaGroup.rotation.z = ik.coxaRad;
       leg.femurGroup.rotation.y = -ik.femurRad;
-      // 14T pinion meshes with 42T femur sector gear -> rotates at exact -3× femur angle!
       leg.pinionGroup.rotation.y = 3.0 * ik.femurRad;
       leg.tibiaGroup.rotation.y = ik.tibiaRad;
     }
 
-    if (updateUnderDelta) updateUnderDelta(payloadT);
-    if (updateUnderDof6) updateUnderDof6(payloadT);
+    if (updatePayload) updatePayload(payloadT);
   }
 
   step(0, { walking: false, gait: "wave", speed: 1.0, bodyHeight: 1.0, pitchDeg: 0, rollDeg: 0 });
+
+  return { root, ready, step };
+}
+
+function buildHexapodTankScene(cfg: ConfigState["hexapod"]): HexapodHandle {
+  const m = createMaterials();
+  const { root, cad } = createCadRoot();
+
+  // Tank T8-Spindel: 6× NEMA 17 + T8×2 vertical leadscrew legs + 6× horizontal swing servos (10–15 kg payload)
+  const TANK_ANGLES_DEG = [30, 90, 150, 210, 270, 330] as const;
+  const rPivot = 158.0;
+  const lSwingArm = 105.0; // Pivot to vertical Z-tower center (matches CAD L_SWING = 105 mm)
+  const leadscrewOffset = 26.0; // Leadscrew radial offset from 2020 rail center (matches CAD = 26 mm)
+  const Z_CHASSIS = 330.0;
+
+  const bodyGroup = new THREE.Group();
+  bodyGroup.position.set(0, 0, Z_CHASSIS);
+  cad.add(bodyGroup);
+
+  interface TankLeg {
+    idx: number;
+    mountGroup: THREE.Group;
+    swingGroup: THREE.Group;
+    towerGroup: THREE.Group;
+    sliderGroup: THREE.Group;
+    leadscrewMesh: THREE.Mesh;
+  }
+
+  const legs: TankLeg[] = TANK_ANGLES_DEG.map((angDeg, idx) => {
+    const angRad = angDeg * DEG2RAD;
+    const cosA = Math.cos(angRad);
+    const sinA = Math.sin(angRad);
+
+    const mountGroup = new THREE.Group();
+    mountGroup.position.set(rPivot * cosA, rPivot * sinA, 0);
+    mountGroup.rotation.z = angRad;
+    bodyGroup.add(mountGroup);
+
+    // 1× horizontal swing servo per leg (6 total, MG996R / DS3218) seated in chassis ring
+    const innerSrv = new THREE.Mesh(new THREE.BoxGeometry(20.4, 40.7, 38.0), m.servoDark);
+    innerSrv.position.set(0, (idx % 2 === 0 ? 1 : -1) * 10.0, -5.0);
+    innerSrv.castShadow = true;
+    mountGroup.add(innerSrv);
+
+    // Horizontal swing arm group (rotates around Z for forward/backward stride!)
+    const swingGroup = new THREE.Group();
+    mountGroup.add(swingGroup);
+
+    // Vertical Z-Tower mounted at outer end of swing arm
+    const towerGroup = new THREE.Group();
+    towerGroup.position.set(lSwingArm, 0, 0);
+    swingGroup.add(towerGroup);
+
+    // NEMA 17 Stepper motor on top of Z-Tower
+    const nemaBody = new THREE.Mesh(new THREE.BoxGeometry(42, 42, 40), m.servoDark);
+    nemaBody.position.set(leadscrewOffset, 0, 52.0);
+    nemaBody.castShadow = true;
+    const nemaCap = new THREE.Mesh(new THREE.BoxGeometry(42.4, 42.4, 6), m.alu);
+    nemaCap.position.set(leadscrewOffset, 0, 34.0);
+    const coupler = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 9.5, 22, 18), m.alu);
+    coupler.rotation.x = Math.PI / 2;
+    coupler.position.set(leadscrewOffset, 0, 18.0);
+    towerGroup.add(nemaBody, nemaCap, coupler);
+
+    // 2020 Aluminum V-Slot vertical rail (280 mm tall)
+    const rail2020 = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 280), m.alu);
+    rail2020.position.set(0, 0, -130.0);
+    rail2020.castShadow = true;
+    towerGroup.add(rail2020);
+
+    // Stainless T8×2 Leadscrew (280 mm long, runs parallel to 2020 rail at X=+26 mm)
+    const leadscrewMesh = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 4.0, 285, 16), m.chrome);
+    leadscrewMesh.rotation.x = Math.PI / 2;
+    leadscrewMesh.position.set(leadscrewOffset, 0, -130.0);
+    towerGroup.add(leadscrewMesh);
+
+    // Lower 608ZZ chrome bearing inside endcap
+    const lowerBrg = new THREE.Mesh(new THREE.CylinderGeometry(11.0, 11.0, 7.0, 20), m.chrome);
+    lowerBrg.rotation.x = Math.PI / 2;
+    lowerBrg.position.set(leadscrewOffset, 0, -271.0);
+    towerGroup.add(lowerBrg);
+
+    // Vertical Leadscrew Foot Slider group (translates along Z on the T8×2 leadscrew!)
+    const sliderGroup = new THREE.Group();
+    sliderGroup.position.set(0, 0, -265.0); // Foot tip is at local Z = -65 -> -265 - 65 = -330 (floor!)
+    towerGroup.add(sliderGroup);
+
+    // Brass T8 anti-backlash nut accent on slider
+    const brassNut = new THREE.Mesh(new THREE.CylinderGeometry(11.0, 11.0, 10.0, 18), m.brass);
+    brassNut.rotation.x = Math.PI / 2;
+    brassNut.position.set(leadscrewOffset, 0, 16.0);
+    sliderGroup.add(brassNut);
+
+    return { idx, mountGroup, swingGroup, towerGroup, sliderGroup, leadscrewMesh };
+  });
+
+  attachCarrierDeckElectronics(bodyGroup, cfg, m);
+
+  let updatePayload: ((t: number) => void) | null = null;
+
+  const base = "/models/hexapod";
+  const ready = (async () => {
+    const [arcG, adapterG, towerG, endCapG, sliderG, swingArmG] = await Promise.all([
+      loadSTL(`${base}/HEX_CARRIER_01_Chassis_Arc_120deg_x3.stl`),
+      loadSTL(`${base}/HEX_CARRIER_02_Belly_Adapter_Delta_6DOF.stl`),
+      loadSTL(`${base}/HEX_TANK_01_Vertical_Z_Tower_x6.stl`),
+      loadSTL(`${base}/HEX_TANK_01b_Lower_608ZZ_EndCap_x6.stl`),
+      loadSTL(`${base}/HEX_TANK_02_Leadscrew_Foot_Slider_x6.stl`),
+      loadSTL(`${base}/HEX_TANK_03_Horizontal_Swing_Arm_x6.stl`),
+    ]);
+
+    // 3× 120° Open-Center Chassis Arcs
+    for (const deg of [0, 120, 240]) {
+      const arcMesh = makeMesh(arcG, m.petgCharcoal);
+      arcMesh.rotation.z = deg * DEG2RAD;
+      bodyGroup.add(arcMesh);
+    }
+
+    // 6× Tank T8-Spindel Legs
+    for (const leg of legs) {
+      const armMesh = makeMesh(swingArmG, m.petgNavy);
+      armMesh.position.set(0, 0, -14.0);
+      leg.swingGroup.add(armMesh);
+
+      const tMesh = makeMesh(towerG, m.petgCharcoal);
+      tMesh.position.set(0, 0, -14.0);
+      leg.towerGroup.add(tMesh);
+
+      const capMesh = makeMesh(endCapG, m.petgSky);
+      capMesh.position.set(0, 0, -280.0);
+      leg.towerGroup.add(capMesh);
+
+      const sMesh = makeMesh(sliderG, m.petgNavy);
+      leg.sliderGroup.add(sMesh);
+    }
+
+    updatePayload = await attachUnderBellyPayload(bodyGroup, cfg, m, adapterG);
+  })();
+
+  let cyclePhase = 0;
+  let payloadT = 0;
+
+  function step(dt: number, walkState: HexapodWalkState) {
+    if (walkState.walking) {
+      cyclePhase = (cyclePhase + dt * walkState.speed * 0.65) % 1;
+      payloadT += dt;
+    }
+
+    const zBody = Z_CHASSIS * walkState.bodyHeight;
+    const pitchRad = walkState.pitchDeg * DEG2RAD;
+    const rollRad = walkState.rollDeg * DEG2RAD;
+
+    bodyGroup.position.set(0, 0, zBody);
+    bodyGroup.rotation.set(rollRad, -pitchRad, 0, "ZYX");
+
+    // Respect selected gait (tripod / wave / ripple) on T8 leadscrews + 6× horizontal swing arms
+    const liftMm = walkState.walking ? 44.0 : 0.0;
+    const swingAmpRad = walkState.walking ? 13.0 * DEG2RAD : 0.0;
+    const baseSliderZ = -zBody + 65.0; // Keeps foot tip flush on floor Z=0 during stance!
+
+    for (let i = 0; i < legs.length; i++) {
+      const leg = legs[i];
+      const sideSign = i < 3 ? 1 : -1;
+
+      let zLift = 0;
+      let swingAngle = 0;
+      if (walkState.walking) {
+        let phaseOffset = 0;
+        let swingFraction = 0.5;
+        if (walkState.gait === "tripod") {
+          phaseOffset = i % 2 === 0 ? 0.0 : 0.5;
+          swingFraction = 0.48;
+        } else if (walkState.gait === "wave") {
+          phaseOffset = (i / 6) % 1;
+          swingFraction = 1 / 6;
+        } else {
+          // Ripple gait: 2 legs in swing at once
+          const rippleOffsets = [0.0, 0.5, 0.333, 0.833, 0.667, 0.167];
+          phaseOffset = rippleOffsets[i] ?? 0;
+          swingFraction = 0.333;
+        }
+        const p = (((cyclePhase + phaseOffset) % 1) + 1) % 1;
+        if (p < swingFraction) {
+          // Swing phase: vertical Z lift via NEMA 17 + T8 leadscrew, then swing forward
+          const u = p / swingFraction;
+          const smoothU = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI);
+          zLift = Math.sin(u * Math.PI) * liftMm;
+          swingAngle = (-1 + 2 * smoothU) * swingAmpRad * sideSign;
+        } else {
+          // Stance phase: firmly locked on floor (0 W holding heat!), smooth backward sweep
+          const u = (p - swingFraction) / (1 - swingFraction);
+          zLift = 0;
+          swingAngle = (1 - 2 * u) * swingAmpRad * sideSign;
+        }
+      }
+
+      leg.sliderGroup.position.z = Math.max(-285.0, Math.min(-95.0, baseSliderZ + zLift));
+      leg.swingGroup.rotation.z = swingAngle;
+      // Rotate T8 leadscrew proportionally to vertical Z lift (2 mm pitch = 1 full rev per 2 mm!)
+      leg.leadscrewMesh.rotation.y = (zLift / 2.0) * Math.PI * 2;
+    }
+
+    if (updatePayload) updatePayload(payloadT);
+  }
+
+  step(0, { walking: false, gait: "tripod", speed: 1.0, bodyHeight: 1.0, pitchDeg: 0, rollDeg: 0 });
 
   return { root, ready, step };
 }

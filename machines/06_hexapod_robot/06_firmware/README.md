@@ -1,11 +1,20 @@
 # Pakke 6: AAMS 18-DOF Hexapod Robot — ESP32 Firmware & Python Master
 
-Komplet 18-DOF firmware til **ESP32-WROOM-32 DevKit V1** samt tilhørende Python-klient og offline kinematik-verifikation for begge AAMS Hexapod-varianter:
+Komplet modulær firmware til **ESP32-WROOM-32 DevKit V1** samt tilhørende Python-klient, offline kinematik-verifikation og 3D swept-volume kollisionskontrol for alle 4 AAMS Hexapod-udgaver:
 
-| Variant | `#define HEXAPOD_VARIANT_HEAVY` | Servoer | $R$ (mm) | $L_c$ (mm) | $L_f$ (mm) | $L_t$ (mm) | $R_{\text{stand}}$ (mm) | $Z_{\text{stand}}$ (mm) |
+| Variant | `#define HEXAPOD_VARIANT` | Aktuatorer | $R$ (mm) | $L_c$ (mm) | $L_f$ (mm) | $L_t$ (mm) | $R_{\text{stand}}$ (mm) | $Z_{\text{stand}}$ (mm) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Kompakt Lab-Hexapod** | `0` (standard) | `18× MG90S` | `68` | `32` | `62` | `95` | `158` | `68` |
-| **Stor Heavy Hexapod** | `1` | `18× MG996R` | `105` | `48` | `96` | `148` | `255` | `105` |
+| **Kompakt Lab-Hexapod** | `0` (`MINI`) | `18× MG90S` | `68` | `32` | `62` | `95` | `158` | `68` |
+| **Stor Heavy Hexapod** | `1` (`HEAVY`) | `18× MG996R` | `105` | `48` | `96` | `148` | `255` | `105` |
+| **Carrier v2 3:1 Gearet** | `2` (`CARRIER_3TO1`) | `DS3218 270°` + `3:1` Femur (`2× PCA9685`) | `158` | `52` | `115` | `275` | `320` | `330` |
+| **Tank T8 Leadscrew** | `3` (`TANK_T8`) | `6× TMC2209 T8×2` (`1600 µstep/mm`, `24 V PSU`) + `6×` swing-servoer (`1× PCA9685 @ 0x40`) | `158` | `105` *(swing)* | `26` *(offset)* | `275` | `289` | `330` |
+
+### Valgfri Industri- & Under-Belly Payload-konfiguration
+- `#define UNDER_PAYLOAD` (`0=NONE`, `1=DELTA`, `2=DOF6`, `3=STEWART`): Sync-handshake over GPIO (`GPIO25`/`GPIO26` på roterende udgaver; **ren I2C** `0x51`/`0x52`/`0x53` på `TANK_T8`, da `GPIO25`/`GPIO26` er dedikeret til Tank T8 STEP-signaler), som parkerer og låser Carrier i Wave/T8-stance før under-belly robotten aktiveres.
+  - **Pakke 3 Delta (`0x51`)**: `L_forearm = 225 mm`, `Z_DELTA_TOP = 282 mm` (`3× 48 mm` afstandsstykker), servo `[-5°, +82°]`, frikørt arbejdsrum `Z_tcp ∈ [0, 35] mm` ved `R ∈ [0, 65] mm` (`360°`) + centerkuppel til `Z_tcp = 70 mm` (`min_clr = 32.27 mm` til ring `R_outer = 172 mm`, `67.71 mm` til ben).
+  - **Pakke 7 Stewart 6-UPS (`0x53`)**: `Ø212 mm`, `H_max = 201 mm` + `12 mm` `HEX_CARRIER_02` adapterplade → eksakt **`117.0 mm` gulvfrihøjde** (`330 − 12 − 201 = 117 mm > 100 mm`), `26.0 mm` ring-frihøjde og `38.0 mm` radial ben-frihøjde.
+- `#define USE_W5500_LAN 1`: W5500 SPI Ethernet med Modbus TCP Server (port `502`, Holding Registers `40001..40010`).
+- `#define USE_PLC_24V_PC817 1`: 24 V PLC optokoblet I/O (E-Stop NC, Start/Permit, Payload-request, Ready & Parked-and-Locked status).
 
 ---
 
@@ -15,8 +24,9 @@ Komplet 18-DOF firmware til **ESP32-WROOM-32 DevKit V1** samt tilhørende Python
 | :--- | :---: | :---: | :--- |
 | **I2C Bus SDA** | `GPIO21` | SDA (400 kHz) | Fælles bus til begge `PCA9685`, `MPU6050` og evt. `VL53L0X` |
 | **I2C Bus SCL** | `GPIO22` | SCL (400 kHz) | Fælles bus (intern/ekstern pull-up til `3.3 V`) |
-| **PCA9685 #1 (Højre)** | `GPIO21/22` | `0x40` | Ben 0–2 (`FR`, `MR`, `RR`), kanal `0..8` |
-| **PCA9685 #2 (Venstre)** | `GPIO21/22` | `0x41` | Loddebro `A0` lukket. Ben 3–5 (`FL`, `ML`, `RL`), kanal `0..8` |
+| **PCA9685 #1 (Højre / Tank)** | `GPIO21/22` | `0x40` | Roterende: Ben 0–2 (`CH 0..8`). **Tank T8:** alle **6× horisontale swing-servoer** (`CH 0..5`, `1× PCA9685` i alt) |
+| **PCA9685 #2 (Venstre)** | `GPIO21/22` | `0x41` | Loddebro `A0` lukket. Roterende: Ben 3–5 (`CH 0..8`). *(Ikke nødvendig på Tank T8)* |
+| **TMC2209 Stepper-drivere** *(Tank T8)* | `UART2` (`GPIO16/17`) + `STEP/DIR/DIAG` | `24 V DC` PSU | `6× NEMA 17 + T8×2` (`1600 µstep/mm`), UART init (`IHOLD_IRUN`, `CHOPCONF` 16×, `SGTHRS`), `CYCLE_MS=6000`, `STEP_H=12 mm` (`6.28 mm/s ≤ 10 mm/s`). `GPIO25/26` er Tank STEP-pins (payload sync kører ren I2C). |
 | **MPU6050 6-DOF IMU** *(valgfri)* | `GPIO21/22` | `0x68` | Auto-detekteres ved boot til real-time body self-leveling |
 | **HC-SR04P Trigger** *(valgfri)* | `GPIO18` | `TRIG` (`3.3 V` logik) | Brug **HC-SR04P** (3.3 V-kompatibel) eller spændingsdeler på `ECHO` |
 | **HC-SR04P Echo** *(valgfri)* | `GPIO19` | `ECHO` (`3.3 V` max!) | Aktiv i `AUTO`-mode (drejer væk ved afstand `< 200 mm`) |
@@ -141,8 +151,11 @@ STATUS                     # Returnerer JSON-telemetri
 cd machines/06_hexapod_robot/06_firmware/python
 pip install -r requirements.txt
 
-# 1. Kør offline 3-DOF IK + 6-DOF pose + alle 3 gangarter test-suite (kræver ingen hardware)
+# 1. Kør offline 4-edition IK + 6-DOF pose + alle 3 gangarter test-suite (kræver ingen hardware)
 python3 hexapod_master.py --test
+
+# 2. Kør 3D swept-volume kollisions- & moment/kraft-verifikation for Carrier v2 / Tank T8 + Delta / Stewart
+python3 hexapod_master.py --test-carrier
 
 # 2. Styr robotten over WiFi AP (standard 192.168.4.1) eller USB Serial
 python3 hexapod_master.py --host 192.168.4.1 stand

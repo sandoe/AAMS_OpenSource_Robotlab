@@ -109,6 +109,8 @@ export default function Interactive3DViewer({
   useEffect(() => {
     if (config.hexapod.variant === "carrier") {
       setHexWalk((w) => (w.gait === "wave" ? w : { ...w, gait: "wave" }));
+    } else if (config.hexapod.variant === "tank") {
+      setHexWalk((w) => (w.gait === "tripod" ? w : { ...w, gait: "tripod" }));
     }
   }, [config.hexapod.variant]);
 
@@ -250,9 +252,9 @@ export default function Interactive3DViewer({
         camera.position.set(0.32, 0.25, 0.34);
         controls.target.set(0, 0.10, 0);
       } else if (machineId === "hexapod") {
-        if (config.hexapod.variant === "carrier") {
-          camera.position.set(0.68, 0.48, 0.72);
-          controls.target.set(0, 0.14, 0);
+        if (config.hexapod.variant === "carrier" || config.hexapod.variant === "tank") {
+          camera.position.set(0.76, 0.54, 0.78);
+          controls.target.set(0, 0.18, 0);
         } else {
           const isHeavy = config.hexapod.variant === "heavy";
           const d = isHeavy ? 0.56 : 0.38;

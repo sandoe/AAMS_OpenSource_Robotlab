@@ -1,34 +1,40 @@
 #!/usr/bin/env python3
 """
 ==============================================================================
-AAMS Pakke 6: Carrier 3:1 Geared Heavy Hexapod (18x MG996R + 3:1 PETG Spur Gears)
-100% Ren OpenCASCADE B-Rep (build123d) CAD-Generator — 6 Vandtaette Dele
+AAMS Pakke 6: Carrier 3:1 v2 Geared Heavy Hexapod (18x MG996R + 3:1 PETG Gears)
+100% Ren OpenCASCADE B-Rep (build123d) CAD-Generator — 8+1 Vandtaette Dele
 ==============================================================================
-Genererer 6 single-solid (Solids=1), vandtaette (trimesh.is_watertight=True),
-zero-support 3D-printbare .step og binaere .stl filer + 4x .3mf byggeplader
-(i 3 printermapper = 12 .3mf filer, alle strengt inden for 220 x 220 mm):
+Genererer single-solid (Solids=1), vandtaette (trimesh.is_watertight=True),
+zero-support 3D-printbare .step og binaere .stl filer + 5x .3mf byggeplader
+(i 3 printermapper = 15 .3mf filer, alle strengt inden for 220 x 220 mm):
 
-  1. HEX_CARRIER_01_Chassis_Arc_120deg_x3       (PETG, print x3 -> Ø320 mm ring)
-  2. HEX_CARRIER_02_Belly_Adapter_Delta_6DOF    (PETG, Delta R=125 M5 + 6-DOF MB1 M4)
+  1. HEX_CARRIER_01_Chassis_Arc_120deg_x3       (PETG, print x3 -> Ø344 mm aaben centerring)
+  2. HEX_CARRIER_02_Belly_Adapter_Delta_6DOF    (PETG, Ø212 mm Stewart R=98.5 M5 + 6-DOF MB2/MB3 M3)
   3. HEX_CARRIER_03_Geared_Coxa_Box_x6          (PETG, L_COXA=52 mm, 2x 608ZZ, C=42 mm)
   4. HEX_CARRIER_04_Gear_14T_Pinion_x6          (PETG, m=1.5, Z1=14T, pitch Ø21 mm)
   5. HEX_CARRIER_05_Geared_Femur_42T_x6         (PETG, L_FEMUR=115 mm, 42T 140° sector)
-  6. HEX_CARRIER_06_Tall_Tibia_240mm_x6         (PETG, L_TIBIA=210 mm -> 245-260 mm frihoejde)
+  6. HEX_CARRIER_06a_Tibia_Upper_x6             (PETG, oevre halvdel m. 20 mm lap-joint, 2x M4)
+  7. HEX_CARRIER_06b_Tibia_Lower_x6             (PETG, nedre halvdel m. 20 mm lap-joint, 2x M4)
+  8. HEX_CARRIER_07_Delta_Drop_Standoff_x3      (PETG, H=48 mm, Ø22 mm flanger, Ø5.4 mm M5 boring)
+  +  HEX_CARRIER_06_Tall_Tibia_275mm_x6         (Samlet single-solid L=275 mm til web/Blender!)
 
 Eksportstier:
-  - machines/06_hexapod_robot/03_cad_and_drawings/carrier_3to1/step/ (6 .step)
-  - machines/06_hexapod_robot/03_cad_and_drawings/carrier_3to1/stl/  (6 binaere .stl)
-  - web/public/models/hexapod/                                       (6 binaere .stl)
-  - machines/06_hexapod_robot/02_print_files/{bambu_orca,prusa,creality_generic}/ (12 .3mf)
+  - machines/06_hexapod_robot/03_cad_and_drawings/carrier_3to1/step/
+  - machines/06_hexapod_robot/03_cad_and_drawings/carrier_3to1/stl/
+  - web/public/models/hexapod/
+  - machines/06_hexapod_robot/02_print_files/{bambu_orca,prusa,creality_generic}/ (15 .3mf)
 
 LOKALE KOORDINATKONVENTIONER (synkroniseret med Blender & Three.js):
   - 01_Chassis_Arc_120deg_x3 : Ringcentrum i (0,0,0), Z = 0..14.0 mm, vinkel 0..120 deg.
-                               2x Coxa-pivoter ved 30° & 90°, R_PIVOT = 148.0 mm.
-                               3 kopier roteret 0°/120°/240° giver 6 ben ved
-                               [30°, 90°, 150°, 210°, 270°, 330°] og Ø320 mm ydre ring.
-  - 02_Belly_Adapter         : Centrum i (0,0,0), Z = 0..12.0 mm.
-                               3x M5 Delta-huller ved R=125.0 mm (60°, 180°, 300°).
-                               4x M4 6-DOF MB1-huller ved (±28.0, ±28.0) mm.
+                               R_inner = 132.0 mm, R_pivot = 158.0 mm, R_outer = 172.0 mm.
+                               2x Coxa-pivoter ved 30° & 90°, R_PIVOT = 158.0 mm.
+                               Indadgaaende monteringsflig ved 60° m. M5 Delta drop-standoff
+                               ved R = 125.0 mm og M5 Belly-Adapter hul ved R = 98.5 mm.
+                               3 kopier roteret 0°/120°/240° -> Ø344 mm ring (Z_CHASSIS = 330 mm).
+  - 02_Belly_Adapter         : Centrum i (0,0,0), Z = 0..12.0 mm, ren Ø212 mm perimeter-ring.
+                               6x M5 Stewart (STEW_01) huller ved R=98.5 mm (-29,29,91,149,211,269°).
+                               3x M5 Chassis Arc boltehuller ved R=98.5 mm (60, 180, 300°).
+                               10x M3 Pakke 1 6-DOF MB2/MB3 bosser + 4x M4 ved (±24, ±24) mm.
   - 03_Geared_Coxa_Box_x6    : Vertikal Coxa-pivot langs Z i (0, 0, 0).
                                Horisontal gearet Femur-pivot langs Y i (+52.0, 0, 0).
                                Pinion MG996R aksel langs Y i (+27.0, 0, +33.75) (C = 42.0 mm).
@@ -36,8 +42,10 @@ LOKALE KOORDINATKONVENTIONER (synkroniseret med Blender & Three.js):
   - 05_Geared_Femur_42T_x6   : Femur-pivot (Ø8 mm) langs Y i (0, 0, 0).
                                42T 140° sektor-tandhjul centreret mod pinion (126.5°).
                                Knae/Tibia-pivot langs Y i (+115.0, 0, 0), Y = -5.0..+5.0 mm.
-  - 06_Tall_Tibia_240mm_x6   : Knae-pivot langs Y i (0, 0, 0).
-                               Fodspids i (0, 0, -210.0), Y = -7.0..+7.0 mm.
+  - 06a/06b & 06_Tall_Tibia  : Knae-pivot langs Y i (0, 0, 0), fodspids i (0, 0, -275.0),
+                               Y = -7.0..+7.0 mm. 20 mm lap-joint i Z = -125..-145 mm (2x M4).
+  - 07_Delta_Drop_Standoff   : Akse langs Z i (0, 0, 0), Z = 0..48.0 mm, Ø22 mm flanger,
+                               Ø5.4 mm M5 boring -> Z_DELTA_TOP = 282 mm (48 mm frihoejde!).
 """
 
 from __future__ import annotations
@@ -62,16 +70,24 @@ WEB_STL_DIR = REPO_ROOT / "web" / "public" / "models" / "hexapod"
 PRINT_DIR = ROOT_DIR / "02_print_files"
 
 # ==============================================================================
-# KINEMATIC & GEAR PARAMETERS (SINGLE SOURCE OF TRUTH)
+# KINEMATIC & GEAR PARAMETERS (SINGLE SOURCE OF TRUTH — CARRIER 3:1 v2)
 # ==============================================================================
-R_INNER = 115.0
-R_PIVOT = 148.0
-R_OUTER = 160.0
+R_INNER = 132.0
+R_PIVOT = 158.0
+R_OUTER = 172.0
 RING_H = 14.0
+
+R_DELTA_M5 = 125.0
+R_STEWART_M5 = 98.5
+STEWART_ANGLES_DEG = (-29.0, 29.0, 91.0, 149.0, 211.0, 269.0)
+DELTA_STANDOFF_H = 48.0
 
 L_COXA = 52.0
 L_FEMUR = 115.0
-L_TIBIA = 210.0  # Fits 220x220 bed without splitting, gives Z_BELLY = 245-260 mm
+L_TIBIA = 275.0  # 2-piece bolted PETG tibia -> Z_CHASSIS = 330 mm!
+LAP_Z_TOP = -125.0
+LAP_Z_BOT = -145.0
+LAP_BOLT_ZS = (-130.0, -140.0)
 
 GEAR_MOD = 1.5
 Z_PINION = 14
@@ -149,14 +165,11 @@ def _build_full_gear_polygon(z_teeth: int, module: float) -> list[tuple[float, f
     pts: list[tuple[float, float]] = []
     for k in range(z_teeth):
         c = k * pitch_ang
-        # Root midpoint before tooth
         root_ang = c - 0.5 * pitch_ang
         pts.append((rf * math.cos(root_ang), rf * math.sin(root_ang)))
-        # Left flank (root -> tip)
         for r, th in flank:
             a = c - th
             pts.append((r * math.cos(a), r * math.sin(a)))
-        # Right flank (tip -> root)
         for r, th in reversed(flank):
             a = c + th
             pts.append((r * math.cos(a), r * math.sin(a)))
@@ -183,7 +196,6 @@ def _build_sector_gear_polygon(
     first_ang = center_rad + (start_idx - 0.5) * pitch_ang
     last_ang = center_rad + (start_idx + n_teeth_sector - 0.5) * pitch_ang
 
-    # Outer toothed arc
     for i in range(n_teeth_sector):
         c = center_rad + (start_idx + i) * pitch_ang
         root_ang = c - 0.5 * pitch_ang
@@ -196,7 +208,6 @@ def _build_sector_gear_polygon(
             pts.append((r * math.cos(a), r * math.sin(a)))
     pts.append((rf * math.cos(last_ang), rf * math.sin(last_ang)))
 
-    # Return along inner hub arc back to first_ang
     n_inner = 16
     for i in range(n_inner + 1):
         a = last_ang + (first_ang - last_ang) * (i / n_inner)
@@ -217,40 +228,55 @@ def _arc_polygon(r_in: float, r_out: float, a0_deg: float, a1_deg: float, n: int
 
 
 # ==============================================================================
-# PART 1: HEX_CARRIER_01_Chassis_Arc_120deg_x3
+# PART 1: HEX_CARRIER_01_Chassis_Arc_120deg_x3 (v2: R_inner=132, R_outer=172, R_pivot=158)
 # ==============================================================================
 def build_chassis_arc_120deg() -> bd.Part:
     """
-    120° structural chassis arc segment (print x3, bolt together into Ø320 mm ring).
+    120° structural open-center chassis arc segment (print x3 -> Ø344 mm ring, Ø264 mm open center!).
     Center at (0,0,0), spans 0°..120°, Z = 0..14.0 mm.
-    - 2x tangential MG996R Coxa pockets with vertical pivots at 30° & 90°, R_PIVOT = 148.0 mm.
-    - 2x inward M4 joinery flange ears at 0° & 120° seam faces.
-    - Belly Adapter / Delta M5 hole at (R=125 mm, 60°) + 2x M4 tie-downs at (R=122 mm, 50° & 70°).
+    - R_inner = 132.0 mm, R_pivot = 158.0 mm, R_outer = 172.0 mm.
+    - Rotated -15° on bed: 216.5 x 216.5 mm (<= 218 x 218 mm!).
+    - 2x tangential MG996R Coxa pockets at 30° & 90°, R_PIVOT = 158.0 mm.
+    - Inward mounting tab at 60° carrying:
+        * 1x M5 Delta Drop-Standoff hole at (R = 125.0 mm, 60°) with Ø24 mm landing pad.
+        * 1x M5 Belly-Adapter tie-down hole at (R = 98.5 mm, 60°) for Ø212 mm Stewart/6-DOF plate.
+    - 2x inward M4 joinery flange ears at 0° & 120° seam faces (R = 116..134 mm).
     """
+    a60 = math.radians(60.0)
+    c60, s60 = math.cos(a60), math.sin(a60)
+
     with bd.BuildPart() as bp:
-        # 1. Main 120° structural arc ring (R_INNER=115..R_OUTER=160, Z=0..14 mm)
+        # 1. Main 120° structural arc ring (R_INNER=132..R_OUTER=172, Z=0..14 mm)
         with bd.BuildSketch(bd.Plane.XY):
-            bd.Polygon(*_arc_polygon(R_INNER, R_OUTER, 0.0, 120.0, n=72))
-            # Inward M4 joinery ears at 0° (0..6°) and 120° (114..120°), R = 100..118 mm
-            bd.Polygon(*_arc_polygon(100.0, 118.0, 0.0, 5.5, n=10))
-            bd.Polygon(*_arc_polygon(100.0, 118.0, 114.5, 120.0, n=10))
-            # Local outer reinforcement pads behind the two Coxa pockets (30° & 90°)
-            # Keep R <= 161.0 mm (at 15°/75° rotated, 161*cos(15°)=155.5 < 160 -> no bbox growth!)
-            bd.Polygon(*_arc_polygon(140.0, 161.2, 20.0, 40.0, n=16))
-            bd.Polygon(*_arc_polygon(140.0, 161.2, 80.0, 100.0, n=16))
+            bd.Polygon(*_arc_polygon(R_INNER, R_OUTER, 0.0, 120.0, n=84))
+            # Inward M4 joinery ears at 0° (0..5.5°) and 120° (114.5..120°), R = 116..135 mm
+            bd.Polygon(*_arc_polygon(116.0, 135.0, 0.0, 5.5, n=10))
+            bd.Polygon(*_arc_polygon(116.0, 135.0, 114.5, 120.0, n=10))
+            # Inward Delta / Belly-Adapter mounting tab along 60° (from R = 98.5 to R = 136 mm)
+            tab_local = [
+                (98.5, -8.0),
+                (118.0, -12.0),
+                (136.0, -14.0),
+                (136.0, +14.0),
+                (118.0, +12.0),
+                (98.5, +8.0),
+            ]
+            tab_world = [(x * c60 - y * s60, x * s60 + y * c60) for x, y in tab_local]
+            bd.Polygon(*tab_world)
+            # Rounded landing bosses at R=125 mm (Ø24 mm for HEX_CARRIER_07 flange) & R=98.5 mm (Ø16 mm)
+            with bd.Locations((R_DELTA_M5 * c60, R_DELTA_M5 * s60)):
+                bd.Circle(12.0)
+            with bd.Locations((R_STEWART_M5 * c60, R_STEWART_M5 * s60)):
+                bd.Circle(8.0)
         bd.extrude(amount=RING_H)
 
         # 2. Subtract 2x tangential MG996R Coxa servo pockets + 4x M3 mounting holes each
-        #    Pivot shaft at (R_PIVOT * cos(a), R_PIVOT * sin(a)).
-        #    Servo body center shifted by SERVO_SHAFT_OFF (10 mm) tangentially toward segment center.
         for leg_deg, tang_sign in ((30.0, +1.0), (90.0, -1.0)):
             rad = math.radians(leg_deg)
             rx, ry = math.cos(rad), math.sin(rad)
-            tx, ty = -math.sin(rad), math.cos(rad)  # +CCW tangent
-            # Servo body center
+            tx, ty = -math.sin(rad), math.cos(rad)
             cx = R_PIVOT * rx + tang_sign * SERVO_SHAFT_OFF * tx
             cy = R_PIVOT * ry + tang_sign * SERVO_SHAFT_OFF * ty
-            # Tangent angle in degrees for Rectangle rotation
             rot_deg = leg_deg + 90.0
 
             with bd.BuildSketch(bd.Plane.XY.offset(RING_H + 1.0)):
@@ -262,168 +288,176 @@ def build_chassis_arc_120deg() -> bd.Part:
                                 bd.Circle(SERVO_SCREW_D * 0.5)
             bd.extrude(amount=-(RING_H + 2.0), mode=bd.Mode.SUBTRACT)
 
-        # 3. Belly Adapter & Delta mounting holes around segment center (60°)
+        # 3. Subtract Delta Drop-Standoff M5, Belly Adapter M5, cable slots & vertical seam holes
         with bd.BuildSketch(bd.Plane.XY.offset(RING_H + 1.0)):
-            # Central Delta M5 hole at R = 125.0 mm, 60°
-            a60 = math.radians(60.0)
-            with bd.Locations((125.0 * math.cos(a60), 125.0 * math.sin(a60))):
+            # 1x M5 Delta drop-standoff hole at (R = 125.0 mm, 60°)
+            with bd.Locations((R_DELTA_M5 * c60, R_DELTA_M5 * s60)):
                 bd.Circle(5.4 * 0.5)
-            # 2x M4 Belly Adapter tie-down holes at R = 117.0 mm, 53.5° and 66.5°
-            for d_ang in (53.5, 66.5):
-                ar = math.radians(d_ang)
-                with bd.Locations((117.0 * math.cos(ar), 117.0 * math.sin(ar))):
-                    bd.Circle(4.4 * 0.5)
-            # Weight-reduction & cable-routing slots at 12° and 108° (clear of seams & servos)
+            # 1x M5 Belly-Adapter tie-down hole at (R = 98.5 mm, 60°)
+            with bd.Locations((R_STEWART_M5 * c60, R_STEWART_M5 * s60)):
+                bd.Circle(5.4 * 0.5)
+            # Weight-reduction & cable-routing slots at 12° and 108° (R = 152 mm)
             for slot_ang in (12.0, 108.0):
                 ar = math.radians(slot_ang)
-                with bd.Locations(bd.Location((136.0 * math.cos(ar), 136.0 * math.sin(ar)), slot_ang)):
+                with bd.Locations(bd.Location((152.0 * math.cos(ar), 152.0 * math.sin(ar)), slot_ang)):
                     bd.SlotOverall(20.0, 9.0)
+            # Secondary vertical M4 strap-plate holes near both seams (R = 152 mm, 4° and 116°)
+            for d_ang in (4.0, 116.0):
+                ar = math.radians(d_ang)
+                with bd.Locations((152.0 * math.cos(ar), 152.0 * math.sin(ar))):
+                    bd.Circle(4.4 * 0.5)
         bd.extrude(amount=-(RING_H + 2.0), mode=bd.Mode.SUBTRACT)
 
-        # 4. Horizontal M4 joinery bolt holes through the 0° and 120° seam ears
-        #    Seam at 0°: face lies on XZ plane (Y = 0), bolts go along Y at R = 108.0 mm & R = 136.0 mm
-        #    At R = 108.0 mm (inward ear): pure through-hole along Y (0..12 mm)
+        # 4. Horizontal M4 joinery bolt holes through the 0° and 120° inward seam ears (R = 124 mm)
         with bd.BuildSketch(bd.Plane.XZ.offset(-2.0)):
-            with bd.Locations((108.0, RING_H * 0.5)):
+            with bd.Locations((124.0, RING_H * 0.5)):
                 bd.Circle(4.4 * 0.5)
-        bd.extrude(amount=22.0, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=24.0, mode=bd.Mode.SUBTRACT)
 
-        #    Seam at 120°: radial unit = (-0.5, +0.866), inward ear extends toward 114.5°
         seam120_plane = bd.Plane(
-            origin=(108.0 * math.cos(math.radians(120.0)), 108.0 * math.sin(math.radians(120.0)), RING_H * 0.5),
+            origin=(124.0 * math.cos(math.radians(120.0)), 124.0 * math.sin(math.radians(120.0)), RING_H * 0.5),
             x_dir=(math.cos(math.radians(120.0)), math.sin(math.radians(120.0)), 0.0),
             z_dir=(math.sin(math.radians(120.0)), -math.cos(math.radians(120.0)), 0.0),
         )
         with bd.BuildSketch(seam120_plane.offset(-2.0)):
             bd.Circle(4.4 * 0.5)
-        bd.extrude(amount=22.0, mode=bd.Mode.SUBTRACT)
-
-        # Secondary vertical M4 strap-plate holes near both seams (R = 132 mm, 4° and 116°)
-        with bd.BuildSketch(bd.Plane.XY.offset(RING_H + 1.0)):
-            for d_ang in (4.0, 116.0):
-                ar = math.radians(d_ang)
-                with bd.Locations((132.0 * math.cos(ar), 132.0 * math.sin(ar))):
-                    bd.Circle(4.4 * 0.5)
-        bd.extrude(amount=-(RING_H + 2.0), mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=24.0, mode=bd.Mode.SUBTRACT)
 
     return bp.part
 
 
 # ==============================================================================
-# PART 2: HEX_CARRIER_02_Belly_Adapter_Delta_6DOF
+# PART 2: HEX_CARRIER_02_Belly_Adapter_Delta_6DOF (v2: Ø212 mm Stewart + 6-DOF MB2/MB3)
 # ==============================================================================
 def build_belly_adapter() -> bd.Part:
     """
-    3-spoke structural Belly Adapter spider plate.
-    Center at (0,0,0), Z = 0..8.0 mm (with stiffening ribs to Z = 12.0 mm).
-    - 3x M5 Delta mounting holes at R = 125.0 mm (60°, 180°, 300°) -> bolts to DELTA_01_Top_Plate!
-    - 6x M4 Chassis Arc tie-down holes at R = 122.0 mm (60°±10°, 180°±10°, 300°±10°).
-    - 4x M4 6-DOF MB1 center mounting holes at (±28.0, ±28.0) mm + central Ø36 mm cable port.
-    - Rotated 45° on 220x220 bed: exact footprint = 217.9 x 217.9 mm (<= 218 mm)!
+    Universal Payload Belly Adapter Plate (clean Ø212.0 mm perimeter ring, Z = 0..12.0 mm).
+    Exact bed footprint: 212.0 x 212.0 mm (<= 218 x 218 mm at any rotation!).
+    - 6x M5 Stewart Platform (STEW_01) holes at exact R = 98.5 mm (-29°, 29°, 91°, 149°, 211°, 269°).
+    - 3x M5 Chassis Arc tie-down holes at exact R = 98.5 mm (60°, 180°, 300°) -> bolts to HEX_CARRIER_01 tabs.
+    - 10x M3 Pakke 1 6-DOF MB2/MB3 raised bosses (Z = 0..12.0 mm) + 4x M4 universal holes at (±24, ±24) mm.
+    - Central Ø36 mm umbilical cable pass-through port.
     """
     base_t = 8.0
     rib_h = 4.0
-    r_hub = 54.0
-    r_delta = 125.0
-    tip_r = 4.4  # 209.13 + 2*4.4 = 217.93 mm <= 218.0 mm at 45° rotation!
+    r_outer = 106.0  # Exact Ø212.0 mm perimeter ring!
+    r_ring_in = 88.0
+    r_hub = 50.0
+
+    # Exact Pakke 1 6-DOF MB2 (6x) & MB3 (4x) M3 mounting coordinates relative to MB1 center (-151.5, -182.5)
+    mb2_m3 = [
+        (-19.5, -33.0), (+29.5, -33.0), (+65.5, -33.0),
+        (-19.5, +33.0), (+29.5, +33.0), (+65.5, +33.0),
+    ]
+    mb3_m3 = [
+        (-76.5, -15.5), (-76.5, +15.5),
+        (-30.5, -31.5), (-30.5, +31.5),
+    ]
+    all_6dof_m3 = mb2_m3 + mb3_m3
 
     with bd.BuildPart() as bp:
-        # 1. Base plate: central circular hub + 3x tapered radial arms ending in Ø8.8 mm M5 bosses at R=125 mm
+        # 1. Base plate (Z = 0..8.0 mm): Ø212 mm perimeter ring + 3 spokes + central hub + 6-DOF rails
         with bd.BuildSketch(bd.Plane.XY):
-            bd.Circle(r_hub)
-            for arm_deg in (60.0, 180.0, 300.0):
-                ar = math.radians(arm_deg)
-                # Tapered arm polygon in local arm frame (R=40..125, tapering width 26 -> 8.8 mm)
-                arm_local = [
-                    (40.0, -13.0),
-                    (113.0, -16.8),
-                    (118.0, -15.5),
-                    (125.0, -tip_r),
-                    (125.0, +tip_r),
-                    (118.0, +15.5),
-                    (113.0, +16.8),
-                    (40.0, +13.0),
-                ]
-                ca, sa = math.cos(ar), math.sin(ar)
-                arm_world = [(x * ca - y * sa, x * sa + y * ca) for x, y in arm_local]
-                bd.Polygon(*arm_world)
-                # Exact rounded tip boss around M5 hole at R = 125.0 mm
-                with bd.Locations((r_delta * ca, r_delta * sa)):
-                    bd.Circle(tip_r)
+            # Outer Ø212 mm perimeter ring (R = 88..106 mm)
+            bd.Circle(r_outer)
+            bd.Circle(r_ring_in, mode=bd.Mode.SUBTRACT)
         bd.extrude(amount=base_t)
 
-        # 2. Raised stiffening ring + radial ribs (Z = 8..12 mm) for high bending stiffness
-        with bd.BuildSketch(bd.Plane.XY.offset(base_t)):
-            bd.Circle(r_hub - 2.0)
-            bd.Circle(r_hub - 10.0, mode=bd.Mode.SUBTRACT)
+        with bd.BuildSketch(bd.Plane.XY):
+            # Central circular hub (R = 50 mm)
+            bd.Circle(r_hub)
+            # 3x structural radial spokes connecting hub to Ø212 perimeter ring at 60°, 180°, 300°
             for arm_deg in (60.0, 180.0, 300.0):
                 ar = math.radians(arm_deg)
-                for side in (-8.5, +8.5):
-                    cx = 79.0 * math.cos(ar) - side * math.sin(ar)
-                    cy = 79.0 * math.sin(ar) + side * math.cos(ar)
-                    with bd.Locations(bd.Location((cx, cy), arm_deg)):
-                        bd.Rectangle(62.0, 4.5)
+                cx, cy = 68.0 * math.cos(ar), 68.0 * math.sin(ar)
+                with bd.Locations(bd.Location((cx, cy), arm_deg)):
+                    bd.Rectangle(56.0, 22.0)
+            # Longitudinal 6-DOF MB2/MB3 support rails connecting hub to outer ring
+            with bd.Locations((+22.0, -33.0)):
+                bd.Rectangle(124.0, 15.0)
+            with bd.Locations((+22.0, +33.0)):
+                bd.Rectangle(124.0, 15.0)
+            with bd.Locations((-76.5, 0.0)):
+                bd.Rectangle(22.0, 48.0)
+            # Local pads around each MB2/MB3 boss
+            for mx, my in all_6dof_m3:
+                with bd.Locations((mx, my)):
+                    bd.Circle(5.5)
+        bd.extrude(amount=base_t)
+
+        # 2. Raised stiffening ribs + 10x MB2/MB3 M3 bosses (Z = 8.0..12.0 mm)
+        with bd.BuildSketch(bd.Plane.XY.offset(base_t)):
+            # Inner stiffening ring on perimeter rim (R = 88..92.5 mm, clear of M5 washers at R=98.5!)
+            bd.Circle(92.5)
+            bd.Circle(r_ring_in, mode=bd.Mode.SUBTRACT)
         bd.extrude(amount=rib_h)
 
-        # 3. Subtract all mounting holes & central cable port
-        with bd.BuildSketch(bd.Plane.XY.offset(base_t + rib_h + 1.0)):
-            # Central cable / umbilical pass-through (Ø36 mm)
-            bd.Circle(18.0)
-            # 4x M4 6-DOF MB1 center mounting holes at (±28.0, ±28.0) mm
-            for sx in (-28.0, 28.0):
-                for sy in (-28.0, 28.0):
-                    with bd.Locations((sx, sy)):
-                        bd.Circle(4.4 * 0.5)
-            # 3x M5 Delta mounting holes at R = 125.0 mm (60°, 180°, 300°)
-            # + 6x M4 Chassis Arc tie-down holes at R = 119.0 mm (±7.5°)
+        with bd.BuildSketch(bd.Plane.XY.offset(base_t)):
+            # Central hub stiffening ring (R = 39..46 mm)
+            bd.Circle(46.0)
+            bd.Circle(39.0, mode=bd.Mode.SUBTRACT)
+            # 10x raised Ø8.0 mm M3 bosses for Pakke 1 6-DOF MB2 & MB3
+            for mx, my in all_6dof_m3:
+                with bd.Locations((mx, my)):
+                    bd.Circle(4.0)
+            # Radial rib spines along 60°, 180°, 300° (R = 46..90 mm)
             for arm_deg in (60.0, 180.0, 300.0):
                 ar = math.radians(arm_deg)
-                with bd.Locations((r_delta * math.cos(ar), r_delta * math.sin(ar))):
-                    bd.Circle(5.4 * 0.5)
-                for off in (-6.5, +6.5):
-                    a2 = math.radians(arm_deg + off)
-                    with bd.Locations((117.0 * math.cos(a2), 117.0 * math.sin(a2))):
+                cx, cy = 68.0 * math.cos(ar), 68.0 * math.sin(ar)
+                with bd.Locations(bd.Location((cx, cy), arm_deg)):
+                    bd.Rectangle(46.0, 5.0)
+        bd.extrude(amount=rib_h)
+
+        # 3. Subtract all mounting holes & central Ø36 mm umbilical cable port
+        with bd.BuildSketch(bd.Plane.XY.offset(base_t + rib_h + 1.0)):
+            # Central Ø36 mm cable port
+            bd.Circle(18.0)
+            # 4x M4 universal center mounting holes at (±24.0, ±24.0) mm
+            for sx in (-24.0, 24.0):
+                for sy in (-24.0, 24.0):
+                    with bd.Locations((sx, sy)):
                         bd.Circle(4.4 * 0.5)
+            # 10x M3 Pakke 1 6-DOF MB2/MB3 through-holes
+            for mx, my in all_6dof_m3:
+                with bd.Locations((mx, my)):
+                    bd.Circle(3.2 * 0.5)
+            # 6x M5 Stewart Platform (STEW_01) holes at exact R = 98.5 mm
+            for ang in STEWART_ANGLES_DEG:
+                ar = math.radians(ang)
+                with bd.Locations((R_STEWART_M5 * math.cos(ar), R_STEWART_M5 * math.sin(ar))):
+                    bd.Circle(5.4 * 0.5)
+            # 3x M5 Chassis Arc tie-down holes at exact R = 98.5 mm (60°, 180°, 300°)
+            for ang in (60.0, 180.0, 300.0):
+                ar = math.radians(ang)
+                with bd.Locations((R_STEWART_M5 * math.cos(ar), R_STEWART_M5 * math.sin(ar))):
+                    bd.Circle(5.4 * 0.5)
         bd.extrude(amount=-(base_t + rib_h + 2.0), mode=bd.Mode.SUBTRACT)
 
     return bp.part
 
 
 # ==============================================================================
-# PART 3: HEX_CARRIER_03_Geared_Coxa_Box_x6
+# PART 3: HEX_CARRIER_03_Geared_Coxa_Box_x6 (Proven C=42.000 mm, L_COXA=52 mm)
 # ==============================================================================
 def build_geared_coxa_box() -> bd.Part:
-    """
-    Heavy-duty Geared Coxa Box housing:
-    - Vertical Coxa pivot along Z at (0, 0, 0) (MG996R 25T horn boss + M3 screw).
-    - Horizontal Geared Femur pivot along Y at (+52.0, 0, 0) with 2x 608ZZ bearing seats (Ø22.15 mm).
-    - Offset MG996R pinion servo pocket on -Y cheek with shaft at (+27.0, 0, +33.75) (C = 42.0 mm).
-    - Clevis gap Y = [-7.2, +7.2] (14.4 mm) houses the 10 mm thick 42T Femur gear + 14T Pinion.
-    - Outer Y faces at Y = -16.2 mm and +16.2 mm (total width 32.4 mm), flat-printable!
-    """
     half_gap = 7.2
     cheek_t = 9.0
     half_y = half_gap + cheek_t  # 16.2 mm
 
-    # Pinion servo body center in XZ (shaft is at PINION_X, PINION_Z; body extends +10 mm in +X)
     ps_cx = PINION_X + SERVO_SHAFT_OFF  # 37.0 mm
     ps_cz = PINION_Z  # 33.749 mm
 
     with bd.BuildPart() as bp:
-        # 1. Rear cheek (Y = -16.2 .. -7.2 mm): carries Coxa hub, Femur 608ZZ seat, AND Pinion MG996R mount
-        rear_plane = bd.Plane.XZ.offset(half_gap)  # Plane.XZ normal is -Y -> offset(+7.2) is Y = -7.2!
+        rear_plane = bd.Plane.XZ.offset(half_gap)
         with bd.BuildSketch(rear_plane):
-            # Hull connecting Coxa hub (0,0), Femur bearing boss (52,0), and Pinion servo housing
             with bd.Locations((0.0, 0.0)):
                 bd.Circle(13.0)
             with bd.Locations((L_COXA, 0.0)):
                 bd.Circle(14.8)
             with bd.Locations((26.0, 0.0)):
                 bd.Rectangle(52.0, 26.0)
-            # Pinion servo housing block (X: 11..63, Z: 19..48.5)
             with bd.Locations((ps_cx, ps_cz)):
                 bd.RectangleRounded(SERVO_L + 13.0, SERVO_W + 9.0, radius=4.0)
-            # Structural diagonal gusset linking Coxa/Femur bar up to Pinion housing
             bd.Polygon(
                 (-8.0, 8.0),
                 (14.0, 38.0),
@@ -432,10 +466,9 @@ def build_geared_coxa_box() -> bd.Part:
                 (52.0, -12.0),
                 (0.0, -12.0),
             )
-        bd.extrude(amount=cheek_t)  # extrudes along -Y from Y=-7.2 to Y=-16.2
+        bd.extrude(amount=cheek_t)
 
-        # 2. Front cheek (Y = +7.2 .. +16.2 mm): carries Coxa hub + Femur 608ZZ seat
-        front_plane = bd.Plane.XZ.offset(-half_gap)  # Y = +7.2
+        front_plane = bd.Plane.XZ.offset(-half_gap)
         with bd.BuildSketch(front_plane):
             with bd.Locations((0.0, 0.0)):
                 bd.Circle(13.0)
@@ -443,9 +476,8 @@ def build_geared_coxa_box() -> bd.Part:
                 bd.Circle(14.8)
             with bd.Locations((26.0, 0.0)):
                 bd.Rectangle(52.0, 26.0)
-        bd.extrude(amount=-cheek_t)  # extrudes along +Y from Y=+7.2 to Y=+16.2
+        bd.extrude(amount=-cheek_t)
 
-        # 3. Solid Coxa bridge linking front & rear cheeks around X = -13..+14 mm (Y = -16.2..+16.2)
         with bd.BuildSketch(bd.Plane.XY.offset(-13.0)):
             with bd.Locations((0.0, 0.0)):
                 bd.Circle(13.0)
@@ -453,36 +485,30 @@ def build_geared_coxa_box() -> bd.Part:
                 bd.Rectangle(14.0, 2.0 * half_y)
         bd.extrude(amount=26.0)
 
-        # 4. Subtract vertical Coxa pivot bore + bottom 25T horn recess at (0, 0, 0)
         with bd.BuildSketch(bd.Plane.XY.offset(15.0)):
-            bd.Circle(3.3 * 0.5)  # M3 through-bolt for Coxa shaft
+            bd.Circle(3.3 * 0.5)
         bd.extrude(amount=-30.0, mode=bd.Mode.SUBTRACT)
 
         with bd.BuildSketch(bd.Plane.XY.offset(-13.1)):
-            bd.Circle(6.3 * 0.5)  # 25T spline boss recess
-            bd.Rectangle(20.4, 6.4)  # 2-arm MG996R horn keyway
+            bd.Circle(6.3 * 0.5)
+            bd.Rectangle(20.4, 6.4)
         bd.extrude(amount=4.2, mode=bd.Mode.SUBTRACT)
 
-        # 5. Subtract 2x 608ZZ bearing seats (Ø22.15 mm, depth 7.0 mm from outer faces) + Ø12 mm through bore
-        #    Through bore at (L_COXA, 0) along Y
         with bd.BuildSketch(bd.Plane.XZ.offset(-(half_y + 1.0))):
             with bd.Locations((L_COXA, 0.0)):
                 bd.Circle(BEARING_608_BORE_CLR * 0.5)
         bd.extrude(amount=2.0 * half_y + 2.0, mode=bd.Mode.SUBTRACT)
 
-        #    Rear 608ZZ pocket (from Y = -16.2 inward by 7.0 mm -> Y = -9.2)
         with bd.BuildSketch(bd.Plane.XZ.offset(half_y + 0.2)):
             with bd.Locations((L_COXA, 0.0)):
                 bd.Circle(BEARING_608_OD * 0.5)
         bd.extrude(amount=-(BEARING_608_W + 0.2), mode=bd.Mode.SUBTRACT)
 
-        #    Front 608ZZ pocket (from Y = +16.2 inward by 7.0 mm -> Y = +9.2)
         with bd.BuildSketch(bd.Plane.XZ.offset(-(half_y + 0.2))):
             with bd.Locations((L_COXA, 0.0)):
                 bd.Circle(BEARING_608_OD * 0.5)
         bd.extrude(amount=(BEARING_608_W + 0.2), mode=bd.Mode.SUBTRACT)
 
-        # 6. Subtract MG996R pinion servo pocket + 4x M3 mounting holes on the rear cheek (-Y)
         with bd.BuildSketch(bd.Plane.XZ.offset(half_gap - 0.5)):
             with bd.Locations((ps_cx, ps_cz)):
                 bd.Rectangle(SERVO_L, SERVO_W)
@@ -496,73 +522,51 @@ def build_geared_coxa_box() -> bd.Part:
 
 
 # ==============================================================================
-# PART 4: HEX_CARRIER_04_Gear_14T_Pinion_x6
+# PART 4: HEX_CARRIER_04_Gear_14T_Pinion_x6 (Proven m=1.5, 14T)
 # ==============================================================================
 def build_gear_14t_pinion() -> bd.Part:
-    """
-    14-tooth Module 1.5 involute pinion gear (pitch Ø21 mm, tip Ø23.85 mm, H = 10.0 mm).
-    Axis along Z at (0,0,0), Z = 0..10.0 mm.
-    Includes 25T MG996R servo horn recess + M3 center screw hole.
-    """
     pts = _build_full_gear_polygon(Z_PINION, GEAR_MOD)
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XY):
             bd.Polygon(*pts)
         bd.extrude(amount=GEAR_FACE_W)
 
-        # Center M3 through-hole
         with bd.BuildSketch(bd.Plane.XY.offset(GEAR_FACE_W + 1.0)):
             bd.Circle(3.3 * 0.5)
         bd.extrude(amount=-(GEAR_FACE_W + 2.0), mode=bd.Mode.SUBTRACT)
 
-        # 25T servo horn recess on bottom face (Z = 0..3.6 mm)
         with bd.BuildSketch(bd.Plane.XY.offset(-0.2)):
-            bd.Circle(6.3 * 0.5)  # 25T spline collar
-            bd.Rectangle(14.5, 5.2)  # Trimmed 25T horn keyway (fits cleanly inside dedendum Ø17.25 mm)
+            bd.Circle(6.3 * 0.5)
+            bd.Rectangle(14.5, 5.2)
         bd.extrude(amount=3.8, mode=bd.Mode.SUBTRACT)
 
     return bp.part
 
 
 # ==============================================================================
-# PART 5: HEX_CARRIER_05_Geared_Femur_42T_x6
+# PART 5: HEX_CARRIER_05_Geared_Femur_42T_x6 (Proven m=1.5, 42T, L_FEMUR=115 mm)
 # ==============================================================================
 def build_geared_femur_42t() -> bd.Part:
-    """
-    Heavy-duty Geared Femur link (L_FEMUR = 115.0 mm C-C from (0,0,0) to (+115,0,0)).
-    - Integrated 42-tooth Module 1.5 involute sector gear (R_pitch = 31.5 mm, 140° arc centered at 126.5°).
-    - Ø8.15 mm pivot bore at (0,0,0) for M8 shaft through twin 608ZZ bearings.
-    - Knee MG996R servo pocket with spline shaft at (+115.0, 0, 0).
-    - Uniform thickness Y = -5.0..+5.0 mm (10.0 mm face width, flat-printable zero-support!).
-    """
     sector_pts = _build_sector_gear_polygon(
         Z_SECTOR, GEAR_MOD, center_deg=SECTOR_CENTER_DEG, arc_deg=140.0, inner_r=11.0
     )
-    knee_body_cx = L_FEMUR - SERVO_SHAFT_OFF  # 105.0 mm (body X = 84.65 .. 125.35)
+    knee_body_cx = L_FEMUR - SERVO_SHAFT_OFF  # 105.0 mm
 
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XZ):
-            # 1. Integrated 42T sector gear
             bd.Polygon(*sector_pts)
-            # 2. Central Ø8 mm pivot hub
             bd.Circle(13.2)
-            # 3. Structural Femur link beam from X = 0 to X = 129.5 mm (height 26.4 mm -> Z = -13.2..+13.2)
             with bd.Locations((64.75, 0.0)):
                 bd.RectangleRounded(129.5, 26.4, radius=4.0)
-            # Smooth triangular web connecting sector gear top to femur beam
             bd.Polygon((0.0, 26.0), (24.0, 24.0), (48.0, 12.0), (0.0, 10.0))
-        bd.extrude(amount=GEAR_FACE_W * 0.5, both=True)  # Y = -5.0 .. +5.0 mm
+        bd.extrude(amount=GEAR_FACE_W * 0.5, both=True)
 
-        # Subtract pivot bore, truss lightening windows, and knee MG996R servo pocket
         with bd.BuildSketch(bd.Plane.XZ.offset(-(GEAR_FACE_W * 0.5 + 1.0))):
-            # Ø8.15 mm Femur pivot bore at (0, 0)
             bd.Circle(8.15 * 0.5)
-            # Two lightening slots in the mid-beam (X = 28..74 mm)
             with bd.Locations((36.0, 0.0)):
                 bd.SlotOverall(20.0, 12.0)
             with bd.Locations((63.0, 0.0)):
                 bd.SlotOverall(20.0, 12.0)
-            # Knee MG996R servo pocket + 4x M3 mounting holes (shaft at X = +115.0 mm)
             with bd.Locations((knee_body_cx, 0.0)):
                 bd.Rectangle(SERVO_L, SERVO_W)
                 for sx in (-SERVO_HOLE_SPAN * 0.5, SERVO_HOLE_SPAN * 0.5):
@@ -575,59 +579,70 @@ def build_geared_femur_42t() -> bd.Part:
 
 
 # ==============================================================================
-# PART 6: HEX_CARRIER_06_Tall_Tibia_240mm_x6
+# PART 6 (Assembled + 2-Piece Bolted Split): L_TIBIA = 275.0 mm
 # ==============================================================================
-def build_tall_tibia() -> bd.Part:
+def _tibia_275_outer_pts() -> list[tuple[float, float]]:
     """
-    Heavy-duty curved structural Tibia leg (L_TIBIA = 210.0 mm -> 245-260 mm belly clearance).
-    - Knee pivot along Y at (0, 0, 0) with 25T MG996R horn recess + M3 screw hole.
-    - Curved spider arch (+X bow = 22 mm) tapering to rounded foot tip at exact (0, 0, -210.0).
-    - Thickness Y = -7.0..+7.0 mm (14.0 mm), total Z length = 218.0 mm (6x fit side-by-side on 220x220!).
+    Sleek arched spider tibia profile in XZ (knee pivot at (0, 0), foot tip at (0, -275.0)).
+    Thickened straighter mid-section around Z = -125..-145 mm (X = 2.0..22.0, width 20 mm)
+    for the rigid 20 mm 2x M4 bolted lap-joint!
     """
-    tibia_t = 14.0
-    # Outer and inner spline-like polygon points defining a sleek arched spider leg
-    # Z goes from +8.0 mm (top of knee boss) down to -210.0 mm (foot tip)
-    outer_pts = [
+    return [
         (-8.0, 4.0),
         (-5.5, 8.0),
         (5.5, 8.0),
         (11.5, 2.0),
-        (18.5, -24.0),
-        (22.5, -62.0),
-        (21.0, -108.0),
-        (15.5, -156.0),
-        (7.5, -196.0),
-        (5.0, -206.5),
-        (2.0, -209.6),
-        (0.0, -210.0),
-        (-2.0, -209.6),
-        (-5.0, -206.5),
-        (-6.0, -196.0),
-        (-1.5, -152.0),
-        (3.0, -104.0),
-        (4.0, -60.0),
-        (-2.0, -22.0),
+        (18.5, -28.0),
+        (22.5, -75.0),
+        (22.5, -120.0),
+        (22.0, -150.0),
+        (20.0, -185.0),
+        (14.5, -225.0),
+        (7.5, -259.0),
+        (5.0, -271.0),
+        (2.0, -274.6),
+        (0.0, -275.0),
+        (-2.0, -274.6),
+        (-5.0, -271.0),
+        (-6.0, -259.0),
+        (-2.0, -222.0),
+        (1.5, -182.0),
+        (2.5, -150.0),
+        (3.0, -120.0),
+        (3.5, -75.0),
+        (-2.0, -28.0),
         (-8.5, -6.0),
     ]
 
+
+def build_tall_tibia_275_assembled() -> bd.Part:
+    """
+    Assembled single-solid 275.0 mm Tall Tibia (for web/Blender rendering & kinematic verification).
+    Knee pivot along Y at (0, 0, 0), foot tip at exact (0, 0, -275.0), Y = -7.0..+7.0 mm.
+    """
+    tibia_t = 14.0
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XZ):
-            bd.Polygon(*outer_pts)
+            bd.Polygon(*_tibia_275_outer_pts())
         bd.extrude(amount=tibia_t * 0.5, both=True)  # Y = -7.0 .. +7.0 mm
 
-        # Subtract knee M3 through-hole + 25T horn recess on -Y face + truss lightening cutouts
         with bd.BuildSketch(bd.Plane.XZ.offset(-(tibia_t * 0.5 + 1.0))):
             # Knee M3 through-hole at (0, 0)
             bd.Circle(3.3 * 0.5)
-            # Truss cutouts along the arched spine (keeping >= 4.5 mm structural walls!)
-            with bd.Locations(bd.Location((11.5, -42.0), -78.0)):
-                bd.SlotOverall(26.0, 7.0)
-            with bd.Locations(bd.Location((13.0, -82.0), -90.0)):
+            # 2x M4 lap-joint bolt holes at (12.25, -130) & (12.25, -140)
+            for bz in LAP_BOLT_ZS:
+                with bd.Locations((12.25, bz)):
+                    bd.Circle(4.3 * 0.5)
+            # Upper truss slots (clear of knee and lap-joint)
+            with bd.Locations(bd.Location((11.5, -48.0), -80.0)):
+                bd.SlotOverall(28.0, 7.0)
+            with bd.Locations(bd.Location((13.0, -94.0), -90.0)):
                 bd.SlotOverall(28.0, 7.5)
-            with bd.Locations(bd.Location((10.5, -124.0), -98.0)):
-                bd.SlotOverall(26.0, 6.5)
-            with bd.Locations(bd.Location((6.0, -162.0), -102.0)):
-                bd.SlotOverall(22.0, 5.0)
+            # Lower truss slots (clear of lap-joint and foot)
+            with bd.Locations(bd.Location((11.0, -176.0), -96.0)):
+                bd.SlotOverall(28.0, 7.0)
+            with bd.Locations(bd.Location((7.0, -218.0), -101.0)):
+                bd.SlotOverall(24.0, 5.5)
         bd.extrude(amount=tibia_t + 2.0, mode=bd.Mode.SUBTRACT)
 
         # 25T MG996R servo horn recess on -Y face (Y = -7.0 .. -3.2 mm)
@@ -639,20 +654,110 @@ def build_tall_tibia() -> bd.Part:
     return bp.part
 
 
+def build_tibia_upper() -> bd.Part:
+    """
+    HEX_CARRIER_06a_Tibia_Upper_x6: Upper half of 275 mm Tall Tibia (Z = +8.0 .. -145.0 mm, H = 153.0 mm).
+    In the 20 mm lap-joint (Z = -125..-145 mm), retains Y = -7.0 .. 0.0 mm with 2x M4 bolt holes.
+    Completely flat on Y = -7.0 face for zero-support printing on 220x220 mm bed!
+    """
+    base = build_tall_tibia_275_assembled()
+    with bd.BuildPart() as cut:
+        # Remove everything below Z = -145.0 mm
+        with bd.Locations((10.0, 0.0, -220.0)):
+            bd.Box(80.0, 30.0, 150.0)
+        # Remove +Y half (Y = 0.0 .. +10.0 mm) in the lap-joint (Z = -125.0 .. -145.0 mm)
+        # Leave 0.15 mm assembly clearance at Z = -125.0 step (cut from -124.85 down)
+        with bd.Locations((10.0, 6.0, -135.0)):
+            bd.Box(80.0, 12.0, 20.3)
+    return base - cut.part
+
+
+def build_tibia_lower() -> bd.Part:
+    """
+    HEX_CARRIER_06b_Tibia_Lower_x6: Lower half of 275 mm Tall Tibia (Z = -125.0 .. -275.0 mm, H = 150.0 mm).
+    In the 20 mm lap-joint (Z = -125..-145 mm), retains Y = 0.0 .. +7.0 mm with 2x M4 bolt holes.
+    Completely flat on Y = +7.0 face for zero-support printing on 220x220 mm bed!
+    """
+    base = build_tall_tibia_275_assembled()
+    with bd.BuildPart() as cut:
+        # Remove everything above Z = -125.0 mm
+        with bd.Locations((10.0, 0.0, -50.0)):
+            bd.Box(80.0, 30.0, 150.0)
+        # Remove -Y half (Y = -10.0 .. 0.0 mm) in the lap-joint (Z = -125.0 .. -145.0 mm)
+        with bd.Locations((10.0, -6.0, -135.0)):
+            bd.Box(80.0, 12.0, 20.3)
+    return base - cut.part
+
+
+# ==============================================================================
+# PART 7: HEX_CARRIER_07_Delta_Drop_Standoff_x3 (H = 48.0 mm, Ø22 mm flanges, M5)
+# ==============================================================================
+def build_delta_drop_standoff() -> bd.Part:
+    """
+    Rigid flanged hex drop-standoff (H = 48.0 mm, Ø22.0 mm end flanges, AF 16 mm hex shaft,
+    Ø5.4 mm M5 through-bore, Z = 0..48.0 mm, print x3).
+    Bolts between HEX_CARRIER_01 (R = 125 mm, 60°/180°/300°) and DELTA_01 -> Z_DELTA_TOP = 282 mm,
+    giving 48.0 mm completely open vertical clearance above DELTA_01!
+    Self-supporting 45° transitions -> 100% zero-support vertical print.
+    """
+    h = DELTA_STANDOFF_H  # 48.0 mm
+    r_flange = 11.0  # Ø22.0 mm
+    flange_t = 5.0
+    taper_h = 3.0
+    hex_r = 9.25  # AF = 16.02 mm hex shaft (circumradius 9.25 mm)
+
+    with bd.BuildPart() as bp:
+        # Bottom flange (Z = 0..5 mm)
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.Circle(r_flange)
+        bd.extrude(amount=flange_t)
+
+        # Lower self-supporting taper (Z = 5..8 mm)
+        with bd.BuildSketch(bd.Plane.XY.offset(flange_t)):
+            bd.Circle(r_flange)
+        with bd.BuildSketch(bd.Plane.XY.offset(flange_t + taper_h)):
+            bd.RegularPolygon(radius=hex_r, side_count=6)
+        bd.loft()
+
+        # Hexagonal shaft (Z = 8..40 mm)
+        with bd.BuildSketch(bd.Plane.XY.offset(flange_t + taper_h)):
+            bd.RegularPolygon(radius=hex_r, side_count=6)
+        bd.extrude(amount=h - 2.0 * (flange_t + taper_h))
+
+        # Upper self-supporting taper (Z = 40..43 mm)
+        with bd.BuildSketch(bd.Plane.XY.offset(h - flange_t - taper_h)):
+            bd.RegularPolygon(radius=hex_r, side_count=6)
+        with bd.BuildSketch(bd.Plane.XY.offset(h - flange_t)):
+            bd.Circle(r_flange)
+        bd.loft()
+
+        # Top flange (Z = 43..48 mm)
+        with bd.BuildSketch(bd.Plane.XY.offset(h - flange_t)):
+            bd.Circle(r_flange)
+        bd.extrude(amount=flange_t)
+
+        # Central Ø5.4 mm M5 through-bore (Z = 0..48 mm)
+        with bd.BuildSketch(bd.Plane.XY.offset(h + 1.0)):
+            bd.Circle(5.4 * 0.5)
+        bd.extrude(amount=-(h + 2.0), mode=bd.Mode.SUBTRACT)
+
+    return bp.part
+
+
 # ==============================================================================
 # EXPORT & VERIFICATION
 # ==============================================================================
-def export_and_verify(name: str, part: bd.Part) -> dict[str, object]:
+def export_and_verify(name: str, part: bd.Part, copy_to_web: bool = True) -> dict[str, object]:
     solids = part.solids()
     assert len(solids) == 1, f"{name}: expected 1 solid, got {len(solids)}"
 
     step_path = STEP_DIR / f"{name}.step"
     stl_path = STL_DIR / f"{name}.stl"
-    web_stl_path = WEB_STL_DIR / f"{name}.stl"
 
     bd.export_step(part, str(step_path))
     bd.export_stl(part, str(stl_path), tolerance=0.04, angular_tolerance=0.15)
-    shutil.copy2(stl_path, web_stl_path)
+    if copy_to_web:
+        shutil.copy2(stl_path, WEB_STL_DIR / f"{name}.stl")
 
     mesh = trimesh.load(str(stl_path), force="mesh")
     assert mesh.is_watertight, f"{name}: exported STL is NOT watertight!"
@@ -670,7 +775,7 @@ def export_and_verify(name: str, part: bd.Part) -> dict[str, object]:
 
 
 # ==============================================================================
-# .3MF BUILD PLATE GENERATOR (4 PLATES x 3 PRINTER FOLDERS = 12 FILES)
+# .3MF BUILD PLATE GENERATOR (5 PLATES x 3 PRINTER FOLDERS = 15 FILES)
 # ==============================================================================
 CONTENT_TYPES_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -708,15 +813,7 @@ def _verify_plate_bounds_and_no_collision(
     placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]],
     allow_nested_aabb: bool = False,
 ) -> None:
-    """
-    Verifies every part fits strictly inside [0, 220] x [0, 220] mm, AND verifies
-    zero overlap:
-      - If allow_nested_aabb=False: strict 2D AABB non-overlap.
-      - If allow_nested_aabb=True: exact 2D projected footprint grid collision check
-        (0.5 mm resolution with 1.0 mm safety dilation) so nested concave parts have 0 overlap!
-    """
     boxes = []
-    # Exact 2D occupancy grid (0.5 mm cell -> 440 x 440) for nested verification
     res = 0.5
     grid_n = int(220.0 / res) + 2
     occ = np.zeros((grid_n, grid_n), dtype=np.int16)
@@ -736,10 +833,8 @@ def _verify_plate_bounds_and_no_collision(
                     f"{plate_name}: AABB overlap between {name} and {oname}: dx={ox:.2f}, dy={oy:.2f}"
                 )
         else:
-            # Rasterize all mesh vertices & triangle centroids into 0.5 mm 2D grid
             verts = mesh.vertices[:, :2] + np.array([tx, ty])
             tris = verts[mesh.faces]
-            # Sample vertices + midpoints + centroids
             pts = np.vstack([
                 verts,
                 tris.mean(axis=1),
@@ -751,7 +846,6 @@ def _verify_plate_bounds_and_no_collision(
             iy = np.clip((pts[:, 1] / res).astype(int), 0, grid_n - 1)
             mask = np.zeros((grid_n, grid_n), dtype=bool)
             mask[ix, iy] = True
-            # Check collision against already placed parts
             hit = occ[mask]
             hit_other = hit[(hit > 0) & (hit != idx)]
             assert len(hit_other) == 0, (
@@ -809,24 +903,19 @@ def _write_3mf(
 
 
 def generate_3mf_plates() -> list[tuple[str, float, float, int]]:
-    """Generates 4 cleanly packed .3mf plates into bambu_orca, prusa, creality_generic (12 files)."""
-    # Note on print orientations:
-    # - 01 Chassis Arc: (0, 0, -15) -> centers the 120° arc on +45° diagonal (201.4 x 201.4 mm!)
-    # - 02 Belly Adapter: (0, 0, 45) -> rotates 3-spoke spider so arms are at 105°, 225°, 345° (217.9 x 217.9 mm!)
-    #   AND nests cleanly inside the concave inner opening of 01 Chassis Arc!
-    # - 03 Coxa Box: (90, 0, 0) -> lays flat on +Y/-Y cheek face (~79.6 x 63.0 mm)
-    # - 04 14T Pinion: (0, 0, 0) -> flat on Z=0 (Ø23.9 mm)
-    # - 05 42T Femur: (90, 0, 0) / (90, 0, 180) -> flat on Y=-5 face (~163 x 46.2 mm), interlocked in 3 pairs!
-    # - 06 Tall Tibia: (90, 0, 0) -> flat on Y=-7 face (~31.0 x 218.0 mm), 6 side-by-side!
+    """Generates 5 cleanly packed Carrier .3mf plates x 3 printer folders (= 15 files, <= 220x220 mm)."""
     plates: dict[str, tuple[bool, list[tuple[str, tuple[float, float, float], tuple[float, float]]]]] = {
         "Pakke6_Carrier_Plade1_Chassis_og_Adapter_PETG.3mf": (
-            False,  # Strict AABB 0-overlap (218 x 218 mm Belly Adapter fills 220x220 bed)
+            True,  # Ø212 mm Belly Adapter centered + 3x Ø22 mm Delta Drop-Standoffs in 3 open corners (>15 mm gap!)
             [
-                ("HEX_CARRIER_02_Belly_Adapter_Delta_6DOF.stl", (0, 0, 45), (110.0, 110.0)),
+                ("HEX_CARRIER_02_Belly_Adapter_Delta_6DOF.stl", (0, 0, 0), (110.0, 110.0)),
+                ("HEX_CARRIER_07_Delta_Drop_Standoff_x3.stl", (0, 0, 0), (18.0, 18.0)),
+                ("HEX_CARRIER_07_Delta_Drop_Standoff_x3.stl", (0, 0, 0), (202.0, 18.0)),
+                ("HEX_CARRIER_07_Delta_Drop_Standoff_x3.stl", (0, 0, 0), (18.0, 202.0)),
             ],
         ),
         "Pakke6_Carrier_Plade1b_Chassis_Arc_x3_PETG.3mf": (
-            False,  # Strict AABB 0-overlap (201.6 x 201.6 mm 120° Chassis Arc — print x3)
+            False,  # Strict AABB 0-overlap (216.5 x 216.5 mm 120° Open-Center Chassis Arc — print x3)
             [
                 ("HEX_CARRIER_01_Chassis_Arc_120deg_x3.stl", (0, 0, -15), (110.0, 110.0)),
             ],
@@ -834,14 +923,12 @@ def generate_3mf_plates() -> list[tuple[str, float, float, int]]:
         "Pakke6_Carrier_Plade2_6x_Coxa_og_14T_Tandhjul_PETG.3mf": (
             False,  # Strict AABB 0-overlap
             [
-                # 6x Coxa Box (~79.8 x 63.1 mm) in 2 cols x 3 rows on left (X = 0..174)
                 ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (43.0, 36.0)),
                 ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (128.0, 36.0)),
                 ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (43.0, 108.0)),
                 ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (128.0, 108.0)),
                 ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (43.0, 180.0)),
                 ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (128.0, 180.0)),
-                # 6x 14T Pinion (Ø23.9 mm) in 1 column along right edge (X = 198)
                 ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 25.0)),
                 ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 59.0)),
                 ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 93.0)),
@@ -851,28 +938,27 @@ def generate_3mf_plates() -> list[tuple[str, float, float, int]]:
             ],
         ),
         "Pakke6_Carrier_Plade3_6x_Gearet_Femur_42T_PETG.3mf": (
-            True,  # Interlocked head-to-tail pairs (verified with exact 0.5 mm 2D footprint collision check!)
+            True,  # Interlocked head-to-tail pairs (0.5 mm 2D footprint collision verified)
             [
-                # Pair 1 (Y = 1.9 .. 69.1 mm)
                 ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 0), (82.0, 25.0)),
                 ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 180), (138.0, 46.0)),
-                # Pair 2 (Y = 72.9 .. 140.1 mm)
                 ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 0), (82.0, 96.0)),
                 ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 180), (138.0, 117.0)),
-                # Pair 3 (Y = 143.9 .. 211.1 mm)
                 ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 0), (82.0, 167.0)),
                 ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 180), (138.0, 188.0)),
             ],
         ),
         "Pakke6_Carrier_Plade4_6x_Lang_Tibia_PETG.3mf": (
-            False,  # Strict AABB 0-overlap
+            False,  # Strict AABB 0-overlap: 3x Upper (06a) + 3x Lower (06b) = 3 complete 275 mm tibias (print x2!)
             [
-                ("HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl", (90, 0, 0), (20.0, 110.0)),
-                ("HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl", (90, 0, 0), (56.0, 110.0)),
-                ("HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl", (90, 0, 0), (92.0, 110.0)),
-                ("HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl", (90, 0, 0), (128.0, 110.0)),
-                ("HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl", (90, 0, 0), (164.0, 110.0)),
-                ("HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl", (90, 0, 0), (200.0, 110.0)),
+                # 06a: flat -Y face down via (-90, 0, 0) -> 31.0 x 153.0 mm
+                ("HEX_CARRIER_06a_Tibia_Upper_x6.stl", (-90, 0, 0), (20.0, 110.0)),
+                ("HEX_CARRIER_06a_Tibia_Upper_x6.stl", (-90, 0, 0), (56.0, 110.0)),
+                ("HEX_CARRIER_06a_Tibia_Upper_x6.stl", (-90, 0, 0), (92.0, 110.0)),
+                # 06b: flat +Y face down via (90, 0, 0) -> 28.0 x 150.0 mm
+                ("HEX_CARRIER_06b_Tibia_Lower_x6.stl", (90, 0, 0), (128.0, 110.0)),
+                ("HEX_CARRIER_06b_Tibia_Lower_x6.stl", (90, 0, 0), (164.0, 110.0)),
+                ("HEX_CARRIER_06b_Tibia_Lower_x6.stl", (90, 0, 0), (200.0, 110.0)),
             ],
         ),
     }
@@ -903,22 +989,25 @@ def main() -> None:
     STL_DIR.mkdir(parents=True, exist_ok=True)
     WEB_STL_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("=" * 102)
-    print("AAMS Pakke 6: Carrier 3:1 Geared Heavy Hexapod — OpenCASCADE B-Rep CAD & .3mf Generator")
-    print("=" * 102)
+    print("=" * 106)
+    print("AAMS Pakke 6: Carrier 3:1 v2 Geared Heavy Hexapod — OpenCASCADE B-Rep CAD & .3mf Generator")
+    print("=" * 106)
 
     builders = [
-        ("HEX_CARRIER_01_Chassis_Arc_120deg_x3", build_chassis_arc_120deg),
-        ("HEX_CARRIER_02_Belly_Adapter_Delta_6DOF", build_belly_adapter),
-        ("HEX_CARRIER_03_Geared_Coxa_Box_x6", build_geared_coxa_box),
-        ("HEX_CARRIER_04_Gear_14T_Pinion_x6", build_gear_14t_pinion),
-        ("HEX_CARRIER_05_Geared_Femur_42T_x6", build_geared_femur_42t),
-        ("HEX_CARRIER_06_Tall_Tibia_240mm_x6", build_tall_tibia),
+        ("HEX_CARRIER_01_Chassis_Arc_120deg_x3", build_chassis_arc_120deg, True),
+        ("HEX_CARRIER_02_Belly_Adapter_Delta_6DOF", build_belly_adapter, True),
+        ("HEX_CARRIER_03_Geared_Coxa_Box_x6", build_geared_coxa_box, True),
+        ("HEX_CARRIER_04_Gear_14T_Pinion_x6", build_gear_14t_pinion, True),
+        ("HEX_CARRIER_05_Geared_Femur_42T_x6", build_geared_femur_42t, True),
+        ("HEX_CARRIER_06a_Tibia_Upper_x6", build_tibia_upper, True),
+        ("HEX_CARRIER_06b_Tibia_Lower_x6", build_tibia_lower, True),
+        ("HEX_CARRIER_06_Tall_Tibia_275mm_x6", build_tall_tibia_275_assembled, True),
+        ("HEX_CARRIER_07_Delta_Drop_Standoff_x3", build_delta_drop_standoff, True),
     ]
 
-    for name, fn in builders:
+    for name, fn, to_web in builders:
         part = fn()
-        info = export_and_verify(name, part)
+        info = export_and_verify(name, part, copy_to_web=to_web)
         sx, sy, sz = info["size_mm"]
         mn = info["min_mm"]
         mx = info["max_mm"]
@@ -928,14 +1017,14 @@ def main() -> None:
         )
         print(f"       BBox min={mn}  max={mx}")
 
-    print("-" * 102)
-    print("Generating 4x .3mf build plates x 3 printer folders (= 12 .3mf files, 220x220 mm verified)...")
+    print("-" * 106)
+    print("Generating 5x Carrier .3mf build plates x 3 printer folders (= 15 .3mf files, 220x220 mm verified)...")
     plate_summary = generate_3mf_plates()
     for pname, sx, sy, n_items in plate_summary:
         print(f"  [3MF] {pname:56s} | {sx:5.1f} x {sy:5.1f} mm ({n_items:2d} dele)")
 
-    print("-" * 102)
-    print(f"Done! 6 STEP + 6 STL (CAD & web) + {len(plate_summary) * 3} .3mf files exported.")
+    print("-" * 106)
+    print(f"Done! {len(builders)} STEP + {len(builders)} STL (CAD & web) + {len(plate_summary) * 3} .3mf files exported.")
 
 
 if __name__ == "__main__":

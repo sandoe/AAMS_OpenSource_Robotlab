@@ -218,37 +218,58 @@ For et lokalt fodpunkt $(x, y, z)$ målt fra benets Coxa-akse med leddene $L_c, 
 \]
 
 \begin{tip}[LIVE GÅENDE 3D-SIMULATOR \& VERIFICEREDE LINKS]
-  Prøv alle 3 gangarter (\textbf{Tripod}, \textbf{Wave}, \textbf{Ripple}), live kropshældning (Pitch/Roll) og skift direkte mellem \textbf{Kompakt (`18$\times$ MG90S`)}, \textbf{Stor Heavy (`18$\times$ MG996R`)} og \textbf{Carrier 3:1 Gear (med Delta eller 6-DOF under bugen!)} på \textbf{\texttt{https://aams-robotlab.web.app}}!
+  Prøv alle 3 gangarter (\textbf{Tripod}, \textbf{Wave}, \textbf{Ripple}), live kropshældning (Pitch/Roll) og skift direkte mellem \textbf{Kompakt (`18$\times$ MG90S`)}, \textbf{Heavy (`18$\times$ MG996R`)}, \textbf{Carrier 3:1 Gear (`DS3218 270$^\circ$`)} og \textbf{Tank T8-Spindel (`6$\times$ NEMA 17 + T8$\times$2`)} med \textbf{Delta}, \textbf{6-DOF} eller \textbf{Stewart 6-DOF} under bugen på \textbf{\texttt{https://aams-robotlab.web.app}}!
 \end{tip}
 
 % =============================================================================
-% SIDE 7: CARRIER 3:1 GEAR (BÆRER DELTA ELLER 6-DOF UNDER BUGEN!)
+% SIDE 7: CARRIER 3:1 v2 (ÅBENT CENTER + 330 MM FRIHØJDE + 3 PAYLOADS!)
 % =============================================================================
 \clearpage
-\section{Carrier 3:1 Gear-Udgave (Bærer Delta eller 6-DOF under Bugen!)}
+\section{Carrier 3:1 v2 (Åbent $\varnothing 264\text{ mm}$ Center \& 330 mm Frihøjde)}
 
-Ved at kombinere helt almindelige billige \texttt{MG996R}-servoer med en \textbf{3:1 3D-printet PETG-tandhjulsreduktion} (Modul 1,5: \partid{14T} pinion $\rightarrow$ \partid{42T} sektorhjul, $C = 42{,}0\text{ mm}$, dobbelt \texttt{608ZZ}-leje) og \textbf{Wave-gang} (5 ben i jorden samtidig) opnås ca.\ \textbf{24 kg$\cdot$cm} pr.\ hofteled. Det gør det muligt for Carrier-udgaven langsomt og stabilt at kravle hen til et transportbånd med enten \textbf{Pakke 3 Delta Robot} eller \textbf{Pakke 1 6-DOF Robotarm} monteret direkte under bugen ($\sim 245\text{ mm}$ frihøjde)!
+Carrier 3:1 v2 kombinerer \textbf{18$\times$ \texttt{DS3218 270$^\circ$}} (20 kg$\cdot$cm) med vores 3D-printede \textbf{3:1 PETG-tandhjulsreduktion} (Modul 1,5: \partid{14T} pinion $\rightarrow$ \partid{42T} sektorhjul, $C = 42{,}0\text{ mm}$, dobbelt \texttt{608ZZ}-leje), \textbf{2-delt boltet 275 mm tibia} ($Z_{\text{chassis}} = 330\text{ mm}$) og en \textbf{åben $\varnothing 264\text{ mm}$ chassiring} ($R_{\text{inner}} = 132\text{ mm}$). Dermed opnås fuld 90$^\circ$ hoftevandring, ca.\ \textbf{5,38 N$\cdot$m} spidsmoment pr.\ ben (SF = 5,54 i Wave-gang ved 4,5 kg) og fri plads til tre udskiftelige under-bug payloads:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Pakke 3 Delta Robot:} \partid{HEX\_CARRIER\_02} \textbf{udelades} så centeret er 100\% åbent! \partid{DELTA\_01} hænges i \textbf{3$\times$ 48 mm drop-standoffs} (\partid{HEX\_CARRIER\_07} ved $R = 125\text{ mm}$, $Z_{\text{Delta}} = 282\text{ mm}$) med $\ge 32{,}3\text{ mm}$ ring-frigang og op til 95--125 mm kollisionsfri Z-vandring.
+  \item \textbf{Pakke 1 6-DOF Robotarm:} Boltes inverteret under \partid{HEX\_CARRIER\_02} (10$\times$ M3 \partid{MB2/MB3} + 4$\times$ M4 ved $\pm 24\text{ mm}$).
+  \item \textbf{Pakke 7 Stewart 6-DOF Hexapod:} Boltes direkte på \partid{HEX\_CARRIER\_02}'s \textbf{6$\times$ M5 boltcirkel ved $R = 98{,}5\text{ mm}$} ($-29^\circ, 29^\circ, 91^\circ, 149^\circ, 211^\circ, 269^\circ$) med \textbf{117 mm} frihøjde til gulv ($330 - 12 - 201\text{ mm}$).
+\end{itemize}
 
 \begin{figure}[H]
   \centering
   \fcolorbox{aamsborder}{white}{%
-    \includegraphics[width=0.86\textwidth, height=68mm, keepaspectratio]{images/hexapod_carrier_delta_hero.png}%
+    \includegraphics[width=0.84\textwidth, height=64mm, keepaspectratio]{images/hexapod_carrier_delta_hero.png}%
   }
-  \caption{AAMS Pakke 6 \textbf{Carrier 3:1 Gear} med synlige orange \texttt{14T}-pinions i indgreb med marineblå \texttt{42T}-sektorhjul, \texttt{608ZZ}-lejer og \textbf{Pakke 3 Delta Robot} boltet direkte under \partid{HEX\_CARRIER\_02} (3$\times$ M5 ved $R = 125\text{ mm}$).}
+  \caption{AAMS Pakke 6 \textbf{Carrier 3:1 v2} ($Z_{\text{chassis}} = 330\text{ mm}$) med åbent $\varnothing 264\text{ mm}$ center, 3$\times$ 48 mm \partid{HEX\_CARRIER\_07} drop-standoffs og \textbf{Pakke 3 Delta Robot} med fri Z-vandring ned over sorteringsemnerne.}
+\end{figure}
+
+% =============================================================================
+% SIDE 8: TANK T8-SPINDEL CARRIER (10-15 KG SELVLÅSENDE INDUSTRI-CARRIER!)
+% =============================================================================
+\clearpage
+\section{Tank T8-Spindel Carrier (10--15 kg Selvlåsende Industri-Carrier)}
+
+Når \textbf{styrke og 0 W holdevarme} vejer tungere end ganghastighed, udskiftes servo-hofteleddene med \textbf{6$\times$ vertikale \texttt{NEMA 17 + T8$\times$2} trapezspindel-ben} i \texttt{2020 V-Slot} alu-tårne (\partid{HEX\_TANK\_01/01b/02}) styret af 6$\times$ \texttt{TMC2209} på \textbf{24 V}, kombineret med \textbf{6$\times$ horisontale sving-arme} (\partid{HEX\_TANK\_03}, $L = 105\text{ mm}$, 1$\times$ \texttt{PCA9685} ved \texttt{0x40}). Med stigningsvinkel $\lambda = 5{,}20^\circ < 8{,}83^\circ$ er spindlerne \textbf{100\% mekanisk selvlåsende} og yder \textbf{171,6 N/ben} ($\sim 17\text{ kg}$ pr.\ ben!) helt uden strøm i parkeret position — ideel som mobil platform for en \textbf{Pakke 7 Stewart 6-DOF Hexapod} eller tungt laboratorieudstyr!
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \includegraphics[width=0.84\textwidth, height=62mm, keepaspectratio]{images/hexapod_tank_stewart_hero.png}%
+  }
+  \caption{AAMS Pakke 6 \textbf{Tank T8-Spindel Carrier} (6$\times$ \texttt{NEMA 17 + T8$\times$2} vertikale spindelben i \texttt{2020}-tårne + 6$\times$ horisontale sving-arme) med \textbf{Pakke 7 Stewart 6-DOF} boltet direkte under \partid{HEX\_CARRIER\_02} (117 mm gulvfrigang).}
 \end{figure}
 
 \begin{table}[H]
   \centering
-  \footnotesize
-  \begin{tabularx}{\textwidth}{@{} l X X X @{}}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{} l X X X X @{}}
     \toprule
-    \textbf{Egenskab} & \textbf{Kompakt (Skrabet)} & \textbf{Heavy} & \textbf{Carrier 3:1 Gear} \\
+    \textbf{Egenskab} & \textbf{Kompakt} & \textbf{Heavy} & \textbf{Carrier 3:1 v2} & \textbf{Tank T8-Spindel} \\
     \midrule
-    Servoer (18 stk.) & 18$\times$ \texttt{MG90S} & 18$\times$ \texttt{MG996R} & 18$\times$ \texttt{MG996R} + \textbf{3:1 PETG-gear (14T:42T)} \\
-    Lejer / Størrelse & Glidelommer · $\varnothing\,320\text{ mm}$ & 12$\times$ \texttt{625ZZ} · $\varnothing\,520\text{ mm}$ & \textbf{12$\times$ \texttt{608ZZ} · $\varnothing\,740\text{ mm}$ · 245 mm frihøjde} \\
-    Under-bug Payload & --- & Top-payload & \textbf{Direkte boltmønster til Delta ($R=125$) \& 6-DOF (\partid{MB1})} \\
-    Anbefalet gangart & Tripod / Wave & Tripod / Wave & \textbf{Wave-gang} (5 ben i jorden = 4,5 kg totalvægt!) \\
-    Klassesæt / Enkeltstk. & \textbf{$\sim$680 / $\sim$945 kr.} & $\sim$1.375 / $\sim$1.840 kr. & \textbf{$\sim$1.640 / $\sim$2.190 kr.} *(ekskl.\ Delta/6-DOF)* \\
+    Aktuatorer & 18$\times$ \texttt{MG90S} & 18$\times$ \texttt{MG996R} & 18$\times$ \texttt{DS3218 270$^\circ$} + 3:1 gear & \textbf{6$\times$ NEMA 17 T8$\times$2} + 6$\times$ sving-servo \\
+    Lejer / Mål & $\varnothing 320\text{ mm}$ & 12$\times$ \texttt{625ZZ} · $\varnothing 520$ & 12$\times$ \texttt{608ZZ} · $Z=330\text{ mm}$ & \textbf{18$\times$ \texttt{608ZZ} · 6$\times$ 2020 · $Z=330\text{ mm}$} \\
+    Nyttelast & $\sim 0{,}3\text{ kg}$ & $\sim 1{,}2\text{ kg}$ & \textbf{2--3 kg} (Delta/6-DOF/Stewart) & \textbf{10--15 kg (selvlåsende, 0 W hold)} \\
+    Strøm & 5 V (lab/PSU) & 5 V / 10 A & 6 V / 15--20 A (anb.) & \textbf{24 V / 5 A (motor) + 5 V UBEC} \\
+    Klassesæt / Lab & \textbf{$\sim$680 / 945 kr.} & $\sim$1.375 / 1.840 kr. & $\sim$1.740 / 2.310 kr. & \textbf{$\sim$2.175 / 2.915 kr.} \\
     \bottomrule
   \end{tabularx}
 \end{table}

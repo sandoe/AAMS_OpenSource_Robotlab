@@ -304,21 +304,29 @@ function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
 function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
   const isHeavy = config.variant === "heavy";
   const isCarrier = config.variant === "carrier";
-  const renderSrc = isCarrier
-    ? `/renders/hexapod_carrier_${config.underPayload}.png?v=20261130v1`
+  const isTank = config.variant === "tank";
+  const supportsPayload = isCarrier || isTank;
+  const renderSrc = isTank
+    ? `/renders/hexapod_tank_${config.underPayload}.png?v=20261130e`
+    : isCarrier
+    ? `/renders/hexapod_carrier_${config.underPayload}.png?v=20261130e`
     : `/renders/hexapod_${config.variant}_${config.frontSensor !== "none" ? "sensors" : "base"}.png?v=20261130v1`;
 
-  const variantLabel = isCarrier
-    ? "Carrier 3:1 Gear (Wave-gang)"
+  const variantLabel = isTank
+    ? "Tank T8-Spindel · 6× NEMA 17 (10–15 kg)"
+    : isCarrier
+    ? "Carrier 3:1 Gear · DS3218 (2–3 kg · Z=330 mm)"
     : isHeavy
     ? "Stor Heavy · 18× MG996R (Ø 520 mm)"
     : "Kompakt · 18× MG90S (Ø 320 mm)";
   const payloadLabel =
     config.underPayload === "delta"
-      ? "+ Delta under bugen"
+      ? "+ Delta (125 mm Z-slag)"
       : config.underPayload === "dof6"
       ? "+ 6-DOF under bugen"
-      : "Ingen payload";
+      : config.underPayload === "stewart"
+      ? "+ Stewart 6-DOF (Pakke 7)"
+      : "Standard Carrier (Ingen payload)";
   const sensorLabel =
     config.frontSensor === "ultrasonic"
       ? "HC-SR04P Ultralyd"
@@ -338,7 +346,7 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
         <motion.img
           key={renderSrc}
           src={renderSrc}
-          alt={`Hexapod 18-DOF — ${variantLabel} + ${isCarrier ? payloadLabel : sensorLabel}`}
+          alt={`Hexapod 18-DOF — ${variantLabel} + ${supportsPayload ? payloadLabel : sensorLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.01 }}
@@ -350,7 +358,9 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
         <span
           className={`rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
-            isCarrier
+            isTank
+              ? "border-cyan-400/60 bg-cyan-950/85 text-cyan-200"
+              : isCarrier
               ? "border-amber-400/60 bg-amber-950/85 text-amber-200"
               : isHeavy
               ? "border-rose-400/50 bg-rose-950/80 text-rose-200"
@@ -359,7 +369,7 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
         >
           {variantLabel}
         </span>
-        {isCarrier && (
+        {supportsPayload && (
           <span className="rounded-full border border-emerald-400/45 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
             {payloadLabel}
           </span>
@@ -374,11 +384,21 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
             + MPU6050 IMU
           </span>
         )}
+        {config.w5500 && (
+          <span className="rounded-full border border-sky-400/45 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-sky-300 backdrop-blur-md">
+            + W5500 LAN
+          </span>
+        )}
+        {config.plc24v && (
+          <span className="rounded-full border border-amber-400/50 bg-amber-950/80 px-3 py-1 text-[11px] font-semibold text-amber-200 backdrop-blur-md">
+            + 24 V PLC (PC817)
+          </span>
+        )}
       </div>
 
       <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
         <Cpu className="h-3.5 w-3.5 text-orange-400" />
-        ESP32 + 2× PCA9685 · {powerLabel}
+        {isTank ? "ESP32 + 6× TMC2209 + PCA9685" : "ESP32 + 2× PCA9685"} · {powerLabel}
       </div>
     </div>
   );

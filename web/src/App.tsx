@@ -801,20 +801,20 @@ function ConfiguratorApp() {
                       <div className="space-y-4">
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            1. Udgave / Størrelse (18-DOF · 6 ben × 3 akser)
+                            1. Udgave / Nyttelast (4 modulære platforme)
                           </div>
-                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                             <OptionCard
                               selected={config.hexapod.variant === "mini"}
                               onClick={() =>
                                 updateConfig((c) => ({
                                   ...c,
-                                  hexapod: { ...c.hexapod, variant: "mini" },
+                                  hexapod: { ...c.hexapod, variant: "mini", underPayload: "none" },
                                 }))
                               }
-                              title="Kompakt / Skrabet (18× MG90S)"
-                              subtitle="Ø 320 mm · 4 PETG-plader · bruger lab-PSU"
-                              badge={priceMode === "student" ? "~680 kr." : "~945 kr."}
+                              title="Kompakt (MG90S)"
+                              subtitle="Ø 320 mm · 18× MG90S · 4 PETG-plader · lab-PSU"
+                              badge={`0,3 kg · ${priceMode === "student" ? "~680 kr." : "~945 kr."}`}
                               badgeGreen
                             />
                             <OptionCard
@@ -822,12 +822,12 @@ function ConfiguratorApp() {
                               onClick={() =>
                                 updateConfig((c) => ({
                                   ...c,
-                                  hexapod: { ...c.hexapod, variant: "heavy" },
+                                  hexapod: { ...c.hexapod, variant: "heavy", underPayload: "none" },
                                 }))
                               }
-                              title="Heavy (18× MG996R)"
-                              subtitle="Ø 520 mm · 12× 625ZZ-lejer · 5 PETG-plader"
-                              badge={priceMode === "student" ? "~1.375 kr." : "~1.840 kr."}
+                              title="Heavy (MG996R)"
+                              subtitle="Ø520 mm fodcirkel (Ø211 chassis) · 18× MG996R · 12× 625ZZ"
+                              badge={`1,2 kg · ${priceMode === "student" ? "~1.375 kr." : "~1.840 kr."}`}
                             />
                             <OptionCard
                               selected={config.hexapod.variant === "carrier"}
@@ -837,26 +837,38 @@ function ConfiguratorApp() {
                                   hexapod: { ...c.hexapod, variant: "carrier" },
                                 }))
                               }
-                              title="Carrier 3:1 Gear (bærer Delta / 6-DOF)"
-                              subtitle="Ø 740 mm · 12× 608ZZ · 14T/42T gear · Wave Gait"
-                              badge={priceMode === "student" ? "~1.640 kr." : "~2.190 kr."}
+                              title="Carrier 3:1 (18× DS3218)"
+                              subtitle="Z=330 mm · Ø264 åben ring · 14T:42T gear · 275 mm ben"
+                              badge={`2–3 kg · ${priceMode === "student" ? "~1.740 kr." : "~2.310 kr."}`}
+                            />
+                            <OptionCard
+                              selected={config.hexapod.variant === "tank"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, variant: "tank" },
+                                }))
+                              }
+                              title="Tank T8-Spindel (NEMA 17)"
+                              subtitle="6× sving-servoer + 6× NEMA 17 T8×2 (24 V) · 0 W holdevarme"
+                              badge={`10–15 kg · ${priceMode === "student" ? "~2.175 kr." : "~2.915 kr."}`}
                             />
                           </div>
                         </div>
 
                         <AnimatePresence>
-                          {config.hexapod.variant === "carrier" && (
+                          {(config.hexapod.variant === "carrier" || config.hexapod.variant === "tank") && (
                             <motion.div
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: "auto" }}
                               exit={{ opacity: 0, height: 0 }}
                               className="overflow-hidden"
                             >
-                              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3">
-                                <div className="mb-2 text-xs font-semibold text-amber-600 dark:text-amber-300">
-                                  2. Under-bug Payload (boltes direkte under HEX_CARRIER_02)
+                              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2.5">
+                                <div className="text-xs font-semibold text-amber-600 dark:text-amber-300">
+                                  2. Under-bug Payload (kompatibel med både Carrier 3:1 &amp; Tank T8)
                                 </div>
-                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                   <OptionCard
                                     selected={config.hexapod.underPayload === "none"}
                                     onClick={() =>
@@ -865,8 +877,8 @@ function ConfiguratorApp() {
                                         hexapod: { ...c.hexapod, underPayload: "none" },
                                       }))
                                     }
-                                    title="Ingen payload"
-                                    subtitle="Ren Carrier 3:1 med 235 mm frihøjde"
+                                    title="Ingen"
+                                    subtitle="Standard Carrier/Tank med Z=330 mm frihøjde"
                                     badge="Basis"
                                   />
                                   <OptionCard
@@ -877,8 +889,8 @@ function ConfiguratorApp() {
                                         hexapod: { ...c.hexapod, underPayload: "delta" },
                                       }))
                                     }
-                                    title="+ Delta under bugen"
-                                    subtitle="Pakke 3 Delta uden 2020-søjler (3× M5)"
+                                    title="Delta (~95–125 mm Z-slag)"
+                                    subtitle="Pakke 3 på 3× 48 mm drop-standoffs (Z_DELTA_TOP = 282 mm)"
                                     badge={priceMode === "student" ? "+385 kr." : "+525 kr."}
                                     badgeGreen
                                   />
@@ -890,10 +902,26 @@ function ConfiguratorApp() {
                                         hexapod: { ...c.hexapod, underPayload: "dof6" },
                                       }))
                                     }
-                                    title="+ 6-DOF under bugen"
-                                    subtitle="Omvendt Pakke 1 6-DOF arm (4× M4)"
+                                    title="6-DOF Arm"
+                                    subtitle="Inverteret Pakke 1 på HEX_CARRIER_02 (4× M4 @ ±24 mm)"
                                     badge={priceMode === "student" ? "+495 kr." : "+690 kr."}
                                   />
+                                  <OptionCard
+                                    selected={config.hexapod.underPayload === "stewart"}
+                                    onClick={() =>
+                                      updateConfig((c) => ({
+                                        ...c,
+                                        hexapod: { ...c.hexapod, underPayload: "stewart" },
+                                      }))
+                                    }
+                                    title="Stewart 6-DOF (Pakke 7)"
+                                    subtitle="Præcisions-6-DOF (6× M5 @ R=98,5 mm · 117 mm frihøjde)"
+                                    badge={priceMode === "student" ? "+595 kr." : "+815 kr."}
+                                  />
+                                </div>
+                                <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
+                                  <strong>Åbent Ø264 mm center &amp; universelt mave-interface:</strong>{" "}
+                                  Ved <strong>Delta</strong> udelades mavepladen og <code>DELTA_01</code> hænges i 3× 48 mm drop-standoffs (<code>R=125 mm</code>, <code>Z_DELTA_TOP=282 mm</code>) for ~95–125 mm kollisionsfri Z-vandring. Ved <strong>6-DOF</strong> (<code>4× M4 @ ±24 mm</code>) og <strong>Stewart</strong> (<code>6× M5 @ R=98,5 mm</code>, <strong>117 mm</strong> gulvfrihøjde) bruges <code>HEX_CARRIER_02</code>. Tank kører <strong>6× sving-servoer + 6× NEMA 17 T8×2</strong> (24 V). Plade 1/1B kræver 220×220 mm printbed.
                                 </div>
                               </div>
                             </motion.div>
@@ -902,7 +930,7 @@ function ConfiguratorApp() {
 
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            3. Valgfrie Sensorer &amp; Strøm
+                            3. Modulære Tilvalg (Sensorer, Netværk, PLC &amp; Strøm)
                           </div>
                           <div className="space-y-2.5">
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -958,6 +986,32 @@ function ConfiguratorApp() {
                               delta={priceMode === "student" ? "+25 kr." : "+35 kr."}
                             />
 
+                            <ToggleRow
+                              checked={config.hexapod.w5500}
+                              onChange={(v) =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, w5500: v },
+                                }))
+                              }
+                              title="W5500 LAN (Modbus TCP)"
+                              subtitle="Kablet industrielt Ethernet (port 502) til Siemens / WAGO / Codesys PLC"
+                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                            />
+
+                            <ToggleRow
+                              checked={config.hexapod.plc24v}
+                              onChange={(v) =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, plc24v: v },
+                                }))
+                              }
+                              title="24 V PLC (PC817)"
+                              subtitle="4-kanals 24 V→3,3 V galvanisk adskilt PLC-håndtryk (Start/Stop/Klar/Fejl)"
+                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                            />
+
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                               <OptionCard
                                 selected={config.hexapod.power === "lab"}
@@ -967,8 +1021,18 @@ function ConfiguratorApp() {
                                     hexapod: { ...c.hexapod, power: "lab" },
                                   }))
                                 }
-                                title="Lab-PSU (0 kr.)"
-                                subtitle="Bruger værkstedets 5 V forsyning"
+                                title={
+                                  config.hexapod.variant === "tank"
+                                    ? "Lab 24 V + 5 V (Standard)"
+                                    : "Lab-PSU (0 kr.)"
+                                }
+                                subtitle={
+                                  config.hexapod.variant === "tank"
+                                    ? "Værkstedets 24 V (NEMA 17) + 5 V (servoer)"
+                                    : config.hexapod.variant === "carrier"
+                                    ? "Anbefalet 6 V / 15–20 A ved 2–3 kg"
+                                    : "Bruger værkstedets 5 V forsyning"
+                                }
                                 badge="0 kr."
                                 badgeGreen
                               />
@@ -980,9 +1044,27 @@ function ConfiguratorApp() {
                                     hexapod: { ...c.hexapod, power: "psu5v" },
                                   }))
                                 }
-                                title="5 V / 10 A PSU"
-                                subtitle="Kablet strømforsyning (50 W)"
-                                badge={priceMode === "student" ? "+115 kr." : "+150 kr."}
+                                title={
+                                  config.hexapod.variant === "tank"
+                                    ? "24 V / 5 A PSU + 5 V UBEC"
+                                    : "5 V / 10 A PSU"
+                                }
+                                subtitle={
+                                  config.hexapod.variant === "tank"
+                                    ? "120 W motor-PSU + 5 V UBEC til 6× servoer"
+                                    : config.hexapod.variant === "carrier"
+                                    ? "6 V/15–20 A el. dual 5 V/10 A anbefales"
+                                    : "Kablet strømforsyning (50 W)"
+                                }
+                                badge={
+                                  config.hexapod.variant === "tank"
+                                    ? priceMode === "student"
+                                      ? "+195 kr."
+                                      : "+259 kr."
+                                    : priceMode === "student"
+                                    ? "+115 kr."
+                                    : "+150 kr."
+                                }
                               />
                               <OptionCard
                                 selected={config.hexapod.power === "lipo2s"}
@@ -992,9 +1074,25 @@ function ConfiguratorApp() {
                                     hexapod: { ...c.hexapod, power: "lipo2s" },
                                   }))
                                 }
-                                title="2S LiPo + Step-Down"
-                                subtitle="Trådløs drift (2× 5 V/5 A UBEC)"
-                                badge={priceMode === "student" ? "+135 kr." : "+179 kr."}
+                                title={
+                                  config.hexapod.variant === "tank"
+                                    ? "6S/3S LiPo + 5 V UBEC"
+                                    : "2S LiPo + Step-Down"
+                                }
+                                subtitle={
+                                  config.hexapod.variant === "tank"
+                                    ? "Trådløs 3S–6S (11–24 V) + 5 V/5 A UBEC"
+                                    : "Trådløs drift (2× 5 V/5 A UBEC)"
+                                }
+                                badge={
+                                  config.hexapod.variant === "tank"
+                                    ? priceMode === "student"
+                                      ? "+215 kr."
+                                      : "+289 kr."
+                                    : priceMode === "student"
+                                    ? "+135 kr."
+                                    : "+179 kr."
+                                }
                               />
                             </div>
                           </div>
