@@ -2,19 +2,19 @@
 # AAMS Pakke 2: 300.0 / 450.0 / 600.0 mm Modulært Kæde-Transportbånd & Farvesortering
 # Single Source of Truth (SSOT) — Mekanisk, Kinematisk & Elektrisk Specifikation
 # ==============================================================================
-# Revision: Rev K (2026-11-19) — Tri-Model Swarm (Claude Sonnet + Codex gpt-6.1-sol + Intern 3D/2D Revisor)
-#           100% Real-COTS & OpenCASCADE 8.0 B-Rep 5-Gate Verificeret (0.000 mm³ kollision, 58 skruer + 19 møtrikker + 20 T-nuts)
+# Revision: Rev L (2026-11-30) — Standard Rev L Reinforcements (0 kr. ekstra BOM) + Optional Heavy-Duty 3:1 (3-5 kg) & MG996R Diverter
+#           100% Real-COTS & OpenCASCADE 8.0 B-Rep Verificeret (Solids=1, watertight, 0 overlap på 220x220 mm plader)
 # ==============================================================================
 
 project:
   name: "AAMS Modulært Kæde-Transportbånd (300 / 450 / 600 mm System)"
   code: "AAMS-CONV-300-450-600"
-  revision: "K2"
-  date: "2026-11-29"
+  revision: "L"
+  date: "2026-11-30"
   institution: "Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. semester"
   cad_engine: "OpenCASCADE 8.0 (build123d B-Rep STEP ISO 10303-21 + Watertight STL)"
-  printable_unique_models: 24
-  printable_parts_total_assembled: 65  # Prusa MK4 300mm: 44x Chain_Link (+2 reserve = 46 på plader) + 5x Puck + 16x Struktur/Drivlinje (01A/01B/02A/02B, 03, 04, 05, 07, 08, 09, 10, 2x11, 13, 2x14)
+  printable_unique_models: 25
+  printable_parts_total_assembled: 67  # Prusa MK4 300mm: 44x Chain_Link (+2 reserve = 46 på plader) + 5x Puck + 18x Struktur/Drivlinje (01A/01B/02A/02B, 03, 04, 05, 07, 08, 09, 10, 2x11, 13, 2x14, 2x15)
 
 versions:
   version_s_300mm_compact:
@@ -143,22 +143,22 @@ step_and_stl_parts:
     id: "CONV_04_Drive_Sprocket_12T"
     qty: 1
     bbox_mm: [60.0, 50.4, 60.0]
-    role: "12T Dual-Track drivkædehjul m. integrerede Ø11.2 mm lejeafstandskraver (|Y|<=25.2 mm), rund Ø8.16 mm boring & dobbelte 90°-forskudte +15°-indekserede DIN 916 M3x8 pinolskruer i tandmellemrum (PETG anbefales)"
+    role: "12T Dual-Track drivkædehjul (Rev L) m. integrerede Ø11.2 mm lejeafstandskraver (|Y|<=25.2 mm), rund Ø8.16 mm boring & dobbelte 90°-forskudte radiale M3x8 pinolskruer m. indstøbte ISO 4032 M3 sekskant-møtriklommer (5.65 mm AF x 2.6 mm) i PETG"
   - pos: 5
     id: "CONV_05_Idler_Sprocket_12T"
     qty: 1
     bbox_mm: [60.0, 50.4, 60.0]
-    role: "12T Dual-Track medløberkædehjul m. integrerede Ø11.2 mm lejeafstandskraver (|Y|<=25.2 mm), rund Ø8.16 mm boring & +15°-indekseret DIN 916 M3x8 pinollås (PETG anbefales)"
+    role: "12T Dual-Track medløberkædehjul (Rev L) m. integrerede Ø11.2 mm lejeafstandskraver (|Y|<=25.2 mm), rund Ø8.16 mm boring & dobbelte 90°-forskudte radiale M3x8 pinolskruer m. indstøbte ISO 4032 M3 sekskant-møtriklommer (5.65 mm AF x 2.6 mm) i PETG"
   - pos: 6
     id: "CONV_06_Chain_Link"
     qty: 44
-    bbox_mm: [20.0, 48.0, 6.7]
-    role: "Modulært kædeled (p=15.0 mm, W=48.0 mm; 46 stk. inkl. 2 reserve på plader) m. Ø2.36 mm friløb (5 indre øjer) & Ø2.06 mm prespasning (2 ydre øjer) til Ø2.00x47.6 mm stifter"
+    bbox_mm: [21.1, 48.0, 7.2]
+    role: "Forstærket Rev L kædeled (p=15.0 mm, W=48.0 mm; 46 stk. inkl. 2 reserve) m. Ø6.06 mm hængseløjer (>=1.85 mm øjevæg!), Ø2.36 mm friløb, Ø1.95 mm prespasning + integreret 0.8 mm blind endestop-læbe på +Y yderøje mod stiftvandring"
   - pos: 7
     id: "CONV_07_Sensor_Gantry"
     qty: 1
-    bbox_mm: [47.5, 103.4, 107.5]
-    role: "100% planlagt støtteløs sensorportal m. 25.0 mm adskilte sensorer (TCS34725 @ X=-10.0 m. 2x M2.5x6 i Ø2.20 mm pilot & lys-afskærmning; M12 @ X=+15.0 m. NV17 frigang) & 37.5 mm puck-styr"
+    bbox_mm: [47.5, 109.4, 107.5]
+    role: "100% støtteløs Rev L sensorportal m. tvillinge side-gusset ribber, 3.0 mm beskyttende front-stødlæbe, integreret kabelkanal + stripsøjer, 25.0 mm adskilte sensorer (TCS34725 @ X=-10.0; M12 @ X=+15.0) & 37.5 mm puck-styr"
   - pos: 8
     id: "CONV_08_Encoder_Wheel_20Slot"
     qty: 1
@@ -177,8 +177,8 @@ step_and_stl_parts:
   - pos: 11
     id: "CONV_11_Support_Leg_x2"
     qty: 2
-    bbox_mm: [18.0, 118.0, 64.0]
-    role: "Tværgående 2020 V-Slot støtteben ved X=35/205 mm (152 mm frit spænd til CONV_09) -> løfter akselhøjde til DECK_Z = 82.0 mm"
+    bbox_mm: [18.0, 130.0, 64.0]
+    role: "Tværgående 2020 V-Slot støtteben (Rev L) ved X=35/205 mm m. 4x M4 bordmonteringshuller (Ø4.4 mm) + forsænkede gummifod-lommer (Ø12.2 x 1.5 mm) under søjler -> løfter akselhøjde til DECK_Z = 82.0 mm"
   - pos: 12
     id: "CONV_12_Workpiece_Puck_35mm"
     qty: 5
@@ -192,8 +192,13 @@ step_and_stl_parts:
   - pos: 14
     id: "CONV_14_Tensioner_Slider_x2"
     qty: 2
-    bbox_mm: [32.6, 7.0, 26.8]
-    role: "Forstærket symmetrisk 608ZZ trækslæde (2.36 mm top/bundvægge, gjennomgående M3-møtriklomme ved X=+16.35 mm) m. trækskrue M3x16 (>=1.50 mm fri før 608ZZ ved +1.5 mm) & ydre Ø12 mm spændeskive"
+    bbox_mm: [34.3, 7.0, 29.0]
+    role: "Forstærket Rev L symmetrisk 608ZZ trækslæde (>=3.425 mm godstykkelse rundt om Ø22.15 mm lejesæde, indstøbt M3 sekskant-møtriklomme 5.75 mm AF) m. trækskrue M3x16 & ydre Ø12 mm spændeskive"
+  - pos: 15
+    id: "CONV_15_Cross_Brace_x2"
+    qty: 2
+    bbox_mm: [14.0, 88.0, 12.0]
+    role: "Stiv PETG tværstiver (Rev L, 72.0 mm C-C mellem 2020 V-Slot ved Y=+-36.0 mm, 2x M4 bolthuller, 14x8 mm bjælke m. 4x4 mm afstivningsribbe) der eliminerer rammevridning ved excentrisk last"
 
 cable_routing_and_bearings:
   rail_zip_tie_slots_mm: [4.5, 2.4]
@@ -228,3 +233,50 @@ bom_summary_dkk:
   model_1_lab_standard_class_kit_proportional:
     single_unit_ex_vat_dkk: 329.60
     single_unit_inc_vat_dkk: 412.00
+
+rev_l_reinforcements:
+  zero_extra_bom_cost: true
+  chain_link_eyelet_od_mm: 6.06
+  chain_link_eyelet_wall_min_mm: 1.85
+  chain_link_blind_stop_wall_mm: 0.80
+  sprocket_captive_m3_nut_af_mm: 5.65
+  sprocket_captive_m3_nut_slot_mm: 2.60
+  tensioner_slider_wall_min_mm: 3.425
+  support_leg_bench_holes_qty_per_leg: 4
+  support_leg_rubber_foot_pocket_mm: [12.2, 1.5]
+  cross_brace_cc_mm: 72.0
+
+heavy_duty_3to1_edition:
+  gear_module_mm: 1.5
+  pinion_teeth: 18
+  bull_gear_teeth: 54
+  gear_ratio: 3.0
+  center_distance_mm: 54.0
+  face_width_mm: 12.0
+  outboard_bearing: "608ZZ (Ø22.15 x 7.2 mm)"
+  chain_pin_diameter_mm: 3.0
+  chain_eyelet_od_mm: 6.8
+  chain_eyelet_wall_press_mm: 1.88
+  full_slide_bed_top_z_mm: 107.15
+  full_slide_bed_dims_mm: [170.0, 50.0, 10.0]
+  rated_payload_mu025_kg: 3.0
+  rated_payload_mu015_kg: 5.0
+  parts:
+    - "CONV_HD_01_Geared_Motor_Housing"
+    - "CONV_HD_02_Pinion_18T"
+    - "CONV_HD_03_Bull_Gear_54T"
+    - "CONV_HD_04_Heavy_Chain_Link"
+    - "CONV_HD_05_Full_Slide_Bed"
+
+optional_diverter_mg996r:
+  servo_model: "MG996R Metal-Gear Servo (6V)"
+  servo_pocket_mm: [40.6, 20.4]
+  stall_torque_nm: 1.08
+  operating_arm_mm: 50.0
+  paddle_length_mm: 62.0
+  horn_bcd_radius_mm: 7.0
+  top_bearing: "608ZZ (Ø22.15 x 7.2 mm)"
+  parts:
+    - "CONV_OPT_05a_Diverter_Base_MG996R"
+    - "CONV_OPT_05b_Diverter_Arm"
+    - "CONV_OPT_05c_Side_Exit_Chute"

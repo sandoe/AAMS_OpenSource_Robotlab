@@ -132,6 +132,7 @@ function Dof6LivePreview({ config }: { config: ConfigState["dof6"] }) {
 
 function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
   const s = config.sensors;
+  const isHD = config.variant === "heavy_duty";
   const activeCount =
     Number(s.inductiveM12) +
     Number(s.colorTcs) +
@@ -139,7 +140,13 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
     Number(s.ultrasonic);
 
   let renderSrc = `/renders/conveyor_base.png?v=${RENDER_REV}`;
-  if (activeCount > 1) {
+  if (isHD && config.diverter) {
+    renderSrc = `/renders/conveyor_hd_diverter.png?v=20261130g`;
+  } else if (isHD) {
+    renderSrc = `/renders/conveyor_hd_base.png?v=20261130g`;
+  } else if (config.diverter) {
+    renderSrc = `/renders/conveyor_diverter.png?v=20261130g`;
+  } else if (activeCount > 1) {
     renderSrc = `/renders/conveyor_all_sensors.png?v=${RENDER_REV}`;
   } else if (s.inductiveM12) {
     renderSrc = `/renders/conveyor_m12.png?v=${RENDER_REV}`;
@@ -174,6 +181,20 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
       </AnimatePresence>
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <span
+          className={`rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
+            isHD
+              ? "border-amber-400/60 bg-amber-950/85 text-amber-200"
+              : "border-white/15 bg-slate-950/75 text-slate-200"
+          }`}
+        >
+          {isHD ? "Heavy Duty 3:1 (3–5 kg)" : "Standard Rev L (1:1 · 1 kg)"}
+        </span>
+        {config.diverter && (
+          <span className="rounded-full border border-orange-400/55 bg-orange-950/85 px-2.5 py-1 text-[11px] font-bold text-orange-200 backdrop-blur-md">
+            + MG996R Diverter
+          </span>
+        )}
         {activeNames.length === 0 ? (
           <span className="rounded-full border border-white/15 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
             Standard IR + FC-03 Encoder

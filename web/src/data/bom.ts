@@ -1141,6 +1141,63 @@ export function buildBomLines(
         priceIncVat: s ? 55 : 109,
       },
     ];
+    if (c.variant === "heavy_duty") {
+      lines.push(
+        {
+          id: "c-hd-mech",
+          name: "Ø8×125 mm Drivaksel + Ekstra 608ZZ Modleje + Ø3 mm Kædestifter + M3/M4 Møtrik-hardware",
+          spec: "Forlænget Ø8×125 mm drivaksel til 54T nav, outboard 608ZZ-leje, Ø3 mm hængselstifter & M3/M4 møtriklommer (erstatter 5×8 kobling)",
+          qty: "1 sæt",
+          supplier: "3deksperten",
+          searchQuery: "608ZZ",
+          links: [
+            { label: "608ZZ", query: "608ZZ" },
+            { label: "M3", query: "M3" },
+            { label: "M5", query: "M5" },
+          ],
+          priceIncVat: s ? 45 : 65,
+          isAddon: true,
+        },
+        {
+          id: "c-hd-fil",
+          name: "Ekstra PETG til 3:1 Gear (18T:54T), HD-Kædeled, Fuld Glidebund & Tværstivere (~0,45 kg)",
+          spec: "Modul 1,5 18T:54T tandhjulsdrev, forstærkede Ø3 mm kædeled, CONV_HD_05 glidebund & tværforbindelser",
+          qty: "0,45 kg",
+          supplier: "3deksperten",
+          searchQuery: "PETG",
+          priceIncVat: s ? 54 : 80,
+          isAddon: true,
+        }
+      );
+    }
+    if (c.diverter) {
+      lines.push(
+        {
+          id: "c-diverter-servo",
+          name: "1× MG996R Metal-Gear Servo (~10 kg·cm, til CONV_OPT_05 Sorterings-Diverter)",
+          spec: "Aktiv metalgear-sorteringsarm der fysisk skubber metal- eller farvesorterede emner af båndet (anb. 470–1000 µF kondensator på 5 V-linjen)",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "MG996R",
+          priceIncVat: s ? 62 : 79,
+          isAddon: true,
+        },
+        {
+          id: "c-diverter-hw",
+          name: "1× 608ZZ Modleje + M4 T-nuts + PETG (CONV_OPT_05 Diverter-bro & Sidesliske)",
+          spec: "Modleje til sorteringsarm + 2020 T-nuts & PETG til CONV_OPT_05 beslag og sidesliske",
+          qty: "1 sæt",
+          supplier: "3deksperten",
+          searchQuery: "608ZZ",
+          links: [
+            { label: "608ZZ", query: "608ZZ" },
+            { label: "PETG", query: "PETG" },
+          ],
+          priceIncVat: s ? 23 : 30,
+          isAddon: true,
+        }
+      );
+    }
     if (c.sensors.inductiveM12) {
       lines.push({
         id: "c-m12",

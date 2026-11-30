@@ -1162,7 +1162,40 @@ function ConfiguratorApp() {
                     {activeId === "conveyor" && (
                       <div className="space-y-4">
                         <div>
-                          <div className="mb-2 text-xs font-semibold">1. Modulær Båndlængde</div>
+                          <div className="mb-2 text-xs font-semibold">
+                            1. Udgave / Drivlinje
+                          </div>
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <OptionCard
+                              selected={config.conveyor.variant === "standard"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  conveyor: { ...c.conveyor, variant: "standard" },
+                                }))
+                              }
+                              title="Standard Rev L (Direkte 1:1 · 1 kg)"
+                              subtitle="Forstærkede CONV_06 øjer, M3 møtriklommer, 3,4 mm strammer & CONV_15 tværstivere"
+                              badge="Basis"
+                              badgeGreen
+                            />
+                            <OptionCard
+                              selected={config.conveyor.variant === "heavy_duty"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  conveyor: { ...c.conveyor, variant: "heavy_duty" },
+                                }))
+                              }
+                              title="Heavy Duty 3:1 Gear (3–5 kg)"
+                              subtitle="18T:54T Modul 1,5 PETG gear + 608ZZ modleje, Ø3 mm kædeled & fuld glidebund"
+                              badge={priceMode === "student" ? "+99 kr." : "+145 kr."}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">2. Modulær Båndlængde</div>
                           <div className="grid grid-cols-3 gap-2">
                             {(["300", "450", "600"] as const).map((len) => (
                               <OptionCard
@@ -1173,7 +1206,17 @@ function ConfiguratorApp() {
                                 }
                                 title={`${len} mm`}
                                 subtitle={len === "300" ? "Standard" : len === "450" ? "+1 midter" : "+2 midter"}
-                                badge={len === "300" ? "Basis" : len === "450" ? "+45 kr." : "+90 kr."}
+                                badge={
+                                  len === "300"
+                                    ? "Basis"
+                                    : len === "450"
+                                    ? priceMode === "student"
+                                      ? "+50 kr."
+                                      : "+71 kr."
+                                    : priceMode === "student"
+                                    ? "+100 kr."
+                                    : "+143 kr."
+                                }
                               />
                             ))}
                           </div>
@@ -1181,7 +1224,22 @@ function ConfiguratorApp() {
 
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            2. Valgfrie Sensorer (tilvalg — vælg efter undervisningsforløb)
+                            3. Aktiv Sortering (tilvalg)
+                          </div>
+                          <ToggleRow
+                            checked={config.conveyor.diverter}
+                            onChange={(v) =>
+                              updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, diverter: v } }))
+                            }
+                            title="MG996R Sorterings-Diverter (CONV_OPT_05)"
+                            subtitle="Aktiv metalgear-sorteringsarm (~10 kg·cm) + 608ZZ modleje & sidesliske til automatisk udskubning"
+                            delta={priceMode === "student" ? "+85 kr." : "+109 kr."}
+                          />
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            4. Valgfrie Sensorer (tilvalg — vælg efter undervisningsforløb)
                           </div>
                           <div className="space-y-2">
                             <ToggleRow
@@ -1237,7 +1295,7 @@ function ConfiguratorApp() {
 
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            3. Strømforsyning, Netværk &amp; PLC (tilvalg)
+                            5. Strømforsyning, Netværk &amp; PLC (tilvalg)
                           </div>
                           <div className="space-y-2">
                             <ToggleRow

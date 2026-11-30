@@ -13,7 +13,9 @@ export interface ConfigState {
     plc24v: boolean;
   };
   conveyor: {
+    variant: "standard" | "heavy_duty";
     length: "300" | "450" | "600";
+    diverter: boolean;
     plc24v: boolean;
     psu12v: boolean;
     w5500: boolean;
@@ -60,7 +62,9 @@ export interface ConfigState {
 export const INITIAL_CONFIG: ConfigState = {
   dof6: { mimic: true, tool: "gripper", plc24v: false },
   conveyor: {
+    variant: "standard",
     length: "300",
+    diverter: false,
     plc24v: false,
     psu12v: false,
     w5500: false,
@@ -256,17 +260,17 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "conveyor",
-    badge: "Pakke 2 · Rev K2 TMC2209",
+    badge: "Pakke 2 · Rev L / Heavy Duty 3:1",
     shortName: "Transportbånd",
     title: "Modulært Transportbånd (300–600 mm)",
     tagline:
-      "360° split-clamp drivhjul, fjederbelastet strammer, lydløs TMC2209 UART med StallGuard4, W5500 Modbus TCP og valgfrie industrielle sensor-beslag.",
+      "Forstærket Rev L kædebånd (1 kg) eller Heavy Duty 3:1 18T:54T tandhjulsgear (3–5 kg) med lydløs TMC2209 UART, StallGuard4, valgfri MG996R sorterings-diverter og modulære sensorer.",
     accent: "from-emerald-500 to-teal-400",
     specs: [
+      { label: "Drivlinje", value: "1:1 (1 kg) / 3:1 (5 kg)" },
       { label: "Længde", value: "300 / 450 / 600 mm" },
       { label: "Driver", value: "TMC2209 UART" },
-      { label: "Sensor-skinne", value: "2020 M4 Modulær" },
-      { label: "Protokol", value: "Modbus TCP / USB" },
+      { label: "Tilvalg", value: "MG996R Diverter · 4 Sensorer" },
     ],
     media: [
       {
@@ -1137,14 +1141,25 @@ export function computeMachineDetails(
   if (id === "conveyor") {
     const c = config.conveyor;
     const s = c.sensors;
-    const baseEx = priceMode === "student" ? 136.0 : 329.6;
-    const lenAdd = c.length === "300" ? 0 : c.length === "450" ? 32.0 : 64.0;
-    const sensorAdd =
-      (s.inductiveM12 ? 32.0 : 0) +
-      (s.colorTcs ? 28.0 : 0) +
-      (s.tofVl53 ? 28.0 : 0) +
-      (s.ultrasonic ? 16.0 : 0);
-    const priceExVat = baseEx + lenAdd + sensorAdd + (c.plc24v ? 44.0 : 0);
+    const isHD = c.variant === "heavy_duty";
+    const sMode = priceMode === "student";
+
+    const baseInc = sMode ? 368 : 670;
+    const lenInc =
+      c.length === "300" ? 0 : c.length === "450" ? (sMode ? 50 : 71) : sMode ? 100 : 143;
+    const hdInc = isHD ? (sMode ? 99 : 145) : 0;
+    const diverterInc = c.diverter ? (sMode ? 85 : 109) : 0;
+    const sensorInc =
+      (s.inductiveM12 ? (sMode ? 35 : 49) : 0) +
+      (s.colorTcs ? (sMode ? 22 : 55) : 0) +
+      (s.tofVl53 ? (sMode ? 39 : 69) : 0) +
+      (s.ultrasonic ? (sMode ? 19 : 29) : 0);
+    const elecInc =
+      (c.w5500 ? (sMode ? 35 : 49) : 0) +
+      (c.psu12v ? (sMode ? 79 : 119) : 0) +
+      (c.plc24v ? (sMode ? 35 : 49) : 0);
+    const priceIncVat = baseInc + lenInc + hdInc + diverterInc + sensorInc + elecInc;
+    const priceExVat = priceIncVat / 1.25;
 
     const activeSensors: string[] = [];
     if (s.inductiveM12) activeSensors.push("M12 Induktiv");
@@ -1153,11 +1168,23 @@ export function computeMachineDetails(
     if (s.ultrasonic) activeSensors.push("HC-SR04P Ultralyd");
 
     const summaryTags = [
+      isHD ? "Heavy Duty 3:1 Gear (3–5 kg)" : "Standard Rev L (Direkte 1:1 · 1 kg)",
       `${c.length} mm længde`,
+      ...(c.diverter ? ["MG996R Sorterings-Diverter"] : []),
       activeSensors.length ? activeSensors.join(" + ") : "Standard IR + Encoder",
-      c.plc24v ? "24 V PLC (PC817)" : "W5500 Ethernet / USB",
+      c.plc24v ? "24 V PLC (PC817)" : c.w5500 ? "W5500 Modbus TCP" : "WiFi Web-UI / USB",
     ];
 
+    if (isHD) {
+      tips.push(
+        "Heavy Duty 3:1 Gear (18T:54T Modul 1,5 PETG + 608ZZ modleje) tredobler drejningsmomentet til 3–5 kg nyttelast og bruger forstærkede Ø3 mm kædeled over den fulde CONV_HD_05 glidebund."
+      );
+    }
+    if (c.diverter) {
+      tips.push(
+        "MG996R Sorterings-Diverter (CONV_OPT_05) monteres på 2020-skinnen nedstrøms sensor-gantryet (X ≈ 168 mm) med 608ZZ modleje og sidesliske — skubber automatisk metal- eller farvesorterede emner af båndet."
+      );
+    }
     if (s.inductiveM12) {
       tips.push("M12 induktiv (6–36 V) må ALDRIG forbindes direkte til ESP32 3,3 V — kør signalet gennem PC817 optokobler-modulet!");
     }
@@ -1194,6 +1221,36 @@ export function computeMachineDetails(
         download: true,
       },
     ];
+    if (isHD) {
+      downloads.push(
+        {
+          label: "HD Plade 1 (3:1 18T:54T Gear & Hus PETG)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade1_3to1_Gear_og_Hus_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        },
+        {
+          label: "HD Plade 2 (Glidebund & Tværstivere PETG)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade2_Glidebund_og_Tvaerstivere_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        },
+        {
+          label: "HD Plade 3 (24× HD Ø3 mm Kædeled PETG)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade3_24x_HD_Kaedeled_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        }
+      );
+    }
+    if (c.diverter) {
+      downloads.push({
+        label: "Opt Plade (CONV_OPT_05 MG996R Diverter PETG)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Opt_Plade_MG996R_Diverter_PETG.3mf`,
+        kind: "addon",
+        download: true,
+      });
+    }
     if (c.length !== "300") {
       downloads.push({
         label: `Midtersektion 150 mm (${c.length === "450" ? "×1" : "×2"})`,
@@ -1236,20 +1293,23 @@ export function computeMachineDetails(
     }
 
     const fwLines = [
-      `// AAMS Pakke 2: Modulært Transportbånd Rev K2`,
-      `#define CONVEYOR_LENGTH_MM   ${c.length}`,
-      `#define TMC2209_UART_NATIVE  1`,
-      `#define ENABLE_W5500_MODBUS  1`,
-      `#define ENABLE_24V_PLC_IO    ${c.plc24v ? 1 : 0}`,
-      `#define SENSOR_INDUCTIVE_M12 ${s.inductiveM12 ? 1 : 0}  // Via PC817 optokobler`,
-      `#define SENSOR_COLOR_TCS3472 ${s.colorTcs ? 1 : 0}  // I2C 0x29`,
-      `#define SENSOR_TOF_VL53L0X   ${s.tofVl53 ? 1 : 0}  // ${s.colorTcs && s.tofVl53 ? "Remap til 0x30 via XSHUT!" : "I2C 0x29"}`,
-      `#define SENSOR_ULTRASONIC    ${s.ultrasonic ? 1 : 0}  // 3.3V HC-SR04P`,
+      `// AAMS Pakke 2: Modulært Transportbånd ${isHD ? "Heavy Duty 3:1" : "Rev L"}`,
+      `#define CONVEYOR_HEAVY_DUTY_3TO1 ${isHD ? 1 : 0}  // ${isHD ? "18T:54T Modul 1.5 PETG gear (3-5 kg)" : "Direkte 1:1 drev (1 kg)"}`,
+      `#define GEAR_RATIO               ${isHD ? "3.0f" : "1.0f"}`,
+      `#define CONVEYOR_LENGTH_MM       ${c.length}`,
+      `#define USE_MG996R_DIVERTER      ${c.diverter ? 1 : 0}  // CONV_OPT_05 aktiv sorteringsarm`,
+      `#define TMC2209_UART_NATIVE      1`,
+      `#define ENABLE_W5500_MODBUS      ${c.w5500 ? 1 : 0}`,
+      `#define ENABLE_24V_PLC_IO        ${c.plc24v ? 1 : 0}`,
+      `#define SENSOR_INDUCTIVE_M12     ${s.inductiveM12 ? 1 : 0}  // Via PC817 optokobler`,
+      `#define SENSOR_COLOR_TCS3472     ${s.colorTcs ? 1 : 0}  // I2C 0x29`,
+      `#define SENSOR_TOF_VL53L0X       ${s.tofVl53 ? 1 : 0}  // ${s.colorTcs && s.tofVl53 ? "Remap til 0x30 via XSHUT!" : "I2C 0x29"}`,
+      `#define SENSOR_ULTRASONIC        ${s.ultrasonic ? 1 : 0}  // 3.3V HC-SR04P`,
     ];
 
     return {
       priceExVat,
-      priceIncVat: priceExVat * 1.25,
+      priceIncVat,
       summaryTags,
       tips,
       downloads,

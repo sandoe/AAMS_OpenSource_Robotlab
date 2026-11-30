@@ -171,13 +171,13 @@ def main() -> None:
     # =========================================================================
     # LASTTILFÆLDE 2: KÆDELED (CONV_06) & Ø2,0 mm RUSTFRI STIFT
     # =========================================================================
-    # CAD-verificeret geometri (generate_conveyor_300mm_occt_cad.py):
+    # CAD-verificeret geometri (Rev L — generate_conveyor_300mm_occt_cad.py):
     # - 3-øje siden (x = -7,5 mm) er dimensionerende: 3 øjer a bredde b = 6,2 mm,
-    #   ydre Ø5,0 mm (R=2,5 mm), friløbshul Ø2,36 mm (r=1,18 mm).
-    # - 4-øje siden (x = +7,5 mm): 4 øjer a bredde 5,8 mm (større areal).
+    #   ydre Ø6,06 mm (R=3,03 mm -> 1,85 mm øjevæg!), friløbshul Ø2,36 mm (r=1,18 mm).
+    # - 4-øje siden (x = +7,5 mm): 4 øjer a bredde 5,8 mm (større areal) + 0,80 mm blind endestop.
     n_eyelets_gov = 3
     b_eyelet_mm = 6.2
-    d_eyelet_outer_mm = 5.0
+    d_eyelet_outer_mm = 6.06
     d_eyelet_bore_mm = 2.36
 
     # (2a) Hulfladetryk på 3 øjer (projiceret areal = n * b * d_pin)
@@ -313,11 +313,10 @@ def main() -> None:
     # =========================================================================
     # LASTTILFÆLDE 5: STRAMMERSLÆDE (CONV_14) & MOTORHUS (CONV_03 I PETG)
     # =========================================================================
-    # (5a) Strammerslæde CONV_14 (2 stk., bærer hver P_bearing = F_r / 2):
-    # - Højde 26,8 mm, Ø22,15 mm lejeboring -> top/bund vægtykkelse t_wall = (26,8 - 22,15)/2 = 2,325 mm
-    # - Bredde b = 7,0 mm -> 2 vægge i træk: A_slider = 2 * 2,325 * 7,0 = 32,55 mm^2
-    # - Næsevæg bag M3-møtriklomme (x in [17,775, 19,80] mm -> 2,025 mm) i forskydning/træk
-    t_slider_wall_mm = 2.325
+    # (5a) Strammerslæde CONV_14 (Rev L — 2 stk., bærer hver P_bearing = F_r / 2):
+    # - Højde 29,0 mm, Ø22,15 mm lejeboring -> top/bund/front vægtykkelse t_wall = (29,0 - 22,15)/2 = 3,425 mm
+    # - Bredde b = 7,0 mm -> 2 vægge i træk: A_slider = 2 * 3,425 * 7,0 = 47,95 mm^2
+    t_slider_wall_mm = 3.425
     b_slider_mm = 7.0
     a_slider_walls_mm2 = 2.0 * t_slider_wall_mm * b_slider_mm  # 32,55 mm^2
     # Konservativ K_t = 1,8 ved overgang til Ø22,15 mm hul
@@ -407,6 +406,76 @@ def main() -> None:
             "sf_stress": sf_vslot_stress,
             "sf_defl": sf_vslot_defl,
         }
+
+    # =========================================================================
+    # LASTTILFÆLDE 7 (rev_l_and_heavy_duty): REV L, HEAVY-DUTY 3:1 (3-5 kg) & MG996R DIVERTER
+    # =========================================================================
+    # (7a) Heavy-Duty 3:1 Geared Edition (m = 1,5 mm, 18T:54T, C = 54,0 mm, b = 12,0 mm PETG)
+    hd_ratio = 54.0 / 18.0                                  # 3,00:1
+    hd_eta_gear = 0.90                                      # Stirnhjul PETG-gear virkningsgrad
+    hd_t_motor_run_nm = 0.20                                # Konservativt NEMA 17 driftmoment @ 180 RPM
+    hd_t_run_nm = hd_ratio * hd_t_motor_run_nm * hd_eta_gear  # 0,54 Nm på drivaksel
+    hd_t_hold_nm = hd_ratio * t_hold_nm                     # 1,20 Nm holdemoment på drivaksel
+    hd_f_pull_run_n = hd_t_run_nm / r_poly_m                # ~18,63 N båndtræk (kontinuerlig drift)
+    hd_f_pull_hold_n = hd_t_hold_nm / r_poly_m              # ~41,41 N blokerings-båndtræk
+
+    # HD kædemasse (Ø3,0x47,6 mm AISI 304 stift ~2,66 g + forstærket PETG led ~3,10 g = 5,76 g/led, 44 led = 0,253 kg)
+    hd_pin_d_mm = 3.0
+    hd_m_chain_300_kg = 44 * ((math.pi * (0.5 * hd_pin_d_mm) ** 2 * pin_len_mm) * 7.9e-6 + 0.00310)
+    hd_m_chain_upper_300_kg = hd_m_chain_300_kg * (240.0 / 660.0)
+
+    # 3,0 kg nyttelast ved konservativ tør friktion mu = 0,25 (a = 0,50 m/s^2, eta = 0,85)
+    hd_m_3kg = 3.0
+    hd_mu_std = 0.25
+    hd_f_req_3kg_n = (
+        hd_mu_std * (hd_m_3kg + hd_m_chain_upper_300_kg) * g
+        + (hd_m_3kg + hd_m_chain_300_kg) * a_belt_ms2
+    ) / eta_mech
+    hd_sf_3kg = hd_f_pull_run_n / hd_f_req_3kg_n
+
+    # 5,0 kg nyttelast på fuldbredde PETG/PTFE-glidebund (mu = 0,15, a = 0,50 m/s^2, eta = 0,85)
+    hd_m_5kg = 5.0
+    hd_mu_low = 0.15
+    hd_f_req_5kg_n = (
+        hd_mu_low * (hd_m_5kg + hd_m_chain_upper_300_kg) * g
+        + (hd_m_5kg + hd_m_chain_300_kg) * a_belt_ms2
+    ) / eta_mech
+    hd_sf_5kg = hd_f_pull_run_n / hd_f_req_5kg_n
+
+    # HD kædeled (CONV_HD_04: Ø6,80 mm øje, Ø3,35 mm indre hul -> 1,725 mm indre / 1,88 mm ydre væg) ved F_hold = 41,4 N
+    hd_d_eye_od = 6.80
+    hd_d_eye_bore = 3.35
+    hd_a_net_link_mm2 = n_eyelets_gov * b_eyelet_mm * (hd_d_eye_od - hd_d_eye_bore)
+    hd_sigma_link_hold_mpa = kt_eyelet * (hd_f_pull_hold_n / hd_a_net_link_mm2)
+    hd_sf_link_hold = mat["petg_xy_mpa"] / hd_sigma_link_hold_mpa
+
+    # (7b) Valgfri MG996R Aktiv Sorterings-Diverter (6 V, T_stall = 1,08 Nm, 50 mm arm)
+    div_t_stall_nm = 1.08                                   # MG996R @ 6 V (~11 kg*cm)
+    div_arm_m = 0.050                                       # 50,0 mm effektiv skubbepunkt
+    div_f_stall_n = div_t_stall_nm / div_arm_m              # 21,60 N maksimal skubbekraft
+    div_f_op_n = 6.50                                       # Nominel drifts-skubbekraft (~30 % duty)
+    div_sf_servo = div_f_stall_n / div_f_op_n               # 3,32
+
+    rev_l_and_heavy_duty = {
+        "std_rev_l_eyelet_wall_mm": t_wall_eyelet_mm,
+        "std_rev_l_sf_link_tens_stall": sf_link_tens_stall,
+        "std_rev_l_slider_wall_mm": t_slider_wall_mm,
+        "std_rev_l_sf_slider_xy_stall": sf_slider_xy_stall,
+        "hd_ratio": hd_ratio,
+        "hd_t_run_nm": hd_t_run_nm,
+        "hd_t_hold_nm": hd_t_hold_nm,
+        "hd_f_pull_run_n": hd_f_pull_run_n,
+        "hd_f_pull_hold_n": hd_f_pull_hold_n,
+        "hd_f_req_3kg_n": hd_f_req_3kg_n,
+        "hd_sf_3kg": hd_sf_3kg,
+        "hd_f_req_5kg_n": hd_f_req_5kg_n,
+        "hd_sf_5kg": hd_sf_5kg,
+        "hd_sf_link_hold": hd_sf_link_hold,
+        "div_t_stall_nm": div_t_stall_nm,
+        "div_f_op_n": div_f_op_n,
+        "div_f_stall_n": div_f_stall_n,
+        "div_sf_servo": div_sf_servo,
+    }
 
     # =========================================================================
     # 4. SKRIV values.tex (NUL HÅNDSKREVNE TAL I styrkeberegning.tex!)
@@ -582,6 +651,18 @@ def main() -> None:
         ("valSFVslotDeflThree", dk(lc6["300"]["sf_defl"], 0)),
         ("valSFVslotDeflFourFive", dk(lc6["450"]["sf_defl"], 0)),
         ("valSFVslotDeflSix", dk(lc6["600"]["sf_defl"], 0)),
+        # Lasttilfælde 7: Rev L & Heavy-Duty 3:1 (3-5 kg) + MG996R Diverter
+        ("valHDTrunNM", dk(rev_l_and_heavy_duty["hd_t_run_nm"], 2)),
+        ("valHDTholdNM", dk(rev_l_and_heavy_duty["hd_t_hold_nm"], 2)),
+        ("valHDFpullRunN", dk(rev_l_and_heavy_duty["hd_f_pull_run_n"], 1)),
+        ("valHDFpullHoldN", dk(rev_l_and_heavy_duty["hd_f_pull_hold_n"], 1)),
+        ("valHDSFThreeKG", dk(rev_l_and_heavy_duty["hd_sf_3kg"], 2)),
+        ("valHDSFFiveKG", dk(rev_l_and_heavy_duty["hd_sf_5kg"], 2)),
+        ("valHDSFLinkHold", dk(rev_l_and_heavy_duty["hd_sf_link_hold"], 1)),
+        ("valDivTstallNM", dk(rev_l_and_heavy_duty["div_t_stall_nm"], 2)),
+        ("valDivFopN", dk(rev_l_and_heavy_duty["div_f_op_n"], 1)),
+        ("valDivFstallN", dk(rev_l_and_heavy_duty["div_f_stall_n"], 1)),
+        ("valDivSF", dk(rev_l_and_heavy_duty["div_sf_servo"], 2)),
     ]
 
     lines = [
@@ -597,7 +678,7 @@ def main() -> None:
 
     # Udskriv kompakt kontroloversigt til terminal
     print("=" * 74)
-    print("AAMS Pakke 2 Modular Conveyor Belt (Rev K1) — Styrkeberegning Verificeret")
+    print("AAMS Pakke 2 Modular Conveyor Belt (Rev L + Heavy-Duty 3:1) — Verificeret")
     print("=" * 74)
     print(f"SSOT: pitch={pitch_mm} mm, Z={z_teeth}, D_poly={d_poly_mm:.2f} mm, F_stall={f_stall_n:.2f} N")
     print("-" * 74)
@@ -633,6 +714,20 @@ def main() -> None:
             f"delta={d['delta_mm']:.4f} mm (L/500={d['delta_limit_mm']:.2f} mm, SF_defl={d['sf_defl']:.0f}), "
             f"sigma={d['sigma_mpa']:.2f} MPa (SF={d['sf_stress']:.0f})"
         )
+    print("-" * 74)
+    print(
+        f"LC7a (Rev L Std): eye_wall={t_wall_eyelet_mm:.2f} mm (SF_stall={sf_link_tens_stall:.1f}), "
+        f"slider_wall={t_slider_wall_mm:.3f} mm (SF_XY_stall={sf_slider_xy_stall:.1f})"
+    )
+    print(
+        f"LC7b (Heavy-Duty 3:1, 18T:54T): T_run={hd_t_run_nm:.2f} Nm, T_hold={hd_t_hold_nm:.2f} Nm, "
+        f"F_pull={hd_f_pull_run_n:.1f} N | 3.0 kg @ mu=0.25: SF={hd_sf_3kg:.2f} | "
+        f"5.0 kg @ mu=0.15: SF={hd_sf_5kg:.2f} | HD_link_SF_hold={hd_sf_link_hold:.1f}"
+    )
+    print(
+        f"LC7c (MG996R Diverter @ 6V): T_stall={div_t_stall_nm:.2f} Nm, "
+        f"F_op={div_f_op_n:.1f} N @ 50 mm arm (F_stall={div_f_stall_n:.1f} N, SF={div_sf_servo:.2f})"
+    )
     print("=" * 74)
     print(f"[OK] Skrev {len(macros)} makroer til {VALUES_TEX_PATH}")
 
