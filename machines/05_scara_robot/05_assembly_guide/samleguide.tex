@@ -1,0 +1,247 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+
+% --- Dokument-metadata ---
+\aamsmachine{Pakke 5: 4-Akset SCARA Robot (RRPR)}
+\aamsdoctype{Samle- og Idriftsættelsesguide}
+\aamsrev{Rev A}
+\aamsdate{2026-11-30}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+\setlength{\headheight}{20pt}
+\newcommand{\partid}[1]{\texttt{\textbf{#1}}}
+\newcommand{\pin}[1]{\texttt{#1}}
+\newcommand{\dwg}[1]{{\footnotesize\raggedright\textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{#1} i \texttt{AAMS\_SCARA\_Robot\_Tegningssaet\_Komplet.pdf}}\par}}
+
+\begin{document}
+
+% =============================================================================
+% SIDE 1: FORSIDE, HERO-BILLEDE & SIKKERHEDSKRAV
+% =============================================================================
+\aamstitlebanner{Step-by-Step Samle- og Idriftsættelsesguide}{%
+  AAMS Pakke 5 --- 4-Akset SCARA Pick \& Place Robot (RRPR, Rev A)%
+}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \includegraphics[width=0.92\textwidth, height=72mm, keepaspectratio]{images/scara_assembled_hero.png}%
+  }
+  \caption{Færdigsamlet AAMS Pakke 5 4-Akset SCARA Robot (Rev A) med 300 mm \texttt{2020 V-Slot} søjle, \texttt{NEMA 17 + T8$\times$8} lineær Z-akse (\texttt{TMC2209} StallGuard4), $L_1 = 150\text{ mm}$ overarm, $L_2 = 130\text{ mm}$ underarm, J4 håndled med 32$\times$18 mm Delta-kompatibel værktøjsflange og lukket styreboks.}
+\end{figure}
+
+\begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE REV A-KRAV --- LÆS FØR MONTERING!]
+  \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=1.5pt]
+    \item \textbf{Kun lavspænding ($< 24\text{ V DC SELV}$):} Forsyn anlægget fra 12--24 V DC lab-strømforsyning (eller 12 V / 3 A switching PSU). \texttt{LM2596S} nedregulerer til 5,00 V DC til servoer og \texttt{ESP32}. Tilslut aldrig 230 V AC!
+    \item \textbf{OBLIGATORISK \texttt{LM2596S}-kalibrering til 5,00 V DC:} Mål og justér udgangsspændingen på \texttt{LM2596S} til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} med multimeter \textbf{FØR} \texttt{ESP32}, \texttt{PCA9685} og \texttt{W5500} tilsluttes.
+    \item \textbf{Krav om PETG til struktur- og motorlejer:} \partid{SCARA\_01} (base m.\ NEMA 17), \partid{SCARA\_03} (Z-vogn), \partid{SCARA\_04} (overarm $L_1$), \partid{SCARA\_05} (underarm $L_2$) og \partid{SCARA\_09} (elektronikboks) \textbf{skal printes i PETG} (4--5 vægge, 30\,\% gyroid), da både NEMA 17 og MG996R udvikler 55--65\,$^\circ$C ved kontinuerlig drift.
+    \item \textbf{Klemfare på Z-spindel og albueled:} Hold fingre og løse kabler væk fra \texttt{T8$\times$8}-trapezspindlen under StallGuard4-homing. Brug altid indvendige kabelkanaler i \partid{SCARA\_04} og \partid{SCARA\_05}.
+  \end{itemize}
+\end{sikkerhed}
+
+\vspace{1mm}
+{\small
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  \textbf{Forventet tidsforbrug} & Ca.\ 2,5--3,5 timer (inkl.\ 2020-søjle, T8-spindel, 608ZZ-lejer, elektronik og IK-kalibrering). \\
+  \textbf{Tegningssæt (12 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_SCARA\_Robot\_Tegningssaet\_Komplet.pdf} \\
+  \textbf{Firmware \& Master} & \texttt{06\_firmware/esp32/aams\_scara\_esp32\_firmware.ino} $|$ \texttt{06\_firmware/python/scara\_serial\_master.py} \\
+  \textbf{Interaktiv 3D \& BOM} & \texttt{https://aams-robotlab.web.app} (live SCARA IK, 4 værktøjer, 3MF-plader \& danske priser) \\
+  \textbf{Kinematisk nøgle (RRPR)} & $L_1 = 150{,}0\text{ mm}$, $L_2 = 130{,}0\text{ mm}$ ($R_{\max} = 280{,}0\text{ mm}$), $X_{J1} = 62{,}0\text{ mm}$, $Z_{\text{TCP}} \in [15, 175]\text{ mm}$ (når både bord-sorteringsbakke $Z = 17\text{ mm}$ og Transportbånd Rev K2 $Z = 136\text{ mm}$!). \\
+  \bottomrule
+\end{tabularx}}
+
+% =============================================================================
+% SIDE 2: KNOLLING (KUN 3D-PRINT VS. ALLE KOMPONENTER), MAKRO & STYKLISTE
+% =============================================================================
+\clearpage
+\section{Overblik: 11 Printdele, Alle Komponenter, Makro \& Stykliste}
+
+\subsection{Knolling: Kun 3D-printede dele vs.\ alle komponenter \& makro-verifikation}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/scara_all_stls_knolling.png}}
+    \caption{\textbf{Kun 3D-printede dele:} Samtlige 11 unikke modeller (\partid{SCARA\_01}--\partid{11}, 12 printdele inkl.\ 2$\times$ griberfingre, $\approx 0{,}81\text{ kg}$).}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/scara_all_components_knolling.png}}
+    \caption{\textbf{Alle komponenter (komplet byggesæt):} Alle 12 printdele + 300 mm 2020 alu, 250 mm T8 spindel, NEMA 17, TMC2209, 2$\times$ MG996R, 2$\times$ SG90, 5$\times$ 608ZZ, ESP32, PCA9685, W5500 \& pucks.}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.72\textwidth, height=62mm, keepaspectratio]{images/aams_pakke5_scara_macro_verification.png}}
+  \caption{OpenCASCADE B-Rep makro-verifikation: (A) Base, NEMA 17 \& 5$\times$8 mm kobling, (B) Z-vogn, T8 messingmøtrik \& J1 skulder, (C) J2 albue \& kabelkanal, (D) J4 32$\times$18 mm værktøjsflange \& SG90 parallelgriber.}
+\end{figure}
+
+\subsection{Hovedstykliste (2026 Dansk Prisniveau) \& 100\,\% Delta-værktøjskompatibilitet}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} c X c r r l @{}}
+    \toprule
+    \textbf{Pos} & \textbf{Komponent / Specifikation} & \textbf{Antal} & \textbf{Klassesæt} & \textbf{Enkeltstk.} & \textbf{Leverandør} \\
+    \midrule
+    1 & NEMA 17 (\texttt{17HS4401}) + BTT \texttt{TMC2209 V1.3} + 5$\times$8 mm coupler & 1 sæt & 148 kr. & 277 kr. & 3DEksperten.dk \\
+    2 & \texttt{2020 V-Slot} (300 mm) + \texttt{T8$\times$8} spindel (250 mm) + 5$\times$ \texttt{608ZZ} & 1 sæt & 95 kr. & 175 kr. & 3DEksperten.dk \\
+    3 & 2$\times$ \texttt{MG996R} Metal-Gear (J1/J2) + 2$\times$ \texttt{SG90} (J4 Roll + Griber) & 1 sæt & 145 kr. & 220 kr. & BitByg.dk \\
+    4 & \texttt{ESP32} DevKit + \texttt{PCA9685} PWM + \texttt{LM2596S} 5 V Buck + WAGO 221 & 1 sæt & 95 kr. & 155 kr. & BitByg.dk \\
+    5 & M3/M4/M5 skruer, M3 smelteindsatse, T-møtrikker \& 2$\times$ $\varnothing$8 mm aksler & 1 sæt & 42 kr. & 69 kr. & 3DEksperten.dk \\
+    6 & PETG / PLA+ filament (4 byggeplader i \texttt{02\_print\_files/}) & $\sim$0,6 kg & 65 kr. & 99 kr. & 3DEksperten.dk \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textbf{TOTAL inkl.\ moms (uden lab-PSU \& W5500)}} & \textbf{590 kr.} & \textbf{995 kr.} & \\
+    \multicolumn{3}{@{}l}{\textbf{TOTAL ekskl.\ moms (skolebudget)}} & \textbf{472 kr.} & \textbf{796 kr.} & \\
+    \bottomrule
+  \end{tabularx}
+  \caption{2026 danske priser. Valgfrie tilvalg: \texttt{W5500} Ethernet (+35/49 kr.), \texttt{12 V / 3 A} PSU (+79/119 kr.), \texttt{PC817} 24 V PLC (+35/49 kr.) samt alle Delta-værktøjer (\partid{DELTA\_12} sugekop, \partid{DELTA\_15} elektromagnet, \partid{DELTA\_16} pen).}
+\end{table}
+
+% =============================================================================
+% SIDE 3-5: TRIN-FOR-TRIN IKEA-SAMLING (TRIN 1 TIL 6)
+% =============================================================================
+\clearpage
+\section{Trin-for-Trin Samling (IKEA-Format)}
+
+\subsection*{Trin 1: Base, 2020 V-Slot Søjle \& NEMA 17 med T8-Spindel}
+\dwg{AAMS-SCR-UNIT-01 / AAMS-SCR-ASM-00}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_01.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Skub \texttt{2020 V-Slot} aluminiumsprofilen (300 mm) helt i bund i \partid{SCARA\_01\_Base\_Pedestal} og spænd de 4$\times$ M5-klemskruer med T-møtrikker.
+  \item Montér \texttt{NEMA 17}-motoren i bunden af \partid{SCARA\_01} ved $X = +26{,}0\text{ mm}$ med 4$\times$ \texttt{M3$\times$10} SHCS (motorkabel pegende bagud mod \partid{SCARA\_09}).
+  \item Spænd 5$\times$8 mm alu-koblingen på motorakslen og indsæt den 250 mm \texttt{T8$\times$8} trapezspindel med 2 mm luftspalte over motorakslen.
+\end{enumerate}
+
+\subsection*{Trin 2: Z-Vogn (\partid{SCARA\_03}), T8 Messingmøtrik \& Top-Leje (\partid{SCARA\_02})}
+\dwg{AAMS-SCR-UNIT-02 / AAMS-SCR-UNIT-03}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_02.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Fastgør den flangede \texttt{T8$\times$8} messingmøtrik i \partid{SCARA\_03\_Z\_Carriage\_Shoulder} med 4$\times$ \texttt{M3$\times$10} skruer.
+  \item Skub Z-vognen ned over både \texttt{2020}-søjlen og \texttt{T8}-spindlen, og drej spindlen med hånden for at kontrollere let og slørfrit løb.
+  \item Pres ét \texttt{608ZZ}-leje i \partid{SCARA\_02\_Column\_Top\_Cap}, sæt topkappen på toppen af 2020-søjlen over spindeltoppen, og fastspænd med 2$\times$ M5 skruer.
+\end{enumerate}
+
+\clearpage
+\subsection*{Trin 3: J1 Skulder-Servo (\texttt{MG996R}), 608ZZ-Lejer \& Overarm ($L_1 = 150\text{ mm}$)}
+\dwg{AAMS-SCR-UNIT-03 / AAMS-SCR-UNIT-04}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_03.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Pres 2$\times$ \texttt{608ZZ}-lejer i top og bund af J1-lejesædet i \partid{SCARA\_03} ($X = +62{,}0\text{ mm}$).
+  \item Sæt J1 \texttt{MG996R}-servoen i \textbf{90$^\circ$ centerposition} (via ESP32 \texttt{HOME}) før det røde 25T alu-servohorn skrues i \partid{SCARA\_04\_Upper\_Arm\_L1}.
+  \item Saml \partid{SCARA\_04} gennem de dobbelte 608ZZ-lejer med $\varnothing 8 \times 35\text{ mm}$ akselstift og spænd servoen med 4$\times$ \texttt{M3$\times$10}.
+\end{enumerate}
+
+\subsection*{Trin 4: J2 Albue-Servo (\texttt{MG996R}), 608ZZ \& Underarm ($L_2 = 130\text{ mm}$)}
+\dwg{AAMS-SCR-UNIT-04 / AAMS-SCR-UNIT-05}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_04.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Pres 2$\times$ \texttt{608ZZ}-lejer i albuesædet i spidsen af \partid{SCARA\_04} ($L_1 = 150{,}0\text{ mm}$).
+  \item Træk J2- og J4/griber-kablerne gennem den indvendige kabeltunnel i \partid{SCARA\_04} med en lille sløjfe ved albuen.
+  \item Centrér J2 \texttt{MG996R} (90$^\circ$), montér 25T horn på \partid{SCARA\_05\_Forearm\_L2} og saml med $\varnothing 8 \times 35\text{ mm}$ akselstift.
+\end{enumerate}
+
+\clearpage
+\subsection*{Trin 5: J4 Håndled (\texttt{32$\times$18 mm} Flange) \& Parallelgriber / Tilvalgsværktøjer}
+\dwg{AAMS-SCR-UNIT-06 / AAMS-SCR-UNIT-07 / AAMS-SCR-UNIT-08}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_05.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Montér J4 \texttt{SG90}-servoen i spidsen af \partid{SCARA\_05} ($L_2 = 130{,}0\text{ mm}$) og sæt \partid{SCARA\_06\_Wrist\_Tool\_Flange} på servo-akslen gennem 608ZZ-lejet.
+  \item Bolt \partid{SCARA\_07\_Mini\_Parallel\_Gripper\_Body} direkte på 32$\times$18 mm flangen med 4$\times$ \texttt{M3$\times$8} skruer (eller udskift frit med Delta-værktøjerne \partid{DELTA\_12} sugekop, \partid{DELTA\_15} elektromagnet eller \partid{DELTA\_16} pen).
+  \item Indsæt griber-\texttt{SG90} og de 2$\times$ \partid{SCARA\_08\_Gripper\_Fingers\_L\_R} i tandstangssporet.
+\end{enumerate}
+
+\subsection*{Trin 6: Elektronikboks (\partid{SCARA\_09/10}), Kabling \& Sorteringsbakke (\partid{SCARA\_11})}
+\dwg{AAMS-SCR-UNIT-09 / AAMS-SCR-UNIT-10 / AAMS-SCR-UNIT-11}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_06.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Fastgør \partid{SCARA\_09\_Electronics\_Box\_Base} bag på \partid{SCARA\_01} med 2$\times$ \texttt{M4$\times$12} og montér \texttt{ESP32}, \texttt{TMC2209}, \texttt{PCA9685}, \texttt{LM2596S} og evt.\ \texttt{W5500} på afstandsbøsningerne.
+  \item Kalibrér \texttt{LM2596S} til \textbf{5,00 V DC} før \texttt{ESP32} og \texttt{PCA9685} tilsluttes (se pinout-tabel på næste side).
+  \item Placer \partid{SCARA\_11\_Workpiece\_Sorting\_Base} foran robotten ($R = 195\text{ mm}$ fra J1) med de 3 farvede pucks (rød, grøn, blå), luk låget \partid{SCARA\_10}, og kør \texttt{HOME} + \texttt{DEMO} via USB Serial eller Web-UI!
+\end{enumerate}
+
+% =============================================================================
+% SIDE 6: PINOUT, ANALYTISK SCARA IK & MODBUS TCP REGISTER-MAP
+% =============================================================================
+\clearpage
+\section{Elektronik, Pinout, Analytisk IK \& Modbus TCP}
+
+\subsection{ESP32 Pinout (Pakke 5 SCARA Rev A)}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} l l l X @{}}
+    \toprule
+    \textbf{Funktion} & \textbf{ESP32 GPIO} & \textbf{Modul / Bus} & \textbf{Note} \\
+    \midrule
+    Z-akse STEP / DIR / EN & \pin{25} / \pin{26} / \pin{27} & \texttt{TMC2209 V1.3} & 16$\times$ microstepping = 400 steps/mm (\texttt{T8$\times$8}) \\
+    Z-akse UART / DIAG & \pin{16} / \pin{17} / \pin{14} & \texttt{TMC2209} UART & 1-tråds UART via 1 k$\Omega$ + StallGuard4 Z-homing \\
+    I2C Servo-bus & \pin{21} (SDA) / \pin{22} (SCL) & \texttt{PCA9685} (0x40) & Ch0=J1, Ch1=J2, Ch2=J4 Roll, Ch3=Griber, Ch4=Sugekop/Magnet \\
+    Ethernet (valgfrit) & \pin{5}(CS), \pin{18}, \pin{19}, \pin{23} & \texttt{W5500} SPI & Modbus TCP server på port 502 (IP: \texttt{192.168.1.55}) \\
+    Nødstop (NC) & \pin{32} & \texttt{SAFE\_01} & Normally Closed til GND $\rightarrow$ øjeblikkelig låst \texttt{ESTOP} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Analytisk 2-Leds SCARA Invers Kinematik (RRPR)}
+For et målpunkt $(x, y, z_{\text{TCP}}, \phi)$ i base-koordinatsystemet (hvor J1-skulderaksen sidder i $X_{J1} = 62{,}0\text{ mm}$) beregnes plan-afstanden $r = \sqrt{(x - X_{J1})^2 + y^2}$ med $L_1 = 150{,}0\text{ mm}$ og $L_2 = 130{,}0\text{ mm}$:
+\[
+  \cos\theta_2 = \frac{r^2 - L_1^2 - L_2^2}{2 L_1 L_2}, \qquad
+  \theta_2 = \pm \arccos(\cos\theta_2) \quad (\text{albue-venstre / albue-højre})
+\]
+\[
+  \theta_1 = \operatorname{atan2}(y, x - X_{J1}) - \operatorname{atan2}(L_2 \sin\theta_2,\; L_1 + L_2 \cos\theta_2), \qquad
+  \theta_4 = \phi - \theta_1 - \theta_2
+\]
+Z-aksen positioneres uafhængigt og direkte på trapezspindlen ($400\text{ microsteps/mm}$), så griberen kan køre helt ned til bord-pucks ($Z_{\text{TCP}} = 17\text{ mm}$) og direkte over \textbf{Pakke 2 Transportbånd Rev K2} ($Z_{\text{TCP}} = 136\text{ mm}$).
+
+\subsection{Modbus TCP Holding Registers (Port 502 — Siemens / WAGO PLC)}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} c l X @{}}
+    \toprule
+    \textbf{Register} & \textbf{Navn} & \textbf{Beskrivelse / Enhed} \\
+    \midrule
+    \texttt{40001} & \texttt{CMD\_MODE} & \texttt{0}=Idle, \texttt{1}=Move XYZ$\phi$, \texttt{2}=Home Z+Servo, \texttt{3}=Pick\&Place Demo, \texttt{99}=Reset E-Stop \\
+    \texttt{40002--40004} & \texttt{TARGET\_X / Y / Z} & Målpunkt i 0,1 mm (signed int16, f.eks.\ \texttt{2000} = 200,0 mm) \\
+    \texttt{40005} & \texttt{TARGET\_PHI} & Ønsket griber-vinkel $\phi$ i 0,1$^\circ$ (kompenseres automatisk på J4) \\
+    \texttt{40006} & \texttt{TOOL\_CMD} & Griber åbning \texttt{0..100\,\%} (eller \texttt{0/1} til sugekop/elektromagnet) \\
+    \texttt{40007} & \texttt{ELBOW\_CFG} & \texttt{0}=Albue-venstre, \texttt{1}=Albue-højre \\
+    \texttt{40008} & \texttt{STATUS\_FLAGS} & Bit0=Ready, Bit1=Homed, Bit2=Moving, Bit3=IK\_Error, Bit4=E\_Stop \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{tip}[FLERE RESSOURCER \& INTERAKTIV 3D-SIMULATOR]
+  Åbn \textbf{\texttt{https://aams-robotlab.web.app}} for interaktiv 3D SCARA-simulering (træk direkte i TCP-kuglen med live IK!), valg af værktøjer, 3MF-byggeplader og opdaterede danske styklistelinks hos \textbf{BitByg.dk} og \textbf{3DEksperten.dk}.
+\end{tip}
+
+\end{document}

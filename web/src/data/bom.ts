@@ -237,6 +237,192 @@ export function buildBomLines(
     return lines;
   }
 
+  if (machineId === "scara") {
+    const c = config.scara;
+    const lines: BomLine[] = [
+      {
+        id: "s-zdrive",
+        name: "NEMA 17 (17HS4401) + BTT TMC2209 V1.3 + 5×8 mm Flex Coupler",
+        spec: "Lydløs Z-akse m. StallGuard4 sensorløs homing (0,05 mm opløsning)",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "NEMA 17",
+        links: [
+          { label: "NEMA 17", query: "NEMA 17" },
+          { label: "TMC2209", query: "TMC2209" },
+          { label: "Coupler", query: "coupler" },
+        ],
+        priceIncVat: s ? 148 : 277,
+      },
+      {
+        id: "s-column",
+        name: "2020 V-Slot Alu-profil (300 mm) + T8×8 Spindel (250 mm) + 5× 608ZZ",
+        spec: "Vertikal søjle + T8 messingmøtrik + dobbelte 608ZZ-lejer i J1, J2 & top",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "2020",
+        links: [
+          { label: "2020 Alu", query: "2020" },
+          { label: "608ZZ", query: "608ZZ" },
+        ],
+        priceIncVat: s ? 95 : 165,
+      },
+      {
+        id: "s-servos",
+        name: "2× MG996R Metal-Gear (J1 Skulder + J2 Albue) + 1× SG90 (J4 Roll)",
+        spec: "Inkl. 25T horn til L1=150 mm + L2=130 mm arm & 360°-orienterbart håndled",
+        qty: "3 stk.",
+        supplier: "bitbyg",
+        searchQuery: "MG996R",
+        links: [
+          { label: "MG996R", query: "MG996R" },
+          { label: "SG90", query: "SG90" },
+        ],
+        priceIncVat: s ? 124 : 187,
+      },
+      {
+        id: "s-ctrl",
+        name: "ESP32 DevKit V1 + PCA9685 16-ch PWM + LM2596S 5 V Buck + WAGO 221",
+        spec: "Plug-and-play styring i SCARA_09 · klar til 12–24 V lab-PSU (WiFi/USB)",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "ESP32",
+        links: [
+          { label: "ESP32", query: "ESP32" },
+          { label: "PCA9685", query: "PCA9685" },
+          { label: "LM2596", query: "LM2596" },
+        ],
+        priceIncVat: s ? 95 : 159,
+      },
+      {
+        id: "s-fasteners",
+        name: "M3/M4/M5 Skruesæt + M3 Smelteindsatse + T-møtrikker + Ø8 Akselstifter",
+        spec: "ISO 4762 SHCS, messingindsatse & 2× Ø8×35 mm stifter til J1/J2-led",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "gevindindsats",
+        links: [
+          { label: "Gevindindsats", query: "gevindindsats" },
+          { label: "M3 skruer", query: "M3" },
+        ],
+        priceIncVat: s ? 42 : 79,
+      },
+      {
+        id: "s-filament",
+        name: "PETG & PLA+ Filament (~0,55 kg til 11 dele / 4 plader)",
+        spec: "PETG til base, Z-vogn, overarm/underarm & el-boks + PLA+ til bakke & fingre",
+        qty: "0,55 kg",
+        supplier: "3deksperten",
+        searchQuery: "PETG",
+        priceIncVat: s ? 65 : 100,
+      },
+    ];
+
+    if (c.tool === "gripper") {
+      lines.push({
+        id: "s-sg90",
+        name: "SG90 / MG90S Mikro-Servo (Parallelgriber)",
+        spec: "Til SCARA_07/08 parallelgriber på 32 × 18 mm værktøjsflange",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "SG90",
+        priceIncVat: s ? 21 : 28,
+      });
+    } else if (c.tool === "suction") {
+      lines.push(
+        {
+          id: "s-vac-pump",
+          name: "5 V Mini-Vakuumpumpe + MOSFET-modul (til DELTA_12)",
+          spec: "Standalone vakuum uden trykluft · styres fra PCA9685 CH4",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "pumpe",
+          links: [
+            { label: "Pumpe", query: "pumpe" },
+            { label: "MOSFET", query: "MOSFET" },
+          ],
+          priceIncVat: s ? 55 : 69,
+          isAddon: true,
+        },
+        {
+          id: "s-vac-cup",
+          name: "Silikone-sugekop (M5) + Ø4 mm PU-slange",
+          spec: "Monteres på DELTA_12 adapter på SCARA_06 32 × 18 mm flange",
+          qty: "1 sæt",
+          supplier: "rs-dk",
+          searchQuery: "sugekop M5",
+          priceIncVat: s ? 20 : 26,
+          isAddon: true,
+        }
+      );
+    } else if (c.tool === "magnet") {
+      lines.push({
+        id: "s-mag",
+        name: "P20/15 Holdemagnet (5 V/24 V) + MOSFET m. flyback-diode",
+        spec: "Ø20×15 mm løftemagnet til DELTA_15 adapter (32 × 18 mm flange)",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "elektromagnet",
+        links: [
+          { label: "Elektromagnet", query: "elektromagnet" },
+          { label: "MOSFET", query: "MOSFET" },
+        ],
+        priceIncVat: s ? 55 : 69,
+        isAddon: true,
+      });
+    } else if (c.tool === "pen") {
+      lines.push({
+        id: "s-pen",
+        name: "Standard Whiteboard-tusch (Ø10–12 mm) + M3 Fingerskrue",
+        spec: "Spændes i DELTA_16 pen-holder på SCARA_06",
+        qty: "1 stk.",
+        supplier: "3deksperten",
+        searchQuery: "M3",
+        priceIncVat: s ? 15 : 19,
+        isAddon: true,
+      });
+    }
+
+    if (c.psu12v) {
+      lines.push({
+        id: "s-psu",
+        name: "12 V / 3 A (36 W) Switching Strømforsyning",
+        spec: "Kun nødvendig hvis du ikke bruger værkstedets 12 V / 24 V lab-forsyning",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "strømforsyning",
+        priceIncVat: s ? 79 : 119,
+        isAddon: true,
+      });
+    }
+    if (c.w5500) {
+      lines.push({
+        id: "s-w5500",
+        name: "W5500 SPI Ethernet LAN-modul (Modbus TCP port 502)",
+        spec: "Valgfrit kabelnetværk — udelades hvis ESP32 kører WiFi eller USB",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "W5500",
+        priceIncVat: s ? 35 : 49,
+        isAddon: true,
+      });
+    }
+    if (c.plc24v) {
+      lines.push({
+        id: "s-plc",
+        name: "PC817 4-ch 24 V→3,3 V Optokobler-modul",
+        spec: "Boltes på SCARA_09 +Y side-interface (2× M3 @ 40 mm C-C)",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "PC817",
+        priceIncVat: s ? 35 : 49,
+        isAddon: true,
+      });
+    }
+
+    return lines;
+  }
+
   if (machineId === "dof6") {
     const c = config.dof6;
     const lines: BomLine[] = [

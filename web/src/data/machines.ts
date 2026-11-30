@@ -1,6 +1,6 @@
 export type PrinterId = "bambu_orca" | "prusa" | "creality_generic";
 export type PriceMode = "student" | "lab";
-export type MachineId = "dof6" | "conveyor" | "delta" | "house";
+export type MachineId = "dof6" | "conveyor" | "delta" | "scara" | "house";
 
 export const REPO = "https://github.com/sandoe/AAMS_OpenSource_Robotlab";
 export const RAW = "https://raw.githubusercontent.com/sandoe/AAMS_OpenSource_Robotlab/main";
@@ -30,6 +30,13 @@ export interface ConfigState {
     vacuumSrc: "ejector24v" | "pump5v";
     plc24v: boolean;
   };
+  scara: {
+    tool: "gripper" | "suction" | "magnet" | "pen";
+    elbowRight: boolean;
+    psu12v: boolean;
+    w5500: boolean;
+    plc24v: boolean;
+  };
   house: {
     w5500: boolean;
   };
@@ -50,6 +57,7 @@ export const INITIAL_CONFIG: ConfigState = {
     },
   },
   delta: { mount: "alu2020", tool: "gripper", vacuumSrc: "ejector24v", plc24v: false },
+  scara: { tool: "gripper", elbowRight: true, psu12v: false, w5500: false, plc24v: false },
   house: { w5500: true },
 };
 
@@ -110,6 +118,36 @@ export const MACHINES: MachineSpec[] = [
     guideUrl: `${BLOB}/machines/03_delta_robot/05_assembly_guide/samleguide.pdf`,
     drawingsUrl: `${BLOB}/machines/03_delta_robot/03_cad_and_drawings/2d_pdf/AAMS_Delta_Robot_Tegningssaet_Komplet.pdf`,
     drawingsLabel: "2D A3 Tegninger (18 ark)",
+  },
+  {
+    id: "scara",
+    badge: "Pakke 5 · 4-Akset RRPR SCARA",
+    shortName: "SCARA Robot",
+    title: "4-Akset SCARA Pick & Place Robot",
+    tagline:
+      "Hurtig horisontal RRPR Pick & Place-robot med 280 mm rækkevidde, lydløs T8×8 Z-spindel (TMC2209 StallGuard4), analytisk IK og 100 % Delta-kompatibel 32 × 18 mm værktøjsflange.",
+    accent: "from-violet-500 to-fuchsia-400",
+    specs: [
+      { label: "Rækkevidde", value: "R = 280 mm" },
+      { label: "Z-løft", value: "15–175 mm (T8)" },
+      { label: "Værktøjsflange", value: "32 × 18 mm (Delta)" },
+      { label: "Styring", value: "TMC2209 + PCA9685" },
+    ],
+    media: [
+      {
+        label: "Kun 3D-print",
+        src: `${RAW}/machines/05_scara_robot/05_assembly_guide/images/scara_all_stls_knolling.png?v=20261130v1`,
+        type: "image",
+      },
+      {
+        label: "Alle komponenter",
+        src: `${RAW}/machines/05_scara_robot/05_assembly_guide/images/scara_all_components_knolling.png?v=20261130v1`,
+        type: "image",
+      },
+    ],
+    guideUrl: `${BLOB}/machines/05_scara_robot/05_assembly_guide/samleguide.pdf`,
+    drawingsUrl: `${BLOB}/machines/05_scara_robot/03_cad_and_drawings/2d_pdf/AAMS_SCARA_Robot_Tegningssaet_Komplet.pdf`,
+    drawingsLabel: "2D A3 Tegninger (12 ark)",
   },
   {
     id: "dof6",
@@ -356,6 +394,127 @@ export function computeMachineDetails(
       `#define DELTA_TOOL_MODE   "${c.tool.toUpperCase()}"`,
       `#define ENABLE_W5500_LAN  1       // Ethernet / Modbus TCP altid aktiv`,
       `#define ENABLE_24V_PLC_IO ${c.plc24v ? 1 : 0}`,
+    ].join("\n");
+
+    return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };
+  }
+
+  if (id === "scara") {
+    const c = config.scara;
+    const baseEx = priceMode === "student" ? 472.0 : 796.0;
+    const toolDelta =
+      c.tool === "suction"
+        ? priceMode === "student"
+          ? 60.0
+          : 76.0
+        : c.tool === "magnet"
+        ? priceMode === "student"
+          ? 44.0
+          : 55.2
+        : c.tool === "pen"
+        ? priceMode === "student"
+          ? 12.0
+          : 15.2
+        : 0;
+    const psuDelta = c.psu12v ? (priceMode === "student" ? 63.2 : 95.2) : 0;
+    const w5500Delta = c.w5500 ? (priceMode === "student" ? 28.0 : 39.2) : 0;
+    const plcDelta = c.plc24v ? (priceMode === "student" ? 28.0 : 39.2) : 0;
+    const priceExVat = baseEx + toolDelta + psuDelta + w5500Delta + plcDelta;
+
+    const toolLabel =
+      c.tool === "gripper"
+        ? "SG90 Parallelgriber (SCARA_07/08)"
+        : c.tool === "suction"
+        ? "DELTA_12 Sugekop (5 V Pumpe)"
+        : c.tool === "magnet"
+        ? "DELTA_15 Elektromagnet (P20/15)"
+        : "DELTA_16 Pen / Plotter";
+
+    const summaryTags = [
+      toolLabel,
+      c.elbowRight ? "Albue-højre (IK)" : "Albue-venstre (IK)",
+      c.w5500 ? "W5500 Modbus TCP" : "WiFi Web-UI / USB",
+      ...(c.plc24v ? ["24 V PLC (PC817)"] : []),
+    ];
+
+    if (c.tool === "magnet") {
+      tips.push("P20/15 elektromagnet er en induktiv last: tilslut altid via MOSFET-modul med indbygget flyback-diode på PCA9685 CH4.");
+    }
+    if (c.tool === "suction") {
+      tips.push("DELTA_12 sugekop-adapteren passer 1:1 på SCARA_06's 32 × 18 mm (4× M3) værktøjsflange uden ekstra adapterplade.");
+    }
+    if (c.tool === "pen") {
+      tips.push("SCARA's plane XY-bevægelse med T8-spindel gør DELTA_16 pen-plotteren ideel til kinematik- og IK-verificering på A4-papir.");
+    }
+    if (c.plc24v) {
+      tips.push("PC817 4-ch 24 V→3,3 V optokobler boltes direkte på SCARA_09's +Y side-interface (2× M3 @ 40 mm C-C).");
+    }
+
+    const downloads: DownloadItem[] = [
+      {
+        label: "Plade 1 (Base, Top-Cap & Z-Vogn PETG)",
+        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_Plade1_Base_og_Z_Vogn_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 2 (Overarm L1 & Underarm L2 PETG)",
+        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_Plade2_Overarm_og_Underarm_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 3 (Elektronikboks & Griber PETG)",
+        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_Plade3_Elektronikboks_og_Griber_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 4 (Sorteringsbakke PLA+)",
+        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_Plade4_Sorteringsbakke_PLA.3mf`,
+        kind: "plate",
+        download: true,
+      },
+    ];
+
+    if (c.tool === "suction") {
+      downloads.push({
+        label: "DELTA_12 Sugekop-adapter (32×18 mm)",
+        url: `${RAW}/machines/03_delta_robot/02_print_files/stl/optional_addons/DELTA_12_Suction_Cup_Tool_Adapter.stl`,
+        kind: "addon",
+        download: true,
+      });
+    } else if (c.tool === "magnet") {
+      downloads.push({
+        label: "DELTA_15 Elektromagnet-adapter (P20/15)",
+        url: `${RAW}/machines/03_delta_robot/02_print_files/stl/optional_addons/DELTA_15_Electromagnet_Tool_Adapter.stl`,
+        kind: "addon",
+        download: true,
+      });
+    } else if (c.tool === "pen") {
+      downloads.push({
+        label: "DELTA_16 Pen / Plotter-holder (Ø10–12 mm)",
+        url: `${RAW}/machines/03_delta_robot/02_print_files/stl/optional_addons/DELTA_16_Pen_Plotter_Tool_Adapter.stl`,
+        kind: "addon",
+        download: true,
+      });
+    }
+
+    downloads.push({
+      label: "ESP32 Firmware (.ino)",
+      url: `${BLOB}/machines/05_scara_robot/06_firmware/esp32/aams_scara_esp32_firmware.ino`,
+      kind: "doc",
+    });
+
+    const firmware = [
+      `// AAMS Pakke 5: 4-Akset SCARA Robot (RRPR, Rev A)`,
+      `#define SCARA_L1_MM          150.0f  // Overarm (J1 -> J2)`,
+      `#define SCARA_L2_MM          130.0f  // Underarm (J2 -> J4)`,
+      `#define SCARA_J1_OFFSET_X    62.0f   // Søjlecenter -> J1`,
+      `#define SCARA_TOOL_MODE      "${c.tool.toUpperCase()}"`,
+      `#define SCARA_ELBOW_RIGHT    ${c.elbowRight ? 1 : 0}`,
+      `#define ENABLE_W5500_MODBUS  ${c.w5500 ? 1 : 0}`,
+      `#define ENABLE_24V_PLC_IO    ${c.plc24v ? 1 : 0}`,
     ].join("\n");
 
     return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };

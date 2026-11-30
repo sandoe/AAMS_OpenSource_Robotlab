@@ -44,7 +44,7 @@ const SPRING = { type: "spring" as const, stiffness: 380, damping: 32 };
 export default function App() {
   const sp = new URLSearchParams(window.location.search);
   const v = sp.get("viewer") as MachineId | null;
-  if (v && ["delta", "dof6", "conveyor", "house"].includes(v)) {
+  if (v && ["delta", "scara", "dof6", "conveyor", "house"].includes(v)) {
     let parsedCfg = INITIAL_CONFIG;
     const rawCfg = sp.get("cfg");
     if (rawCfg) {
@@ -607,6 +607,90 @@ function ConfiguratorApp() {
                           subtitle="Boltes direkte på DELTA_10 (180°-søjlen) · W5500 Ethernet bevares altid"
                           delta="+49 kr."
                         />
+                      </div>
+                    )}
+
+                    {activeId === "scara" && (
+                      <div className="space-y-4">
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            1. Værktøj på J4-flange (32×18 mm — 100 % Delta-kompatibel)
+                          </div>
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <OptionCard
+                              selected={config.scara.tool === "gripper"}
+                              onClick={() =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, tool: "gripper" } }))
+                              }
+                              title="SG90 Parallelgriber"
+                              subtitle="Standard SCARA_07/08 til Ø34 mm pucks"
+                              badge="Standard"
+                            />
+                            <OptionCard
+                              selected={config.scara.tool === "suction"}
+                              onClick={() =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, tool: "suction" } }))
+                              }
+                              title="Sugekop-adapter"
+                              subtitle="DELTA_12 + 5 V pumpe & M5 silikonesugekop"
+                              badge={priceMode === "student" ? "~75 kr." : "~95 kr."}
+                            />
+                            <OptionCard
+                              selected={config.scara.tool === "magnet"}
+                              onClick={() =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, tool: "magnet" } }))
+                              }
+                              title="Elektromagnet (P20/15)"
+                              subtitle="DELTA_15 · 5 V / 24 V løftemagnet til metal"
+                              badge={priceMode === "student" ? "~55 kr." : "~69 kr."}
+                            />
+                            <OptionCard
+                              selected={config.scara.tool === "pen"}
+                              onClick={() =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, tool: "pen" } }))
+                              }
+                              title="Pen / Plotter-holder"
+                              subtitle="DELTA_16 · Ø10–12 mm tusch til 2D-kinematik"
+                              badge={priceMode === "student" ? "~15 kr." : "~19 kr."}
+                              badgeGreen
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            2. Strømforsyning, Netværk &amp; PLC (tilvalg)
+                          </div>
+                          <div className="space-y-2">
+                            <ToggleRow
+                              checked={config.scara.psu12v}
+                              onChange={(v) =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, psu12v: v } }))
+                              }
+                              title="12 V / 3 A Strømforsyning (hvis du ikke har lab-PSU)"
+                              subtitle="Udelades hvis robotten forsynes fra værkstedets 12 V / 24 V strømforsyning"
+                              delta={priceMode === "student" ? "+79 kr." : "+119 kr."}
+                            />
+                            <ToggleRow
+                              checked={config.scara.w5500}
+                              onChange={(v) =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, w5500: v } }))
+                              }
+                              title="W5500 Ethernet LAN-modul (kablet Modbus TCP)"
+                              subtitle="Udelades hvis ESP32 kører WiFi Teach & Play eller USB Serial"
+                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                            />
+                            <ToggleRow
+                              checked={config.scara.plc24v}
+                              onChange={(v) =>
+                                updateConfig((c) => ({ ...c, scara: { ...c.scara, plc24v: v } }))
+                              }
+                              title="24 V PLC Side-udvidelse (PC817 optokobler)"
+                              subtitle="Boltes direkte på SCARA_09's +Y side-interface (2× M3 @ 40 mm C-C)"
+                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                            />
+                          </div>
+                        </div>
                       </div>
                     )}
 

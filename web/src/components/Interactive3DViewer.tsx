@@ -21,12 +21,14 @@ import {
   buildDeltaScene,
   buildDof6Scene,
   buildHouseScene,
+  buildScaraScene,
   type ConveyorHandle,
   type ConveyorSensorStatus,
   type DeltaHandle,
   type Dof6Handle,
   type HouseHandle,
   type HouseState,
+  type ScaraHandle,
 } from "../three/buildMachines";
 
 interface Props {
@@ -55,6 +57,11 @@ export default function Interactive3DViewer({
   const [deltaPos, setDeltaPos] = useState<[number, number, number]>([0, 0, 135]);
   const [toolActive, setToolActive] = useState(false);
   const [gripperOpen, setGripperOpen] = useState(0.55);
+
+  // SCARA state (J1 at X=62 mm, L1=150, L2=130, Z_tcp in [15, 175] mm)
+  const [scaraPos, setScaraPos] = useState<[number, number, number]>([245, 0, 85]);
+  const [scaraPhi, setScaraPhi] = useState(0);
+  const [scaraElbowRight, setScaraElbowRight] = useState(config.scara.elbowRight);
 
   // 6-DOF state
   const [dof6Joints, setDof6Joints] = useState<
@@ -87,6 +94,9 @@ export default function Interactive3DViewer({
   // Refs synced to animation loop (avoid recreating WebGL scene on slider moves!)
   const stateRef = useRef({
     deltaPos,
+    scaraPos,
+    scaraPhi,
+    scaraElbowRight,
     toolActive,
     gripperOpen,
     dof6Joints,
@@ -100,6 +110,9 @@ export default function Interactive3DViewer({
   });
   stateRef.current = {
     deltaPos,
+    scaraPos,
+    scaraPhi,
+    scaraElbowRight,
     toolActive,
     gripperOpen,
     dof6Joints,
@@ -131,6 +144,8 @@ export default function Interactive3DViewer({
   const configKey = JSON.stringify(
     machineId === "delta"
       ? config.delta
+      : machineId === "scara"
+      ? config.scara
       : machineId === "dof6"
       ? config.dof6
       : machineId === "conveyor"
@@ -175,6 +190,7 @@ export default function Interactive3DViewer({
 
     // Build Selected Machine
     let deltaH: DeltaHandle | null = null;
+    let scaraH: ScaraHandle | null = null;
     let dof6H: Dof6Handle | null = null;
     let convH: ConveyorHandle | null = null;
     let houseH: HouseHandle | null = null;
@@ -183,6 +199,9 @@ export default function Interactive3DViewer({
       if (machineId === "delta") {
         camera.position.set(0.42, 0.36, 0.44);
         controls.target.set(0, 0.2, 0);
+      } else if (machineId === "scara") {
+        camera.position.set(0.44, 0.36, 0.42);
+        controls.target.set(0.08, 0.14, 0);
       } else if (machineId === "dof6") {
         camera.position.set(0.36, 0.34, 0.42);
         controls.target.set(0, 0.16, 0);
@@ -206,6 +225,11 @@ export default function Interactive3DViewer({
       scene.add(deltaH.root);
       clearTrailRef.current = deltaH.clearTrail;
       deltaH.ready.then(() => alive && setLoadingStl(false));
+    } else if (machineId === "scara") {
+      scaraH = buildScaraScene(config.scara);
+      scene.add(scaraH.root);
+      clearTrailRef.current = scaraH.clearTrail;
+      scaraH.ready.then(() => alive && setLoadingStl(false));
     } else if (machineId === "dof6") {
       dof6H = buildDof6Scene(config.dof6);
       scene.add(dof6H.root);
@@ -221,12 +245,13 @@ export default function Interactive3DViewer({
     }
     setDefaultCamera();
 
-    // Direct 3D Raycast Dragging for Delta TCP & 6-DOF Joints
+    // Direct 3D Raycast Dragging for Delta TCP, SCARA TCP & 6-DOF Joints
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const dragPlane = new THREE.Plane();
     const hitPoint = new THREE.Vector3();
     let draggingDelta = false;
+    let draggingScara = false;
     let draggingDof6Joint: number | null = null;
     let dragStartX = 0;
     let dragStartVal = 0;
@@ -251,6 +276,20 @@ export default function Interactive3DViewer({
           camera.getWorldDirection(camDir);
           dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hits[0].point);
           setDragHint("Trækker Delta TCP i 3D...");
+          return;
+        }
+      }
+
+      if (scaraH) {
+        const hits = raycaster.intersectObject(scaraH.dragTarget, false);
+        if (hits.length > 0) {
+          draggingScara = true;
+          controls.enabled = false;
+          setAutoDemo(false);
+          const camDir = new THREE.Vector3();
+          camera.getWorldDirection(camDir);
+          dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hits[0].point);
+          setDragHint("Trækker SCARA TCP i 3D...");
           return;
         }
       }
@@ -293,6 +332,37 @@ export default function Interactive3DViewer({
         return;
       }
 
+      if (draggingScara && scaraH) {
+        updatePointer(ev);
+        raycaster.setFromCamera(pointer, camera);
+        if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+          const rx = hitPoint.x * 1000;
+          const ry = -hitPoint.z * 1000;
+          const rz = Math.max(15, Math.min(175, hitPoint.y * 1000));
+          const dx = rx - 62;
+          const rad = Math.hypot(dx, ry);
+          const clampedRad = Math.max(48, Math.min(276, rad));
+          const scale = rad > 1e-3 ? clampedRad / rad : 1;
+          const nx = Math.round(62 + dx * scale);
+          const ny = Math.round(ry * scale);
+          const nz = Math.round(rz);
+          if (
+            scaraH.updatePose(
+              nx,
+              ny,
+              nz,
+              stateRef.current.scaraPhi,
+              stateRef.current.scaraElbowRight,
+              stateRef.current.toolActive,
+              stateRef.current.gripperOpen
+            )
+          ) {
+            setScaraPos([nx, ny, nz]);
+          }
+        }
+        return;
+      }
+
       if (draggingDof6Joint !== null && dof6H) {
         const deltaDeg = (ev.clientX - dragStartX) * 0.6;
         const clamped = Math.max(-135, Math.min(135, Math.round(dragStartVal + deltaDeg)));
@@ -305,8 +375,9 @@ export default function Interactive3DViewer({
     };
 
     const onPointerUp = () => {
-      if (draggingDelta || draggingDof6Joint !== null) {
+      if (draggingDelta || draggingScara || draggingDof6Joint !== null) {
         draggingDelta = false;
+        draggingScara = false;
         draggingDof6Joint = null;
         controls.enabled = true;
         setDragHint(null);
@@ -379,6 +450,49 @@ export default function Interactive3DViewer({
         }
       }
 
+      if (scaraH) {
+        if (st.autoDemo && !draggingScara) {
+          demoT += dt;
+          // Cycle smoothly across the 3 R/G/B pucks in SCARA_11 (R=195 mm from J1=(62,0) at -32°, 0°, +32°)
+          const pucks: [number, number][] = [
+            [227.4, -103.3],
+            [257.0, 0.0],
+            [227.4, 103.3],
+          ];
+          const phase = (demoT * 0.42) % 3;
+          const idx = Math.floor(phase);
+          const u = phase - idx;
+          const cur = pucks[idx];
+          const nxt = pucks[(idx + 1) % 3];
+          let x: number, y: number, z: number, grip: number;
+          if (u < 0.38) {
+            const k = Math.sin((u / 0.38) * Math.PI);
+            x = cur[0];
+            y = cur[1];
+            z = 115 - k * 97; // dips cleanly down to Z = 18 mm right onto puck!
+            grip = u > 0.19 ? 0.12 : 0.85;
+          } else {
+            const t = (u - 0.38) / 0.62;
+            const s = t * t * (3 - 2 * t);
+            x = cur[0] + (nxt[0] - cur[0]) * s;
+            y = cur[1] + (nxt[1] - cur[1]) * s;
+            z = 115 + Math.sin(t * Math.PI) * 24;
+            grip = 0.85;
+          }
+          scaraH.updatePose(x, y, z, st.scaraPhi, st.scaraElbowRight, u < 0.38 && u > 0.12, grip);
+        } else {
+          scaraH.updatePose(
+            st.scaraPos[0],
+            st.scaraPos[1],
+            st.scaraPos[2],
+            st.scaraPhi,
+            st.scaraElbowRight,
+            st.toolActive,
+            st.gripperOpen
+          );
+        }
+      }
+
       if (dof6H) {
         if (st.autoDemo && draggingDof6Joint === null) {
           demoT += dt;
@@ -413,7 +527,8 @@ export default function Interactive3DViewer({
         houseH.step(dt, st.houseState);
       }
 
-      controls.autoRotate = st.showcaseOrbit && !draggingDelta && draggingDof6Joint === null;
+      controls.autoRotate =
+        st.showcaseOrbit && !draggingDelta && !draggingScara && draggingDof6Joint === null;
       controls.update();
       renderer.render(scene, camera);
     };
@@ -436,16 +551,16 @@ export default function Interactive3DViewer({
   }, [machineId, configKey]);
 
   const toolButtonLabel =
-    machineId === "delta"
-      ? config.delta.tool === "suction"
+    machineId === "delta" || machineId === "scara"
+      ? (machineId === "delta" ? config.delta.tool : config.scara.tool) === "suction"
         ? toolActive
           ? "Vakuum: TÆNDT"
           : "Tænd Vakuum"
-        : config.delta.tool === "magnet"
+        : (machineId === "delta" ? config.delta.tool : config.scara.tool) === "magnet"
         ? toolActive
           ? "Elektromagnet: TÆNDT"
           : "Tænd Elektromagnet"
-        : config.delta.tool === "pen"
+        : (machineId === "delta" ? config.delta.tool : config.scara.tool) === "pen"
         ? toolActive
           ? "Tegn-spor: TÆNDT"
           : "Start Tegn-spor"
@@ -482,6 +597,8 @@ export default function Interactive3DViewer({
             {dragHint ??
               (machineId === "delta"
                 ? "3D Interaktiv · Træk i kuglen eller drej 360°"
+                : machineId === "scara"
+                ? "3D Interaktiv · Træk i SCARA TCP eller kør Pick & Place Demo"
                 : machineId === "dof6"
                 ? "3D Interaktiv · Træk i messing-led eller drej 360°"
                 : machineId === "conveyor"
@@ -491,7 +608,7 @@ export default function Interactive3DViewer({
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
-          {(machineId === "delta" || machineId === "dof6") && (
+          {(machineId === "delta" || machineId === "scara" || machineId === "dof6") && (
             <button
               onClick={() => setAutoDemo((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
@@ -689,6 +806,109 @@ export default function Interactive3DViewer({
                       {toolButtonLabel}
                     </button>
                     {config.delta.tool === "pen" && (
+                      <button
+                        onClick={() => clearTrailRef.current()}
+                        className="rounded-xl bg-slate-800 px-2.5 py-1.5 text-[11px] hover:bg-slate-700 cursor-pointer"
+                      >
+                        Ryd
+                      </button>
+                    )}
+                  </div>
+                )
+              )}
+            </div>
+          )}
+
+          {machineId === "scara" && (
+            <div className="space-y-2.5">
+              {(
+                [
+                  ["X", 115, 330],
+                  ["Y", -220, 220],
+                  ["Z", 15, 175],
+                ] as const
+              ).map(([axis, minV, maxV], idx) => (
+                <div key={axis}>
+                  <div className="flex justify-between text-[11px]">
+                    <span>{axis}-position</span>
+                    <span className="font-mono text-violet-300">{scaraPos[idx]} mm</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={minV}
+                    max={maxV}
+                    value={scaraPos[idx]}
+                    onChange={(e) => {
+                      setAutoDemo(false);
+                      const v = Number(e.target.value);
+                      setScaraPos((p) => {
+                        const n = [...p] as [number, number, number];
+                        n[idx] = v;
+                        return n;
+                      });
+                    }}
+                    className="w-full accent-violet-400"
+                  />
+                </div>
+              ))}
+
+              <div>
+                <div className="flex justify-between text-[11px]">
+                  <span>J4 Orientering (Phi)</span>
+                  <span className="font-mono text-violet-300">{scaraPhi}°</span>
+                </div>
+                <input
+                  type="range"
+                  min={-180}
+                  max={180}
+                  value={scaraPhi}
+                  onChange={(e) => {
+                    setAutoDemo(false);
+                    setScaraPhi(Number(e.target.value));
+                  }}
+                  className="w-full accent-violet-400"
+                />
+              </div>
+
+              <button
+                onClick={() => setScaraElbowRight((r) => !r)}
+                className="flex w-full items-center justify-between rounded-xl border border-violet-400/35 bg-violet-500/15 px-2.5 py-1.5 text-[11px] font-bold text-violet-200 transition hover:bg-violet-500/25 cursor-pointer"
+              >
+                <span>IK Albue-konfiguration</span>
+                <span>{scaraElbowRight ? "Højre" : "Venstre"}</span>
+              </button>
+
+              {config.scara.tool === "gripper" ? (
+                <div>
+                  <div className="flex justify-between text-[11px]">
+                    <span>SG90 Parallelgriber</span>
+                    <span className="font-mono text-emerald-300">
+                      {Math.round(gripperOpen * 100)} %
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Math.round(gripperOpen * 100)}
+                    onChange={(e) => setGripperOpen(Number(e.target.value) / 100)}
+                    className="w-full accent-emerald-400"
+                  />
+                </div>
+              ) : (
+                toolButtonLabel && (
+                  <div className="flex gap-1.5">
+                    <button
+                      onClick={() => setToolActive((a) => !a)}
+                      className={`flex-1 rounded-xl py-1.5 font-bold transition cursor-pointer ${
+                        toolActive
+                          ? "bg-emerald-500 text-slate-950"
+                          : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+                      }`}
+                    >
+                      {toolButtonLabel}
+                    </button>
+                    {config.scara.tool === "pen" && (
                       <button
                         onClick={() => clearTrailRef.current()}
                         className="rounded-xl bg-slate-800 px-2.5 py-1.5 text-[11px] hover:bg-slate-700 cursor-pointer"

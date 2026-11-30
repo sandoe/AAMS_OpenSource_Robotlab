@@ -6,7 +6,11 @@ import {
   DELTA_PILLAR_ANGLES_DEG,
   DELTA_R_BASE,
   DELTA_Z_TOP,
+  SCARA_J1_X,
+  SCARA_L1,
+  SCARA_L2,
   solveDeltaIK,
+  solveScaraIK,
 } from "./kinematics";
 import { loadSTL, makeMesh } from "./stlCache";
 
@@ -1154,4 +1158,447 @@ export function buildHouseScene(): HouseHandle {
   });
 
   return { root, ready, step };
+}
+
+// ============================================================================
+// 5. REAL STL 4-AXIS SCARA ROBOT (Pakke 5 · RRPR + Live Analytical IK!)
+// ============================================================================
+export interface ScaraHandle {
+  root: THREE.Group;
+  dragTarget: THREE.Mesh;
+  ready: Promise<void>;
+  updatePose: (
+    x: number,
+    y: number,
+    z: number,
+    phiDeg: number,
+    elbowRight: boolean,
+    toolActive: boolean,
+    gripperOpen: number
+  ) => boolean;
+  clearTrail: () => void;
+}
+
+export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
+  const m = createMaterials();
+  const { root, cad } = createCadRoot();
+  const redHornMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, metalness: 0.72 });
+  const darkGrooveMat = new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.6, metalness: 0.3 });
+
+  // Helper: Chrome 608ZZ ball bearing (OD 22 mm, ID 8 mm, H 7 mm) aligned along Z
+  const make608ZZ = (x: number, y: number, z: number): THREE.Group => {
+    const g = new THREE.Group();
+    const outer = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 7, 22), m.chrome);
+    outer.rotation.x = Math.PI / 2;
+    outer.castShadow = true;
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(8.8, 8.8, 7.2, 20), m.servoDark);
+    seal.rotation.x = Math.PI / 2;
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 7.4, 18), m.chrome);
+    inner.rotation.x = Math.PI / 2;
+    g.add(outer, seal, inner);
+    g.position.set(x, y, z);
+    return g;
+  };
+
+  // Kinematic hierarchy: cad -> zCarriageGroup -> j1Group -> j2Group -> j4Group
+  const zCarriageGroup = new THREE.Group();
+  cad.add(zCarriageGroup);
+
+  const j1Group = new THREE.Group();
+  j1Group.position.set(SCARA_J1_X, 0, 54); // Seated flush on top of SCARA_03 (Z=54)
+  zCarriageGroup.add(j1Group);
+
+  const j2Group = new THREE.Group();
+  j2Group.position.set(SCARA_L1, 0, -28); // Underslung cleanly beneath SCARA_04
+  j1Group.add(j2Group);
+
+  const j4Group = new THREE.Group();
+  j4Group.position.set(SCARA_L2, 0, 0);
+  j2Group.add(j4Group);
+
+  // Draggable glowing TCP target sphere
+  const dragTarget = new THREE.Mesh(
+    new THREE.SphereGeometry(36, 20, 20),
+    new THREE.MeshBasicMaterial({
+      color: 0xa855f7,
+      transparent: true,
+      opacity: 0.18,
+      wireframe: true,
+    })
+  );
+  dragTarget.position.set(0, 0, -56);
+  dragTarget.name = "SCARA_TCP_DRAG";
+  j4Group.add(dragTarget);
+
+  // Pen trail
+  const trailPts: THREE.Vector3[] = [];
+  const trailGeo = new THREE.BufferGeometry();
+  cad.add(new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xa855f7 })));
+
+  // --------------------------------------------------------------------------
+  // Static COTS Hardware (Column, Leadscrew, NEMA 17, Coupler, Top 608ZZ, Pucks, Cables)
+  // --------------------------------------------------------------------------
+  // 1. Brushed 300 mm 2020 V-Slot Aluminum Column at (0, 0), Z = 0..300
+  const colBody = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 300), m.alu);
+  colBody.position.set(0, 0, 150);
+  colBody.castShadow = true;
+  colBody.receiveShadow = true;
+  cad.add(colBody);
+  for (const [gx, gy, gw, gd] of [
+    [0, 10.05, 6, 0.3],
+    [0, -10.05, 6, 0.3],
+    [10.05, 0, 0.3, 6],
+    [-10.05, 0, 0.3, 6],
+  ]) {
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(gw, gd, 298), darkGrooveMat);
+    slot.position.set(gx, gy, 150);
+    cad.add(slot);
+  }
+
+  // 2. Two-tone NEMA 17 Stepper Motor (42x42x40 mm) seated in SCARA_01 pocket at (26, 0, 0..40)
+  const nemaCore = new THREE.Mesh(new THREE.BoxGeometry(42, 42, 22), m.servoDark);
+  nemaCore.position.set(26, 0, 20);
+  const nemaBot = new THREE.Mesh(new THREE.BoxGeometry(42, 42, 9), m.alu);
+  nemaBot.position.set(26, 0, 4.5);
+  const nemaTop = new THREE.Mesh(new THREE.BoxGeometry(42, 42, 9), m.alu);
+  nemaTop.position.set(26, 0, 35.5);
+  const nemaShaft = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 22, 16), m.chrome);
+  nemaShaft.rotation.x = Math.PI / 2;
+  nemaShaft.position.set(26, 0, 50);
+  cad.add(nemaCore, nemaBot, nemaTop, nemaShaft);
+
+  // 3. 5x8 mm Flexible Aluminum Coupler at (26, 0, 58)
+  const coupler = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 9.5, 25, 20), m.alu);
+  coupler.rotation.x = Math.PI / 2;
+  coupler.position.set(26, 0, 58);
+  coupler.castShadow = true;
+  cad.add(coupler);
+
+  // 4. 250 mm Chrome T8 Leadscrew at (26, 0, Z = 55..305)
+  const leadscrew = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 250, 20), m.chrome);
+  leadscrew.rotation.x = Math.PI / 2;
+  leadscrew.position.set(26, 0, 180);
+  leadscrew.castShadow = true;
+  cad.add(leadscrew);
+
+  // 5. Top 608ZZ Leadscrew Bearing in SCARA_02 (Z = 298.8..306)
+  cad.add(make608ZZ(26, 0, 302.3));
+
+  // 6. T8 Brass Flange Nut + J1 2x 608ZZ Bearings + J1 MG996R Servo on zCarriageGroup
+  const t8Flange = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 3.5, 20), m.brass);
+  t8Flange.rotation.x = Math.PI / 2;
+  t8Flange.position.set(26, 0, 52);
+  const t8NutBody = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.1, 14, 16), m.brass);
+  t8NutBody.rotation.x = Math.PI / 2;
+  t8NutBody.position.set(26, 0, 46);
+  const j1Shaft = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 62, 16), m.chrome);
+  j1Shaft.rotation.x = Math.PI / 2;
+  j1Shaft.position.set(SCARA_J1_X, 0, 30);
+  const j1Servo = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
+  j1Servo.position.set(50, 29, 23);
+  j1Servo.castShadow = true;
+  const j1Horn = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 4), redHornMat);
+  j1Horn.position.set(59, 29, 44);
+  zCarriageGroup.add(
+    t8Flange,
+    t8NutBody,
+    j1Shaft,
+    make608ZZ(SCARA_J1_X, 0, 3.6),
+    make608ZZ(SCARA_J1_X, 0, 50.4),
+    j1Servo,
+    j1Horn
+  );
+
+  // 7. J2 2x 608ZZ Bearings + J2 MG996R Servo w/ Red 25T Horn on j1Group
+  const j2Shaft = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 42, 16), m.chrome);
+  j2Shaft.rotation.x = Math.PI / 2;
+  j2Shaft.position.set(SCARA_L1, 0, 12);
+  const j2Servo = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 38), m.servoDark);
+  j2Servo.position.set(108, 0, 23);
+  j2Servo.castShadow = true;
+  const j2Horn = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 4), redHornMat);
+  j2Horn.position.set(118, 0, 44);
+  j1Group.add(
+    j2Shaft,
+    make608ZZ(SCARA_L1, 0, 3.6),
+    make608ZZ(SCARA_L1, 0, 28.4),
+    j2Servo,
+    j2Horn
+  );
+
+  // 8. J4 SG90 Wrist Servo + Chrome J4 Quill Shaft on j2Group / j4Group
+  const j4Servo = new THREE.Mesh(new THREE.BoxGeometry(23, 12.5, 22), m.servoDark);
+  j4Servo.position.set(100, 0, 16);
+  j4Servo.castShadow = true;
+  j2Group.add(j4Servo, make608ZZ(SCARA_L2, 0, 3.6), make608ZZ(SCARA_L2, 0, 24.4));
+
+  const j4Quill = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 52, 16), m.chrome);
+  j4Quill.rotation.x = Math.PI / 2;
+  j4Quill.position.set(0, 0, 4);
+  j4Group.add(j4Quill);
+
+  // 9. Optional 24 V PLC PC817 Module on SCARA_09 +Y wall
+  if (cfg.plc24v) {
+    const plc = new THREE.Mesh(new THREE.BoxGeometry(48, 18, 24), m.amber);
+    plc.position.set(-126, 52, 20);
+    plc.castShadow = true;
+    cad.add(plc);
+  }
+
+  // 10. 3x R/G/B Sorting Pucks seated in SCARA_11 pockets (R=195 mm from J1=(62,0) at -32°, 0°, +32°)
+  const puckSpecs: [number, THREE.Material][] = [
+    [-32, m.redPuck],
+    [0, m.greenPuck],
+    [32, m.bluePuck],
+  ];
+  for (const [angDeg, pmat] of puckSpecs) {
+    const rad = angDeg * DEG2RAD;
+    const puck = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 16, 24), pmat);
+    puck.rotation.x = Math.PI / 2;
+    puck.position.set(SCARA_J1_X + 195 * Math.cos(rad), 195 * Math.sin(rad), 14);
+    puck.castShadow = true;
+    puck.receiveShadow = true;
+    cad.add(puck);
+  }
+
+  // 11. Routed 3D Cables (userData.isCable = true)
+  cad.add(
+    // NEMA 17 stepper lead into SCARA_09
+    makeCable(
+      [
+        [48, 0, 8],
+        [45, -38, 10],
+        [-30, -52, 12],
+        [-110, -44, 18],
+      ],
+      2.2,
+      0x111827
+    ),
+    // Servo umbilical harness from SCARA_09 up behind 2020 column
+    makeCable(
+      [
+        [-115, -40, 22],
+        [-65, -24, 52],
+        [-18, -14, 140],
+        [-14, 18, 170],
+        [36, 30, 155],
+      ],
+      2.4,
+      0xd97706
+    ),
+    // 12V Power cable entering SCARA_09 -X wall
+    makeCable(
+      [
+        [-184, -20, 16],
+        [-218, -32, 10],
+        [-248, -48, 4],
+      ],
+      2.4,
+      0x111827
+    )
+  );
+  if (cfg.w5500) {
+    cad.add(
+      makeCable(
+        [
+          [-98, -43, 18],
+          [-112, -82, 12],
+          [-140, -118, 4],
+        ],
+        2.6,
+        0x2563eb
+      )
+    );
+  }
+
+  let fingerL: THREE.Group | null = null;
+  let fingerR: THREE.Group | null = null;
+  let activeGlowRing: THREE.Mesh | null = null;
+
+  // Async load all 11 real OpenCASCADE SCARA STLs (+ Delta tool STL when selected)
+  const base = "/models/scara";
+  const deltaBase = "/models/delta";
+  const ready = (async () => {
+    const [
+      baseG,
+      topCapG,
+      zCarrG,
+      l1G,
+      l2G,
+      flangeG,
+      boxG,
+      lidG,
+      trayG,
+    ] = await Promise.all([
+      loadSTL(`${base}/SCARA_01_Base_Pedestal.stl`),
+      loadSTL(`${base}/SCARA_02_Column_Top_Cap.stl`),
+      loadSTL(`${base}/SCARA_03_Z_Carriage_Shoulder.stl`),
+      loadSTL(`${base}/SCARA_04_Upper_Arm_L1.stl`),
+      loadSTL(`${base}/SCARA_05_Forearm_L2.stl`),
+      loadSTL(`${base}/SCARA_06_Wrist_Tool_Flange.stl`),
+      loadSTL(`${base}/SCARA_09_Electronics_Box_Base.stl`),
+      loadSTL(`${base}/SCARA_10_Electronics_Box_Lid.stl`),
+      loadSTL(`${base}/SCARA_11_Workpiece_Sorting_Base.stl`),
+    ]);
+
+    // SCARA_01 Base Pedestal at floor (Z = 0..46)
+    cad.add(makeMesh(baseG, m.petgCharcoal));
+
+    // SCARA_02 Column Top Cap seated on 300 mm 2020 column (Z = 284..306)
+    const topCapMesh = makeMesh(topCapG, m.petgCharcoal);
+    topCapMesh.position.set(0, 0, 284);
+    cad.add(topCapMesh);
+
+    // SCARA_03 Z-Carriage Shoulder
+    zCarriageGroup.add(makeMesh(zCarrG, m.petgNavy));
+
+    // SCARA_04 Upper Arm L1
+    j1Group.add(makeMesh(l1G, m.petgNavy));
+
+    // SCARA_05 Forearm L2
+    j2Group.add(makeMesh(l2G, m.petgCharcoal));
+
+    // SCARA_06 Wrist Tool Flange (32x18 mm bottom flange at local Z = -31.5)
+    const flangeMesh = makeMesh(flangeG, m.petgCharcoal);
+    flangeMesh.position.set(0, 0, -31.5);
+    j4Group.add(flangeMesh);
+
+    // SCARA_09 & SCARA_10 Electronics Box flush against SCARA_01 rear bosses (X = -68)
+    const boxMesh = makeMesh(boxG, m.petgNavy);
+    boxMesh.position.set(-126, 0, 0);
+    const lidMesh = makeMesh(lidG, m.petgSky);
+    lidMesh.position.set(-126, 0, 39);
+    lidMesh.rotation.x = Math.PI; // inner lip faces down into box
+    cad.add(boxMesh, lidMesh);
+
+    // SCARA_11 Workpiece Sorting Base centered on J1 (62, 0, 0)
+    const trayMesh = makeMesh(trayG, m.petgCharcoal);
+    trayMesh.position.set(SCARA_J1_X, 0, 0);
+    cad.add(trayMesh);
+
+    // Selected Tool bolted flush onto SCARA_06 32x18 mm flange (Z = -31.5)
+    if (cfg.tool === "gripper") {
+      const [gbG, gfG] = await Promise.all([
+        loadSTL(`${base}/SCARA_07_Mini_Parallel_Gripper_Body.stl`),
+        loadSTL(`${base}/SCARA_08_Gripper_Fingers_L_R.stl`),
+      ]);
+      const gBody = makeMesh(gbG, m.petgSky);
+      gBody.position.set(0, 0, -53.5); // top at -31.5 flush with SCARA_06
+      j4Group.add(gBody);
+
+      fingerL = new THREE.Group();
+      const fLMesh = makeMesh(gfG, m.petgSky);
+      fLMesh.rotation.x = Math.PI; // jaws point down
+      fLMesh.rotation.z = Math.PI; // teeth face inward
+      fingerL.add(fLMesh);
+      fingerL.position.set(-12, 0, -46.5);
+
+      fingerR = new THREE.Group();
+      const fRMesh = makeMesh(gfG, m.petgSky);
+      fRMesh.rotation.x = Math.PI; // jaws point down
+      fingerR.add(fRMesh);
+      fingerR.position.set(12, 0, -46.5);
+      j4Group.add(fingerL, fingerR);
+    } else if (cfg.tool === "suction") {
+      const sucG = await loadSTL(`${deltaBase}/DELTA_12_Suction_Cup_Tool_Adapter.stl`);
+      const adp = makeMesh(sucG, m.petgSky);
+      adp.position.set(0, 0, -31.5);
+      j4Group.add(adp);
+
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(5, 13, 12, 24), m.rubberBlue);
+      cup.rotation.x = Math.PI / 2;
+      cup.position.set(0, 0, -55);
+      j4Group.add(cup);
+
+      activeGlowRing = new THREE.Mesh(
+        new THREE.TorusGeometry(16, 2.2, 12, 28),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
+      );
+      activeGlowRing.position.set(0, 0, -62);
+      j4Group.add(activeGlowRing);
+    } else if (cfg.tool === "magnet") {
+      const magG = await loadSTL(`${deltaBase}/DELTA_15_Electromagnet_Tool_Adapter.stl`);
+      const adp = makeMesh(magG, m.amber);
+      adp.position.set(0, 0, -31.5);
+      j4Group.add(adp);
+
+      const coil = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 15, 24), m.chrome);
+      coil.rotation.x = Math.PI / 2;
+      coil.position.set(0, 0, -50);
+      j4Group.add(coil);
+
+      activeGlowRing = new THREE.Mesh(
+        new THREE.TorusGeometry(17, 2.5, 12, 28),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0 })
+      );
+      activeGlowRing.position.set(0, 0, -59);
+      j4Group.add(activeGlowRing);
+    } else if (cfg.tool === "pen") {
+      const penG = await loadSTL(`${deltaBase}/DELTA_16_Pen_Plotter_Tool_Adapter.stl`);
+      const adp = makeMesh(penG, m.emerald);
+      adp.position.set(0, 0, -31.5);
+      j4Group.add(adp);
+
+      const penBody = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 50, 16), m.servoDark);
+      penBody.rotation.x = Math.PI / 2;
+      penBody.position.set(0, 0, -45);
+      const penTip = new THREE.Mesh(new THREE.ConeGeometry(4.5, 10, 16), m.petgSky);
+      penTip.rotation.x = -Math.PI / 2;
+      penTip.position.set(0, 0, -75);
+      j4Group.add(penBody, penTip);
+    }
+  })();
+
+  function updatePose(
+    x: number,
+    y: number,
+    z: number,
+    phiDeg: number,
+    elbowRight: boolean,
+    toolActive: boolean,
+    gripperOpen: number
+  ): boolean {
+    const ik = solveScaraIK(x, y, z, phiDeg, elbowRight);
+    if (!ik.valid) return false;
+
+    zCarriageGroup.position.z = ik.zCarriageMm;
+    j1Group.rotation.z = ik.theta1Rad;
+    j2Group.rotation.z = ik.theta2Rad;
+    j4Group.rotation.z = ik.theta4Rad;
+
+    if (fingerL && fingerR) {
+      const openMm = 6 + gripperOpen * 12;
+      fingerL.position.x = -openMm;
+      fingerR.position.x = openMm;
+    }
+
+    if (activeGlowRing) {
+      (activeGlowRing.material as THREE.MeshBasicMaterial).opacity = toolActive ? 0.9 : 0.0;
+    }
+
+    if (cfg.tool === "pen" && toolActive) {
+      const pt = new THREE.Vector3(x, y, Math.max(2, z - 12));
+      const last = trailPts[trailPts.length - 1];
+      if (!last || last.distanceTo(pt) > 3) {
+        trailPts.push(pt);
+        if (trailPts.length > 350) trailPts.shift();
+        trailGeo.setFromPoints(trailPts);
+      }
+    }
+
+    return true;
+  }
+
+  updatePose(245, 0, 85, 0, cfg.elbowRight, false, 0.55);
+
+  return {
+    root,
+    dragTarget,
+    ready,
+    updatePose,
+    clearTrail: () => {
+      trailPts.length = 0;
+      trailGeo.setFromPoints([]);
+    },
+  };
 }

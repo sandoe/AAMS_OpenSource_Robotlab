@@ -1,0 +1,85 @@
+# =============================================================================
+# AAMS PAKKE 5 — 4-AKSET SCARA ROBOT (RRPR) — SINGLE SOURCE OF TRUTH (SSOT)
+# 100 % AAMS Eget Design · OpenCASCADE B-Rep · Kompatibel med Conveyor Rev K2
+# =============================================================================
+project:
+  name: "AAMS 4-Akset SCARA Robot (RRPR)"
+  package_id: "Pakke 5"
+  revision: "Rev A"
+  author: "Aarhus Maskinmesterskole (AAMS)"
+  license: "MIT / CERN-OHL-S v2"
+
+kinematics:
+  type: "RRPR" # Revolute(J1) - Revolute(J2) - Prismatic(Z) - Revolute(J4)
+  l1_upper_arm_mm: 150.0
+  l2_forearm_mm: 130.0
+  max_reach_mm: 280.0
+  min_reach_mm: 45.0
+  column_height_mm: 300.0
+  column_profile: "2020 V-Slot"
+  leadscrew: "T8x8 (250 mm, 4-start, 8 mm/rev)"
+  leadscrew_offset_x_mm: 26.0
+  j1_pivot_offset_x_mm: 62.0
+  z_travel_min_mm: 55.0
+  z_travel_max_mm: 215.0
+  z_tcp_min_mm: 15.0    # Reaches floor sorting tray pucks (Z = 17 mm)
+  z_tcp_max_mm: 175.0   # Clears Conveyor Rev K2 pucks (Z = 136 mm) easily!
+  j1_range_deg: [-125.0, 125.0]
+  j2_range_deg: [-135.0, 135.0]
+  j4_range_deg: [-180.0, 180.0]
+  tool_flange_pattern: "32 x 18 mm (4x M3) — 100% Delta Robot compatible"
+
+tolerances:
+  bearing_608zz_od_mm: 22.15
+  bearing_608zz_id_mm: 8.00
+  bearing_608zz_h_mm: 7.00
+  vslot_2020_pocket_mm: 20.40
+  m3_clearance_mm: 3.30
+  m3_heatset_bore_mm: 4.55
+  m4_clearance_mm: 4.35
+  m5_clearance_mm: 5.40
+  mg996r_body_mm: [40.7, 20.4, 38.0]
+  sg90_body_mm: [23.2, 12.6, 22.5]
+
+electronics:
+  mcu: "ESP32-WROOM-32 DevKit V1 (30-pin)"
+  stepper_driver: "BTT TMC2209 V1.3 (UART StealthChop2 + StallGuard4 Z-homing)"
+  servo_driver: "PCA9685 16-ch 12-bit I2C PWM (addr 0x40)"
+  network: "W5500 SPI Ethernet (Modbus TCP port 502) + WiFi + USB Serial"
+  power: "12 V / 3 A (or 12-24 V lab PSU) + LM2596S 5 V/3 A Buck for servos/ESP32"
+  plc_interface: "Optional PC817 4-ch 24 V->3.3 V optocoupler on SCARA_09"
+
+parts:
+  - id: "SCARA_01_Base_Pedestal"
+    material: "PETG"
+    qty: 1
+  - id: "SCARA_02_Column_Top_Cap"
+    material: "PETG"
+    qty: 1
+  - id: "SCARA_03_Z_Carriage_Shoulder"
+    material: "PETG"
+    qty: 1
+  - id: "SCARA_04_Upper_Arm_L1"
+    material: "PETG"
+    qty: 1
+  - id: "SCARA_05_Forearm_L2"
+    material: "PETG"
+    qty: 1
+  - id: "SCARA_06_Wrist_Tool_Flange"
+    material: "PETG"
+    qty: 1
+  - id: "SCARA_07_Mini_Parallel_Gripper_Body"
+    material: "PETG"
+    qty: 1
+  - id: "SCARA_08_Gripper_Fingers_L_R"
+    material: "PLA+"
+    qty: 2
+  - id: "SCARA_09_Electronics_Box_Base"
+    material: "PETG"
+    qty: 1
+  - id: "SCARA_10_Electronics_Box_Lid"
+    material: "PLA+"
+    qty: 1
+  - id: "SCARA_11_Workpiece_Sorting_Base"
+    material: "PLA+"
+    qty: 1

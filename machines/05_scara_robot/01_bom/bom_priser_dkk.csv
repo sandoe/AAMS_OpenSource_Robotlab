@@ -1,0 +1,9 @@
+Pos;Kategori;Varenavn / Specifikation;Antal;Enhedspris_Kit_Andel_DKK_inkl_moms;Total_Komplet_Kit_DKK;Total_Genbrugs_Kit_DKK;Dansk_Leverandoer_Loessalg_og_Varenr;Noter_og_Installationstegning_Rev_A
+1;Z-Akse (COTS-01);NEMA 17 Steppermotor (17HS4401 40mm) + BTT TMC2209 V1.3 (UART/StallGuard4) + 5x8mm Flex Coupler;1;148,00;148,00;65,00;3deksperten.dk (NEMA 17, TMC2209, coupler);Sensorløs Z-homing via StallGuard4, 0,05 mm opløsning
+2;Z-Søjle & Spindel (COTS-02);1x 2020 V-Slot Alu-profil (300 mm) + T8x8 Leadscrew (250 mm) m. messingmøtrik + 5x 608ZZ kuglelejer;1;95,00;95,00;35,00;3deksperten.dk (2020, 608ZZ, T8);Vertikal stiv søjle + dobbelte 608ZZ-lejer i J1/J2/top
+3;Arm-Servoer (COTS-03);2x MG996R Metal-Gear Servo (J1 Skulder + J2 Albue inkl. 25T horn) + 2x SG90/MG90S (J4 Roll + Griber);1;145,00;145,00;75,00;bitbyg.dk (MG996R, SG90);L1=150 mm + L2=130 mm (280 mm rækkevidde)
+4;Styring & Netværk (COTS-04);ESP32 DevKit V1 + PCA9685 16-ch PWM + LM2596S 5V Buck + WAGO 221 (W5500 LAN valgfrit +35 kr.);1;95,00;95,00;45,00;bitbyg.dk (ESP32, PCA9685, LM2596, W5500);Indbygget analytisk SCARA IK + Modbus TCP + Web-UI
+5;Befæstelse (COTS-05);M3/M4/M5 Skruesæt + M3 Messing-smelteindsatse + M4 T-møtrikker + 2x Ø8x35 mm akselstifter;1;42,00;42,00;15,00;3deksperten.dk (gevindindsats, M3, M5);ISO 4762 SHCS + 2020 T-nuts
+6;3D-Print (SCARA_01..11);11 unikke OpenCASCADE STEP/STL-modeller (~0,55 kg PETG/PLA+ til 4 byggeplader);1;65,00;65,00;35,00;3deksperten.dk (PETG filament ~118 kr./kg klassesæt);Klar-til-slicing .3mf til Bambu/Orca, Prusa MK4 & Creality
+TOTAL;SUM;SAMLET PRIS INKL. MOMS (AAMS KLASSESÆT-PRIS VED 10+ SÆT, EKSKL. LAB-PSU);1;-;590,00;270,00;-;Rev A Klassesæt inkl. moms: 590,00 kr. (Enkeltstk. DK webshop ~935 kr. inkl. moms)
+TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS (AAMS SKOLEBUDGET REV A — 4-AKSET RRPR SCARA);1;-;472,00;216,00;-;Lab-Standard ekskl. moms: 472,00 kr. / Studenter-Genbrug ekskl. moms: 216,00 kr.

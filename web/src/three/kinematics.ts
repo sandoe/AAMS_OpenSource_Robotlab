@@ -87,3 +87,102 @@ export function solveDeltaIK(x: number, y: number, z: number): DeltaIKResult {
 
   return { valid: true, thetasRad, elbows, wrists };
 }
+
+// ============================================================================
+// Exact Analytical 2-Link SCARA RRPR Inverse Kinematics (AAMS Pakke 5)
+// ============================================================================
+export const SCARA_L1 = 150.0;
+export const SCARA_L2 = 130.0;
+export const SCARA_J1_X = 62.0;
+export const SCARA_MIN_REACH = 45.0;
+export const SCARA_MAX_REACH = SCARA_L1 + SCARA_L2; // 280.0 mm
+export const SCARA_Z_TCP_MIN = 15.0;
+export const SCARA_Z_TCP_MAX = 175.0;
+export const SCARA_Z_CARRIAGE_OFFSET = 40.0; // zCarriage = zTcp + 40 -> [55, 215] mm
+
+export interface ScaraIKResult {
+  valid: boolean;
+  theta1Rad: number;
+  theta2Rad: number;
+  theta4Rad: number;
+  zCarriageMm: number;
+  elbow: [number, number, number];
+  wrist: [number, number, number];
+}
+
+/**
+ * Analytical 2-link RRPR SCARA inverse kinematics in robot mm (Z up, floor = 0).
+ * J1 shoulder pivot sits at (SCARA_J1_X, 0).
+ * elbowRight=true selects the right-handed elbow branch (theta2 <= 0).
+ */
+export function solveScaraIK(
+  x: number,
+  y: number,
+  zTcp: number,
+  phiDeg: number,
+  elbowRight: boolean
+): ScaraIKResult {
+  const fail: ScaraIKResult = {
+    valid: false,
+    theta1Rad: 0,
+    theta2Rad: 0,
+    theta4Rad: 0,
+    zCarriageMm: SCARA_Z_TCP_MIN + SCARA_Z_CARRIAGE_OFFSET,
+    elbow: [SCARA_J1_X + SCARA_L1, 0, 109],
+    wrist: [x, y, zTcp],
+  };
+
+  if (zTcp < SCARA_Z_TCP_MIN - 0.01 || zTcp > SCARA_Z_TCP_MAX + 0.01) {
+    return fail;
+  }
+
+  const dx = x - SCARA_J1_X;
+  const dy = y;
+  const rSq = dx * dx + dy * dy;
+  const r = Math.sqrt(rSq);
+  if (r < SCARA_MIN_REACH || r > SCARA_MAX_REACH - 0.01) {
+    return fail;
+  }
+
+  const cosT2 = (rSq - SCARA_L1 * SCARA_L1 - SCARA_L2 * SCARA_L2) / (2 * SCARA_L1 * SCARA_L2);
+  if (cosT2 < -1.0 || cosT2 > 1.0) {
+    return fail;
+  }
+
+  const sinMag = Math.sqrt(Math.max(0, 1 - cosT2 * cosT2));
+  const sign = elbowRight ? -1 : 1;
+  const theta2Rad = Math.atan2(sign * sinMag, cosT2);
+
+  const k1 = SCARA_L1 + SCARA_L2 * Math.cos(theta2Rad);
+  const k2 = SCARA_L2 * Math.sin(theta2Rad);
+  const theta1Rad = Math.atan2(dy, dx) - Math.atan2(k2, k1);
+
+  const j1Lim = (125 * Math.PI) / 180;
+  const j2Lim = (135 * Math.PI) / 180;
+  if (Math.abs(theta1Rad) > j1Lim || Math.abs(theta2Rad) > j2Lim) {
+    return fail;
+  }
+
+  // Normalize J4 wrist roll into [-PI, PI]
+  let theta4Rad = (phiDeg * Math.PI) / 180 - theta1Rad - theta2Rad;
+  while (theta4Rad > Math.PI) theta4Rad -= 2 * Math.PI;
+  while (theta4Rad < -Math.PI) theta4Rad += 2 * Math.PI;
+
+  const zCarriageMm = zTcp + SCARA_Z_CARRIAGE_OFFSET;
+  const elbow: [number, number, number] = [
+    SCARA_J1_X + SCARA_L1 * Math.cos(theta1Rad),
+    SCARA_L1 * Math.sin(theta1Rad),
+    zCarriageMm + 54,
+  ];
+  const wrist: [number, number, number] = [x, y, zTcp];
+
+  return {
+    valid: true,
+    theta1Rad,
+    theta2Rad,
+    theta4Rad,
+    zCarriageMm,
+    elbow,
+    wrist,
+  };
+}

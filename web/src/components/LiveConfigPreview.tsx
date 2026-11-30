@@ -12,6 +12,7 @@ interface Props {
 
 export default function LiveConfigPreview({ machineId, config }: Props) {
   if (machineId === "delta") return <DeltaLivePreview config={config.delta} />;
+  if (machineId === "scara") return <ScaraLivePreview config={config.scara} />;
   if (machineId === "dof6") return <Dof6LivePreview config={config.dof6} />;
   if (machineId === "conveyor") return <ConveyorLivePreview config={config.conveyor} />;
   return <HouseLivePreview />;
@@ -227,6 +228,64 @@ function HouseLivePreview() {
       <div className="absolute bottom-3 left-3 rounded-full border border-amber-400/40 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur-md">
         ESP32 + W5500 Ethernet · 10 s Termisk Fail-Safe
       </div>
+    </div>
+  );
+}
+
+function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
+  const renderSrc = `/renders/scara_${config.tool}.png?v=20261130v1`;
+  const toolLabel =
+    config.tool === "gripper"
+      ? "SCARA_07/08 Parallelgriber"
+      : config.tool === "suction"
+      ? "DELTA_12 Sugekop (5 V Pumpe)"
+      : config.tool === "magnet"
+      ? "DELTA_15 Elektromagnet (P20/15)"
+      : "DELTA_16 Pen / Plotter";
+
+  return (
+    <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
+      <AnimatePresence mode="wait">
+        <motion.img
+          key={renderSrc}
+          src={renderSrc}
+          alt={`SCARA Robot — ${toolLabel}`}
+          initial={{ opacity: 0, scale: 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.01 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
+          className="h-full w-full object-contain"
+        />
+      </AnimatePresence>
+
+      <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <span className="rounded-full border border-violet-400/40 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-violet-300 backdrop-blur-md">
+          R = 280 mm · T8×8 Z-spindel
+        </span>
+        <span className="rounded-full border border-emerald-400/35 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+          {toolLabel}
+        </span>
+        {config.w5500 && (
+          <span className="rounded-full border border-sky-400/35 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-sky-300 backdrop-blur-md">
+            + W5500 LAN
+          </span>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {config.plc24v && (
+          <motion.div
+            initial={{ opacity: 0, x: -14, scale: 0.9 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -14, scale: 0.9 }}
+            transition={SPRING}
+            className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-950/85 px-3 py-1.5 text-[11px] font-bold text-amber-200 shadow-lg backdrop-blur-md"
+          >
+            <Cpu className="h-3.5 w-3.5 text-amber-400" />
+            + 24 V PLC (PC817) på SCARA_09
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
