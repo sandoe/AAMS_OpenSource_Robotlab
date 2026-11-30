@@ -887,9 +887,9 @@ def build_under_dof6(body_root, mats):
 # UNDER-BELLY PAYLOAD 3: PAKKE 7 STEWART 6-DOF PLATFORM (INVERTED 6-UPS!)
 # ==============================================================================
 def build_under_stewart(body_root, mats):
-    # Bolted upside-down underneath HEX_CARRIER_02 (Z_rel = -12.0 mm -> world Z = 318.0 mm)
-    # STEW_01 6x M5 ears @ R=98.5 mm (-29, 29, 91, 149, 211, 269°) align 100% under Rx(180°)!
-    stew_mount = make_empty("StewartMount", parent=body_root, loc=(0.0, 0.0, -12.0), rot=(math.pi, 0.0, 0.0))
+    # Bolted UPRIGHT ON TOP of HEX_CARRIER_02 (Z_rel = 0.0 mm -> world Z = 330.0 mm, recessed cleanly inside Ø264 mm ring!)
+    # STEW_01 6x M5 ears @ R=98.5 mm (-29, 29, 91, 149, 211, 269°) bolt straight onto HEX_CARRIER_02!
+    stew_mount = make_empty("StewartMount", parent=body_root, loc=(0.0, 0.0, 0.0), rot=(0.0, 0.0, 0.0))
 
     # Base plate (STEW_01) + ventilated cover (STEW_08)
     place_stl(STEWART_STL / "STEW_01_Base_Plate.stl", "StewBase", mats["alu"], parent=stew_mount)
@@ -993,8 +993,12 @@ def render_config(variant: str, payload: str, out_path: Path, samples: int = 72)
     configure_cycles_gpu(samples=samples)
     mats = create_materials()
 
-    # Camera framing tuned for Z_CHASSIS = 330 mm so ALL 6 feet + floor shadows sit comfortably in frame
-    if variant == "carrier":
+    # Camera framing tuned for Z_CHASSIS = 330 mm (and taller upright Stewart top-deck payload!)
+    if payload == "stewart":
+        cam_loc = (0.94, -1.16, 0.68)
+        cam_target = (0.0, 0.0, 0.255)
+        lens_mm = 44.0
+    elif variant == "carrier":
         cam_loc = (0.78, -0.96, 0.50)
         cam_target = (0.0, 0.0, 0.175)
         lens_mm = 44.0

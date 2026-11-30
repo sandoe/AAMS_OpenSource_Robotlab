@@ -307,9 +307,9 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
   const isTank = config.variant === "tank";
   const supportsPayload = isCarrier || isTank;
   const renderSrc = isTank
-    ? `/renders/hexapod_tank_${config.underPayload}.png?v=20261130e`
+    ? `/renders/hexapod_tank_${config.underPayload}.png?v=20261130f`
     : isCarrier
-    ? `/renders/hexapod_carrier_${config.underPayload}.png?v=20261130e`
+    ? `/renders/hexapod_carrier_${config.underPayload}.png?v=20261130f`
     : `/renders/hexapod_${config.variant}_${config.frontSensor !== "none" ? "sensors" : "base"}.png?v=20261130v1`;
 
   const variantLabel = isTank

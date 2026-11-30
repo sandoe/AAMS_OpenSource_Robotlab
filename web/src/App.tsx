@@ -914,14 +914,14 @@ function ConfiguratorApp() {
                                         hexapod: { ...c.hexapod, underPayload: "stewart" },
                                       }))
                                     }
-                                    title="Stewart 6-DOF (Pakke 7)"
+                                    title="Stewart 6-DOF på Topdæk"
                                     subtitle="Præcisions-6-DOF (6× M5 @ R=98,5 mm · 117 mm frihøjde)"
                                     badge={priceMode === "student" ? "+595 kr." : "+815 kr."}
                                   />
                                 </div>
                                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
                                   <strong>Åbent Ø264 mm center &amp; universelt mave-interface:</strong>{" "}
-                                  Ved <strong>Delta</strong> udelades mavepladen og <code>DELTA_01</code> hænges i 3× 48 mm drop-standoffs (<code>R=125 mm</code>, <code>Z_DELTA_TOP=282 mm</code>) for ~95–125 mm kollisionsfri Z-vandring. Ved <strong>6-DOF</strong> (<code>4× M4 @ ±24 mm</code>) og <strong>Stewart</strong> (<code>6× M5 @ R=98,5 mm</code>, <strong>117 mm</strong> gulvfrihøjde) bruges <code>HEX_CARRIER_02</code>. Tank kører <strong>6× sving-servoer + 6× NEMA 17 T8×2</strong> (24 V). Plade 1/1B kræver 220×220 mm printbed.
+                                  Ved <strong>Delta</strong> udelades mavepladen og <code>DELTA_01</code> hænges under bugen i 3× 48 mm drop-standoffs (<code>R=125 mm</code>, <code>Z_DELTA_TOP=282 mm</code>) for ~95–125 mm kollisionsfri Z-vandring. Ved <strong>6-DOF</strong> (<code>4× M4 @ ±24 mm</code> under bugen) og <strong>Stewart 6-DOF</strong> (<strong>ovenpå</strong> <code>HEX_CARRIER_02</code>, <code>6× M5 @ R=98,5 mm</code> til aktiv 6-DOF stabilisering) bruges mave-/toppladen <code>HEX_CARRIER_02</code>. Tank kører <strong>6× sving-servoer + 6× NEMA 17 T8×2</strong> (24 V). Plade 1/1B kræver 220×220 mm printbed.
                                 </div>
                               </div>
                             </motion.div>

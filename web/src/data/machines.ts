@@ -202,7 +202,7 @@ export const MACHINES: MachineSpec[] = [
     shortName: "Hexapod 18-DOF",
     title: "Gående Hexapod Robot (Kompakt · Heavy · Carrier 3:1 · Tank T8)",
     tagline:
-      "6-benet gående robot i 4 modulære udgaver — fra skrabet Kompakt (MG90S) og Heavy (MG996R) til Carrier 3:1 Gear (DS3218, 2–3 kg) og selvlåsende Tank T8-Spindel (6× NEMA 17 + T8×2, 10–15 kg) med Delta, 6-DOF eller Stewart under bugen.",
+      "6-benet gående robot i 4 modulære udgaver — fra skrabet Kompakt (MG90S) og Heavy (MG996R) til Carrier 3:1 Gear (DS3218, 2–3 kg) og selvlåsende Tank T8-Spindel (6× NEMA 17 + T8×2, 10–15 kg) med Delta/6-DOF under bugen eller Stewart 6-DOF ovenpå topdækket.",
     accent: "from-rose-500 to-orange-400",
     specs: [
       { label: "Udgaver", value: "Mini · Heavy · Carrier · Tank" },
@@ -805,7 +805,7 @@ export function computeMachineDetails(
         : supportsPayload && c.underPayload === "dof6"
         ? "+ 6-DOF under bugen"
         : supportsPayload && c.underPayload === "stewart"
-        ? "+ Stewart 6-DOF (Pakke 7 · 117 mm frihøjde)"
+        ? "+ Stewart 6-DOF på topdæk (Pakke 7 · aktiv stabilisering)"
         : null;
 
     const summaryTags = [
@@ -859,7 +859,7 @@ export function computeMachineDetails(
         );
       } else if (c.underPayload === "stewart") {
         tips.push(
-          "Pakke 7 6-DOF Stewart Platform (STEW_01) boltes direkte på HEX_CARRIER_02's 6× M5 @ R=98,5 mm boltcirkel (117 mm gulvfrihøjde: 330 − 12 − 201 mm) til præcisions-6-DOF bølge- og positionsudligning under maven!"
+          "Pakke 7 6-DOF Stewart Platform (STEW_01) boltes OVENPÅ HEX_CARRIER_02 (6× M5 @ R=98,5 mm, forsænket i Ø264 mm ringen) til aktiv 6-DOF bølge- og gangstabilisering af kamera, laser eller arbejdsplatform ovenpå!"
         );
       }
     }

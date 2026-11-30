@@ -2321,7 +2321,7 @@ async function attachUnderBellyPayload(
     return updateDof6;
   }
 
-  // Under-belly Payload C: Real Pakke 7 6-DOF Stewart Platform bolted at 6× M5 @ R=98.5 mm under HEX_CARRIER_02!
+  // Top-Deck Payload C: Real Pakke 7 6-DOF Stewart Platform bolted UPRIGHT ON TOP of HEX_CARRIER_02 (6× M5 @ R=98.5 mm, recessed inside Ø264 mm ring)!
   if (cfg.underPayload === "stewart") {
     const sBase = "/models/stewart";
     const [baseG, platG, cylG, pisG, clevG] = await Promise.all([
@@ -2333,8 +2333,8 @@ async function attachUnderBellyPayload(
     ]);
 
     const stewMount = new THREE.Group();
-    stewMount.position.set(0, 0, -12.0);
-    stewMount.rotation.x = Math.PI; // Inverted hanging underneath HEX_CARRIER_02!
+    stewMount.position.set(0, 0, 0.0); // Upright on top face of HEX_CARRIER_02 (Z=0, inside Ø264 mm ring)!
+    stewMount.rotation.x = 0;
     bodyGroup.add(stewMount);
 
     const piTitanium = new THREE.MeshStandardMaterial({ color: 0x3b4859, roughness: 0.34, metalness: 0.65 });
