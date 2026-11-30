@@ -1,0 +1,8 @@
+Pos;Kategori;Varenavn / Specifikation;Antal;Enhedspris_Kit_Andel_DKK_inkl_moms;Total_Komplet_Kit_DKK;Total_Genbrugs_Kit_DKK;Dansk_Leverandoer_Loessalg_og_Varenr;Noter_og_Installationstegning_Rev_A
+1;Servoer Mini (COTS-01);18x MG90S Metal-Gear Mikro-Servo (6 ben x 3 akser: Coxa, Femur, Tibia);18;24,00;432,00;216,00;bitbyg.dk (MG90S / SG90);Heavy-variant opgraderer til 18x MG996R (+690 kr. klassesæt)
+2;Styring (COTS-02);ESP32 DevKit V1 + 2x PCA9685 16-ch I2C PWM (addr 0x40 & 0x41 = 32 kanaler);1;145,00;145,00;75,00;bitbyg.dk (ESP32, PCA9685);Kører 18-DOF analytisk ben-IK + Tripod/Wave/Ripple gait + Web-UI
+3;Strøm (COTS-03);5 V / 10 A (50 W) Switching Strømforsyning + WAGO 221 fordeler (eller 2S LiPo + UBEC);1;115,00;115,00;0,00;bitbyg.dk (strømforsyning);Separat 5 V skinne til venstre (0x40) og højre (0x41) PCA9685
+4;Befæstelse (COTS-04);M3 Skruesæt + M3 Smelteindsatse + 12x 625ZZ modhold-lejer (Heavy) + Strips;1;48,00;48,00;20,00;3deksperten.dk (M3, gevindindsats, 625ZZ);ISO 4762 SHCS + nylon-låsemøtrikker
+5;3D-Print Mini (HEX_MINI_01..07);7 unikke OpenCASCADE STEP/STL-modeller (~0,45 kg PETG/PLA+ til 3 byggeplader);1;55,00;55,00;30,00;3deksperten.dk (PETG filament);Heavy-variant (~1,1 kg PETG, 4 byggeplader) ligger også klar i 02_print_files/
+TOTAL;SUM;SAMLET PRIS INKL. MOMS (KOMPAKT LAB-HEXAPOD 18x MG90S — KLASSESÆT 10+);1;-;795,00;341,00;-;Rev A Kompakt Klassesæt: 795,00 kr. inkl. moms (Enkeltstk. DK ~1.095 kr. / Heavy 18x MG996R ~1.490 kr. klassesæt)
+TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS (AAMS SKOLEBUDGET REV A — KOMPAKT 18-DOF HEXAPOD);1;-;636,00;272,80;-;Lab-Standard ekskl. moms: 636,00 kr. / Studenter-Genbrug ekskl. moms: 272,80 kr.

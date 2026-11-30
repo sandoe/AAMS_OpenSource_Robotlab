@@ -6,11 +6,20 @@ import {
   DELTA_PILLAR_ANGLES_DEG,
   DELTA_R_BASE,
   DELTA_Z_TOP,
+  HEXAPOD_LEG_ANGLES_DEG,
   SCARA_J1_X,
   SCARA_L1,
   SCARA_L2,
+  STEWART_BASE_ANGLES_DEG,
+  STEWART_PLAT_ANGLES_DEG,
+  STEWART_R_BASE,
+  STEWART_R_PLAT,
+  computeHexapodGaitOffset,
   solveDeltaIK,
+  solveHexapodLegIK,
   solveScaraIK,
+  solveStewartIK,
+  type HexapodGait,
 } from "./kinematics";
 import { loadSTL, makeMesh } from "./stlCache";
 
@@ -1684,4 +1693,661 @@ export function buildScaraScene(cfg: ConfigState["scara"]): ScaraHandle {
       trailGeo.setFromPoints([]);
     },
   };
+}
+
+// ============================================================================
+// 6. REAL STL 18-DOF HEXAPOD ROBOT (MINI 18× MG90S + HEAVY 18× MG996R)
+// ============================================================================
+export interface HexapodWalkState {
+  walking: boolean;
+  gait: HexapodGait;
+  speed: number; // cycles/sec (0.3..2.0)
+  bodyHeight: number; // multiplier around nominal standZ (0.65..1.25)
+  pitchDeg: number; // -15..+15 deg
+  rollDeg: number; // -15..+15 deg
+}
+
+export interface HexapodHandle {
+  root: THREE.Group;
+  ready: Promise<void>;
+  step: (dt: number, walkState: HexapodWalkState) => void;
+}
+
+export function buildHexapodScene(cfg: ConfigState["hexapod"]): HexapodHandle {
+  const m = createMaterials();
+  const { root, cad } = createCadRoot();
+  const isHeavy = cfg.variant === "heavy";
+  const tag = isHeavy ? "HEAVY" : "MINI";
+
+  // Exact dimensions from generate_hexapod_occt_cad.py
+  const rPivot = isHeavy ? 93.5 : 68.0;
+  const rOuterLobe = isHeavy ? 105.5 : 77.5;
+  const lCoxa = isHeavy ? 48.0 : 32.0;
+  const lFemur = isHeavy ? 96.0 : 62.0;
+  const lTibia = isHeavy ? 148.0 : 95.0;
+  const tPlate = isHeavy ? 5.0 : 4.0;
+  const hStandoff = isHeavy ? 42.0 : 26.0;
+  const topZ = isHeavy ? 47.0 : 30.0;
+  const standZ = isHeavy ? 105.0 : 68.0;
+  const standR = isHeavy ? 235.0 : 152.0;
+  const zMid = tPlate + hStandoff * 0.5; // 17 mm Mini / 26 mm Heavy
+
+  const servoL = isHeavy ? 40.7 : 23.2;
+  const servoW = isHeavy ? 20.4 : 12.6;
+  const servoH = isHeavy ? 38.0 : 22.5;
+  const servoShaftOff = isHeavy ? 10.0 : 5.8;
+  const sensorH = isHeavy ? 36.0 : 28.0;
+  const sensorD = isHeavy ? 22.0 : 18.0;
+
+  // Main articulated body group (centered at mid-plane z=0, positioned at Z = zBody)
+  const bodyGroup = new THREE.Group();
+  bodyGroup.position.set(0, 0, standZ);
+  cad.add(bodyGroup);
+
+  // Create 6 articulated leg kinematic chains synchronously so animation works immediately
+  interface LegChain {
+    angRad: number;
+    cosA: number;
+    sinA: number;
+    mountGroup: THREE.Group;
+    coxaGroup: THREE.Group;
+    femurGroup: THREE.Group;
+    tibiaGroup: THREE.Group;
+  }
+
+  const legs: LegChain[] = HEXAPOD_LEG_ANGLES_DEG.map((angDeg) => {
+    const angRad = angDeg * DEG2RAD;
+    const cosA = Math.cos(angRad);
+    const sinA = Math.sin(angRad);
+
+    const mountGroup = new THREE.Group();
+    mountGroup.position.set(rPivot * cosA, rPivot * sinA, 0);
+    mountGroup.rotation.z = angRad;
+    bodyGroup.add(mountGroup);
+
+    const coxaGroup = new THREE.Group();
+    mountGroup.add(coxaGroup);
+
+    const femurGroup = new THREE.Group();
+    femurGroup.position.set(lCoxa, 0, 0);
+    coxaGroup.add(femurGroup);
+
+    const tibiaGroup = new THREE.Group();
+    tibiaGroup.position.set(lFemur, 0, 0);
+    femurGroup.add(tibiaGroup);
+
+    return { angRad, cosA, sinA, mountGroup, coxaGroup, femurGroup, tibiaGroup };
+  });
+
+  // Internal electronics (ESP32 + 2× PCA9685 + optional MPU6050)
+  const pcbBlueMat = new THREE.MeshStandardMaterial({ color: 0x0e4d92, roughness: 0.38, metalness: 0.18 });
+  const pcbDarkMat = new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.42, metalness: 0.15 });
+  const servoAccentMat = isHeavy ? m.servoDark : new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.42, metalness: 0.15 });
+
+  const elecZ = -zMid + tPlate + 4.5;
+  const espCx = isHeavy ? -22 : -10;
+  const espBoard = new THREE.Mesh(new THREE.BoxGeometry(50, 26, 3.2), pcbDarkMat);
+  espBoard.position.set(espCx, 0, elecZ);
+  const espShield = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 3.0), m.chrome);
+  espShield.position.set(espCx - 12, 0, elecZ + 2.8);
+  bodyGroup.add(espBoard, espShield);
+
+  const pcaY = isHeavy ? 36 : 26;
+  for (const sy of [-pcaY, pcaY]) {
+    const pca = new THREE.Mesh(new THREE.BoxGeometry(60, 24, 3.0), pcbBlueMat);
+    pca.position.set(0, sy, elecZ);
+    const pins = new THREE.Mesh(new THREE.BoxGeometry(46, 7, 6.0), m.servoDark);
+    pins.position.set(0, sy + (sy > 0 ? 5 : -5), elecZ + 4.0);
+    bodyGroup.add(pca, pins);
+  }
+
+  if (cfg.imu) {
+    const mpuX = isHeavy ? 36 : 24;
+    const mpu = new THREE.Mesh(new THREE.BoxGeometry(16, 20, 2.4), pcbBlueMat);
+    mpu.position.set(mpuX, 0, elecZ);
+    const mpuLed = new THREE.Mesh(
+      new THREE.BoxGeometry(3, 3, 1.5),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e })
+    );
+    mpuLed.position.set(mpuX + 4, 4, elecZ + 1.8);
+    bodyGroup.add(mpu, mpuLed);
+  }
+
+  // 18 physical servos (6 coxa + 6 femur + 6 tibia) + 625ZZ bearings on Heavy + routed cables
+  HEXAPOD_LEG_ANGLES_DEG.forEach((angDeg, idx) => {
+    const leg = legs[idx];
+    const tangDir = angDeg === 45 || angDeg === 0 || angDeg === -135 ? 1 : -1;
+    const offT = tangDir * servoShaftOff;
+
+    // Coxa servo in bottom plate pocket
+    const coxaSrv = new THREE.Mesh(new THREE.BoxGeometry(servoW, servoL, servoH), servoAccentMat);
+    coxaSrv.position.set(0, offT, -zMid + tPlate - servoH * 0.28);
+    coxaSrv.castShadow = true;
+    leg.mountGroup.add(coxaSrv);
+
+    // Opposing 625ZZ bearing in top chassis deck on Heavy
+    if (isHeavy) {
+      const brgTop = new THREE.Mesh(new THREE.CylinderGeometry(8.0, 8.0, 5.0, 20), m.chrome);
+      brgTop.rotation.x = Math.PI / 2;
+      brgTop.position.set(0, 0, -zMid + topZ + tPlate + 0.5);
+      leg.mountGroup.add(brgTop);
+    }
+
+    // Femur servo inside coxa bracket
+    const femurSrv = new THREE.Mesh(new THREE.BoxGeometry(servoL, servoH * 0.72, servoW), servoAccentMat);
+    femurSrv.position.set(lCoxa - servoShaftOff, 0, 0);
+    femurSrv.castShadow = true;
+    leg.coxaGroup.add(femurSrv);
+
+    // Tibia knee servo inside femur link
+    const tibiaSrv = new THREE.Mesh(new THREE.BoxGeometry(servoL, servoH * 0.72, servoW), servoAccentMat);
+    tibiaSrv.position.set(lFemur - servoShaftOff, 0, 0);
+    tibiaSrv.castShadow = true;
+    leg.femurGroup.add(tibiaSrv);
+
+    // Chrome pivot pins at femur & knee
+    const pinR = isHeavy ? 2.6 : 1.6;
+    const pinLen = isHeavy ? 20 : 14;
+    const hipPin = new THREE.Mesh(new THREE.CylinderGeometry(pinR, pinR, pinLen, 12), m.chrome);
+    hipPin.position.set(lCoxa, 0, 0);
+    leg.coxaGroup.add(hipPin);
+
+    const kneePin = new THREE.Mesh(new THREE.CylinderGeometry(pinR, pinR, pinLen, 12), m.chrome);
+    kneePin.position.set(lFemur, 0, 0);
+    leg.femurGroup.add(kneePin);
+
+    // Routed servo cable from coxa into central PCA9685 bay
+    const targetY = idx < 3 ? pcaY : -pcaY;
+    const lx = rPivot * leg.cosA;
+    const ly = rPivot * leg.sinA;
+    bodyGroup.add(
+      makeCable(
+        [
+          [lx * 0.92, ly * 0.92, 0],
+          [lx * 0.62, ly * 0.65, -2],
+          [lx * 0.25, targetY * 0.85, elecZ + 3],
+        ],
+        isHeavy ? 1.8 : 1.3,
+        idx % 2 === 0 ? 0x111827 : 0xd97706
+      )
+    );
+  });
+
+  // Async load all 7 real OpenCASCADE STL files for Mini or Heavy
+  const base = "/models/hexapod";
+  const ready = (async () => {
+    const [botG, topG, soG, coxaG, femurG, tibiaG, headG] = await Promise.all([
+      loadSTL(`${base}/HEX_${tag}_01_Chassis_Bottom.stl`),
+      loadSTL(`${base}/HEX_${tag}_02_Chassis_Top.stl`),
+      loadSTL(`${base}/HEX_${tag}_03_Chassis_Standoff_x6.stl`),
+      loadSTL(`${base}/HEX_${tag}_04_Coxa_Bracket_x6.stl`),
+      loadSTL(`${base}/HEX_${tag}_05_Femur_Link_x6.stl`),
+      loadSTL(`${base}/HEX_${tag}_06_Tibia_Leg_x6.stl`),
+      loadSTL(`${base}/HEX_${tag}_07_Front_Sensor_Head.stl`),
+    ]);
+
+    // 01: Chassis Bottom Plate
+    const botMesh = makeMesh(botG, m.petgCharcoal);
+    botMesh.position.set(0, 0, -zMid);
+    bodyGroup.add(botMesh);
+
+    // 02: Chassis Top Deck
+    const topMesh = makeMesh(topG, m.petgNavy);
+    topMesh.position.set(0, 0, -zMid + topZ);
+    bodyGroup.add(topMesh);
+
+    // 03: 6× Hexagonal Perimeter Standoffs
+    const rSo = rPivot - servoW * 0.5 - (isHeavy ? 9.0 : 7.0);
+    const soAngles = [22.5, -22.5, 90.0, -90.0, 157.5, -157.5];
+    for (const a of soAngles) {
+      const rad = a * DEG2RAD;
+      const rUse = rSo + (Math.abs(a) === 90 ? 6.0 : 0.0);
+      const soMesh = makeMesh(soG, m.petgSky);
+      soMesh.position.set(rUse * Math.cos(rad), rUse * Math.sin(rad), -zMid + tPlate);
+      bodyGroup.add(soMesh);
+    }
+
+    // 04/05/06: 6× Coxa, Femur, Tibia STLs
+    for (const leg of legs) {
+      leg.coxaGroup.add(makeMesh(coxaG, m.petgSky));
+      leg.femurGroup.add(makeMesh(femurG, m.petgNavy));
+      leg.tibiaGroup.add(makeMesh(tibiaG, m.petgCharcoal));
+    }
+
+    // 07: Front Sensor Head mounted on top deck nose (+X) when front sensor is enabled
+    if (cfg.frontSensor !== "none") {
+      const headGroup = new THREE.Group();
+      headGroup.position.set(rOuterLobe - 0.5, 0, -zMid + topZ + tPlate);
+      headGroup.add(makeMesh(headG, m.petgSky));
+
+      if (cfg.frontSensor === "ultrasonic") {
+        // Twin chrome HC-SR04P ultrasonic transducer eyes (Ø16 mm, 26 mm spacing)
+        const eyeZ = sensorH * 0.56;
+        for (const ey of [-13, 13]) {
+          const can = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 7.8, 12, 24), m.chrome);
+          can.rotation.z = Math.PI / 2;
+          can.position.set(sensorD - 1.5, ey, eyeZ);
+          const meshCap = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.2, 1.5, 20), m.servoDark);
+          meshCap.rotation.z = Math.PI / 2;
+          meshCap.position.set(sensorD + 4.2, ey, eyeZ);
+          headGroup.add(can, meshCap);
+        }
+      } else if (cfg.frontSensor === "tof") {
+        // VL53L0X Laser Time-of-Flight emitter module in center visor window
+        const tofZ = sensorH * 0.25;
+        const tofPcb = new THREE.Mesh(new THREE.BoxGeometry(3.0, 14, 10), m.violet);
+        tofPcb.position.set(sensorD - 3.5, 0, tofZ);
+        const tofLens = new THREE.Mesh(
+          new THREE.BoxGeometry(2.5, 6.5, 3.8),
+          new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+        );
+        tofLens.position.set(sensorD - 0.8, 0, tofZ);
+        headGroup.add(tofPcb, tofLens);
+      }
+
+      bodyGroup.add(headGroup);
+    }
+  })();
+
+  let cyclePhase = 0;
+  const invQuat = new THREE.Quaternion();
+  const footWorld = new THREE.Vector3();
+  const footBody = new THREE.Vector3();
+
+  function step(dt: number, walkState: HexapodWalkState) {
+    if (walkState.walking) {
+      cyclePhase = (cyclePhase + dt * walkState.speed) % 1;
+    }
+
+    const zBody = standZ * walkState.bodyHeight;
+    const pitchRad = walkState.pitchDeg * DEG2RAD;
+    const rollRad = walkState.rollDeg * DEG2RAD;
+
+    // Subtle natural vertical body bob while walking
+    const bob = walkState.walking ? Math.sin(cyclePhase * Math.PI * 4) * (isHeavy ? 2.5 : 1.6) : 0;
+    bodyGroup.position.set(0, 0, zBody + bob);
+    bodyGroup.rotation.set(rollRad, -pitchRad, 0, "ZYX");
+
+    invQuat.copy(bodyGroup.quaternion).invert();
+
+    const strideLen = walkState.walking ? (isHeavy ? 52 : 34) : 0;
+    const liftHeight = walkState.walking ? (isHeavy ? 34 : 22) : 0;
+
+    for (let i = 0; i < legs.length; i++) {
+      const leg = legs[i];
+      const gaitOff = walkState.walking
+        ? computeHexapodGaitOffset(i, cyclePhase, walkState.gait, strideLen, liftHeight)
+        : { dx: 0, dz: 0, inSwing: false };
+
+      // World-frame foot target (striding forward along +X toward the front sensor head)
+      footWorld.set(standR * leg.cosA + gaitOff.dx, standR * leg.sinA, gaitOff.dz);
+
+      // Transform into tilted chassis local frame
+      footBody.copy(footWorld).sub(bodyGroup.position).applyQuaternion(invQuat);
+
+      // Transform into leg-local frame (origin at coxa pivot, +X radial outward)
+      const dxB = footBody.x - rPivot * leg.cosA;
+      const dyB = footBody.y - rPivot * leg.sinA;
+      const dzB = footBody.z;
+      const lx = dxB * leg.cosA + dyB * leg.sinA;
+      const ly = -dxB * leg.sinA + dyB * leg.cosA;
+      const lz = dzB;
+
+      const ik = solveHexapodLegIK(lx, ly, lz, lCoxa, lFemur, lTibia);
+      leg.coxaGroup.rotation.z = ik.coxaRad;
+      leg.femurGroup.rotation.y = -ik.femurRad;
+      leg.tibiaGroup.rotation.y = ik.tibiaRad;
+    }
+  }
+
+  // Set clean initial standing pose immediately
+  step(0, { walking: false, gait: "tripod", speed: 1.0, bodyHeight: 1.0, pitchDeg: 0, rollDeg: 0 });
+
+  return { root, ready, step };
+}
+
+// ============================================================================
+// 7. REAL STL 6-DOF STEWART PLATFORM (PAKKE 7 — 6-UPS LINEAR & 6-RUS SERVO)
+// ============================================================================
+export interface StewartHandle {
+  root: THREE.Group;
+  ready: Promise<void>;
+  updatePose: (
+    x: number,
+    y: number,
+    z: number,
+    rollDeg: number,
+    pitchDeg: number,
+    yawDeg: number
+  ) => boolean;
+}
+
+export function buildStewartScene(cfg: ConfigState["stewart"]): StewartHandle {
+  const m = createMaterials();
+  const { root, cad } = createCadRoot();
+  const isLinear = cfg.mode === "linear_ups";
+
+  // PI-style brushed satin aluminum & industrial titanium materials for 6-UPS mode
+  const piBrushedAlu = new THREE.MeshStandardMaterial({
+    color: 0xc8d0da,
+    roughness: 0.24,
+    metalness: 0.84,
+  });
+  const piTitanium = new THREE.MeshStandardMaterial({
+    color: 0x2a323e,
+    roughness: 0.28,
+    metalness: 0.72,
+  });
+
+  const baseMat = isLinear ? piBrushedAlu : m.petgCharcoal;
+  const platMat = isLinear ? piBrushedAlu : m.petgNavy;
+  const coverMat = isLinear ? piTitanium : m.petgSlate;
+
+  // Articulated top platform group
+  const platGroup = new THREE.Group();
+  cad.add(platGroup);
+
+  // Per-leg kinematic containers created synchronously so updatePose works immediately
+  const upsLegGroups: THREE.Group[] = [];
+  const upsPistonGroups: THREE.Group[] = [];
+  const rusCrankGroups: THREE.Group[] = [];
+  const rusStrutGroups: THREE.Group[] = [];
+  const rusUpperBallMeshes: THREE.Mesh[] = [];
+
+  for (let i = 0; i < 6; i++) {
+    if (isLinear) {
+      const legGrp = new THREE.Group();
+      cad.add(legGrp);
+      upsLegGroups.push(legGrp);
+
+      const pistonGrp = new THREE.Group();
+      legGrp.add(pistonGrp);
+      upsPistonGroups.push(pistonGrp);
+    } else {
+      const crankGrp = new THREE.Group();
+      cad.add(crankGrp);
+      rusCrankGroups.push(crankGrp);
+
+      const strutGrp = new THREE.Group();
+      cad.add(strutGrp);
+      rusStrutGroups.push(strutGrp);
+
+      // Lower POS3 spherical ball joint (brass ring + chrome ball) at strut origin (crank tip)
+      const loBall = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 16), m.chrome);
+      const loCollar = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.2, 5.0, 16), m.brass);
+      loCollar.rotation.x = Math.PI / 2;
+      const loShank = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 14.0, 12), m.chrome);
+      loShank.rotation.x = Math.PI / 2;
+      loShank.position.set(0, 0, 9.0);
+      strutGrp.add(loBall, loCollar, loShank);
+
+      // Upper POS3 spherical ball joint (moves to exact platform anchor distance)
+      const hiBall = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 16), m.chrome);
+      const hiCollar = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.2, 5.0, 16), m.brass);
+      hiCollar.rotation.x = Math.PI / 2;
+      hiBall.add(hiCollar);
+      hiBall.position.set(0, 0, 148.0);
+      strutGrp.add(hiBall);
+      rusUpperBallMeshes.push(hiBall);
+    }
+  }
+
+  // Electronics inside STEW_01 central bay (visible through STEW_08 vents)
+  const pcbBlue = new THREE.MeshStandardMaterial({ color: 0x0e4d92, roughness: 0.38, metalness: 0.18 });
+  const pcbDark = new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.42, metalness: 0.15 });
+  const espPcb = new THREE.Mesh(new THREE.BoxGeometry(48, 24, 3.0), pcbDark);
+  espPcb.position.set(0, 24, 9.0);
+  const pcaPcb = new THREE.Mesh(new THREE.BoxGeometry(56, 19, 3.0), pcbBlue);
+  pcaPcb.position.set(0, -22, 9.0);
+  cad.add(espPcb, pcaPcb);
+
+  if (cfg.imu) {
+    const mpu = new THREE.Mesh(new THREE.BoxGeometry(16, 20, 2.5), pcbBlue);
+    mpu.position.set(0, 0, 9.5);
+    const mpuLed = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 3.2, 1.8),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e })
+    );
+    mpuLed.position.set(4, 0, 11.2);
+    cad.add(mpu, mpuLed);
+  }
+
+  if (cfg.w5500) {
+    // W5500 RJ45 Ethernet jack at rear cable exit slot (-X, 180 deg)
+    const rj45 = new THREE.Mesh(new THREE.BoxGeometry(18, 16, 13), m.chrome);
+    rj45.position.set(-78, 0, 11.5);
+    rj45.castShadow = true;
+    const rjLed = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, 3.0, 2.0),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+    );
+    rjLed.position.set(-87.2, 4.5, 14.5);
+    cad.add(rj45, rjLed);
+  }
+
+  // In 6-RUS mode: add 6× detailed MG996R servo housings + underside brass anchor studs + cables
+  if (!isLinear) {
+    STEWART_BASE_ANGLES_DEG.forEach((angDeg, idx) => {
+      const bRad = angDeg * DEG2RAD;
+      const bx = STEWART_R_BASE * Math.cos(bRad);
+      const by = STEWART_R_BASE * Math.sin(bRad);
+      const dirSign = idx % 2 === 0 ? -1 : 1;
+
+      const srvGrp = new THREE.Group();
+      srvGrp.position.set(bx, by, 21.0);
+      srvGrp.rotation.z = bRad;
+
+      // MG996R body seated radially inward behind the shaft
+      const body = new THREE.Mesh(new THREE.BoxGeometry(20.0, 40.0, 28.0), m.servoDark);
+      body.position.set(-14.0, -dirSign * 9.0, 14.0);
+      body.castShadow = true;
+      const flange = new THREE.Mesh(new THREE.BoxGeometry(20.0, 52.0, 2.6), m.servoDark);
+      flange.position.set(-14.0, -dirSign * 9.0, 21.0);
+      const spline = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 8.0, 16), m.brass);
+      spline.rotation.z = Math.PI / 2;
+      spline.position.set(-1.5, 0, 13.0);
+      srvGrp.add(body, flange, spline);
+      cad.add(srvGrp);
+
+      // Servo wire into base bay
+      cad.add(
+        makeCable(
+          [
+            [bx * 0.80, by * 0.80, 26],
+            [bx * 0.66, by * 0.66, 20],
+            [bx * 0.45, by * 0.45, 16],
+          ],
+          1.4,
+          idx % 2 === 0 ? 0x111827 : 0xd97706
+        )
+      );
+    });
+
+    // Underside platform mounting studs for POS3 ball joints
+    STEWART_PLAT_ANGLES_DEG.forEach((pDeg) => {
+      const pRad = pDeg * DEG2RAD;
+      const stud = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 13.0, 14), m.brass);
+      stud.rotation.x = Math.PI / 2;
+      stud.position.set(STEWART_R_PLAT * Math.cos(pRad), STEWART_R_PLAT * Math.sin(pRad), -6.5);
+      platGroup.add(stud);
+    });
+  } else {
+    // 6-UPS: sleek curved white actuator cables from each cylinder gland into base plate
+    STEWART_BASE_ANGLES_DEG.forEach((angDeg) => {
+      const bRad = angDeg * DEG2RAD;
+      const cosA = Math.cos(bRad);
+      const sinA = Math.sin(bRad);
+      const bx = STEWART_R_BASE * cosA;
+      const by = STEWART_R_BASE * sinA;
+      cad.add(
+        makeCable(
+          [
+            [bx + cosA * 12, by + sinA * 12, 52],
+            [bx + cosA * 22, by + sinA * 22, 38],
+            [bx + cosA * 14, by + sinA * 14, 24],
+            [bx * 0.72, by * 0.72, 19],
+          ],
+          1.6,
+          0xf1f5f9
+        )
+      );
+    });
+  }
+
+  // Async load real binary OpenCASCADE STL models from /models/stewart/
+  const base = "/models/stewart";
+  const ready = (async () => {
+    const [baseG, platG, coverG] = await Promise.all([
+      loadSTL(`${base}/STEW_01_Base_Plate.stl`),
+      loadSTL(`${base}/STEW_02_Top_Platform.stl`),
+      loadSTL(`${base}/STEW_08_Base_Electronics_Cover.stl`),
+    ]);
+
+    cad.add(makeMesh(baseG, baseMat));
+
+    const coverMesh = makeMesh(coverG, coverMat);
+    coverMesh.position.set(0, 0, 18.0);
+    cad.add(coverMesh);
+
+    platGroup.add(makeMesh(platG, platMat));
+
+    if (isLinear) {
+      const [cylG, pisG, clevG] = await Promise.all([
+        loadSTL(`${base}/STEW_05_UPS_Actuator_Cylinder_x6.stl`),
+        loadSTL(`${base}/STEW_06_UPS_Actuator_Piston_x6.stl`),
+        loadSTL(`${base}/STEW_07_Universal_Joint_Clevis_x12.stl`),
+      ]);
+
+      // 6× lower clevises seated in STEW_01 base pockets (Z = 21 mm)
+      STEWART_BASE_ANGLES_DEG.forEach((angDeg) => {
+        const bRad = angDeg * DEG2RAD;
+        const clev = makeMesh(clevG, piTitanium);
+        clev.position.set(STEWART_R_BASE * Math.cos(bRad), STEWART_R_BASE * Math.sin(bRad), 21.0);
+        clev.rotation.z = bRad + Math.PI / 2;
+        cad.add(clev);
+
+        // Chrome M3 cross-pin
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 20.0, 12), m.chrome);
+        pin.position.set(STEWART_R_BASE * Math.cos(bRad), STEWART_R_BASE * Math.sin(bRad), 34.0);
+        pin.rotation.z = bRad + Math.PI / 2;
+        cad.add(pin);
+      });
+
+      // 6× upper inverted clevises mounted on STEW_02 underside
+      STEWART_PLAT_ANGLES_DEG.forEach((pDeg) => {
+        const pRad = pDeg * DEG2RAD;
+        const px = STEWART_R_PLAT * Math.cos(pRad);
+        const py = STEWART_R_PLAT * Math.sin(pRad);
+        const clev = makeMesh(clevG, piTitanium);
+        clev.position.set(px, py, 0.0);
+        clev.rotation.set(Math.PI, 0, pRad + Math.PI / 2, "ZXY");
+        platGroup.add(clev);
+
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 20.0, 12), m.chrome);
+        pin.position.set(px, py, -13.0);
+        pin.rotation.z = pRad + Math.PI / 2;
+        platGroup.add(pin);
+      });
+
+      // 6× telescopic cylinders (STEW_05) + chrome pistons (STEW_06)
+      for (let i = 0; i < 6; i++) {
+        upsLegGroups[i].add(makeMesh(cylG, piTitanium));
+        upsPistonGroups[i].add(makeMesh(pisG, m.chrome));
+      }
+    } else {
+      const [crankG, rodG] = await Promise.all([
+        loadSTL(`${base}/STEW_03_Servo_Crank_Arm_x6.stl`),
+        loadSTL(`${base}/STEW_04_RUS_Strut_Rod_x6.stl`),
+      ]);
+
+      for (let i = 0; i < 6; i++) {
+        const crankMesh = makeMesh(crankG, m.petgSky);
+        crankMesh.position.set(0, 0, -4.0); // center 8 mm hub thickness on joint plane
+        rusCrankGroups[i].add(crankMesh);
+
+        const rodMesh = makeMesh(rodG, m.petgSlate);
+        rodMesh.position.set(0, 0, 16.0); // offset by 16 mm for lower POS3 ball joint
+        rusStrutGroups[i].add(rodMesh);
+      }
+    }
+  })();
+
+  // Reusable scratch math objects (zero GC allocations per animation frame)
+  const upZ = new THREE.Vector3(0, 0, 1);
+  const vDir = new THREE.Vector3();
+  const vX = new THREE.Vector3();
+  const vY = new THREE.Vector3();
+  const vZ = new THREE.Vector3();
+  const mRot = new THREE.Matrix4();
+
+  function updatePose(
+    x: number,
+    y: number,
+    z: number,
+    rollDeg: number,
+    pitchDeg: number,
+    yawDeg: number
+  ): boolean {
+    const ik = solveStewartIK(x, y, z, rollDeg, pitchDeg, yawDeg);
+
+    // Position & orient top platform
+    platGroup.position.set(ik.platPos[0], ik.platPos[1], ik.platPos[2]);
+    const r = ik.rotMat;
+    mRot.set(
+      r[0], r[1], r[2], 0,
+      r[3], r[4], r[5], 0,
+      r[6], r[7], r[8], 0,
+      0, 0, 0, 1
+    );
+    platGroup.quaternion.setFromRotationMatrix(mRot);
+
+    for (let i = 0; i < 6; i++) {
+      const b = ik.baseAnchors[i];
+      const p = ik.platAnchors[i];
+
+      if (isLinear) {
+        const lg = upsLegGroups[i];
+        lg.position.set(b[0], b[1], b[2]);
+        vDir.set(p[0] - b[0], p[1] - b[1], p[2] - b[2]);
+        const len = vDir.length();
+        if (len > 1e-3) {
+          vDir.divideScalar(len);
+          lg.quaternion.setFromUnitVectors(upZ, vDir);
+        }
+        // STEW_06 upper clevis eye is at local Z = 76 mm -> telescope piston to exact leg length
+        upsPistonGroups[i].position.set(0, 0, Math.max(18.0, len - 76.0));
+      } else {
+        const c = ik.rusCrankTips[i];
+        const bRad = STEWART_BASE_ANGLES_DEG[i] * DEG2RAD;
+
+        // Orient crankGroup: +X along (crankTip - baseAnchor), +Z along radial outward servo shaft
+        const cg = rusCrankGroups[i];
+        cg.position.set(b[0], b[1], b[2]);
+        vX.set(c[0] - b[0], c[1] - b[1], c[2] - b[2]).normalize();
+        vZ.set(Math.cos(bRad), Math.sin(bRad), 0);
+        vY.crossVectors(vZ, vX).normalize();
+        vZ.crossVectors(vX, vY).normalize();
+        mRot.makeBasis(vX, vY, vZ);
+        cg.quaternion.setFromRotationMatrix(mRot);
+
+        // Aim strutGroup from crank tip to platform anchor
+        const sg = rusStrutGroups[i];
+        sg.position.set(c[0], c[1], c[2]);
+        vDir.set(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
+        const dist = vDir.length();
+        if (dist > 1e-3) {
+          vDir.divideScalar(dist);
+          sg.quaternion.setFromUnitVectors(upZ, vDir);
+        }
+        rusUpperBallMeshes[i].position.set(0, 0, dist);
+      }
+    }
+
+    return ik.valid;
+  }
+
+  // Initialize neutral pose immediately
+  updatePose(0, 0, 0, 0, 0, 0);
+
+  return { root, ready, updatePose };
 }

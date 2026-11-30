@@ -44,7 +44,7 @@ const SPRING = { type: "spring" as const, stiffness: 380, damping: 32 };
 export default function App() {
   const sp = new URLSearchParams(window.location.search);
   const v = sp.get("viewer") as MachineId | null;
-  if (v && ["delta", "scara", "dof6", "conveyor", "house"].includes(v)) {
+  if (v && ["delta", "scara", "stewart", "hexapod", "dof6", "conveyor", "house"].includes(v)) {
     let parsedCfg = INITIAL_CONFIG;
     const rawCfg = sp.get("cfg");
     if (rawCfg) {
@@ -723,6 +723,203 @@ function ConfiguratorApp() {
                               subtitle="Boltes direkte på SCARA_09's +Y side-interface (2× M3 @ 40 mm C-C)"
                               delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
                             />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {activeId === "stewart" && (
+                      <div className="space-y-4">
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            1. Aktuator-type (6-DOF Parallel Hexapod)
+                          </div>
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <OptionCard
+                              selected={config.stewart.mode === "linear_ups"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  stewart: { ...c.stewart, mode: "linear_ups" },
+                                }))
+                              }
+                              title="6-UPS Lineær (PI-type · 3–5 kg)"
+                              subtitle="6× teleskopiske lineære aktuatorer + 12× kardan-clevis (selvlåsende)"
+                              badge={priceMode === "student" ? "~1.365 kr." : "~1.790 kr."}
+                            />
+                            <OptionCard
+                              selected={config.stewart.mode === "servo_rus"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  stewart: { ...c.stewart, mode: "servo_rus" },
+                                }))
+                              }
+                              title="6-RUS Servo (6× MG996R · Hurtig)"
+                              subtitle="Hurtig respons til bølgekompensering · 12× POS3 kugleled"
+                              badge={priceMode === "student" ? "~815 kr." : "~1.085 kr."}
+                              badgeGreen
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            2. Sensor &amp; Netværk
+                          </div>
+                          <div className="space-y-2">
+                            <ToggleRow
+                              checked={config.stewart.imu}
+                              onChange={(v) =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  stewart: { ...c.stewart, imu: v },
+                                }))
+                              }
+                              title="MPU6050 6-DOF IMU aktiv bølgekompensering"
+                              subtitle="50 Hz I2C IMU (0x68) midt i STEW_01 til maritim horisont-stabilisering"
+                              delta={priceMode === "student" ? "Inkl. (~25 kr.)" : "Inkl. (~35 kr.)"}
+                            />
+                            <ToggleRow
+                              checked={config.stewart.w5500}
+                              onChange={(v) =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  stewart: { ...c.stewart, w5500: v },
+                                }))
+                              }
+                              title="W5500 Ethernet LAN"
+                              subtitle="Kablet Modbus TCP (port 502, Holding Regs 40001–40010) til Siemens/WAGO PLC"
+                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {activeId === "hexapod" && (
+                      <div className="space-y-4">
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            1. Størrelse / Servoer (18-DOF · 6 ben × 3 akser)
+                          </div>
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <OptionCard
+                              selected={config.hexapod.variant === "mini"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, variant: "mini" },
+                                }))
+                              }
+                              title="Kompakt 18× MG90S"
+                              subtitle="Ø 320 mm · 4 PETG-plader · perfekt klassesæt"
+                              badge={priceMode === "student" ? "~795 kr." : "~1.095 kr."}
+                              badgeGreen
+                            />
+                            <OptionCard
+                              selected={config.hexapod.variant === "heavy"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, variant: "heavy" },
+                                }))
+                              }
+                              title="Stor Heavy 18× MG996R"
+                              subtitle="Ø 520 mm · 12× 625ZZ-lejer · 5 PETG-plader"
+                              badge={priceMode === "student" ? "~1.490 kr." : "~1.990 kr."}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            2. Front-sensorhoved (HEX_07 visir på +X næse)
+                          </div>
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            <OptionCard
+                              selected={config.hexapod.frontSensor === "none"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, frontSensor: "none" },
+                                }))
+                              }
+                              title="Ingen"
+                              subtitle="Rent chassis uden sensorhoved"
+                              badge="Basis"
+                            />
+                            <OptionCard
+                              selected={config.hexapod.frontSensor === "ultrasonic"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, frontSensor: "ultrasonic" },
+                                }))
+                              }
+                              title="HC-SR04P Ultralyd"
+                              subtitle="Ø16 mm øjne · 3,3 V-kompatibel"
+                              badge={priceMode === "student" ? "+19 kr." : "+29 kr."}
+                            />
+                            <OptionCard
+                              selected={config.hexapod.frontSensor === "tof"}
+                              onClick={() =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, frontSensor: "tof" },
+                                }))
+                              }
+                              title="VL53L0X Laser ToF"
+                              subtitle="Præcis I2C 0x29 laser-afstand"
+                              badge={priceMode === "student" ? "+39 kr." : "+69 kr."}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-2 text-xs font-semibold">
+                            3. Selv-nivellering &amp; Strømforsyning
+                          </div>
+                          <div className="space-y-2.5">
+                            <ToggleRow
+                              checked={config.hexapod.imu}
+                              onChange={(v) =>
+                                updateConfig((c) => ({
+                                  ...c,
+                                  hexapod: { ...c.hexapod, imu: v },
+                                }))
+                              }
+                              title="MPU6050 6-DOF IMU (I2C 0x68)"
+                              subtitle="Aktiv pitch/roll selv-nivellering på skråt og ujævnt underlag"
+                              delta={priceMode === "student" ? "+25 kr." : "+35 kr."}
+                            />
+
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                              <OptionCard
+                                selected={config.hexapod.power === "psu5v"}
+                                onClick={() =>
+                                  updateConfig((c) => ({
+                                    ...c,
+                                    hexapod: { ...c.hexapod, power: "psu5v" },
+                                  }))
+                                }
+                                title="5 V / 10 A Lab-PSU"
+                                subtitle="Kablet strømforsyning til skrivebord & lab"
+                                badge="Standard"
+                              />
+                              <OptionCard
+                                selected={config.hexapod.power === "lipo2s"}
+                                onClick={() =>
+                                  updateConfig((c) => ({
+                                    ...c,
+                                    hexapod: { ...c.hexapod, power: "lipo2s" },
+                                  }))
+                                }
+                                title="2S LiPo + 2× Step-Down"
+                                subtitle="Trådløs drift (2× 5 V/5 A UBEC, erstatter PSU)"
+                                badge={priceMode === "student" ? "+135 kr." : "+179 kr."}
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>

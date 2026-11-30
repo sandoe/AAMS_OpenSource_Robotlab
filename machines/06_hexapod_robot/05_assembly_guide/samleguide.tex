@@ -1,0 +1,224 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+
+% --- Dokument-metadata ---
+\aamsmachine{Pakke 6: 18-DOF Hexapod Robot (Kompakt \& Heavy)}
+\aamsdoctype{Samle- og Idriftsættelsesguide}
+\aamsrev{Rev A}
+\aamsdate{2026-11-30}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+\setlength{\headheight}{20pt}
+\newcommand{\partid}[1]{\texttt{\textbf{#1}}}
+\newcommand{\pin}[1]{\texttt{#1}}
+\newcommand{\dwg}[1]{{\footnotesize\raggedright\textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{#1} i \texttt{AAMS\_Hexapod\_18DOF\_Tegningssaet\_Komplet.pdf}}\par}}
+
+\begin{document}
+
+% =============================================================================
+% SIDE 1: FORSIDE, HERO-BILLEDE & SIKKERHEDSKRAV
+% =============================================================================
+\aamstitlebanner{Step-by-Step Samle- og Idriftsættelsesguide}{%
+  AAMS Pakke 6 --- 18-DOF Hexapod Robot (Kompakt 18$\times$ MG90S \& Stor Heavy 18$\times$ MG996R, Rev A)%
+}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=58mm, keepaspectratio]{images/hexapod_assembled_hero.png}}
+    \caption{\textbf{Kompakt Lab-Hexapod:} 18$\times$ \texttt{MG90S} Metal-Gear ($\varnothing\,320\text{ mm}$, $\approx 0{,}45\text{ kg}$ PETG, 4 \texttt{.3mf}-plader).}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=58mm, keepaspectratio]{images/hexapod_heavy_hero.png}}
+    \caption{\textbf{Stor Heavy Hexapod:} 18$\times$ \texttt{MG996R} Metal-Gear + 12$\times$ \texttt{625ZZ} modhold-lejer ($\varnothing\,520\text{ mm}$, 5 \texttt{.3mf}-plader).}
+  \end{minipage}
+\end{figure}
+
+\begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE 18-DOF KRAV --- LÆS FØR MONTERING!]
+  \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=1.5pt]
+    \item \textbf{Dobbelt 5 V strømskinne (høj spidsstrøm):} 18 servoer i samtidig bevægelse kan trække 6--10 A i spidsbelastning. Forsyn de to \texttt{PCA9685}-kort (\texttt{0x40} og \texttt{0x41}) via hver sin korte 5 V-ledning (min.\ $1{,}0\text{ mm}^2$) fra en \textbf{5 V / 10 A PSU} (eller \textbf{2S LiPo + 2$\times$ 5 A step-down}). Forsyn \emph{aldrig} servoer gennem ESP32's USB-port!
+    \item \textbf{I2C-adressebro på PCA9685 \#2:} Lod adresseloddebroen \textbf{\texttt{A0}} på det højre \texttt{PCA9685}-kort (Ben 3--5), så venstre kort har adresse \texttt{0x40} og højre kort har adresse \texttt{0x41}.
+    \item \textbf{Centrér ALLE 18 servoer til 90$^\circ$ FØR horn monteres:} Kør \texttt{STAND} / centrerings-rutinen i firmwaren inden servohornene skrues på Coxa, Femur og Tibia --- ellers risikerer servoerne mekanisk overbelastning ved første opstart.
+    \item \textbf{Krav om PETG til ben og chassis:} Alle 6 Coxa-, Femur- og Tibia-led skal printes i \textbf{PETG} (4 vægge, 25--30\,\% gyroid) for høj slagstyrke og varmebestandighed.
+  \end{itemize}
+\end{sikkerhed}
+
+\vspace{1mm}
+{\small
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  \textbf{Forventet tidsforbrug} & Ca.\ 3--4 timer (inkl.\ centrering af 18 servoer, 2$\times$ PCA9685 I2C og første Tripod-gang). \\
+  \textbf{Tegningssæt (10 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_Hexapod\_18DOF\_Tegningssaet\_Komplet.pdf} \\
+  \textbf{Firmware \& Master} & \texttt{06\_firmware/esp32/aams\_hexapod\_esp32\_firmware.ino} $|$ \texttt{06\_firmware/python/hexapod\_master.py} \\
+  \textbf{Interaktiv 3D \& BOM} & \texttt{https://aams-robotlab.web.app} (live gående 3D Hexapod, Tripod/Wave/Ripple, Mini \& Heavy!) \\
+  \textbf{Kinematik (Mini / Heavy)} & Mini: $R = 68,\; L_c = 32,\; L_f = 62,\; L_t = 95\text{ mm}$ $|$ Heavy: $R = 93{,}5,\; L_c = 48,\; L_f = 96,\; L_t = 148\text{ mm}$. \\
+  \bottomrule
+\end{tabularx}}
+
+% =============================================================================
+% SIDE 2: KNOLLING (KUN 3D-PRINT VS. ALLE KOMPONENTER), MAKRO & STYKLISTE
+% =============================================================================
+\clearpage
+\section{Overblik: Printdele, Alle Komponenter, Makro \& Stykliste}
+
+\subsection{Knolling: Kun 3D-printede dele vs.\ alle komponenter \& makro-verifikation}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/hexapod_all_stls_knolling.png}}
+    \caption{\textbf{Kun 3D-printede dele:} Samtlige printdele til Kompakt Hexapod (\partid{HEX\_MINI\_01}--\partid{07}, 27 dele i alt, $\approx 0{,}45\text{ kg}$ PETG).}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/hexapod_all_components_knolling.png}}
+    \caption{\textbf{Alle komponenter (komplet byggesæt):} Alle 3D-print + 18$\times$ \texttt{MG90S}, \texttt{ESP32}, 2$\times$ \texttt{PCA9685}, \texttt{MPU6050}, \texttt{HC-SR04P}, 5 V/10 A PSU \& skruer.}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.72\textwidth, height=62mm, keepaspectratio]{images/aams_pakke6_hexapod_macro_verification.png}}
+  \caption{OpenCASCADE B-Rep makro-verifikation: (A) 3-DOF ben (Coxa/Femur/Tibia), (B) Indvendig elektronik (\texttt{ESP32} + 2$\times$ \texttt{PCA9685} + \texttt{MPU6050}), (C) Heavy \texttt{MG996R} + \texttt{625ZZ} modhold-leje, (D) Front-sensorhoved m.\ \texttt{HC-SR04P}/\texttt{VL53L0X}.}
+\end{figure}
+
+\subsection{Sammenligning: Kompakt (\texttt{18$\times$ MG90S}) vs.\ Stor Heavy (\texttt{18$\times$ MG996R})}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} l X X @{}}
+    \toprule
+    \textbf{Egenskab} & \textbf{Kompakt Lab-Hexapod (Mini)} & \textbf{Stor Heavy Hexapod} \\
+    \midrule
+    Servoer (18 stk.) & 18$\times$ \texttt{MG90S} Metal-Gear (mikro) & 18$\times$ \texttt{MG996R} Metal-Gear (standard) + 12$\times$ \texttt{625ZZ} \\
+    Fodaftryk / Filament & $\varnothing\,320\text{ mm}$ / $\approx 0{,}45\text{ kg}$ PETG (4 plader) & $\varnothing\,520\text{ mm}$ / $\approx 1{,}1\text{ kg}$ PETG (5 plader) \\
+    Styring \& Sensorer & \texttt{ESP32} + 2$\times$ \texttt{PCA9685} (\texttt{0x40}/\texttt{0x41}) + valgfri \texttt{MPU6050} / \texttt{HC-SR04P} / \texttt{VL53L0X} & Identisk styring + \texttt{32$\times$18 mm} top-payload dæk \\
+    Klassesæt / Enkeltstk.\ DK & \textbf{$\sim$795 kr.} / \textbf{$\sim$1.095 kr.} inkl.\ moms & \textbf{$\sim$1.490 kr.} / \textbf{$\sim$1.990 kr.} inkl.\ moms \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+% SIDE 3-5: TRIN-FOR-TRIN IKEA-SAMLING (TRIN 1 TIL 6)
+% =============================================================================
+\clearpage
+\section{Trin-for-Trin Samling (IKEA-Format --- Gælder Både Mini \& Heavy)}
+
+\subsection*{Trin 1: Bundchassis (\partid{01}) \& 6$\times$ Coxa-Servoer (90$^\circ$ Center)}
+\dwg{AAMS-HEX-MINI-01 / AAMS-HEX-HEAVY-01}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_01.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Indsmelt evt.\ M3 messingindsatse og montér de 6 Coxa-servoer (\texttt{MG90S} på Mini / \texttt{MG996R} på Heavy) i de 6 radiale lommer i bundpladen (\partid{HEX\_*\_01}) ved $45^\circ, 0^\circ, -45^\circ, 135^\circ, 180^\circ, -135^\circ$.
+  \item Før alle 6 servokabler ind mod midten af chassiset, så de ikke klemmes af de 6 perimeter-standoffs.
+\end{enumerate}
+
+\subsection*{Trin 2: Elektronik --- \texttt{ESP32}, 2$\times$ \texttt{PCA9685} (\texttt{0x40}/\texttt{0x41}) \& Valgfri \texttt{MPU6050}}
+\dwg{AAMS-HEX-ASM-00}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_02.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Lod \texttt{A0}-loddebroen på det højre \texttt{PCA9685}-kort (\texttt{0x41}), og skru \texttt{ESP32}, begge \texttt{PCA9685} og evt.\ \texttt{MPU6050} på afstandsbøsningerne i bundpladen.
+  \item Forbind den fælles I2C-bus (\pin{GPIO21}=SDA, \pin{GPIO22}=SCL, 3,3 V, GND) til begge \texttt{PCA9685} og \texttt{MPU6050}.
+\end{enumerate}
+
+\clearpage
+\subsection*{Trin 3: 6$\times$ Standoffs (\partid{03}), Topdæk (\partid{02}) \& \texttt{625ZZ} Modhold-Lejer}
+\dwg{AAMS-HEX-MINI-02 / AAMS-HEX-HEAVY-02}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_03.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Montér de 6 sekskantede afstandssøjler (\partid{HEX\_*\_03}) rundt i kanten af bundpladen med \texttt{M3$\times$10}.
+  \item På Heavy-varianten: pres 6$\times$ \texttt{625ZZ}-kuglelejer i topdækkets (\partid{HEX\_HEAVY\_02}) modholdssæder, og skru topdækket fast på søjlerne.
+\end{enumerate}
+
+\subsection*{Trin 4: Samling af de 6 Ens 3-DOF Ben (Coxa \partid{04} + Femur \partid{05} + Tibia \partid{06})}
+\dwg{AAMS-HEX-MINI-03 / AAMS-HEX-HEAVY-03}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_04.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Sæt Femur- og Tibia-servoer i \textbf{90$^\circ$ centerposition} via ESP32, og montér dem i \partid{04\_Coxa\_Bracket} og \partid{05\_Femur\_Link}.
+  \item Skru \partid{06\_Tibia\_Leg} på knæ-servoen med 90$^\circ$ vinkel nedad i neutral position, og montér hvert færdigt ben på chassisets Coxa-servo (×6).
+\end{enumerate}
+
+\clearpage
+\subsection*{Trin 5: Front-Sensorhoved (\partid{07}) med \texttt{HC-SR04P} / \texttt{VL53L0X} \& Kabling}
+\dwg{AAMS-HEX-MINI-04 / AAMS-HEX-HEAVY-05}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_05.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Klik \texttt{HC-SR04P} (ultralyd) i de to $\varnothing 16{,}4\text{ mm}$ øjenhuller eller \texttt{VL53L0X} (laser) i midtervinduet i \partid{HEX\_*\_07\_Front\_Sensor\_Head}, og bolt fronten på $+X$-næsen med 2$\times$ \texttt{M3$\times$10}.
+  \item Tilslut samtlige 18 servoer til \texttt{PCA9685 0x40} (Ben 0--2: Ch 0--8) og \texttt{PCA9685 0x41} (Ben 3--5: Ch 0--8).
+\end{enumerate}
+
+\subsection*{Trin 6: Strøm, WiFi-Joystick \& Første Tripod-Gang}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_06.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Flash \texttt{aams\_hexapod\_esp32\_firmware.ino} (sæt \texttt{\#define HEXAPOD\_VARIANT\_HEAVY 0} for Mini eller \texttt{1} for Heavy).
+  \item Tilslut 5 V / 10 A PSU (eller 2S LiPo + 2$\times$ step-down), forbind til WiFi \texttt{AAMS-HEXAPOD-18DOF} (kode \texttt{aams2026}), åbn \texttt{http://192.168.4.1}, og test \textbf{Tripod}, \textbf{Wave} og \textbf{Ripple}!
+\end{enumerate}
+
+% =============================================================================
+% SIDE 6: 18-SERVO KANAL-MAP, 3-DOF BEN-IK & GANGARTER
+% =============================================================================
+\clearpage
+\section{18-Servo Kanal-Map, 3-DOF Invers Kinematik \& Gangarter}
+
+\subsection{Dobbelt \texttt{PCA9685} Kanal-Map (I2C \pin{GPIO21/22})}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} c l c c c c @{}}
+    \toprule
+    \textbf{Ben} & \textbf{Placering (vinkel)} & \textbf{PCA9685} & \textbf{Coxa Ch} & \textbf{Femur Ch} & \textbf{Tibia Ch} \\
+    \midrule
+    0 & Højre for ($+45^\circ$) & \texttt{0x40} & 0 & 1 & 2 \\
+    1 & Højre midt ($0^\circ$) & \texttt{0x40} & 3 & 4 & 5 \\
+    2 & Højre bag ($-45^\circ$) & \texttt{0x40} & 6 & 7 & 8 \\
+    3 & Venstre for ($+135^\circ$) & \texttt{0x41} (\texttt{A0}) & 0 & 1 & 2 \\
+    4 & Venstre midt ($180^\circ$) & \texttt{0x41} (\texttt{A0}) & 3 & 4 & 5 \\
+    5 & Venstre bag ($-135^\circ$) & \texttt{0x41} (\texttt{A0}) & 6 & 7 & 8 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Analytisk 3-DOF Ben-IK (Coxa $\alpha$, Femur $\beta$, Tibia $\gamma$)}
+For et lokalt fodpunkt $(x, y, z)$ målt fra benets Coxa-akse med leddene $L_c, L_f, L_t$:
+\[
+  \alpha = \operatorname{atan2}(y, x), \qquad
+  r = \sqrt{x^2 + y^2} - L_c, \qquad
+  D = \sqrt{r^2 + z^2}
+\]
+\[
+  \beta = \operatorname{atan2}(z, r) + \arccos\!\left(\frac{L_f^2 + D^2 - L_t^2}{2 L_f D}\right), \qquad
+  \gamma = \arccos\!\left(\frac{L_f^2 + L_t^2 - D^2}{2 L_f L_t}\right) - \frac{\pi}{2}
+\]
+
+\begin{tip}[LIVE GÅENDE 3D-SIMULATOR \& VERIFICEREDE LINKS]
+  Prøv alle 3 gangarter (\textbf{Tripod}, \textbf{Wave}, \textbf{Ripple}), live kropshældning (Pitch/Roll) og skift direkte mellem \textbf{Kompakt (`18$\times$ MG90S`)} og \textbf{Stor Heavy (`18$\times$ MG996R`)} på \textbf{\texttt{https://aams-robotlab.web.app}}!
+\end{tip}
+
+\end{document}

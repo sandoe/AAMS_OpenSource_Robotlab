@@ -1,0 +1,214 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+
+% --- Dokument-metadata ---
+\aamsmachine{Pakke 7: 6-DOF Stewart Platform (Industriel Hexapod)}
+\aamsdoctype{Samle- og Idriftsættelsesguide}
+\aamsrev{Rev A}
+\aamsdate{2026-11-30}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+\setlength{\headheight}{20pt}
+\newcommand{\partid}[1]{\texttt{\textbf{#1}}}
+\newcommand{\pin}[1]{\texttt{#1}}
+\newcommand{\dwg}[1]{{\footnotesize\raggedright\textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{#1} i \texttt{AAMS\_Stewart\_Hexapod\_6DOF\_Tegningssaet\_Komplet.pdf}}\par}}
+
+\begin{document}
+
+% =============================================================================
+% SIDE 1: FORSIDE, HERO-BILLEDE & SIKKERHEDSKRAV
+% =============================================================================
+\aamstitlebanner{Step-by-Step Samle- og Idriftsættelsesguide}{%
+  AAMS Pakke 7 --- 6-DOF Stewart Platform (Industriel Hexapod: 6-UPS Lineær \& 6-RUS Servo, Rev A)%
+}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=58mm, keepaspectratio]{images/stewart_assembled_hero.png}}
+    \caption{\textbf{\texttt{6-UPS} Lineær PI-Type:} 6 teleskopiske lineære aktuatorer (\partid{STEW\_05/06/07}), $\varnothing\,50\text{ mm}$ centerhul \& 3--5 kg bæreevne.}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=58mm, keepaspectratio]{images/stewart_servo_hero.png}}
+    \caption{\textbf{\texttt{6-RUS} Hurtig Servo-udgave:} 6$\times$ \texttt{MG996R} + 12$\times$ \texttt{POS3} kugleled til dynamisk bølgekompensering \& bold-balancering.}
+  \end{minipage}
+\end{figure}
+
+\begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE 6-DOF KRAV --- LÆS FØR MONTERING!]
+  \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=1.5pt]
+    \item \textbf{Kun lavspænding ($< 24\text{ V DC SELV}$):} \texttt{6-RUS} drives af \textbf{5 V / 10 A} (eller 12 V lab-PSU m.\ 5 V buck); \texttt{6-UPS} af \textbf{12 V DC}. Forsyn aldrig servoer/aktuatorer gennem ESP32's USB-port!
+    \item \textbf{Klemfare mellem topplatform og base:} Hold fingre væk fra de 6 aktuatorer og $\varnothing\,50\text{ mm}$ centerhullet under drift og \texttt{WAVE}-demo. Brug den fysiske NC-nødstopknap (\pin{GPIO 32}) ved test.
+    \item \textbf{Krav om PETG til alle bærende led:} \partid{STEW\_01} (base), \partid{STEW\_02} (topplatform), \partid{STEW\_03/04} (\texttt{6-RUS}) og \partid{STEW\_05/06/07} (\texttt{6-UPS}) \textbf{skal printes i PETG} (4--5 vægge, 30\,\% gyroid).
+    \item \textbf{Kalibrér \texttt{MPU6050} i ro ved opstart:} Lad platformen stå helt stille i 2 sekunder ved opstart, så gyro-bias nulstilles automatisk før aktiv bølgekompensering (\texttt{WAVE ON}).
+  \end{itemize}
+\end{sikkerhed}
+
+\vspace{1mm}
+{\small
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  \textbf{Forventet tidsforbrug} & Ca.\ 2,5--3,5 timer (inkl.\ elektronik i bundbase, 6 aktuatorer/stænger og 6-DOF kalibrering). \\
+  \textbf{Tegningssæt (9 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_Stewart\_Hexapod\_6DOF\_Tegningssaet\_Komplet.pdf} \\
+  \textbf{Firmware \& Master} & \texttt{06\_firmware/esp32/aams\_stewart\_esp32\_firmware.ino} $|$ \texttt{06\_firmware/python/stewart\_master.py} \\
+  \textbf{Interaktiv 3D \& BOM} & \texttt{https://aams-robotlab.web.app} (live 6-DOF Stewart IK, bølgekompensering, \texttt{6-UPS}/\texttt{6-RUS}!) \\
+  \textbf{Kinematisk nøgle} & $R_{\text{base}} = 92{,}0\text{ mm}$, $R_{\text{plat}} = 72{,}0\text{ mm}$, $H_0 = 155{,}0\text{ mm}$, $\varnothing\,50\text{ mm}$ centerhul, $\pm 20^\circ$ Pitch/Roll, $\pm 28^\circ$ Yaw. \\
+  \bottomrule
+\end{tabularx}}
+
+% =============================================================================
+% SIDE 2: KNOLLING (KUN 3D-PRINT VS. ALLE KOMPONENTER), MAKRO & STYKLISTE
+% =============================================================================
+\clearpage
+\section{Overblik: Printdele, Alle Komponenter, Makro \& Stykliste}
+
+\subsection{Knolling: Kun 3D-printede dele vs.\ alle komponenter \& makro-verifikation}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/stewart_all_stls_knolling.png}}
+    \caption{\textbf{Kun 3D-printede dele:} Samtlige 8 unikke modeller (\partid{STEW\_01}--\partid{08}, inkl.\ både \texttt{6-RUS} og \texttt{6-UPS} dele).}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/stewart_all_components_knolling.png}}
+    \caption{\textbf{Alle komponenter (komplet byggesæt):} Alle 3D-print + 6$\times$ \texttt{MG996R}, 12$\times$ \texttt{POS3}, \texttt{ESP32}, \texttt{PCA9685}, \texttt{MPU6050}, \texttt{W5500}, 5 V/10 A PSU \& skruer.}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.72\textwidth, height=62mm, keepaspectratio]{images/aams_pakke7_stewart_macro_verification.png}}
+  \caption{OpenCASCADE B-Rep makro-verifikation: (A) \texttt{6-UPS} teleskopisk aktuator \& kardanled, (B) \texttt{6-RUS} \texttt{MG996R} + 25T arm + \texttt{POS3}, (C) Indbygget elektronik i \partid{STEW\_01}, (D) Topplatform \partid{STEW\_02} m.\ $\varnothing\,50\text{ mm}$ hul \& optisk hulmønster.}
+\end{figure}
+
+\subsection{Sammenligning: \texttt{6-RUS} Servo vs.\ \texttt{6-UPS} Industriel Lineær}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} l X X @{}}
+    \toprule
+    \textbf{Egenskab} & \textbf{\texttt{6-RUS} Hurtig Servo-Stewart} & \textbf{\texttt{6-UPS} Lineær PI-Type Hexapod} \\
+    \midrule
+    Aktuatorer (6 stk.) & 6$\times$ \texttt{MG996R} + 12$\times$ \texttt{POS3} kugleled & 6$\times$ teleskopiske lineære aktuatorer + 12$\times$ kardanled \\
+    Bæreevne / Dynamik & 1--2 kg · ekstremt hurtig respons (bølge/bold) & \textbf{3--5 kg} · selvlåsende ved strømsvigt, høj stivhed \\
+    Styring \& IMU & \texttt{ESP32} + \texttt{PCA9685} + \texttt{MPU6050} + valgfri \texttt{W5500} & Samme \texttt{ESP32} + \texttt{MPU6050} + \texttt{W5500} Modbus TCP \\
+    Klassesæt / Enkeltstk.\ DK & \textbf{$\sim$815 kr.} / \textbf{$\sim$1.085 kr.} inkl.\ moms & \textbf{$\sim$1.365 kr.} / \textbf{$\sim$1.790 kr.} inkl.\ moms \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+% SIDE 3-5: TRIN-FOR-TRIN IKEA-SAMLING (TRIN 1 TIL 6)
+% =============================================================================
+\clearpage
+\section{Trin-for-Trin Samling (IKEA-Format)}
+
+\subsection*{Trin 1: Base (\partid{STEW\_01}) \& Indbygget Elektronik (\texttt{ESP32}, \texttt{PCA9685}, \texttt{MPU6050})}
+\dwg{AAMS-STW-UNIT-01 / AAMS-STW-ASM-00}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_01.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Montér \texttt{ESP32}, \texttt{PCA9685} (\texttt{0x40}), \texttt{MPU6050} (\texttt{0x68}) og evt.\ \texttt{W5500} på M2.5-bøsningerne i det forsænkede rum i \partid{STEW\_01\_Base\_Plate}.
+  \item Forbind fælles I2C (\pin{GPIO21}=SDA, \pin{GPIO22}=SCL) og før 5 V / 12 V forsyningsledninger ud gennem kabelgennemføringen.
+\end{enumerate}
+
+\subsection*{Trin 2: Elektronikdæksel (\partid{STEW\_08}) \& 6 Nedre Ankerpunkter}
+\dwg{AAMS-STW-UNIT-08}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_02.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Læg \partid{STEW\_08\_Base\_Electronics\_Cover} plant i forsænkningen ($Z = 18\text{ mm}$) og spænd med 6$\times$ \texttt{M3$\times$8}.
+  \item Kontrollér de 6 parvise ankerpunkter ved $R = 92{,}0\text{ mm}$ ($-11^\circ, +11^\circ, 109^\circ, 131^\circ, 229^\circ, 251^\circ$).
+\end{enumerate}
+
+\clearpage
+\subsection*{Trin 3 (Kun \texttt{6-RUS}): 6$\times$ \texttt{MG996R}, 25T Arme (\partid{STEW\_03}) \& \texttt{POS3}-Stænger (\partid{STEW\_04})}
+\dwg{AAMS-STW-UNIT-03 / AAMS-STW-UNIT-04}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_03.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Sæt alle 6 \texttt{MG996R} i 90$^\circ$ centerposition, skru \partid{STEW\_03\_Servo\_Crank\_Arm} ($L_c = 30\text{ mm}$) vandret på, og indsmelt 12$\times$ M3 messingindsatse i de 6 \partid{STEW\_04}-stænger til eksakt $148{,}0\text{ mm}$ C-C med \texttt{POS3}-kugleled.
+\end{enumerate}
+
+\subsection*{Trin 4 (Kun \texttt{6-UPS}): 6$\times$ Teleskopiske Aktuatorer (\partid{STEW\_05/06}) \& Kardanled (\partid{STEW\_07})}
+\dwg{AAMS-STW-UNIT-05 / AAMS-STW-UNIT-06 / AAMS-STW-UNIT-07}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_04.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Saml de 6 lineære aktuatorer i \partid{STEW\_05\_UPS\_Actuator\_Cylinder} og \partid{STEW\_06\_UPS\_Actuator\_Piston}, montér de 12 kardanled \partid{STEW\_07} med M3-krydspinde, og før hvert aktuatorkabel i blød bue ned i basen.
+\end{enumerate}
+
+\clearpage
+\subsection*{Trin 5: Montering af Scalloped Topplatform (\partid{STEW\_02}) med $\varnothing\,50\text{ mm}$ Centerhul}
+\dwg{AAMS-STW-UNIT-02}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_05.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Fastgør alle 6 øvre kugleled / kardanled parvist i undersiden af \partid{STEW\_02\_Top\_Platform} ($R = 72{,}0\text{ mm}$), så hvert benpar danner en stiv trekant ($B_0 \to P_5,\; B_1 \to P_0,\; \dots$).
+\end{enumerate}
+
+\subsection*{Trin 6: Strøm, \texttt{MPU6050} Kalibrering \& Aktiv Maritim Bølgekompensering}
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_06.png}}
+\end{figure}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Flash \texttt{aams\_stewart\_esp32\_firmware.ino} (\texttt{STEWART\_MODE\_LINEAR\_UPS} = \texttt{0} eller \texttt{1}), forbind til WiFi \texttt{AAMS-STEWART-6DOF} (\texttt{http://192.168.4.1}), og afprøv 6-DOF sliders samt \textbf{Aktiv Bølgekompensering (\texttt{WAVE ON})}!
+\end{enumerate}
+
+% =============================================================================
+% SIDE 6: 6-DOF STEWART IK & MODBUS TCP REGISTER-MAP
+% =============================================================================
+\clearpage
+\section{Lukket 6-DOF Stewart Invers Kinematik \& Modbus TCP}
+
+\subsection{Lukket Analytisk 6-DOF Invers Kinematik}
+For en ønsket platform-pose $\mathbf{T} = [X,\; Y,\; Z_0 + \Delta Z]^T$ og rotationsmatrix $\mathbf{R}(\phi, \theta, \psi) = \mathbf{R}_z(\psi)\mathbf{R}_y(\theta)\mathbf{R}_x(\phi)$ beregnes alle 6 benvektorer $\mathbf{L}_i$ eksakt uden iteration:
+\[
+  \mathbf{L}_i = \mathbf{T} + \mathbf{R}(\phi, \theta, \psi)\,\mathbf{p}_i - \mathbf{b}_i, \qquad \ell_i = \|\mathbf{L}_i\| \in [130,\; 195]\text{ mm}
+\]
+I \texttt{6-UPS} mode styres hver lineær aktuator direkte til længden $\ell_i$. I \texttt{6-RUS} mode løses servo-armens vinkel $\alpha_i$ eksakt ud fra $\|\mathbf{L}_i - \mathbf{h}_i(\alpha_i)\| = L_{\text{rod}} = 148{,}0\text{ mm}$.
+
+\subsection{Modbus TCP Holding Registers (Port 502 — Siemens / WAGO PLC)}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} c l X @{}}
+    \toprule
+    \textbf{Register} & \textbf{Navn} & \textbf{Beskrivelse / Enhed} \\
+    \midrule
+    \texttt{40001} & \texttt{CMD\_MODE} & \texttt{0}=Idle, \texttt{1}=Move 6-DOF, \texttt{2}=Home, \texttt{3}=Wave Demo, \texttt{99}=Reset E-Stop \\
+    \texttt{40002--40004} & \texttt{X / Y / Z} & Translation i 0,1 mm (signed int16) \\
+    \texttt{40005--40007} & \texttt{ROLL / PITCH / YAW} & Rotation i 0,1$^\circ$ (signed int16) \\
+    \texttt{40008} & \texttt{WAVE\_COMP\_EN} & \texttt{1}=Aktiv \texttt{MPU6050} maritim bølgekompensering (50 Hz) \\
+    \texttt{40009} & \texttt{STATUS\_FLAGS} & Bit0=Ready, Bit1=WaveComp, Bit2=IK\_Error, Bit3=E\_Stop \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{tip}[INTERAKTIV 6-DOF 3D-SIMULATOR \& MARITIM BØLGE-DEMO]
+  Prøv alle 6 frihedsgrader (\texttt{X, Y, Z, Roll, Pitch, Yaw}), maritim bølge-demo og skift direkte mellem \textbf{\texttt{6-UPS} Lineær PI-type} og \textbf{\texttt{6-RUS} Servo} på \textbf{\texttt{https://aams-robotlab.web.app}}!
+\end{tip}
+
+\end{document}

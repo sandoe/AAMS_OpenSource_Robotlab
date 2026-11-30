@@ -1,6 +1,6 @@
 export type PrinterId = "bambu_orca" | "prusa" | "creality_generic";
 export type PriceMode = "student" | "lab";
-export type MachineId = "dof6" | "conveyor" | "delta" | "scara" | "house";
+export type MachineId = "dof6" | "conveyor" | "delta" | "scara" | "stewart" | "hexapod" | "house";
 
 export const REPO = "https://github.com/sandoe/AAMS_OpenSource_Robotlab";
 export const RAW = "https://raw.githubusercontent.com/sandoe/AAMS_OpenSource_Robotlab/main";
@@ -38,6 +38,17 @@ export interface ConfigState {
     w5500: boolean;
     plc24v: boolean;
   };
+  stewart: {
+    mode: "linear_ups" | "servo_rus";
+    imu: boolean;
+    w5500: boolean;
+  };
+  hexapod: {
+    variant: "mini" | "heavy";
+    imu: boolean;
+    frontSensor: "none" | "ultrasonic" | "tof";
+    power: "psu5v" | "lipo2s";
+  };
   house: {
     w5500: boolean;
   };
@@ -59,6 +70,8 @@ export const INITIAL_CONFIG: ConfigState = {
   },
   delta: { mount: "alu2020", tool: "gripper", vacuumSrc: "ejector24v", plc24v: false },
   scara: { variant: "standard", tool: "gripper", elbowRight: true, psu12v: false, w5500: false, plc24v: false },
+  stewart: { mode: "linear_ups", imu: true, w5500: false },
+  hexapod: { variant: "mini", imu: true, frontSensor: "ultrasonic", power: "psu5v" },
   house: { w5500: true },
 };
 
@@ -149,6 +162,66 @@ export const MACHINES: MachineSpec[] = [
     guideUrl: `${BLOB}/machines/05_scara_robot/05_assembly_guide/samleguide.pdf`,
     drawingsUrl: `${BLOB}/machines/05_scara_robot/03_cad_and_drawings/2d_pdf/AAMS_SCARA_Robot_Tegningssaet_Komplet.pdf`,
     drawingsLabel: "2D A3 Tegninger (12 ark)",
+  },
+  {
+    id: "stewart",
+    badge: "Pakke 7 · 6-DOF Industriel Hexapod",
+    shortName: "Stewart Hexapod",
+    title: "6-DOF Stewart Platform (Industriel Hexapod)",
+    tagline:
+      "Præcis 6-akset parallelplatform (X, Y, Z, Roll, Pitch, Yaw) med Ø50 mm centerhul og aktiv maritim bølgekompensering (MPU6050) — fås som både 6-UPS lineær PI-type og hurtig 6-RUS servo-udgave.",
+    accent: "from-cyan-500 to-blue-500",
+    specs: [
+      { label: "Frihedsgrader", value: "6-DOF Parallel" },
+      { label: "Aktuatorer", value: "6-UPS / 6-RUS" },
+      { label: "Centerhul", value: "Ø 50 mm" },
+      { label: "Funktion", value: "Bølgekompensering" },
+    ],
+    media: [
+      {
+        label: "Kun 3D-print",
+        src: `${RAW}/machines/07_stewart_hexapod/05_assembly_guide/images/stewart_all_stls_knolling.png?v=20261130v1`,
+        type: "image",
+      },
+      {
+        label: "Alle komponenter",
+        src: `${RAW}/machines/07_stewart_hexapod/05_assembly_guide/images/stewart_all_components_knolling.png?v=20261130v1`,
+        type: "image",
+      },
+    ],
+    guideUrl: `${BLOB}/machines/07_stewart_hexapod/05_assembly_guide/samleguide.pdf`,
+    drawingsUrl: `${BLOB}/machines/07_stewart_hexapod/03_cad_and_drawings/2d_pdf/AAMS_Stewart_Hexapod_6DOF_Tegningssaet_Komplet.pdf`,
+    drawingsLabel: "2D A3 Tegninger (9 ark)",
+  },
+  {
+    id: "hexapod",
+    badge: "Pakke 6 · 18-DOF (6 Ben × 3 Akser)",
+    shortName: "Hexapod 18-DOF",
+    title: "18-DOF Gående Hexapod Robot (Kompakt & Heavy)",
+    tagline:
+      "6-benet gående robot med 18 servoer (Kompakt 18× MG90S eller Stor Heavy 18× MG996R med 625ZZ-lejer), analytisk 3-DOF ben-IK, Tripod/Wave/Ripple gangarter, MPU6050 selv-nivellering og front-sensorhoved.",
+    accent: "from-rose-500 to-orange-400",
+    specs: [
+      { label: "Frihedsgrader", value: "18-DOF (6×3)" },
+      { label: "Gangarter", value: "Tripod · Wave · Ripple" },
+      { label: "Styring", value: "ESP32 + 2× PCA9685" },
+      { label: "Størrelser", value: "Ø 320 / Ø 520 mm" },
+    ],
+    media: [
+      {
+        label: "Kun 3D-print",
+        src: `${RAW}/machines/06_hexapod_robot/05_assembly_guide/images/hexapod_all_stls_knolling.png?v=20261130v1`,
+        type: "image",
+      },
+      {
+        label: "Alle komponenter",
+        src: `${RAW}/machines/06_hexapod_robot/05_assembly_guide/images/hexapod_all_components_knolling.png?v=20261130v1`,
+        type: "image",
+      },
+    ],
+    guideUrl: `${BLOB}/machines/06_hexapod_robot/05_assembly_guide/samleguide.pdf`,
+    drawingsUrl: `${BLOB}/machines/06_hexapod_robot/03_cad_and_drawings/2d_pdf/AAMS_Hexapod_18DOF_Tegningssaet_Komplet.pdf`,
+    drawingsLabel: "2D A3 Tegninger (10 ark)",
   },
   {
     id: "dof6",
@@ -537,6 +610,241 @@ export function computeMachineDetails(
     ].join("\n");
 
     return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };
+  }
+
+  if (id === "stewart") {
+    const c = config.stewart;
+    const isLinear = c.mode === "linear_ups";
+    const baseInc = isLinear
+      ? priceMode === "student"
+        ? 1365
+        : 1790
+      : priceMode === "student"
+      ? 815
+      : 1085;
+    const imuDelta = c.imu ? 0 : priceMode === "student" ? -25 : -35;
+    const w5500Inc = c.w5500 ? (priceMode === "student" ? 35 : 49) : 0;
+    const priceIncVat = baseInc + imuDelta + w5500Inc;
+    const priceExVat = priceIncVat / 1.25;
+
+    const summaryTags = [
+      isLinear ? "6-UPS Lineær (PI-type · 3–5 kg)" : "6-RUS Servo (6× MG996R · Hurtig)",
+      "Ø 50 mm Centerhul",
+      ...(c.imu ? ["MPU6050 Bølgekompensering"] : ["Uden IMU"]),
+      c.w5500 ? "W5500 Modbus TCP + WiFi" : "WiFi Web-UI + USB",
+    ];
+
+    if (isLinear) {
+      tips.push(
+        "6-UPS PI-type bruger 6× teleskopiske lineære aktuatorer (STEW_05/06) med 12× STEW_07 kardan-clevises — høj bæreevne (3–5 kg) og selvlåsende ved strømsvigt."
+      );
+    } else {
+      tips.push(
+        "6-RUS udgaven bruger 6× MG996R servoer (L_crank = 30 mm) og 6× STEW_04 ottekantede stænger med 12× POS3 M3 kugleled (148 mm C-C) — hurtig respons til maritim bølgekompensering."
+      );
+    }
+    if (c.imu) {
+      tips.push(
+        "MPU6050 (I2C 0x68) sidder midt i STEW_01 elektronikbrønden og leverer 50 Hz roll/pitch-kompensation (-roll, -pitch) til aktiv horisont-stabilisering."
+      );
+    }
+    if (c.w5500) {
+      tips.push(
+        "W5500 Ethernet-modulet eksponerer alle 6 frihedsgrader (X, Y, Z, Roll, Pitch, Yaw) på Modbus TCP port 502 (Holding Regs 40001–40010) til Siemens/WAGO PLC."
+      );
+    }
+
+    const downloads: DownloadItem[] = [
+      {
+        label: "Plade 1 (STEW_01 Base Plate PETG)",
+        url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade1_Base_Plate_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 2a (STEW_02 Topplatform PETG)",
+        url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade2a_Topplatform_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 2b (STEW_08 Elektronikdæksel PLA+)",
+        url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade2b_Elektronikdaeksel_PLAplus.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      isLinear
+        ? {
+            label: "Plade 4 (6-UPS Lineære Aktuatorer PETG)",
+            url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade4_6UPS_Lineaer_Aktuatorer_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          }
+        : {
+            label: "Plade 3 (6-RUS Servoarme & Stænger PETG)",
+            url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade3_6RUS_Servoarme_og_Staenger_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+      {
+        label: "ESP32 Firmware (6-DOF IK + Bølgekompensering)",
+        url: `${BLOB}/machines/07_stewart_hexapod/06_firmware/esp32/aams_stewart_esp32_firmware.ino`,
+        kind: "doc",
+      },
+    ];
+
+    const firmware = [
+      `// AAMS Pakke 7: 6-DOF Stewart Platform — Autogenereret Konfiguration`,
+      `#define STEWART_MODE_LINEAR_UPS ${isLinear ? 1 : 0}   // ${isLinear ? "6-UPS Lineære Aktuatorer (PI-type, 3-5 kg)" : "6-RUS Servo (6x MG996R / DS3218)"}`,
+      `#define USE_MPU6050_WAVE_COMP   ${c.imu ? 1 : 0}   // 50 Hz I2C IMU (0x68) maritim bølgekompensering`,
+      `#define ENABLE_W5500_MODBUS     ${c.w5500 ? 1 : 0}   // Modbus TCP port 502 (Holding Regs 40001-40010)`,
+      `#define PCA9685_ADDR            0x40 // 6x aktuatorkanaler (CH0..CH5)`,
+      `#define MPU6050_ADDR            0x68 // I2C SDA=GPIO21, SCL=GPIO22`,
+    ].join("\n");
+
+    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
+  }
+
+  if (id === "hexapod") {
+    const c = config.hexapod;
+    const isHeavy = c.variant === "heavy";
+    const baseInc = isHeavy
+      ? priceMode === "student"
+        ? 1490
+        : 1990
+      : priceMode === "student"
+      ? 795
+      : 1095;
+    const imuInc = c.imu ? (priceMode === "student" ? 25 : 35) : 0;
+    const sensorInc =
+      c.frontSensor === "ultrasonic"
+        ? priceMode === "student"
+          ? 19
+          : 29
+        : c.frontSensor === "tof"
+        ? priceMode === "student"
+          ? 39
+          : 69
+        : 0;
+    const powerInc = c.power === "lipo2s" ? (priceMode === "student" ? 135 : 179) : 0;
+    const priceIncVat = baseInc + imuInc + sensorInc + powerInc;
+    const priceExVat = priceIncVat / 1.25;
+
+    const sensorLabel =
+      c.frontSensor === "ultrasonic"
+        ? "HC-SR04P Ultralyd"
+        : c.frontSensor === "tof"
+        ? "VL53L0X Laser ToF"
+        : "Uden front-sensor";
+
+    const summaryTags = [
+      isHeavy ? "Stor Heavy (18× MG996R · Ø 520 mm)" : "Kompakt (18× MG90S · Ø 320 mm)",
+      sensorLabel,
+      ...(c.imu ? ["MPU6050 6-DOF IMU"] : []),
+      c.power === "lipo2s" ? "2S LiPo + 2× Step-Down" : "5 V / 10 A Lab-PSU",
+    ];
+
+    if (isHeavy) {
+      tips.push("Heavy-udgaven bruger 12× 625ZZ-kuglelejer som modhold i hofte- og lårled for nul slør ved høj vægt, og chassiset (Ø 211 mm) passer på en standard 220×220 mm printplade.");
+    } else {
+      tips.push("Kompakt 18× MG90S (Ø 320 mm) er ideel til klassesæt på skrivebordet — alle 18 servoer fordeles 9+9 på de to PCA9685-moduler (0x40 og 0x41).");
+    }
+    if (c.imu) {
+      tips.push("MPU6050 (I2C 0x68) sidder på bunden af chassiset og giver realtids pitch/roll-kompensation ved ujævnt underlag.");
+    }
+    if (c.frontSensor === "ultrasonic") {
+      tips.push("Brug 3,3 V-kompatibel HC-SR04P i HEX_07 front-visiret, så Echo-signalet kan kobles direkte til ESP32 uden spændingsdeler.");
+    } else if (c.frontSensor === "tof") {
+      tips.push("VL53L0X deler I2C-bussen med de 2× PCA9685 (0x40/0x41) og MPU6050 (0x68) uden adressekonflikt (VL53L0X = 0x29).");
+    }
+    if (c.power === "lipo2s") {
+      tips.push("Ved 2S LiPo-drift forsynes hver PCA9685 fra sin egen 5 V / 5 A Step-Down UBEC (9 servoer pr. UBEC) for helt stabil 5 V uden ESP32-brownout.");
+    }
+
+    const downloads: DownloadItem[] = isHeavy
+      ? [
+          {
+            label: "Heavy Plade 1 (Chassis Bund & 6× Standoffs PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade1_Chassis_Bund_og_Standoffs_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Heavy Plade 2 (Chassis Top m. 625ZZ-sæder PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade2_Chassis_Top_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Heavy Plade 3A (6× Coxa & Sensorhoved PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade3a_6x_Coxa_og_Hoved_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Heavy Plade 3B (6× Femur-arme PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade3b_6x_Femur_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Heavy Plade 4 (6× Tibia-ben PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade4_6x_Tibia_Ben_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+        ]
+      : [
+          {
+            label: "Mini Plade 1 (Chassis Bund, Standoffs & Hoved PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Mini_Plade1_Chassis_og_Hoved_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Mini Plade 1B (Chassis Topplade PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Mini_Plade1b_Chassis_Top_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Mini Plade 2 (6× Coxa & 6× Femur PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Mini_Plade2_6x_Coxa_og_Femur_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+          {
+            label: "Mini Plade 3 (6× Tibia-ben PETG)",
+            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Mini_Plade3_6x_Tibia_Ben_PETG.3mf`,
+            kind: "plate",
+            download: true,
+          },
+        ];
+
+    downloads.push({
+      label: "ESP32 Firmware (.ino)",
+      url: `${BLOB}/machines/06_hexapod_robot/06_firmware/esp32/aams_hexapod_esp32_firmware.ino`,
+      kind: "doc",
+    });
+
+    const frontSensorMacro =
+      c.frontSensor === "ultrasonic"
+        ? "SENSOR_ULTRASONIC"
+        : c.frontSensor === "tof"
+        ? "SENSOR_VL53L0X"
+        : "SENSOR_NONE";
+
+    const firmware = [
+      `// AAMS Pakke 6: 18-DOF Hexapod Robot — Autogenereret Konfiguration`,
+      `#define HEXAPOD_VARIANT_HEAVY ${isHeavy ? 1 : 0}   // ${isHeavy ? "Stor Heavy 18x MG996R (Ø 520 mm)" : "Kompakt 18x MG90S (Ø 320 mm)"}`,
+      `#define USE_MPU6050           ${c.imu ? 1 : 0}   // 6-DOF I2C IMU (0x68) selv-nivellering`,
+      `#define FRONT_SENSOR          ${frontSensorMacro}`,
+      `#define POWER_LIPO_2S         ${c.power === "lipo2s" ? 1 : 0}   // ${c.power === "lipo2s" ? "2S LiPo + 2x 5V/5A UBEC" : "5V / 10A Lab-PSU"}`,
+      `#define PCA9685_RIGHT_ADDR    0x40 // Ben 0..2 (9 servoer)`,
+      `#define PCA9685_LEFT_ADDR     0x41 // Ben 3..5 (9 servoer)`,
+    ].join("\n");
+
+    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
   }
 
   if (id === "dof6") {

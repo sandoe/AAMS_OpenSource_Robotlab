@@ -462,6 +462,249 @@ export function buildBomLines(
     return lines;
   }
 
+  if (machineId === "stewart") {
+    const c = config.stewart;
+    const isLinear = c.mode === "linear_ups";
+    const lines: BomLine[] = [
+      isLinear
+        ? {
+            id: "st-ups-actuators",
+            name: "6× Mikro Lineære Aktuatorer (50–70 mm slag, RC-PWM, 12 V)",
+            spec: "6-UPS PI-type høj nyttelast (3–5 kg) · passer direkte i STEW_05/06/07",
+            qty: "6 stk.",
+            supplier: "rs-dk",
+            searchQuery: "lineær aktuator",
+            priceIncVat: s ? 898 : 1170,
+          }
+        : {
+            id: "st-rus-servos",
+            name: "6× MG996R Metal-Gear Servoer (inkl. 25T horn)",
+            spec: "6-RUS hurtig Stewart-platform (10 kg·cm · opgradering til DS3218 20 kg mulig)",
+            qty: "6 stk.",
+            supplier: "bitbyg",
+            searchQuery: "MG996R",
+            links: [
+              { label: "MG996R", query: "MG996R" },
+              { label: "Servoer", query: "servo" },
+            ],
+            priceIncVat: s ? 348 : 465,
+          },
+      {
+        id: "st-joints",
+        name: "12× POS3 M3 Sfæriske Kugleled + M3 Bolte & Messingindsatse",
+        spec: "6 stænger × 2 kugleled / Cardan-led = 0 slør i alle 6 frihedsgrader",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "M3",
+        links: [
+          { label: "M3 bolte", query: "M3" },
+          { label: "Gevindindsats", query: "gevindindsats" },
+        ],
+        priceIncVat: s ? 145 : 195,
+      },
+      {
+        id: "st-ctrl",
+        name: "ESP32 DevKit V1 + PCA9685 16-ch I2C PWM-driver",
+        spec: "Plug-and-play styring i STEW_01 elektronikbrønd · indbygget 6-DOF IK + WiFi Web-UI",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "ESP32",
+        links: [
+          { label: "ESP32", query: "ESP32" },
+          { label: "PCA9685", query: "PCA9685" },
+        ],
+        priceIncVat: s ? 120 : 160,
+      },
+      {
+        id: "st-psu",
+        name: isLinear
+          ? "12 V / 5 A (60 W) Switching Strømforsyning"
+          : "5 V / 10 A (50 W) Switching Strømforsyning",
+        spec: isLinear
+          ? "Stabil 12 V forsyning til alle 6 lineære aktuatorer under fuld belastning"
+          : "Stabil 5 V forsyning til alle 6 MG996R servoer samtidig uden spændingsdyk",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "strømforsyning",
+        priceIncVat: s ? 115 : 150,
+      },
+      {
+        id: "st-filament",
+        name: "PETG & PLA+ Filament (~0,55 kg til 4 byggeplader)",
+        spec: "STEW_01 Base, STEW_02 Topplatform (Ø50 hul), STEW_08 Dæksel & aktuator-/stangdele",
+        qty: "0,55 kg",
+        supplier: "3deksperten",
+        searchQuery: "PETG",
+        priceIncVat: s ? 62 : 80,
+      },
+    ];
+
+    if (c.imu) {
+      lines.push({
+        id: "st-imu",
+        name: "MPU6050 6-DOF I2C IMU (I2C 0x68)",
+        spec: "50 Hz komplementærfilter til aktiv maritim bølgekompensering / horisont-stabilisering",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "MPU6050",
+        priceIncVat: s ? 25 : 35,
+        isAddon: true,
+      });
+    }
+
+    if (c.w5500) {
+      lines.push({
+        id: "st-w5500",
+        name: "W5500 SPI Ethernet LAN-modul (Modbus TCP port 502)",
+        spec: "Kablet industrielt LAN til Siemens / WAGO / Codesys PLC (Holding Regs 40001–40010)",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "W5500",
+        priceIncVat: s ? 35 : 49,
+        isAddon: true,
+      });
+    }
+
+    return lines;
+  }
+
+  if (machineId === "hexapod") {
+    const c = config.hexapod;
+    const isHeavy = c.variant === "heavy";
+    const lines: BomLine[] = [
+      isHeavy
+        ? {
+            id: "x-servos-heavy",
+            name: "18× MG996R Metal-Gear Standard-Servoer (inkl. 25T horn)",
+            spec: "6 ben × 3 akser (Coxa/Femur/Tibia) · højt moment til Ø 520 mm Heavy Hexapod",
+            qty: "18 stk.",
+            supplier: "bitbyg",
+            searchQuery: "MG996R",
+            priceIncVat: s ? 940 : 1260,
+          }
+        : {
+            id: "x-servos-mini",
+            name: "18× MG90S Metal-Gear Mikro-Servoer (inkl. horn & skruer)",
+            spec: "6 ben × 3 akser (Coxa/Femur/Tibia) · kompakt Ø 320 mm skrivebords-hexapod",
+            qty: "18 stk.",
+            supplier: "bitbyg",
+            searchQuery: "MG90S",
+            priceIncVat: s ? 395 : 540,
+          },
+      {
+        id: "x-ctrl",
+        name: "ESP32 DevKit V1 + 2× PCA9685 16-ch I2C PWM-drivere",
+        spec: "I2C 0x40 (højre 9 servoer) + 0x41 (venstre 9 servoer) · WiFi Web-UI + IK",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "ESP32",
+        links: [
+          { label: "ESP32", query: "ESP32" },
+          { label: "PCA9685", query: "PCA9685" },
+        ],
+        priceIncVat: s ? 135 : 189,
+      },
+      c.power === "lipo2s"
+        ? {
+            id: "x-power-lipo",
+            name: "2S 7,4 V LiPo Batteri + 2× 5 V / 5 A Step-Down UBEC (trådløs drift)",
+            spec: "1× Step-Down pr. PCA9685 (9 servoer pr. regulator) — erstatter 5 V lab-PSU",
+            qty: "1 sæt",
+            supplier: "bitbyg",
+            searchQuery: "step down",
+            priceIncVat: s ? 280 : 378,
+            isAddon: true,
+          }
+        : {
+            id: "x-power-psu",
+            name: "5 V / 10 A (50 W) Switching Strømforsyning",
+            spec: "Stabil lab-forsyning direkte til begge PCA9685 V+ terminaler uden brownout",
+            qty: "1 stk.",
+            supplier: "bitbyg",
+            searchQuery: "strømforsyning",
+            priceIncVat: s ? 145 : 199,
+          },
+      isHeavy
+        ? {
+            id: "x-mech-heavy",
+            name: "12× 625ZZ Kuglelejer + M3 Skruesæt + M3 Smelteindsatse",
+            spec: "Modholdslejer (5×16×5 mm) i hofte/lår + ISO 4762 bolte & messingindsatse",
+            qty: "1 sæt",
+            supplier: "3deksperten",
+            searchQuery: "625ZZ",
+            links: [
+              { label: "625ZZ", query: "625ZZ" },
+              { label: "Gevindindsats", query: "gevindindsats" },
+              { label: "M3 skruer", query: "M3" },
+            ],
+            priceIncVat: s ? 125 : 162,
+          }
+        : {
+            id: "x-mech-mini",
+            name: "M3 Skruesæt + M3 Smelteindsatse",
+            spec: "Til 6× standoffs, chassis-plader, front-hoved & elektronik-montering",
+            qty: "1 sæt",
+            supplier: "3deksperten",
+            searchQuery: "gevindindsats",
+            links: [
+              { label: "Gevindindsats", query: "gevindindsats" },
+              { label: "M3 skruer", query: "M3" },
+            ],
+            priceIncVat: s ? 55 : 79,
+          },
+      {
+        id: "x-filament",
+        name: isHeavy
+          ? "PETG Filament (~1,1 kg til 5 Heavy-plader)"
+          : "PETG Filament (~0,45 kg til 4 Mini-plader)",
+        spec: "Zero-support chassis, 6× coxa, 6× femur, 6× tibia, 6× standoffs & front-visir",
+        qty: isHeavy ? "1,1 kg" : "0,45 kg",
+        supplier: "3deksperten",
+        searchQuery: "PETG",
+        priceIncVat: isHeavy ? (s ? 145 : 180) : s ? 65 : 88,
+      },
+    ];
+
+    if (c.imu) {
+      lines.push({
+        id: "x-imu",
+        name: "MPU6050 6-DOF Gyro & Accelerometer (I2C 0x68)",
+        spec: "Realtids pitch/roll-stabilisering og selv-nivellering på ujævnt underlag",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "MPU6050",
+        priceIncVat: s ? 25 : 35,
+        isAddon: true,
+      });
+    }
+
+    if (c.frontSensor === "ultrasonic") {
+      lines.push({
+        id: "x-us",
+        name: "HC-SR04P Ultralydssensor (3,3 V–5 V udgave)",
+        spec: "Monteres i HEX_07 front-visirets Ø16,4 mm øjne til forhindringsundgåelse",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "HC-SR04",
+        priceIncVat: s ? 19 : 29,
+        isAddon: true,
+      });
+    } else if (c.frontSensor === "tof") {
+      lines.push({
+        id: "x-tof",
+        name: "VL53L0X Laser Time-of-Flight Sensor (I2C 3,3 V)",
+        spec: "Monteres i HEX_07 center-vindue · præcis mm-afstandsmåling (I2C 0x29)",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "VL53L0X",
+        priceIncVat: s ? 39 : 69,
+        isAddon: true,
+      });
+    }
+
+    return lines;
+  }
+
   if (machineId === "dof6") {
     const c = config.dof6;
     const lines: BomLine[] = [

@@ -1,0 +1,43 @@
+# =============================================================================
+# AAMS PAKKE 6 — 18-DOF HEXAPOD ROBOT (MINI MG90S + HEAVY MG996R) — SSOT
+# 100 % AAMS Eget Design · OpenCASCADE B-Rep · 6 Ben x 3 DOF (Coxa/Femur/Tibia)
+# =============================================================================
+project:
+  name: "AAMS 18-DOF Hexapod Robot (Kompakt + Heavy)"
+  package_id: "Pakke 6"
+  revision: "Rev A"
+  author: "Aarhus Maskinmesterskole (AAMS)"
+  license: "MIT / CERN-OHL-S v2"
+
+variants:
+  mini:
+    name: "Kompakt Lab-Hexapod (18x MG90S)"
+    servos: "18x MG90S Metal-Gear Micro Servo (23.2 x 12.6 x 22.5 mm)"
+    r_body_mm: 68.0
+    l_coxa_mm: 32.0
+    l_femur_mm: 62.0
+    l_tibia_mm: 95.0
+    standing_radius_mm: 158.0
+    body_height_mm: 34.0
+    standing_z_mm: 68.0
+    leg_angles_deg: [45.0, 0.0, -45.0, 135.0, 180.0, -135.0]
+  heavy:
+    name: "Stor Heavy Hexapod (18x MG996R)"
+    servos: "18x MG996R Metal-Gear Standard Servo (40.7 x 20.4 x 38.0 mm)"
+    r_body_mm: 105.0
+    l_coxa_mm: 48.0
+    l_femur_mm: 96.0
+    l_tibia_mm: 148.0
+    standing_radius_mm: 255.0
+    body_height_mm: 52.0
+    standing_z_mm: 105.0
+    bearing_counter: "625ZZ (5x16x5 mm) opposing pivot bearings on Coxa/Femur"
+    leg_angles_deg: [45.0, 0.0, -45.0, 135.0, 180.0, -135.0]
+
+electronics:
+  mcu: "ESP32-WROOM-32 DevKit V1 (30-pin)"
+  servo_drivers: "2x PCA9685 16-ch I2C PWM (addr 0x40 = Legs 0..2, addr 0x41 = Legs 3..5)"
+  optional_imu: "MPU6050 6-DOF I2C IMU (addr 0x68) for real-time body leveling"
+  optional_front_sensor: "HC-SR04P Ultrasonic or VL53L0X Laser ToF on front head"
+  power_lab: "5 V / 10 A (50 W) Switching PSU"
+  power_wireless: "2S 7.4 V LiPo + 2x 5 V / 5 A UBEC (one per PCA9685)"

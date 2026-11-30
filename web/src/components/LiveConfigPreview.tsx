@@ -13,6 +13,8 @@ interface Props {
 export default function LiveConfigPreview({ machineId, config }: Props) {
   if (machineId === "delta") return <DeltaLivePreview config={config.delta} />;
   if (machineId === "scara") return <ScaraLivePreview config={config.scara} />;
+  if (machineId === "stewart") return <StewartLivePreview config={config.stewart} />;
+  if (machineId === "hexapod") return <HexapodLivePreview config={config.hexapod} />;
   if (machineId === "dof6") return <Dof6LivePreview config={config.dof6} />;
   if (machineId === "conveyor") return <ConveyorLivePreview config={config.conveyor} />;
   return <HouseLivePreview />;
@@ -295,6 +297,115 @@ function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
+  const isHeavy = config.variant === "heavy";
+  const renderSrc = `/renders/hexapod_${config.variant}_${config.frontSensor !== "none" ? "sensors" : "base"}.png?v=20261130v1`;
+
+  const variantLabel = isHeavy
+    ? "Stor Heavy · 18× MG996R (Ø 520 mm)"
+    : "Kompakt · 18× MG90S (Ø 320 mm)";
+  const sensorLabel =
+    config.frontSensor === "ultrasonic"
+      ? "HC-SR04P Ultralyd"
+      : config.frontSensor === "tof"
+      ? "VL53L0X Laser ToF"
+      : "Uden front-sensor";
+
+  return (
+    <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
+      <AnimatePresence mode="wait">
+        <motion.img
+          key={renderSrc}
+          src={renderSrc}
+          alt={`Hexapod 18-DOF — ${variantLabel} + ${sensorLabel}`}
+          initial={{ opacity: 0, scale: 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.01 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
+          className="h-full w-full object-contain"
+        />
+      </AnimatePresence>
+
+      <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <span
+          className={`rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
+            isHeavy
+              ? "border-rose-400/50 bg-rose-950/80 text-rose-200"
+              : "border-orange-400/40 bg-slate-950/75 text-orange-300"
+          }`}
+        >
+          {variantLabel}
+        </span>
+        <span className="rounded-full border border-emerald-400/35 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+          {sensorLabel}
+        </span>
+        {config.imu && (
+          <span className="rounded-full border border-sky-400/35 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-sky-300 backdrop-blur-md">
+            + MPU6050 IMU
+          </span>
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
+        <Cpu className="h-3.5 w-3.5 text-orange-400" />
+        ESP32 + 2× PCA9685 · {config.power === "lipo2s" ? "2S LiPo + 2× UBEC" : "5 V / 10 A Lab-PSU"}
+      </div>
+    </div>
+  );
+}
+
+function StewartLivePreview({ config }: { config: ConfigState["stewart"] }) {
+  const isLinear = config.mode === "linear_ups";
+  const renderSrc = `/renders/stewart_${isLinear ? "linear" : "servo"}.png?v=20261130v1`;
+  const modeLabel = isLinear
+    ? "6-UPS Lineær (PI-type · 3–5 kg)"
+    : "6-RUS Servo (6× MG996R · Hurtig)";
+
+  return (
+    <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
+      <AnimatePresence mode="wait">
+        <motion.img
+          key={renderSrc}
+          src={renderSrc}
+          alt={`6-DOF Stewart Platform — ${modeLabel}`}
+          initial={{ opacity: 0, scale: 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.01 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
+          className="h-full w-full object-contain"
+        />
+      </AnimatePresence>
+
+      <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <span
+          className={`rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
+            isLinear
+              ? "border-cyan-400/50 bg-cyan-950/80 text-cyan-200"
+              : "border-sky-400/40 bg-slate-950/75 text-sky-300"
+          }`}
+        >
+          {modeLabel}
+        </span>
+        {config.imu && (
+          <span className="rounded-full border border-emerald-400/40 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+            + MPU6050 Bølgekompensering
+          </span>
+        )}
+        {config.w5500 && (
+          <span className="rounded-full border border-amber-400/45 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur-md">
+            + W5500 Modbus TCP
+          </span>
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
+        <Cpu className="h-3.5 w-3.5 text-cyan-400" />
+        ESP32 + PCA9685 · Ø 50 mm Centerhul · {isLinear ? "12 V / 5 A" : "5 V / 10 A"}
+      </div>
     </div>
   );
 }

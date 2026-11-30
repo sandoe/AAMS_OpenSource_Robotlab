@@ -20,15 +20,20 @@ import {
   buildConveyorScene,
   buildDeltaScene,
   buildDof6Scene,
+  buildHexapodScene,
   buildHouseScene,
   buildScaraScene,
+  buildStewartScene,
   type ConveyorHandle,
   type ConveyorSensorStatus,
   type DeltaHandle,
   type Dof6Handle,
+  type HexapodHandle,
+  type HexapodWalkState,
   type HouseHandle,
   type HouseState,
   type ScaraHandle,
+  type StewartHandle,
 } from "../three/buildMachines";
 
 interface Props {
@@ -91,6 +96,27 @@ export default function Interactive3DViewer({
     lightsOn: true,
   });
 
+  // Hexapod state (default walking ON with Tripod gait)
+  const [hexWalk, setHexWalk] = useState<HexapodWalkState>({
+    walking: true,
+    gait: "tripod",
+    speed: 1.0,
+    bodyHeight: 1.0,
+    pitchDeg: 0,
+    rollDeg: 0,
+  });
+
+  // Stewart 6-DOF state (Bølge-Demo ON by default)
+  const [stewartWave, setStewartWave] = useState(true);
+  const [stewartPose, setStewartPose] = useState({
+    x: 0,
+    y: 0,
+    z: 0,
+    roll: 0,
+    pitch: 0,
+    yaw: 0,
+  });
+
   // Refs synced to animation loop (avoid recreating WebGL scene on slider moves!)
   const stateRef = useRef({
     deltaPos,
@@ -103,6 +129,9 @@ export default function Interactive3DViewer({
     convSpeed,
     convRunning,
     houseState,
+    hexWalk,
+    stewartWave,
+    stewartPose,
     autoDemo,
     showcaseOrbit,
     darkLab,
@@ -119,6 +148,9 @@ export default function Interactive3DViewer({
     convSpeed,
     convRunning,
     houseState,
+    hexWalk,
+    stewartWave,
+    stewartPose,
     autoDemo,
     showcaseOrbit,
     darkLab,
@@ -146,6 +178,10 @@ export default function Interactive3DViewer({
       ? config.delta
       : machineId === "scara"
       ? config.scara
+      : machineId === "stewart"
+      ? config.stewart
+      : machineId === "hexapod"
+      ? config.hexapod
       : machineId === "dof6"
       ? config.dof6
       : machineId === "conveyor"
@@ -191,6 +227,8 @@ export default function Interactive3DViewer({
     // Build Selected Machine
     let deltaH: DeltaHandle | null = null;
     let scaraH: ScaraHandle | null = null;
+    let stewartH: StewartHandle | null = null;
+    let hexH: HexapodHandle | null = null;
     let dof6H: Dof6Handle | null = null;
     let convH: ConveyorHandle | null = null;
     let houseH: HouseHandle | null = null;
@@ -202,6 +240,14 @@ export default function Interactive3DViewer({
       } else if (machineId === "scara") {
         camera.position.set(0.44, 0.36, 0.42);
         controls.target.set(0.08, 0.14, 0);
+      } else if (machineId === "stewart") {
+        camera.position.set(0.32, 0.25, 0.34);
+        controls.target.set(0, 0.10, 0);
+      } else if (machineId === "hexapod") {
+        const isHeavy = config.hexapod.variant === "heavy";
+        const d = isHeavy ? 0.56 : 0.38;
+        camera.position.set(d * 0.85, d * 0.62, d * 0.85);
+        controls.target.set(0, isHeavy ? 0.08 : 0.055, 0);
       } else if (machineId === "dof6") {
         camera.position.set(0.36, 0.34, 0.42);
         controls.target.set(0, 0.16, 0);
@@ -230,6 +276,14 @@ export default function Interactive3DViewer({
       scene.add(scaraH.root);
       clearTrailRef.current = scaraH.clearTrail;
       scaraH.ready.then(() => alive && setLoadingStl(false));
+    } else if (machineId === "stewart") {
+      stewartH = buildStewartScene(config.stewart);
+      scene.add(stewartH.root);
+      stewartH.ready.then(() => alive && setLoadingStl(false));
+    } else if (machineId === "hexapod") {
+      hexH = buildHexapodScene(config.hexapod);
+      scene.add(hexH.root);
+      hexH.ready.then(() => alive && setLoadingStl(false));
     } else if (machineId === "dof6") {
       dof6H = buildDof6Scene(config.dof6);
       scene.add(dof6H.root);
@@ -527,6 +581,26 @@ export default function Interactive3DViewer({
         houseH.step(dt, st.houseState);
       }
 
+      if (hexH) {
+        hexH.step(dt, st.hexWalk);
+      }
+
+      if (stewartH) {
+        if (st.stewartWave) {
+          demoT += dt;
+          const wx = Math.sin(demoT * 0.7) * 10;
+          const wy = Math.cos(demoT * 0.55) * 10;
+          const wz = Math.sin(demoT * 1.15) * 14;
+          const wRoll = Math.sin(demoT * 0.95) * 12;
+          const wPitch = Math.cos(demoT * 0.8) * 11;
+          const wYaw = Math.sin(demoT * 0.45) * 14;
+          stewartH.updatePose(wx, wy, wz, wRoll, wPitch, wYaw);
+        } else {
+          const p = st.stewartPose;
+          stewartH.updatePose(p.x, p.y, p.z, p.roll, p.pitch, p.yaw);
+        }
+      }
+
       controls.autoRotate =
         st.showcaseOrbit && !draggingDelta && !draggingScara && draggingDof6Joint === null;
       controls.update();
@@ -599,6 +673,10 @@ export default function Interactive3DViewer({
                 ? "3D Interaktiv · Træk i kuglen eller drej 360°"
                 : machineId === "scara"
                 ? "3D Interaktiv · Træk i SCARA TCP eller kør Pick & Place Demo"
+                : machineId === "stewart"
+                ? "3D Interaktiv · 6-DOF Stewart Hexapod (Bølgekompensering & 6-Akset IK)"
+                : machineId === "hexapod"
+                ? "3D Interaktiv · 18-DOF Live Gangart, Kropshøjde & Pitch/Roll"
                 : machineId === "dof6"
                 ? "3D Interaktiv · Træk i messing-led eller drej 360°"
                 : machineId === "conveyor"
@@ -608,6 +686,32 @@ export default function Interactive3DViewer({
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
+          {machineId === "stewart" && (
+            <button
+              onClick={() => setStewartWave((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
+                stewartWave
+                  ? "border-cyan-400/60 bg-cyan-500/20 text-cyan-200"
+                  : "border-white/15 bg-slate-950/80 text-slate-200 hover:border-sky-400/50"
+              }`}
+            >
+              {stewartWave ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+              {stewartWave ? "Pause" : "Bølge-Demo"}
+            </button>
+          )}
+          {machineId === "hexapod" && (
+            <button
+              onClick={() => setHexWalk((w) => ({ ...w, walking: !w.walking }))}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
+                hexWalk.walking
+                  ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                  : "border-white/15 bg-slate-950/80 text-slate-200 hover:border-sky-400/50"
+              }`}
+            >
+              {hexWalk.walking ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+              {hexWalk.walking ? "Pause" : "Gå"}
+            </button>
+          )}
           {(machineId === "delta" || machineId === "scara" || machineId === "dof6") && (
             <button
               onClick={() => setAutoDemo((v) => !v)}
@@ -919,6 +1023,163 @@ export default function Interactive3DViewer({
                   </div>
                 )
               )}
+            </div>
+          )}
+
+          {machineId === "stewart" && (
+            <div className="space-y-2.5">
+              <button
+                onClick={() => setStewartWave((v) => !v)}
+                className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-1.5 font-bold transition cursor-pointer ${
+                  stewartWave
+                    ? "bg-rose-500/80 text-white hover:bg-rose-500"
+                    : "bg-cyan-500 text-slate-950 hover:bg-cyan-400"
+                }`}
+              >
+                {stewartWave ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {stewartWave ? "Pause Bølge-Demo" : "Start Bølge-Demo"}
+              </button>
+
+              {(
+                [
+                  ["x", "X (Surge)", -26, 26, "mm"],
+                  ["y", "Y (Sway)", -26, 26, "mm"],
+                  ["z", "Z (Heave)", -22, 22, "mm"],
+                  ["roll", "Roll (Krængning)", -16, 16, "°"],
+                  ["pitch", "Pitch (Nik)", -16, 16, "°"],
+                  ["yaw", "Yaw (Gir)", -22, 22, "°"],
+                ] as const
+              ).map(([key, label, minV, maxV, unit]) => (
+                <div key={key}>
+                  <div className="flex justify-between text-[11px]">
+                    <span>{label}</span>
+                    <span className="font-mono text-cyan-300">
+                      {stewartPose[key]} {unit}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={minV}
+                    max={maxV}
+                    value={stewartPose[key]}
+                    onChange={(e) => {
+                      setStewartWave(false);
+                      const v = Number(e.target.value);
+                      setStewartPose((p) => ({ ...p, [key]: v }));
+                    }}
+                    className="w-full accent-cyan-400"
+                  />
+                </div>
+              ))}
+
+              <button
+                onClick={() => {
+                  setStewartWave(false);
+                  setStewartPose({ x: 0, y: 0, z: 0, roll: 0, pitch: 0, yaw: 0 });
+                }}
+                className="w-full rounded-xl bg-slate-800 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-700 cursor-pointer"
+              >
+                Nulstil 6-DOF (Neutral)
+              </button>
+            </div>
+          )}
+
+          {machineId === "hexapod" && (
+            <div className="space-y-2.5">
+              <button
+                onClick={() => setHexWalk((w) => ({ ...w, walking: !w.walking }))}
+                className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-1.5 font-bold transition cursor-pointer ${
+                  hexWalk.walking
+                    ? "bg-rose-500/80 text-white hover:bg-rose-500"
+                    : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                }`}
+              >
+                {hexWalk.walking ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {hexWalk.walking ? "Pause Gang" : "Start Gang"}
+              </button>
+
+              <div>
+                <div className="mb-1 text-[11px] font-semibold text-slate-300">Gangart</div>
+                <div className="grid grid-cols-3 gap-1">
+                  {(
+                    [
+                      ["tripod", "Tripod"],
+                      ["wave", "Wave"],
+                      ["ripple", "Ripple"],
+                    ] as const
+                  ).map(([gaitId, label]) => (
+                    <button
+                      key={gaitId}
+                      onClick={() => setHexWalk((w) => ({ ...w, gait: gaitId }))}
+                      className={`rounded-lg border px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                        hexWalk.gait === gaitId
+                          ? "border-orange-400/70 bg-orange-500/25 text-orange-200"
+                          : "border-white/10 bg-slate-800/80 text-slate-300 hover:border-white/25"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-[11px]">
+                  <span>Kropshøjde</span>
+                  <span className="font-mono text-orange-300">
+                    {Math.round((config.hexapod.variant === "heavy" ? 105 : 68) * hexWalk.bodyHeight)} mm
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={68}
+                  max={122}
+                  value={Math.round(hexWalk.bodyHeight * 100)}
+                  onChange={(e) =>
+                    setHexWalk((w) => ({ ...w, bodyHeight: Number(e.target.value) / 100 }))
+                  }
+                  className="w-full accent-orange-400"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-[11px]">
+                  <span>Pitch (Nik)</span>
+                  <span className="font-mono text-sky-300">{hexWalk.pitchDeg}°</span>
+                </div>
+                <input
+                  type="range"
+                  min={-14}
+                  max={14}
+                  value={hexWalk.pitchDeg}
+                  onChange={(e) => setHexWalk((w) => ({ ...w, pitchDeg: Number(e.target.value) }))}
+                  className="w-full accent-sky-400"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-[11px]">
+                  <span>Roll (Krængning)</span>
+                  <span className="font-mono text-sky-300">{hexWalk.rollDeg}°</span>
+                </div>
+                <input
+                  type="range"
+                  min={-14}
+                  max={14}
+                  value={hexWalk.rollDeg}
+                  onChange={(e) => setHexWalk((w) => ({ ...w, rollDeg: Number(e.target.value) }))}
+                  className="w-full accent-sky-400"
+                />
+              </div>
+
+              <button
+                onClick={() =>
+                  setHexWalk((w) => ({ ...w, bodyHeight: 1.0, pitchDeg: 0, rollDeg: 0 }))
+                }
+                className="w-full rounded-xl bg-slate-800 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-700 cursor-pointer"
+              >
+                Nulstil krop (0° / 0°)
+              </button>
             </div>
           )}
 

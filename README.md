@@ -5,11 +5,11 @@ Komplet, **100 % AAMS eget parametrisk OpenCASCADE 8.0 B-Rep design** til **Aarh
 - **Interaktiv 3D-konfigurator & stykliste:** https://aams-robotlab.web.app
 - **Offentligt studenter-repository:** https://github.com/sandoe/AAMS_OpenSource_Robotlab
 
-Alle fem maskiner følger én fælles open-source mappestruktur (`01_bom` → `06_firmware`) med fælles LaTeX-typografi (`_shared/latex/aams_engineering.sty`), færdige `.3mf`-printplader (Prusa MK4, Bambu X1C/P1S, Creality K1), **93 ISO 128 A3-arbejdstegninger** (`7 + 31 + 18 + 25 + 12`), **97 unikke STEP-parter (`101 STL` inkl. 4 MK4 split)**, styrkeberegninger og fotorealistiske IKEA-samleguides.
+Alle syv maskiner følger én fælles open-source mappestruktur (`01_bom` → `06_firmware`) med fælles LaTeX-typografi (`_shared/latex/aams_engineering.sty`), færdige `.3mf`-printplader (Prusa MK4, Bambu X1C/P1S, Creality K1), **112 ISO 128 A3-arbejdstegninger** (`7 + 31 + 18 + 25 + 12 + 10 + 9`), **123 unikke STEP-parter (`127 STL`)**, styrkeberegninger og fotorealistiske IKEA-samleguides.
 
 ---
 
-## De 5 Komplette Open-Source Maskinpakker (`machines/`)
+## De 7 Komplette Open-Source Maskinpakker (`machines/`)
 
 | Maskine | Rev | 3D CAD | 2D A3 Tegninger | Printplader | BOM (ekskl. / inkl. moms) & Nøglekomponenter | Dokumentation |
 | :--- | :---: | :---: | :--- | :---: | :--- | :--- |
@@ -17,9 +17,11 @@ Alle fem maskiner følger én fælles open-source mappestruktur (`01_bom` → `0
 | **2. [Modulært Kæde-Transportbånd](machines/02_modular_conveyor/)** | **Rev K2** | 24 STEP/STL | [31 A3-ark PDF](machines/02_modular_conveyor/03_cad_and_drawings/2d_pdf/AAMS_Conveyor_300mm_Tegningssaet_Komplet.pdf) | 3×7 `.3mf` | **`329,60 / 412,00 kr.`** (genbrug: `136,00 / 170,00 kr.`) · `TMC2209` + `2× WAGO 221-415` + `BAT85` | [samleguide.pdf](machines/02_modular_conveyor/05_assembly_guide/samleguide.pdf) · [styrkeberegning.pdf](machines/02_modular_conveyor/04_calculations/styrkeberegning.pdf) |
 | **3. [3-Armet Clavel Delta Robot](machines/03_delta_robot/)** | **Rev H** | 11 STEP + 15 STL | [18 A3-ark PDF](machines/03_delta_robot/03_cad_and_drawings/2d_pdf/AAMS_Delta_Robot_Tegningssaet_Komplet.pdf) | 3×9 `.3mf` | **`419,20 / 524,00 kr.`** (genbrug: `174,40 / 218,00 kr.`) · `12× POS3` + `225 mm` underarme + `4×` værktøjer | [samleguide.pdf](machines/03_delta_robot/05_assembly_guide/samleguide.pdf) · [styrkeberegning.pdf](machines/03_delta_robot/04_calculations/styrkeberegning.pdf) |
 | **4. [CTS/BMS IoT Smart House](machines/04_iot_smart_house/)** | **Rev C (6-rum)** | 24 STEP/STL | [25 A3-ark PDF](machines/04_iot_smart_house/03_cad_and_drawings/2d_pdf/AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf) | 3×17 `.3mf` | **`396,00 / 495,00 kr.`** klassesæt (enkeltstk.: `672,00 / 840,00 kr.`) · `3× WAGO 221-415` | [samleguide.pdf](machines/04_iot_smart_house/05_assembly_guide/samleguide.pdf) · [styrkeberegning.pdf](machines/04_iot_smart_house/04_calculations/styrkeberegning.pdf) |
-| **5. [4-Akset SCARA Robot (RRPR)](machines/05_scara_robot/)** | **Rev A** | 11 STEP/STL | [12 A3-ark PDF](machines/05_scara_robot/03_cad_and_drawings/2d_pdf/AAMS_SCARA_Robot_Tegningssaet_Komplet.pdf) | 3×4 `.3mf` | **`472,00 / 590,00 kr.`** klassesæt · `NEMA 17 + T8×8 + TMC2209` Z-løft + Delta-kompatibel 32×18 mm værktøjsflange | [samleguide.pdf](machines/05_scara_robot/05_assembly_guide/samleguide.pdf) |
+| **5. [4-Akset SCARA Robot (RRPR)](machines/05_scara_robot/)** | **Rev A** | 15 STEP/STL | [12 A3-ark PDF](machines/05_scara_robot/03_cad_and_drawings/2d_pdf/AAMS_SCARA_Robot_Tegningssaet_Komplet.pdf) | 3×5 `.3mf` | **`472,00 / 590,00 kr.`** klassesæt + **Heavy Duty `MGN12H` (2 kg)** | [samleguide.pdf](machines/05_scara_robot/05_assembly_guide/samleguide.pdf) |
+| **6. [18-DOF Gående Hexapod](machines/06_hexapod_robot/)** | **Rev A** | 14 STEP/STL | [10 A3-ark PDF](machines/06_hexapod_robot/03_cad_and_drawings/2d_pdf/AAMS_Hexapod_18DOF_Tegningssaet_Komplet.pdf) | 3×9 `.3mf` | **`636,00 / 795,00 kr.`** Kompakt (`18× MG90S`) · **`1.192 / 1.490 kr.`** Stor Heavy (`18× MG996R`) | [samleguide.pdf](machines/06_hexapod_robot/05_assembly_guide/samleguide.pdf) |
+| **7. [6-DOF Stewart Platform (Hexapod)](machines/07_stewart_hexapod/)** | **Rev A** | 8 STEP/STL | [9 A3-ark PDF](machines/07_stewart_hexapod/03_cad_and_drawings/2d_pdf/AAMS_Stewart_Hexapod_6DOF_Tegningssaet_Komplet.pdf) | 3×5 `.3mf` | **`652,00 / 815,00 kr.`** `6-RUS` Servo · **`1.092 / 1.365 kr.`** `6-UPS` Lineær PI-type + `MPU6050` bølgekomp. | [samleguide.pdf](machines/07_stewart_hexapod/05_assembly_guide/samleguide.pdf) |
 
-**Samlede nøgletal:** **97 unikke STEP-parter** (**101 STL** inkl. 4 MK4 split) · **93 A3-ark** (`7 + 31 + 18 + 25 + 12`) · **3×42 `.3mf`-printplader** (`5 + 7 + 9 + 17 + 4` pr. slicer-familie).
+**Samlede nøgletal:** **123 unikke STEP-parter** (**127 STL**) · **112 A3-ark** (`7 + 31 + 18 + 25 + 12 + 10 + 9`) · **3×57 `.3mf`-printplader** pr. slicer-familie.
 
 ---
 
