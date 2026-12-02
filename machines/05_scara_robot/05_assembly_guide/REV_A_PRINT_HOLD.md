@@ -28,6 +28,23 @@ eller sikre stopfunktioner.
   forventet gentagen drift. Vælg ikke uklassificerede hobbyservoer som standard
   til skulder og albue. Mål slør, gentagelsesnøjagtighed og temperatur under
   belastning; prisen eller controllerens mærke er ikke et kvalitetsmål.
+- **Ydelse før hastighed:** Maksimér nyttelast og gentagelsesnøjagtighed
+  inden for studentersættets budget. Arbejd foreløbigt med **500 g emne ved
+  250 mm fra J1** som første dimensioneringsmål, ved lav hastighed.
+  Undersøg **1 kg ved samme rækkevidde** som næste trin, kun hvis målinger
+  og stykpris understøtter det. Begge mål er uvaliderede og ekskl. griberens
+  vægt; griber, armdele og beslag tælles med i den mekaniske beregning.
+- **Præcision skal måles under last:** Brug foreløbigt højst 1 mm afvigelse
+  fra det målte middelpunkt i XY ved 30 gentagelser ved 250 mm med
+  500 g emne. Mål absolut afvigelse fra den beordrede position og Z separat.
+  Test fra begge tilgangsretninger, og registrér hastighed, temperatur,
+  nedbøjning og eventuelt tabte skridt. Dette er et forslag til accepttest,
+  ikke en garanti for ydelse.
+- **Drivlinjekandidat:** NEMA 17-stepmotor med spindel, separat lineærføring
+  og fysisk endestop til Z. Til J1/J2 afprøves trinmotorer med tandremstrin og
+  separat lejeunderstøttelse; udvekslingen fastlægges først efter beregning
+  og prøvning. Undersøg større motor eller feedback dér, hvor testene viser
+  behov, ikke som standardopgradering på alle akser.
 - **Print og samling:** Giv de studerende én lille pasformstest før store plader.
   Pak plader i den rækkefølge, de skal bruges, med materiale og slicerprofil.
   Mål faktisk printtid og filamentforbrug. Afprøv guiden med et studenterhold,
@@ -56,8 +73,8 @@ eller sikre stopfunktioner.
 ## Den løsning jeg ville bygge
 
 - **Behold SCARA-princippet og 150/130 mm som første kandidatmål.** Gør første
-  opsætning til en kort, langsom, afskærmet pick-and-place med lette pucks, ikke
-  til et løfteprojekt eller en maskine, som straks kobles til transportbåndet.
+  opsætning til en langsom, afskærmet pick-and-place. Start med en let puck som
+  funktionsprøve, og gå derfra til de målbare lasttrin; transportbåndet er tilvalg.
 - **Gør Z-aksen til et separat modul.** Brug et beslag til stepmotoren,
   en stiv profil med lineær føring (fx MGN12 som kandidat), og lad spindlen
   drive vognen, ikke styre den. Dimensionér topstøtte og kobling til de målte
