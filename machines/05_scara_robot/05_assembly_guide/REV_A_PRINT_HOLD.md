@@ -80,11 +80,11 @@ eller sikre stopfunktioner.
   drive vognen, ikke styre den. Dimensionér topstøtte og kobling til de målte
   indkøbsdele, og vælg fysisk endestop til repeterbar reference. Afklar hvordan
   Z holdes ved strømsvigt, før der hænger en arm eller last på den.
-- **Gør J1/J2 mekanisk simple og J4 valgfri i første prototype.** Førstevalg:
-  servoens udgang koaksial med lejets akse, med en separat understøttet aksel,
-  så servohornet overfører moment og ikke bærer armen alene. Hvis pladsen ikke
-  tillader det, vælg et dokumenteret tandremstrin og opdatér vinkler og
-  udveksling i styringen. Brug en fast griber, indtil J1/J2/Z er verificeret.
+- **Gør J1/J2 mekanisk simple og J4 valgfri i første prototype.** Første
+  kandidat er separat lejeunderstøttede led med tandremsdrev og motorer, der
+  ikke bærer armens vægt. Udvekslingen skal med i firmware og CAD-test.
+  Lås først motorvalget efter beregning og lastprøve. Brug en griber med fast
+  orientering, indtil J1/J2/Z er verificeret.
 - **Valider i rækkefølge:** samlet CAD med faktiske indkøbsdele og kollisionscheck
   gennem bevægelsesområdet; korte pasformskuponer; håndbevægelse uden strøm;
   sikret el-test af én akse ad gangen; derefter ét let emne. Fastlæg nyttelast
