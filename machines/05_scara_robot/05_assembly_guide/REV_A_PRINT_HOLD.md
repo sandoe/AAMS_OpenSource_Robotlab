@@ -5,6 +5,37 @@ firmwarelogik. Den ændrer ikke de eksisterende STEP-filer eller tegnings-PDF'er
 til en godkendt revision. Tal for rækkevidde, nyttelast og kompatibilitet i det
 oprindelige materiale er ikke en fysisk validering. Heavy Duty er ikke gennemgået.
 
+## Designkrav: SCARA Basis til studerende
+
+**Mål:** Et hold af maskinmester- eller automationsteknologstuderende skal selv
+kunne printe, samle og idriftsætte én fysisk bordrobot med skolens almindelige
+udstyr, uden specialfremstillede metaldele eller en underviser, der retter hver
+maskine individuelt. Lav pris må ikke opnås ved at fjerne nødvendig afskærmning
+eller sikre stopfunktioner.
+
+- **Tre styrede akser i basis:** J1, J2 og Z samt en simpel griber med fast
+  orientering. Første øvelse flytter én let puck mellem to punkter. Drejeligt
+  håndled, Ethernet/PLC og transportbånd er senere tilvalg, ikke en del af
+  basisstykliste eller første opstart.
+- **Dele og værktøj:** Brug 3D-print til beslag, huse og armdele, og
+  standardkomponenter til føring, aksler og lejer. Vælg en gennemgående
+  fastgørelsesstandard, plugbare stik og løsninger, der kan samles med almindeligt
+  værktøj. Sammenlign en enkel standardføring med en MGN12-løsning på pris,
+  slør og risiko for at skulle genprinte. Lås ikke føringsvalget før denne kontrol.
+- **Print og samling:** Giv de studerende én lille pasformstest før store plader.
+  Pak plader i den rækkefølge, de skal bruges, med materiale og slicerprofil.
+  Mål faktisk printtid og filamentforbrug. Afprøv guiden med et studenterhold,
+  der ikke kender konstruktionen, og registrér hvor de går i stå.
+- **Første brug:** Vis nulstilling, stop og en enkelt pick-and-place over USB
+  uden PLC eller netværk. Tilføj derefter undervisningsøvelser i fx reference,
+  gentagelsesnøjagtighed og fejlfinding. Valider fysisk endestop, afskærmning
+  og hvad Z-aksen gør, når strømmen afbrydes, før den tages i brug.
+- **Prisloft afventer.** Vis stykpris inkl. moms ved ét eksemplar og ved
+  klassesæt, med særskilt beløb for det, skolen allerede har på lager.
+  Medregn filament, strømforsyning, kabler, fastgørelse, nødvendigt
+  sikkerhedsudstyr og fragt. Undgå at regne lånt udstyr som gratis uden at
+  skrive det. Basis og tilvalg prissættes hver for sig.
+
 ## Hvad CAD viser
 
 | Sted | Fund | Før næste fysiske build |
