@@ -1,5 +1,11 @@
 # Firmware & Styring — AAMS Pakke 5: 4-Akset SCARA Robot (`RRPR`, Rev A)
 
+> **Kør ikke Rev A mekanikken med motorstrøm.** Se [designgennemgangen](../05_assembly_guide/REV_A_PRINT_HOLD.md).
+> Følgende hardwareeksempler er til en fremtidig, mekanisk godkendt opsætning.
+> En lukket fysisk NC-stopkreds og vellykket HOME kræves før normal bevægelse.
+> Kør værtsregressionen med `python3 tests/test_homing_host.py`; den bruger simuleret I/O.
+
+
 ## Indhold
 - **`esp32/aams_scara_esp32_firmware.ino`** — ESP32 produktionsfirmware med eksakt analytisk 2-leddet SCARA Invers Kinematik (`solveScaraIK`), TMC2209 UART StealthChop2 + StallGuard4 sensorløs Z-homing, PCA9685 5.-ordens S-kurve servointerpolation, W5500 Modbus TCP Server (`40001..40010`), USB Serial CLI (`115200 baud`) og indbygget WiFi **Web-UI Teach & Play** (med NVS waypoint-lagring).
 - **`python/scara_serial_master.py`** — Python-bibliotek (`ScaraClient`) og CLI til både USB Serial og Modbus TCP, inkl. 3-puck Pick & Place demo, Conveyor Rev K2 handover-hjælper og offline IK/FK-test (`--test`).

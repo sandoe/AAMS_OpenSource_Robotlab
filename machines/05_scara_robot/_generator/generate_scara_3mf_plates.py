@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Genererer 4 gyldige, vandtætte .3mf-byggeplader til Bambu/Orca, Prusa og Creality
-(12 .3mf-filer i alt) for AAMS Pakke 5: 4-Akset SCARA Robot (RRPR, Rev A)
-direkte fra OpenCASCADE STL-filerne. Alle plader passer på 220 x 220 mm byggeplade!
+Genererer standard-layouts til Bambu/Orca, Prusa og Creality
+(Prusa MK4 har separat plade 1A/1B) for AAMS Pakke 5: 4-Akset SCARA Robot (RRPR, Rev A)
+direkte fra OpenCASCADE STL-filerne. Layout er ikke en godkendelse af mekanisk pasform.
 """
 
 from __future__ import annotations
@@ -53,14 +53,14 @@ def _load_mesh(stl_name: str, rot_xyz_deg: tuple[float, float, float] = (0.0, 0.
     return m
 
 
-def _check_no_overlap(placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]) -> None:
+def _check_no_overlap(placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]], max_y: float) -> None:
     boxes = []
     for name, mesh, (tx, ty) in placed_items:
         b = mesh.bounds
         x0, y0 = b[0][0] + tx, b[0][1] + ty
         x1, y1 = b[1][0] + tx, b[1][1] + ty
-        assert x0 >= 0.0 and y0 >= 0.0 and x1 <= 220.0 and y1 <= 220.0, (
-            f"{name} exceeds 220x220 bed: X=[{x0:.1f},{x1:.1f}], Y=[{y0:.1f},{y1:.1f}]"
+        assert x0 >= 0.0 and y0 >= 0.0 and x1 <= 220.0 and y1 <= max_y, (
+            f"{name} exceeds 220x{max_y:g} bed: X=[{x0:.1f},{x1:.1f}], Y=[{y0:.1f},{y1:.1f}]"
         )
         for oname, ox0, oy0, ox1, oy1 in boxes:
             overlap_x = min(x1, ox1) - max(x0, ox0)
@@ -72,10 +72,10 @@ def _check_no_overlap(placed_items: list[tuple[str, trimesh.Trimesh, tuple[float
 
 
 def _write_3mf(
-    out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]
+    out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]], max_y: float = 220.0
 ) -> tuple[float, float]:
     """Skriver en 100 % standardkonform 3MF (ZIP med 3D/3dmodel.model) og returnerer (X_span, Y_span)."""
-    _check_no_overlap(placed_items)
+    _check_no_overlap(placed_items, max_y)
 
     ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
     ET.register_namespace("", ns)
@@ -151,6 +151,22 @@ def main() -> None:
             out_path = PRINT_DIR / folder / plate_name
             if folder == "bambu_orca":
                 sx, sy = _write_3mf(out_path, items)
+            elif folder == "prusa":
+                if plate_name == "Pakke5_Plade1_Base_og_Z_Vogn_PETG.3mf":
+                    # Separate the large support volumes and retain a margin on the MK4's 210 mm Y.
+                    base, carriage, cap = items
+                    _write_3mf(
+                        PRINT_DIR / "prusa" / "Pakke5_Plade1A_Base_PETG.3mf",
+                        [(base[0], base[1], (115.0, 105.0))], 210.0,
+                    )
+                    _write_3mf(
+                        PRINT_DIR / "prusa" / "Pakke5_Plade1B_Z_Vogn_og_Topkappe_PETG.3mf",
+                        [(carriage[0], carriage[1], (70.0, 100.0)), (cap[0], cap[1], (170.0, 100.0))],
+                        210.0,
+                    )
+                    total_files += 1
+                else:
+                    _write_3mf(out_path, items, 210.0)
             else:
                 out_path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(PRINT_DIR / "bambu_orca" / plate_name, out_path)

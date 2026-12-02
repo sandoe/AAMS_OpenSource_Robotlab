@@ -34,6 +34,11 @@
   \caption{Færdigsamlet AAMS Pakke 5 4-Akset SCARA Robot (Rev A) med 300 mm \texttt{2020 V-Slot} søjle, \texttt{NEMA 17 + T8$\times$8} lineær Z-akse (\texttt{TMC2209} StallGuard4), $L_1 = 150\text{ mm}$ overarm, $L_2 = 130\text{ mm}$ underarm, J4 håndled med 32$\times$18 mm Delta-kompatibel værktøjsflange og lukket styreboks.}
 \end{figure}
 
+\begin{sikkerhed}[PROTOTYPE: IKKE FRIGIVET TIL PRINT ELLER MOTORDRIFT]
+Standard Rev A har uløste montagekonflikter i basen, Z-støtten og leddenes
+momentoverførsel. Disse historiske trin er ikke en godkendelse af konstruktionen.
+\end{sikkerhed}
+
 \begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE REV A-KRAV --- LÆS FØR MONTERING!]
   \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=1.5pt]
     \item \textbf{Kun lavspænding ($< 24\text{ V DC SELV}$):} Forsyn anlægget fra 12--24 V DC lab-strømforsyning (eller 12 V / 3 A switching PSU). \texttt{LM2596S} nedregulerer til 5,00 V DC til servoer og \texttt{ESP32}. Tilslut aldrig 230 V AC!
@@ -184,7 +189,7 @@
 \begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
   \item Fastgør \partid{SCARA\_09\_Electronics\_Box\_Base} bag på \partid{SCARA\_01} med 2$\times$ \texttt{M4$\times$12} og montér \texttt{ESP32}, \texttt{TMC2209}, \texttt{PCA9685}, \texttt{LM2596S} og evt.\ \texttt{W5500} på afstandsbøsningerne.
   \item Kalibrér \texttt{LM2596S} til \textbf{5,00 V DC} før \texttt{ESP32} og \texttt{PCA9685} tilsluttes (se pinout-tabel på næste side).
-  \item Placer \partid{SCARA\_11\_Workpiece\_Sorting\_Base} foran robotten ($R = 195\text{ mm}$ fra J1) med de 3 farvede pucks (rød, grøn, blå), luk låget \partid{SCARA\_10}, og kør \texttt{HOME} + \texttt{DEMO} via USB Serial eller Web-UI!
+  \item Placer \partid{SCARA\_11\_Workpiece\_Sorting\_Base} foran robotten ($R = 195\text{ mm}$ fra J1) med de 3 farvede pucks (rød, grøn, blå), luk låget \partid{SCARA\_10}. Kør ikke \texttt{HOME} eller \texttt{DEMO} på den ikke-validerede Rev A-mekanik.
 \end{enumerate}
 
 % =============================================================================

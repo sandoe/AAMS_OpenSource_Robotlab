@@ -413,6 +413,7 @@ static void writeAuxMosfet(bool on) {
 }
 
 static void disableAllOutputs() {
+  g_homed = false;  // A de-energized axis does not retain a valid reference.
   digitalWrite(PIN_Z_EN, HIGH);          // Deaktivér TMC2209 (aktiv LAV)
   if (g_pcaReady) {
     for (uint8_t ch = 0; ch < 5; ch++) {
@@ -465,78 +466,78 @@ static void stepZOnce(bool moveUp) {
   g_curZ = (float)g_curZSteps / Z_STEPS_PER_MM;
 }
 
-bool homeZAxisSensorless() {
-  if (g_estopActive) {
-    Serial.println("[HOME] Afvist: E-STOP aktiv");
-    return false;
-  }
-
-  Serial.println("[HOME] Starter TMC2209 StallGuard4 sensorløs Z-homing mod topstop...");
+// A failed reference cancels queued motion. Keep Z holding torque on a
+// homing fault; the vertical axis can back-drive and needs a mechanical
+// restraint for hardware commissioning. This is not a safety-rated stop.
+static bool failZHome(const char* reason) {
+  g_homed = false;
   g_motion.active = false;
-  g_demoRunning   = false;
-  g_wpPlaying     = false;
+  g_demoRunning = false;
+  g_wpPlaying = false;
+  Serial.printf("[HOME] FEJL: %s\n", reason);
+  return false;
+}
+
+static bool checkHomeStop() {
+  // A closed physical NC loop is required, even if never armed at boot.
+  if (!g_estopActive && digitalRead(PIN_ESTOP_NC) == LOW) {
+    g_estopArmed = true;
+    return true;
+  }
+  g_estopActive = true;
+  disableAllOutputs();
+  return failZHome("E-STOP aktiv eller NC-kreds aaben");
+}
+
+bool homeZAxisSensorless() {
+  g_homed = false;
+  g_motion.active = false;
+  g_demoRunning = false;
+  g_wpPlaying = false;
   g_stallDetected = false;
+  if (!checkHomeStop()) return false;
+  if (digitalRead(PIN_TMC_DIAG) == HIGH) {
+    return failZHome("DIAG aktiv foer bevaegelse; ingen gyldig reference");
+  }
 
   digitalWrite(PIN_Z_EN, LOW);
   tmcDriver.SGTHRS(TMC_SG_THRS);
 
   const uint32_t stepIntervalUs = (uint32_t)(1000000.0f / (Z_HOME_SPEED_MM_S * Z_STEPS_PER_MM));
   const long maxSteps = (long)((Z_MAX_MM - Z_MIN_MM + 25.0f) * Z_STEPS_PER_MM);
-  const long ignoreStallInitialSteps = (long)(3.0f * Z_STEPS_PER_MM); // Ignorér start-strømspids
-
-  bool stalled = false;
+  bool found = false;
   for (long s = 0; s < maxSteps; s++) {
-    // Tjek NC nødstop under homing
-    if (g_estopArmed && digitalRead(PIN_ESTOP_NC) == HIGH) {
-      g_estopActive = true;
-      disableAllOutputs();
-      Serial.println("[HOME] AFBRUDT AF E-STOP!");
-      return false;
-    }
-
-    stepZOnce(true); // Kør opad mod øvre mekaniske stop
+    if (!checkHomeStop()) return false;
+    stepZOnce(true);
     delayMicroseconds(stepIntervalUs);
-
-    if (s > ignoreStallInitialSteps && digitalRead(PIN_TMC_DIAG) == HIGH) {
-      stalled = true;
-      g_stallDetected = true;
+    if (digitalRead(PIN_TMC_DIAG) == HIGH) {
+      // A very early stall is ambiguous: stop searching instead of driving
+      // several millimetres further into a stop or obstruction.
+      if (s < (long)(3.0f * Z_STEPS_PER_MM)) {
+        return failZHome("DIAG for tidligt; kontroller startposition og fri vandring");
+      }
+      found = true;
       break;
     }
   }
+  if (!found) return failZHome("DIAG mangler inden for soegegraensen");
 
-  if (!stalled) {
-    Serial.println("[HOME] ADVARSEL: Intet StallGuard4-stop detekteret (antager Z_MAX).");
-  } else {
-    Serial.println("[HOME] StallGuard4 topstop detekteret!");
-  }
-
-  // Sæt øvre reference og kør 2 mm fri af stoppet
-  g_curZSteps = (long)((Z_MAX_MM + Z_HOME_BACKOFF_MM) * Z_STEPS_PER_MM);
-  long backoffSteps = (long)(Z_HOME_BACKOFF_MM * Z_STEPS_PER_MM);
+  const long backoffSteps = (long)(Z_HOME_BACKOFF_MM * Z_STEPS_PER_MM);
   for (long s = 0; s < backoffSteps; s++) {
+    if (!checkHomeStop()) return false;
     stepZOnce(false);
     delayMicroseconds(stepIntervalUs);
   }
+  if (!checkHomeStop()) return false;
+  if (digitalRead(PIN_TMC_DIAG) == HIGH) return failZHome("DIAG frigav ikke efter backoff");
 
   g_curZSteps = (long)(Z_MAX_MM * Z_STEPS_PER_MM);
   g_curZ = Z_MAX_MM;
   g_homed = true;
   g_stallDetected = false;
   g_ikError = false;
-
-  // Sæt servoer i sikker neutral startposition og sænk Z til parkeringshøjde
-  g_motion.j1Start = g_curJ1; g_motion.j1Target = 0.0f;
-  g_motion.j2Start = g_curJ2; g_motion.j2Target = 0.0f;
-  g_motion.j4Start = g_curJ4; g_motion.j4Target = 0.0f;
-  g_motion.zStart  = g_curZ;  g_motion.zTarget  = Z_SAFE_PARK_MM;
-  g_motion.gripStart = g_curGrip; g_motion.gripTarget = 0;
-  g_motion.auxTarget = false;
-  g_motion.elbowRight = true;
-  g_motion.startMs = millis();
-  g_motion.durationMs = 1000;
-  g_motion.active = true;
-
-  Serial.printf("[HOME] Færdig! Z=%.1f mm -> parkerer ved Z=%.1f mm\n", g_curZ, Z_SAFE_PARK_MM);
+  // Do not move any joint or descend automatically after homing.
+  Serial.printf("[HOME] Reference OK. Z=%.1f mm; afventer bevægelseskommando.\n", g_curZ);
   return true;
 }
 
@@ -553,6 +554,11 @@ bool commandMoveCartesian(float x, float y, float z, float phiDeg, bool elbowRig
                           int16_t gripOpt = -1, int8_t auxOpt = -1) {
   if (g_estopActive) {
     Serial.println("[ERR] E-STOP aktiv — nulstil med RESET først");
+    return false;
+  }
+
+  if (!g_homed || digitalRead(PIN_ESTOP_NC) != LOW) {
+    Serial.println("[ERR] Bevægelse kræver gyldigt HOME og lukket fysisk NC-stopkreds");
     return false;
   }
 
@@ -666,16 +672,17 @@ static void loadWaypointsFromNVS() {
   prefs.end();
 }
 
-static void startSequence(const Waypoint* seq, size_t len, bool isDemo) {
-  if (g_estopActive || len == 0 || seq == nullptr) return;
+static bool startSequence(const Waypoint* seq, size_t len, bool isDemo) {
+  if (!g_homed || g_estopActive || len == 0 || seq == nullptr) return false;
+  const Waypoint& wp = seq[0];
+  if (!commandMoveCartesian(wp.x, wp.y, wp.z, wp.phi, wp.elbowRight, wp.grip, wp.auxOn ? 1 : 0)) return false;
   g_seqPtr          = seq;
   g_seqLen          = len;
   g_seqIdx          = 0;
   g_seqWaitingDwell = false;
   g_demoRunning     = isDemo;
   g_wpPlaying       = !isDemo;
-  const Waypoint& wp = g_seqPtr[0];
-  commandMoveCartesian(wp.x, wp.y, wp.z, wp.phi, wp.elbowRight, wp.grip, wp.auxOn ? 1 : 0);
+  return true;
 }
 
 static void updateSequenceLoop() {
@@ -909,8 +916,7 @@ static void processSerialCommand(String line) {
     Serial.println(ok ? "OK HOME" : "ERR HOME");
   }
   else if (upper == "DEMO") {
-    startSequence(DEMO_SEQUENCE, DEMO_SEQUENCE_LEN, true);
-    Serial.println("OK DEMO");
+    Serial.println(startSequence(DEMO_SEQUENCE, DEMO_SEQUENCE_LEN, true) ? "OK DEMO" : "ERR DEMO");
   }
   else if (upper == "ESTOP") {
     g_estopActive = true;
@@ -970,8 +976,8 @@ static void processSerialCommand(String line) {
   }
   else if (upper == "WP PLAY") {
     if (g_wpCount > 0) {
-      startSequence(g_waypoints, g_wpCount, false);
-      Serial.printf("OK WP PLAY (%u)\n", (unsigned)g_wpCount);
+      if (startSequence(g_waypoints, g_wpCount, false)) Serial.printf("OK WP PLAY (%u)\n", (unsigned)g_wpCount);
+      else Serial.println("ERR WP PLAY");
     } else {
       Serial.println("ERR WP EMPTY");
     }
@@ -1106,8 +1112,8 @@ static void setupWebServer() {
   });
 
   webServer.on("/api/demo", HTTP_POST, []() {
-    startSequence(DEMO_SEQUENCE, DEMO_SEQUENCE_LEN, true);
-    webServer.send(200, "text/plain", "OK");
+    bool ok = startSequence(DEMO_SEQUENCE, DEMO_SEQUENCE_LEN, true);
+    webServer.send(ok ? 200 : 409, "text/plain", ok ? "OK" : "DEMO_REJECTED");
   });
 
   webServer.on("/api/estop", HTTP_POST, []() {
@@ -1138,8 +1144,8 @@ static void setupWebServer() {
 
   webServer.on("/api/wp/play", HTTP_POST, []() {
     if (g_wpCount > 0) {
-      startSequence(g_waypoints, g_wpCount, false);
-      webServer.send(200, "text/plain", "PLAYING");
+      bool ok = startSequence(g_waypoints, g_wpCount, false);
+      webServer.send(ok ? 200 : 409, "text/plain", ok ? "PLAYING" : "PLAY_REJECTED");
     } else {
       webServer.send(400, "text/plain", "EMPTY");
     }
