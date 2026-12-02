@@ -22,6 +22,12 @@ eller sikre stopfunktioner.
   fastgørelsesstandard, plugbare stik og løsninger, der kan samles med almindeligt
   værktøj. Sammenlign en enkel standardføring med en MGN12-løsning på pris,
   slør og risiko for at skulle genprinte. Lås ikke føringsvalget før denne kontrol.
+- **Robust drivlinje:** Brug motorer og drivere med dokumenterede data, lejer i
+  de belastede led og en stiv Z-føring. Dimensionér ud fra det ønskede emne
+  ved en angivet rækkevidde inklusive griberens egenvægt, acceleration og
+  forventet gentagen drift. Vælg ikke uklassificerede hobbyservoer som standard
+  til skulder og albue. Mål slør, gentagelsesnøjagtighed og temperatur under
+  belastning; prisen eller controllerens mærke er ikke et kvalitetsmål.
 - **Print og samling:** Giv de studerende én lille pasformstest før store plader.
   Pak plader i den rækkefølge, de skal bruges, med materiale og slicerprofil.
   Mål faktisk printtid og filamentforbrug. Afprøv guiden med et studenterhold,
@@ -32,8 +38,9 @@ eller sikre stopfunktioner.
   og hvad Z-aksen gør, når strømmen afbrydes, før den tages i brug.
 - **Prisloft afventer.** Vis stykpris inkl. moms ved ét eksemplar og ved
   klassesæt, med særskilt beløb for det, skolen allerede har på lager.
-  Medregn filament, strømforsyning, kabler, fastgørelse, nødvendigt
-  sikkerhedsudstyr og fragt. Undgå at regne lånt udstyr som gratis uden at
+  Medregn filament, kabler, fastgørelse, nødvendigt sikkerhedsudstyr og fragt.
+  Strømforsyningen er uden for prisberegningen i denne fase; spænding,
+  strømbehov og sikker integration skal stadig specificeres før idriftsættelse. Undgå at regne lånt udstyr som gratis uden at
   skrive det. Basis og tilvalg prissættes hver for sig.
 
 ## Hvad CAD viser
