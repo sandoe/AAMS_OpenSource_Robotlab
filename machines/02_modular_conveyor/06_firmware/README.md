@@ -43,7 +43,7 @@ Firmwaren bruger **0 eksterne tredjeparts-biblioteker** (kun standard ESP32-core
 1. **`LM2596S` 5,00 V kalibrering (UDEN ESP32/W5500!):** Tilslut `12–24 V DC`, mål `OUT+/OUT-` med multimeter og justér trimmer til **`5,00 V ± 0,05 V DC`**. Sluk for strømmen.
 2. **`TMC2209` `V_ref`:** Sæt køleprofil på driverchippen, konfigurer `16×` microstepping (`MS1=HIGH, MS2=HIGH`) og justér `V_ref ≈ 0,95–1,05 V` (`0,7–0,8 A RMS`).
 3. **Verificér `GPIO 35` beskyttelse:** Mål spænding mellem `GPIO 35` og `GND` med M12 tilsluttet: **`≈ 3,3 V`** uden metal og **`< 0,7 V`** med kulstofstål-puck (aldrig `> 3,6 V`!).
-4. **Testbænk-note om `GPIO 33` (NC-nødstop):** Hvis du tester på skrivebordet *uden* fysisk nødstop monteret, vil firmwaren starte låst i `STATE_ESTOP` fra tick 0. Forbind midlertidigt **`GPIO 33` til `GND`** under test, og nulstil `STATE_ESTOP` med aktiv reset-kommando (`CMD_HOME` / `R` eller 2 s hold på jog-knap).
+4. **Stop og genstart:** Tilslut den foreskrevne fysiske NC-stopkontakt. Omgå ikke stopkredsen; brug selvtesten nedenfor til kontrol uden fysisk rig. Frigivelse og reset må ikke give bevægelse uden separat start.
 5. **Første bevægelse & sensortest:** Se fuld måletabel i [`PROTOTYPE_TEST_PROTOCOL.md`](../05_assembly_guide/PROTOTYPE_TEST_PROTOCOL.md).
 
 ---
@@ -58,4 +58,6 @@ pip install -r python/requirements.txt
 python3 python/conveyor_serial_master.py --test
 ```
 
-Forventet resultat: alle enhedstests printer `PASS` og afslutter med exit-kode `0`.
+`--test` uden `--port` kører offline for 300, 450 og 600 mm. Den kontrollerer beregninger og syntetiske datapakker, ikke live USB, stabil 200 Hz telemetri, motor eller stop. Forventet resultat er exit-kode `0` og teksten `Alle Pakke 2 Rev K tests bestået!` for hver længde.
+
+**Live-test er en separat kontrol:** Registrér faktisk port, baudrate (921600), antal gyldige svar og CRC-fejl. Foretag kun motordrevne tests under opsyn, efter at afskærmning og stop/genstart er kontrolleret. Bekræft, at TMC2209 UART og DIAG er forbundet efter det validerede kredsløbsdiagram, før StallGuard anvendes som et dokumenteret detektionssignal. Dette erstatter ikke maskinens stopfunktion.

@@ -441,7 +441,7 @@
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
     \item \chk \textbf{Medløberhjul (\partid{CONV\_05}, PETG) \& aksel:} Ilæg \texttt{M3} møtrik + \textbf{1$\times$ \texttt{DIN 916 M3$\times$8}} i \partid{CONV\_05}. Før den 2.\ $\varnothing 8\times 95\text{ mm}$ rundaksel ($Y \in [-42{,}0, +53{,}0]\text{ mm}$) gennem begge \partid{CONV\_14} \texttt{608ZZ}-lejer med \partid{CONV\_05} i midten, og spænd pinolskruen hårdt (akslen \emph{skal} rotere med!).
     \item \chk \textbf{Aksialsikring på venstre side:} Påfør \textbf{1$\times$ $\varnothing 8\times 11\times 1{,}5\text{ mm}$ shim} ved $Y = -33{,}25\text{ mm}$ og spænd \textbf{1$\times$ \texttt{DIN 705 A8}} stopring ved $Y = -38{,}0\text{ mm}$.
-    \item \chk \textbf{20-slids encoder (\partid{CONV\_08}) \& \texttt{FC-03}:} Skub \partid{CONV\_08} på højre akselende ($Y = +52{,}5\text{ mm}$) og lås med \textbf{1$\times$ \texttt{DIN 916 M3$\times$6}} + \texttt{M3} møtrik. Fastgør \texttt{FC-03} på \partid{CONV\_02}-hylden med \textbf{1$\times$ \texttt{M3$\times$8}} + \texttt{M3} møtrik og tjek frit løb midt i gaflen.
+    \item \chk \textbf{20-slids encoder (\partid{CONV\_08}) \& \texttt{FC-03}:} Skub \partid{CONV\_08} på højre akselende (tilpas efter encoderens gaffel og kontrollér, at pinolskruen har fuldt anlæg på akslen) og lås med \textbf{1$\times$ \texttt{DIN 916 M3$\times$6}} + \texttt{M3} møtrik. Fastgør \texttt{FC-03} på \partid{CONV\_02}-hylden med \textbf{1$\times$ \texttt{M3$\times$8}} + \texttt{M3} møtrik og tjek frit løb midt i gaflen.
   \end{itemize}
   \dwg{AAMS-CONV-COTS-03, AAMS-CONV-COTS-06, AAMS-CONV-05, AAMS-CONV-08}
 \end{samletrin}
@@ -669,7 +669,7 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
 }
 
 \komponentkort{9}{FC-03 Optisk Gaffel-Encoder (\pin{GPIO 34}) \& \partid{CONV\_08} 20-Slids Hjul (Bagende)}{%
-  \partid{CONV\_08} spændes på højre medløberaksel ($Y = +52{,}5\text{ mm}$) med \texttt{DIN 916 M3$\times$6}. \texttt{FC-03} modulet skrues på \partid{CONV\_02}-hylden med 1$\times$ \texttt{M3$\times$8} + møtrik så skiven løber midt i gaflen uden at skrabe.
+  \partid{CONV\_08} spændes på højre medløberaksel (tilpas efter encoderens gaffel og kontrollér, at pinolskruen har fuldt anlæg på akslen) med \texttt{DIN 916 M3$\times$6}. \texttt{FC-03} modulet skrues på \partid{CONV\_02}-hylden med 1$\times$ \texttt{M3$\times$8} + møtrik så skiven løber midt i gaflen uden at skrabe.
 }{%
   3-leder kabel (26 AWG, \qty{35}{cm}) stripses frem langs højre 2020 V-Slot profil og ind i \partid{CONV\_09} Zone 1 til \texttt{ESP32}.
 }{%
@@ -837,7 +837,7 @@ Den induktive sensor \texttt{LJ12A3-4-Z/BX} forsynes med 12--24 V DC og har en \
 \begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
   \item \textbf{Flash ESP32:} Åbn \texttt{06\_firmware/esp32/aams\_conveyor\_esp32\_firmware.ino} i Arduino IDE eller PlatformIO. Vælg længdevariant via \texttt{\#define CONVEYOR\_VERSION\_MM 300} (eller \texttt{450} / \texttt{600}) og upload over USB-C.
   \item \textbf{Seriel kommunikation:} Firmwaren anvender en deterministisk 16-byte binær protokol med \textbf{CRC-16/CCITT-FALSE} ved \textbf{921600 baud}, 200 Hz styresløjfe, 50 ms deadman-watchdog og lukket-sløjfe kædeslip-lås ($> 27{,}0\text{ mm}$ afvigelse udløser \texttt{ERR\_BELT\_SLIP}).
-  \item \textbf{Kør automatisk PC-test:} Verificér kinematik, protokol og live-forbindelse fra terminalen:
+  \item \textbf{Kør automatisk PC-test:} Verificér kinematik og syntetiske protokolpakker offline fra terminalen. Denne kommando åbner ikke serieporten:
 \end{enumerate}
 
 \begin{formel}[KOMMANDOLINJE --- PYTHON SERIEL MASTER \& TESTSUITE]
@@ -855,7 +855,7 @@ Den induktive sensor \texttt{LJ12A3-4-Z/BX} forsynes med 12--24 V DC og har en \
     \item \chk \textbf{5.\ RGB-farvesensor (\pin{GPIO 21/22}):} \texttt{TCS34725} svarer på I$^2$C \texttt{0x29} og skelner sikkert mellem farvede pucks uden reflekser fra indkapslet skive.
     \item \chk \textbf{6.\ Optisk encoder (\pin{GPIO 34}):} Ved én fuld kædehjul-omgang ($180{,}0\text{ mm}$) registreres eksakt \textbf{20 pulser} ($9{,}00\text{ mm/spalte}$), og 1 m testkørsel giver nul \texttt{ERR\_BELT\_SLIP}.
     \item \chk \textbf{7.\ 25 mm pipeline-korrelation:} En metal-puck registreres først af RGB ($X = 110\text{ mm}$) og efter $25{,}0\text{ mm}$ fremdrift af M12 ($X = 135\text{ mm}$), hvorefter den glider rent ned ad \partid{CONV\_10}-slisken.
-    \item \chk \textbf{8.\ Python-test (\texttt{921600 baud}):} \texttt{conveyor\_serial\_master.py -{}-test} gennemføres med \textbf{0 CRC-fejl} og stabil 200 Hz telemetri.
+    \item \chk \textbf{8.\ Offline selvtest og live-test:} Kør selvtesten ovenfor uden tilsluttet motor. Verificér serieforbindelsen separat ved \texttt{921600 baud}; notér antal gyldige svar, CRC-fejl og målt telemetrifrekvens. Offline-testen godkender ikke den fysiske forbindelse.
     \item \chk \textbf{9.\ Afslutning:} Kabler er aflastet med strips, \partid{CONV\_13}-låget er monteret med 4$\times$ \texttt{M3$\times$8} + \texttt{M3} møtrikker.
   \end{itemize}
 \end{resultat}
