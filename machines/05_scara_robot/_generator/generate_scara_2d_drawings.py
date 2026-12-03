@@ -76,8 +76,8 @@ SHEETS: list[SheetSpec] = [
         cad_notes=[
             "AAMS PAKKE 5 — 4-AKSET SCARA ROBOT (RRPR, REV A) — KINEMATIK & SAMLING:",
             "1. Akser: J1 Skulder (±125°, MG996R), J2 Albue (±135°, MG996R), J3 Z-Akse (160 mm, NEMA17 + T8x8), J4 Håndled (±180°, SG90)",
-            "2. Rækkevidde: R_min = 45 mm, R_max = 280 mm (L1 = 150,0 mm + L2 = 130,0 mm); Z_TCP = 15..175 mm (rydder Conveyor Rev K2 Z=136)",
-            "3. Søjle & Føring: 300 mm 2020 V-Slot (X=0, Y=0) + 250 mm T8x8 føringsskrue (X=+26 mm) + J1 pivot (X=+62 mm)",
+            "2. Rækkevidde: R_min = 108.7 mm, R_max = 280 mm (L1 = 150,0 mm + L2 = 130,0 mm); Z_TCP = 15..175 mm (rydder Conveyor Rev K2 Z=136)",
+            "3. Søjle & Føring: 300 mm 2020 V-Slot (X=0, Y=0) + 300 mm T8x8 føringsskrue (X=+32 mm) + J1 pivot (X=+62 mm)",
             "4. Værktøjsflange: Universal 32×18 mm (4× M3) på SCARA_06 — 100% kompatibel med Delta Robot (Pakke 3) værktøjer",
             "5. Styring: ESP32 + TMC2209 (StallGuard4 Z-homing) + PCA9685 + W5500 Modbus TCP (502) + opt. PC817 24 V PLC-interface",
         ],
@@ -91,12 +91,12 @@ SHEETS: list[SheetSpec] = [
         step_name="SCARA_01_Base_Pedestal",
         material="PETG (30% Gyroid, 4 vægge, 0% support)",
         extra_top_dims=[
-            (0.0, 0.0, 26.0, 0.0, 22.0, "26,0 mm (T8)"),
+            (0.0, 0.0, 32.0, 0.0, 22.0, "32,0 mm (T8)"),
         ],
         cad_notes=[
             "SCARA_01 — BASE PEDESTAL (REV A):",
             "1. 2020 V-Slot gennemgående sokkel (20,4×20,4 mm) i (X=0, Y=0) med 4× M5 sidemonterede spændebolte (Z=20 & Z=36 mm)",
-            "2. Integreret NEMA 17 motorlomme nedefra i (X=+26, Y=0): 42,4×42,4×40 mm, 31×31 mm M3 mønster, Ø23,0 mm styreboring",
+            "2. Integreret NEMA 17 motorlomme nedefra i (X=+32, Y=0): 42,4×42,4×40 mm, 31×31 mm M3 mønster, Ø23,0 mm styreboring",
             "3. Bundflange 156×130 mm med 4× Ø5,5 mm hjørnehuller til bordmontering + bagbeslag i X=-68 mm (Y=±28 mm) til SCARA_09",
         ],
     ),
@@ -109,12 +109,12 @@ SHEETS: list[SheetSpec] = [
         step_name="SCARA_02_Column_Top_Cap",
         material="PETG (30% Gyroid, 4 vægge, 0% support)",
         extra_top_dims=[
-            (0.0, 0.0, 26.0, 0.0, 14.0, "26,0 mm"),
+            (0.0, 0.0, 32.0, 0.0, 14.0, "32,0 mm"),
         ],
         cad_notes=[
             "SCARA_02 — COLUMN TOP CAP (REV A):",
             "1. 2020 V-Slot sokkel (20,4×20,4×16 mm) i (X=0, Y=0) med M5 top- og sidebolte",
-            "2. 608ZZ øvre lejesæde (Ø22,15×7,2 mm) i (X=+26, Y=0) med Ø10,0 mm gennemgående akselfrigang til T8x8",
+            "2. 608ZZ øvre lejesæde (Ø22,15×7,2 mm) i (X=+32, Y=0) med Ø10,0 mm gennemgående akselfrigang til T8x8",
             "3. Printes fladt på Z=0 uden supportmateriale (1,8 mm affasning på topkant)",
         ],
     ),
@@ -132,7 +132,7 @@ SHEETS: list[SheetSpec] = [
         cad_notes=[
             "SCARA_03 — Z-CARRIAGE & J1 SHOULDER (REV A):",
             "1. 2020 V-Slot føringsbøsning (20,45×20,45 mm) i (0,0) med 4× M4 justeringsskruer og fleks-slids",
-            "2. T8 messingmøtrik-sæde i (X=+26, Y=0): Ø10,4 mm boring, Ø22,4×6 mm forsænkning + 4× M3 på Ø16 mm hulcirkel",
+            "2. T8 messingmøtrik-sæde i (X=+32, Y=0): Ø10,4 mm boring, Ø22,4×6 mm forsænkning + 4× M3 på Ø16 mm hulcirkel",
             "3. J1 skulderaksel i (X=+62, Y=0): 2× 608ZZ lejesæder (Ø22,15×7,2 mm top/bund) + offset MG996R servolomme (40,7×20,4 mm)",
         ],
     ),
@@ -149,7 +149,7 @@ SHEETS: list[SheetSpec] = [
         ],
         cad_notes=[
             "SCARA_04 — UPPER ARM L1 (REV A):",
-            "1. J1 nav i (X=0, Y=0): Ø8,1 mm boring + Ø21,0×4,5 mm 25T alu-servohorn forsænkning + 4× M3 på Ø14 mm",
+            "1. J1 nav i (X=0, Y=0): Ø8,1 mm boring + Ø25,4×3,2 mm 25T alu-servohorn forsænkning + 4× M3 på Ø14 mm",
             "2. Stiv kasseprofil med 2 letvægtslommer (5 mm massiv bund) og intern 12×10 mm kabeltunnel til albue/håndled",
             "3. J2 albue i (X=+150,0, Y=0): 2× 608ZZ lejesæder (Ø22,15×7,2 mm) + inline MG996R servolomme i X=108,0 mm",
         ],
@@ -167,7 +167,7 @@ SHEETS: list[SheetSpec] = [
         ],
         cad_notes=[
             "SCARA_05 — FOREARM L2 (REV A):",
-            "1. J2 nav i (X=0, Y=0): Ø8,1 mm boring + Ø21,0×4,5 mm 25T horn-forsænkning + 4× M3 bolthuller",
+            "1. J2 nav i (X=0, Y=0): Ø8,1 mm boring + Ø25,4×3,2 mm 25T horn-forsænkning + 4× M3 bolthuller",
             "2. Konisk letvægtsprofil (34->30 mm bredde) med 2 letvægtslommer og intern kabelkanal langs underarmen",
             "3. J4 håndledsaksel i (X=+130,0, Y=0): 2× 608ZZ lejesæder (Ø22,15 mm) + inline SG90 servolomme (23,2×12,6 mm) i X=100 mm",
         ],
@@ -304,15 +304,15 @@ def build_posed_scara_assembly() -> bd.Compound:
     j4_x = j2_x + 130.0 * math.cos(j12_rad)
     j4_y = j2_y + 130.0 * math.sin(j12_rad)
 
-    # COTS reference hardware: 2020 V-Slot 300 mm column + T8x8 250 mm leadscrew
+    # COTS reference hardware: 2020 V-Slot 300 mm column + T8x8 300 mm leadscrew
     col_2020 = bd.Pos(0, 0, 150.0) * bd.Box(20.0, 20.0, 300.0)
-    t8_rod = bd.Pos(26.0, 0, 170.0) * bd.Cylinder(radius=4.0, height=250.0)
+    t8_rod = bd.Pos(32.0, 0, 195.0) * bd.Cylinder(radius=4.0, height=300.0)
 
     shapes = [
         parts["SCARA_01"],
         col_2020,
         t8_rod,
-        bd.Pos(0, 0, 286.0) * parts["SCARA_02"],
+        bd.Pos(0, 0, 284.0) * parts["SCARA_02"],
         bd.Pos(0, 0, z_carr) * parts["SCARA_03"],
         bd.Pos(j1_x, j1_y, z_l1) * bd.Rot(0, 0, j1_deg) * parts["SCARA_04"],
         bd.Pos(j2_x, j2_y, z_l2) * bd.Rot(0, 0, j1_deg + j2_deg) * parts["SCARA_05"],

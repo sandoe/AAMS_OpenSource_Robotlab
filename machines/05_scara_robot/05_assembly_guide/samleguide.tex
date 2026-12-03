@@ -74,7 +74,7 @@
   \begin{minipage}[t]{0.485\textwidth}
     \centering
     \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/scara_all_components_knolling.png}}
-    \caption{\textbf{Alle komponenter (komplet byggesæt):} Alle 12 printdele + 300 mm 2020 alu, 250 mm T8 spindel, NEMA 17, TMC2209, 2$\times$ MG996R, 2$\times$ SG90, 5$\times$ 608ZZ, ESP32, PCA9685, W5500 \& pucks.}
+    \caption{\textbf{Alle komponenter (komplet byggesæt):} Alle 12 printdele + 300 mm 2020 alu, 300 mm T8 spindel, NEMA 17, TMC2209, 2$\times$ MG996R, 2$\times$ SG90, 7$\times$ 608ZZ, ESP32, PCA9685, W5500 \& pucks.}
   \end{minipage}
 \end{figure}
 
@@ -94,7 +94,7 @@
     \textbf{Pos} & \textbf{Komponent / Specifikation} & \textbf{Antal} & \textbf{Klassesæt} & \textbf{Enkeltstk.} & \textbf{Leverandør} \\
     \midrule
     1 & NEMA 17 (\texttt{17HS4401}) + BTT \texttt{TMC2209 V1.3} + 5$\times$8 mm coupler & 1 sæt & 148 kr. & 277 kr. & 3DEksperten.dk \\
-    2 & \texttt{2020 V-Slot} (300 mm) + \texttt{T8$\times$8} spindel (250 mm) + 5$\times$ \texttt{608ZZ} & 1 sæt & 95 kr. & 175 kr. & 3DEksperten.dk \\
+    2 & \texttt{2020 V-Slot} (300 mm) + \texttt{T8$\times$8} spindel (300 mm) + 7$\times$ \texttt{608ZZ} & 1 sæt & 95 kr. & 175 kr. & 3DEksperten.dk \\
     3 & 2$\times$ \texttt{MG996R} Metal-Gear (J1/J2) + 2$\times$ \texttt{SG90} (J4 Roll + Griber) & 1 sæt & 145 kr. & 220 kr. & BitByg.dk \\
     4 & \texttt{ESP32} DevKit + \texttt{PCA9685} PWM + \texttt{LM2596S} 5 V Buck + WAGO 221 & 1 sæt & 95 kr. & 155 kr. & BitByg.dk \\
     5 & M3/M4/M5 skruer, M3 smelteindsatse, T-møtrikker \& 2$\times$ $\varnothing$8 mm aksler & 1 sæt & 42 kr. & 69 kr. & 3DEksperten.dk \\
@@ -121,8 +121,8 @@
 \end{figure}
 \begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
   \item Skub \texttt{2020 V-Slot} aluminiumsprofilen (300 mm) helt i bund i \partid{SCARA\_01\_Base\_Pedestal} og spænd de 4$\times$ M5-klemskruer med T-møtrikker.
-  \item Montér \texttt{NEMA 17}-motoren i bunden af \partid{SCARA\_01} ved $X = +26{,}0\text{ mm}$ med 4$\times$ \texttt{M3$\times$10} SHCS (motorkabel pegende bagud mod \partid{SCARA\_09}).
-  \item Spænd 5$\times$8 mm alu-koblingen på motorakslen og indsæt den 250 mm \texttt{T8$\times$8} trapezspindel med 2 mm luftspalte over motorakslen.
+  \item Montér \texttt{NEMA 17}-motoren i bunden af \partid{SCARA\_01} ved $X = +32{,}0\text{ mm}$ med 4$\times$ \texttt{M3$\times$10} SHCS (motorkabel pegende bagud mod \partid{SCARA\_09}).
+  \item Spænd 5$\times$8 mm alu-koblingen på motorakslen og indsæt den 300 mm \texttt{T8$\times$8} trapezspindel med 2 mm luftspalte over motorakslen.
 \end{enumerate}
 
 \subsection*{Trin 2: Z-Vogn (\partid{SCARA\_03}), T8 Messingmøtrik \& Top-Leje (\partid{SCARA\_02})}
@@ -276,5 +276,21 @@ Til industrielle emner, tungere værktøjer eller højhastigheds-palletering fin
     \bottomrule
   \end{tabularx}
 \end{table}
+
+\section*{Mekaniske revisionsmål og udestående momentvej}
+
+Mekaniske revisionsmål (\#14--\#16): Indre TCP-radius 108.7 mm
+(sqrt(150$^2$+130$^2$-2$\cdot$150$\cdot$130$\cdot$cos(45$^\circ$)) = 108.733 mm).
+T8/NEMA17-akse X=32.0 mm; nominelt 42 mm motorhus har 1.0 mm luft til 2020-søjlen.
+300 mm T8 monteres fra global Z=45 til 345 mm; topkappe ved Z=284 mm,
+øvre 608ZZ fra Z=298.8 til 305.8 mm: 7.0 mm aksialt indgreb.
+Lejer: J1=2, J2=2, J4=2, T8-top=1, i alt 7 stk. 608ZZ.
+J1/J2/J4 bruger boltet 25T aluminiumskive OD25 x 3.0 mm,
+4x M3 på BCD14, $\varnothing$3.3 frigang og $\varnothing$25.4 x 3.2 sæde; ingen PETG-spline.
+Servoens udgang skal være koaksial med lejeaksen eller forbindes med en særskilt
+metaltransmission. De eksisterende offset-servolommer modellerer ikke denne
+transmission og er derfor endnu ikke en verificeret samlet momentvej.
+J4 SG90 har ikke specificeret 25T-kompatibilitet og skal erstattes eller forbindes
+via en specificeret adapter før fremstilling.
 
 \end{document}

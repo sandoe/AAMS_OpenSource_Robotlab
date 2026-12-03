@@ -322,6 +322,8 @@
   Kontrollér at \partid{DELTA\_04} (overarme) og \partid{DELTA\_10} (styreboks) er printet i \textbf{PETG}. Spænd \textbf{IKKE} de 3 M3-centerbolte i servohornene før \textbf{Trin 8} (efter at servoerne er låst på \texttt{1500}\,\textmu s i \partid{DELTA\_09})!
 \end{sikkerhed}
 
+\noindent Ved splitprint samles 01A/01B og 02A/02B først; se detalje DLT-SPLIT-01 sidst i guiden.\par
+
 % --- TRIN 1 ---
 \begin{samletrin}{1}{Bundbakke (\partid{DELTA\_02}), 3$\times$ 2020 V-Slot søjler (el.\ \partid{DELTA\_03}) \& 6$\times$ hjørnebeslag}{15 min}
   \ikeapanel[0.88\linewidth]{ikea_step_01.png}
@@ -591,4 +593,6 @@ For at undgå spændingsdyk (brown-out reset af ESP32) når de tre \texttt{MG996
   \bottomrule
 \end{tabularx}
 
+\clearpage
+\input{../03_cad_and_drawings/2d_vector/joint_detail.tex}
 \end{document}

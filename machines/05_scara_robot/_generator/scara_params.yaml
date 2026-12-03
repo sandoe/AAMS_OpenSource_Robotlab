@@ -14,11 +14,18 @@ kinematics:
   l1_upper_arm_mm: 150.0
   l2_forearm_mm: 130.0
   max_reach_mm: 280.0
-  min_reach_mm: 45.0
+  min_reach_mm: 108.7
   column_height_mm: 300.0
   column_profile: "2020 V-Slot"
-  leadscrew: "T8x8 (250 mm, 4-start, 8 mm/rev)"
-  leadscrew_offset_x_mm: 26.0
+  leadscrew: "T8x8 (300 mm, 4-start, 8 mm/rev)"
+  leadscrew_offset_x_mm: 32.0
+  leadscrew_bottom_z_mm: 45.0
+  leadscrew_length_mm: 300.0
+  top_cap_bottom_z_mm: 284.0
+  horn_od_mm: 25.0
+  horn_thickness_mm: 3.0
+  horn_bcd_mm: 14.0
+  bearing_count: 7
   j1_pivot_offset_x_mm: 62.0
   z_travel_min_mm: 55.0
   z_travel_max_mm: 215.0

@@ -2,19 +2,26 @@
 """
 ==============================================================================
 AAMS Pakke 2: Modular Conveyor — Heavy-Duty 3:1 Geared Edition (3-5 kg)
-& Optional MG996R Active Sorting Diverter (Rev L — B-Rep 0.000 mm³ Verified)
+& Optional MG996R Active Sorting Diverter (Rev L2 — Enclosed 2-Part Gearbox)
 OpenCASCADE 8.0 (build123d) B-Rep STEP + STL + 3MF Plate Generator
 ==============================================================================
-Exports:
-  - machines/02_modular_conveyor/03_cad_and_drawings/heavy_duty/{step,stl}/
-  - machines/02_modular_conveyor/02_print_files/stl/CONV_15_Cross_Brace_x2.stl
-  - web/public/models/conveyor/  (binary STLs for Three.js & Blender)
-  - machines/02_modular_conveyor/_generator/hd_assembly_transforms.json (SSOT)
-  - machines/02_modular_conveyor/02_print_files/{bambu_orca,prusa,creality_generic}/:
-      * Pakke2_HeavyDuty_Plade1_3to1_Gear_og_Hus_PETG.3mf
-      * Pakke2_HeavyDuty_Plade2_Glidebund_og_Tvaerstivere_PETG.3mf
-      * Pakke2_HeavyDuty_Plade3_24x_HD_Kaedeled_PETG.3mf
-      * Pakke2_Opt_Plade_MG996R_Diverter_PETG.3mf
+Architecture (Approved Løsning A — Compact 100% Enclosed Vertical 3:1 Gearbox):
+  - Involute spur gear stage at X = 0.0 mm: m = 1.25 mm, alpha = 20 deg,
+    17T Pinion (Dp = 21.25 mm, OD = 23.75 mm) : 51T Bull Gear (Dp = 63.75 mm,
+    OD = 66.25 mm -> Z_top = 115.125 mm < 115.60 mm HD belt top!), exact 3.000:1,
+    center distance C = 42.50 mm (Pinion/NEMA 17 at Z = 39.50 mm, Bull at Z = 82.00 mm).
+  - Double-bearing straddle-mounted Ø8.0 x 125.0 mm HD drive shaft (Y in [-78.5, +46.5],
+    with 0.50 mm filed D-flat across Y in [-56.0, -44.0]): supported on BOTH sides
+    of the 51T Bull Gear by CONV_01 inner 608ZZ (Y = -29.0) and CONV_HD_06 outer
+    5th 608ZZ (Y in [-78.8, -71.8]) -> ZERO cantilever deflection!
+  - 100% positive NEMA 17 D-shaft engagement: NEMA 17 mounts at (X = 0.0, Y = -80.5,
+    Z = 39.5) on a solid 6.0 mm PETG flange (4x ISO 4762 M3x10 -> 4.0 mm tap grip);
+    its 24.0 mm Ø5 shaft (9.0 mm round root + 15.0 mm D-flat) points INWARD (+Y)
+    to Y = -56.5 mm (100% through CONV_HD_02), with DIN 916 M3x6 + captive M3 nut
+    dead-center on the 15.0 mm D-flat at Y = -64.0 mm (7.5 mm margin to both ends!).
+  - 2-part enclosed housing (CONV_HD_01 Inner Shell + CONV_HD_06 Outer Cover) bolted
+    with 4x ISO 4762 M3x16 + 4x captive ISO 4032 M3 nuts, finger-safe 3.8x10.0 mm
+    gear-mesh inspection window, and Ø4.5 mm hex-key service ports; 0-support print!
 ==============================================================================
 """
 
@@ -30,10 +37,12 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from build123d import (
+    Align,
     Box,
     BuildPart,
     BuildSketch,
     Circle,
+    Cone,
     Cylinder,
     Locations,
     Mode,
@@ -41,7 +50,9 @@ from build123d import (
     Polygon,
     Pos,
     RectangleRounded,
+    RegularPolygon,
     Rot,
+    SlotOverall,
     export_step,
     export_stl,
     extrude,
@@ -66,6 +77,22 @@ TRANSFORMS_JSON = GEN_DIR / "hd_assembly_transforms.json"
 for d in (HD_STEP_DIR, HD_STL_DIR, STD_STEP_DIR, STD_STL_DIR, GEN_STEP_DIR, GEN_STL_DIR, WEB_STL_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
+# Core 3:1 Gearbox Geometric Constants (SSOT)
+GEAR_MODULE_MM = 1.25
+PINION_TEETH = 17
+BULL_TEETH = 51
+GEAR_CENTER_DIST_MM = 42.50  # 0.5 * 1.25 * (17 + 51) = 42.50 mm exact
+GEAR_FACE_WIDTH_MM = 12.00
+HD_SHAFT_LEN_MM = 125.00     # World Y in [-78.50, +46.50] mm
+HD_SHAFT_Y_MIN = -78.50
+HD_SHAFT_Y_MAX = 46.50
+COVER_BOLT_XZ: tuple[tuple[float, float], ...] = (
+    (-36.0, 16.0),
+    (36.0, 16.0),
+    (-15.0, -68.0),
+    (15.0, -68.0),
+)
+
 CONTENT_TYPES_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -79,29 +106,34 @@ RELS_XML = """<?xml version="1.0" encoding="UTF-8"?>
 </Relationships>
 """
 
-# Single Source of Truth (SSOT) world transforms for all HD & Diverter parts
-# Convention: apply rot_xyz_deg (intrinsic X, then Y, then Z, matching build123d Rot(rx, ry, rz))
-# followed by translation pos_mm [X, Y, Z].
+# Single Source of Truth (SSOT) world transforms for all HD & Diverter parts.
+# Note: All single-axis rotations [-90, 0, 0] / [180, 0, 0] / [0, 0, 0] are 100%
+# Euler-order invariant across OpenCASCADE, Blender, and Three.js!
 HD_ASSEMBLY_TRANSFORMS = {
     "CONV_HD_01_Geared_Motor_Housing": {
         "pos_mm": [0.0, -32.5, 82.0],
         "rot_xyz_deg": [0.0, 0.0, 0.0],
-        "notes": "Mounts flush on CONV_01 -Y outer face (Y=-32.5); stepped relief x<=25 for z<=-9.5 clears CONV_01 shelf, 2020 rail & CONV_11.",
+        "notes": "Inner gearbox backplate (Y in [-55.5, -52.3], >=1.5 mm clear of CONV_11) + standoff bridge to CONV_01 (Y=-32.5, 2x M4x20 at X=+-25, Z=82) + 4x captive M3 nuts + top Ø4.5 hex port.",
     },
-    "CONV_HD_02_Pinion_18T": {
-        "pos_mm": [-54.0, -51.5, 82.0],
-        "rot_xyz_deg": [90.0, 0.0, 0.0],
-        "notes": "m=1.5 18T pinion on NEMA 17 D-shaft at X=-54, Z=82; teeth Y in [-63.5, -51.5], hub Y in [-71.5, -63.5].",
+    "CONV_HD_02_Pinion_17T": {
+        "pos_mm": [0.0, -73.7, 39.5],
+        "rot_xyz_deg": [-90.0, 0.0, 0.0],
+        "notes": "m=1.25 17T involute pinion (OD=23.75 mm) on inward +Y NEMA 17 shaft at (X=0, Z=39.5); spans Y in [-73.7, -56.5] (100% shaft engagement), DIN 916 M3x6 + M3 nut at Y=-64.0 (dead-center on 15 mm D-flat!).",
     },
-    "CONV_HD_03_Bull_Gear_54T": {
-        "pos_mm": [0.0, -51.5, 82.0],
-        "rot_xyz_deg": [90.0, 0.0, 3.333333],
-        "notes": "m=1.5 54T bull gear on drive shaft at X=0, Z=82; rotated 180/54 deg for exact valley-to-tooth mesh; clears CONV_11 (Y=-50.8) by 0.7 mm.",
+    "CONV_HD_03_Bull_Gear_51T": {
+        "pos_mm": [0.0, -70.5, 82.0],
+        "rot_xyz_deg": [-90.0, 0.0, 0.0],
+        "notes": "m=1.25 51T involute bull gear (OD=66.25 mm, Z_top=115.125 < 115.60 belt!); 12.0 mm teeth Y in [-70.5, -58.5] + Ø26 hub to Y=-46.0 with 2x 90° DIN 916 M3x8 + M3 nuts at Y=-50.5 over 0.5 mm shaft D-flat.",
     },
     "CONV_HD_05_Full_Slide_Bed": {
         "pos_mm": [120.5, 0.0, 107.15],
         "rot_xyz_deg": [180.0, 0.0, 0.0],
         "notes": "42 mm wide deck (|Y|<=21.0, 1.5 mm clear of CONV_01/02 glide shelves); internal legs at X=65 & 176 bolt straight down onto CONV_15 at Z=86.0.",
+    },
+    "CONV_HD_06_Gearbox_Cover": {
+        "pos_mm": [0.0, -80.5, 82.0],
+        "rot_xyz_deg": [0.0, 0.0, 0.0],
+        "notes": "Outer gearbox cover & 6.0 mm NEMA 17 flange (Y in [-80.5, -55.5], Z<=116.5): 4x M3x10 motor mount at (0, 39.5), closed 5th 608ZZ outer bearing pocket at (0, 82), 4x M3x16 cover bolts, 3.8x10 mm mesh window & Ø4.5 hex port.",
     },
     "CONV_15_Cross_Brace_Front": {
         "part_id": "CONV_15_Cross_Brace_x2",
@@ -118,29 +150,29 @@ HD_ASSEMBLY_TRANSFORMS = {
     "CONV_OPT_05a_Diverter_Base_MG996R": {
         "pos_mm": [175.0, -46.0, 56.0],
         "rot_xyz_deg": [0.0, 0.0, 0.0],
-        "notes": "Clamps to -Y 2020 V-Slot (X in [148, 194]); MG996R flange at Z=82.0, body center (165.0, -62.5), spline & 608ZZ at (175.0, -62.5).",
+        "notes": "Clamps to -Y 2020 V-Slot (X in [148, 194], Z in [46, 82]); MG996R flange at Z=82.0, body center (165.0, -62.5), spline at (175.0, -62.5).",
     },
     "CONV_OPT_05b_Diverter_Arm_Rest": {
         "part_id": "CONV_OPT_05b_Diverter_Arm",
         "pos_mm": [175.0, -62.5, 134.0],
         "rot_xyz_deg": [180.0, 0.0, 0.0],
-        "notes": "Rest pose (0 deg): paddle along +X at Y=-62.5 (Z in [117, 134]); Ø8 journal through 608ZZ to Ø6.05 25T spline socket at Z=[98.5, 106.0].",
+        "notes": "Rest pose (0 deg): paddle along +X at Y=-62.5 (Z in [117, 134]); Ø25.2 mm hub to Z=107.0 bolted with 2x M3x20 (BCD r=7.0) onto MG996R 25T alu disc horn (Z in [104, 107]).",
     },
-    "CONV_OPT_05b_Diverter_Arm_Sweep90": {
+    "CONV_OPT_05b_Diverter_Arm_Gate65": {
         "part_id": "CONV_OPT_05b_Diverter_Arm",
         "pos_mm": [175.0, -62.5, 134.0],
-        "rot_xyz_deg": [180.0, 0.0, -90.0],
-        "notes": "Active 90 deg sweep pose: 92 mm paddle sweeps across entire belt to Y=+29.5 mm (Z in [117, 134]), pushing Ø35 pucks into side exit chute.",
+        "rot_xyz_deg": [180.0, 0.0, -65.0],
+        "notes": "Active 65 deg DEFLECTOR-GATE pose (held over [5, 320] mm after M12): 98 mm arm slants downstream (+X) toward +Y, tip at (216.4, +26.3); belt drag transports Ø35 puck along arm (u=cos65-mu_w*sin65>=0.151 for mu_w<=0.30, <=303 mm < 320 mm hold) to release (200.6, +33.7) into OPT_05c.",
     },
     "CONV_OPT_05c_Side_Exit_Chute": {
         "pos_mm": [175.0, 46.0, 56.0],
         "rot_xyz_deg": [0.0, 0.0, 0.0],
-        "notes": "Integral vertical V-Slot bracket on +Y 2020 rail (X in [155, 194]); 22 deg exit chute inlet at Y=+26.0, Z=113.5 (60 mm wide).",
+        "notes": "Integral vertical V-Slot bracket on +Y 2020 rail (X in [155, 194], 2x M4x10 at X=163/187); 22 deg exit chute inlet at Y=+26.0, Z=113.5; 63 mm floor offset DOWNSTREAM to X in [162, 225] (catch wall X in [221.5, 225]) under the 65 deg gate release point.",
     },
     "COTS_NEMA17_HD": {
-        "pos_mm": [-54.0, -43.0, 82.0],
+        "pos_mm": [0.0, -80.5, 39.5],
         "rot_xyz_deg": [0.0, 0.0, 0.0],
-        "notes": "42x42x40 mm NEMA 17 body extending in +Y from Y=-43.0 to Y=-3.0; Ø5x24 mm shaft extending in -Y to Y=-67.0.",
+        "notes": "42x42x40 mm NEMA 17 body extending in -Y (Y in [-120.5, -80.5], Z in [18.5, 60.5]); 24.0 mm Ø5 shaft (9 mm round root + 15 mm -X D-flat) pointing INWARD (+Y) to Y=-56.5.",
     },
     "COTS_MG996R_Diverter": {
         "pos_mm": [165.0, -62.5, 82.0],
@@ -178,10 +210,11 @@ def _rounded_box(
 
 def _involute_gear_points(
     z: int,
-    module_mm: float = 1.5,
+    module_mm: float = GEAR_MODULE_MM,
     pressure_angle_deg: float = 20.0,
     backlash_mm: float = 0.12,
-    flank_steps: int = 6,
+    flank_steps: int = 8,
+    phase_rad: float = 0.0,
 ) -> list[tuple[float, float]]:
     """Generates an exact closed 2D involute spur gear polygon centered at (0, 0)."""
     alpha = math.radians(pressure_angle_deg)
@@ -198,7 +231,7 @@ def _involute_gear_points(
     pts: list[tuple[float, float]] = []
 
     for i in range(z):
-        tc = 2.0 * math.pi * i / z
+        tc = phase_rad + 2.0 * math.pi * i / z
         t_root_prev = tc - math.pi / z
         pts.append((r_f * math.cos(t_root_prev), r_f * math.sin(t_root_prev)))
 
@@ -231,147 +264,317 @@ def _involute_gear_points(
     return pts
 
 
+def _extrude_gearbox_outer_silhouette(y_start: float, thickness_y: float) -> None:
+    """Extrudes the shared 2-lobe enclosed industrial gearbox XZ silhouette along +Y."""
+    # Note: Plane.XZ has x_dir=(+1,0,0), y_dir=(0,0,+1) (+Z!), z_dir=(0,-1,0) (-Y).
+    # So Plane.XZ.offset(-y_start) sits at y = y_start, and extrude(amount=-thickness_y) extrudes +thickness_y in +Y!
+    pln = Plane.XZ.offset(-y_start)
+    with BuildSketch(pln) as sk:
+        # Upper Bull-Gear lobe around (0, 0) (R_out = 37.20 mm)
+        Circle(37.20)
+        # Lower NEMA 17 lobe around (0, -42.50) (48.0 x 48.0 mm, r = 6.0 mm)
+        with Locations((0.0, -42.50)):
+            RectangleRounded(48.0, 48.0, 6.0)
+        # Tangent tapered side walls uniting upper and lower lobes
+        Polygon([(-24.0, -48.0), (-36.70, -6.0), (36.70, -6.0), (24.0, -48.0)], align=None)
+        # 4x symmetric M3 cover-bolt mounting ears (clear of NEMA 17 & CONV_11)
+        for bx, bz in COVER_BOLT_XZ:
+            with Locations((bx, bz)):
+                Circle(5.20)
+        for sx in (-1.0, 1.0):
+            with Locations((sx * 33.0, 16.0)):
+                RectangleRounded(10.0, 10.4, 2.0)
+            with Locations((sx * 15.0, -65.0)):
+                RectangleRounded(10.4, 8.0, 2.0)
+    extrude(sk.sketch, amount=-thickness_y)
+    # Flatten top crown at z = +34.50 mm (world Z = 116.50 mm)
+    with Locations((0.0, y_start + 0.5 * thickness_y, 39.50)):
+        Box(96.0, thickness_y + 4.0, 10.0, mode=Mode.SUBTRACT)
+
+
+def _subtract_gearbox_inner_chamber(y_start: float, depth_y: float) -> None:
+    """Subtracts the internal 3:1 gear chamber along +Y (leaving >=3.5 mm side walls & 0.90 mm crown)."""
+    pln = Plane.XZ.offset(-y_start)
+    with BuildSketch(pln) as sk:
+        # Upper Bull-Gear cavity (R_in = 33.60 mm > R_a = 33.125 mm -> 0.475 mm radial clearance)
+        Circle(33.60)
+        # Lower Pinion + 4x M3x10 head cavity around (0, -42.50) (41.0 x 41.0 mm, r = 2.5 mm)
+        with Locations((0.0, -42.50)):
+            RectangleRounded(41.0, 41.0, 2.5)
+        Polygon([(-20.5, -46.0), (-33.05, -5.8), (33.05, -5.8), (20.5, -46.0)], align=None)
+    extrude(sk.sketch, amount=-depth_y, mode=Mode.SUBTRACT)
+
+
 def build_hd_geared_motor_housing():
     """
-    CONV_HD_01_Geared_Motor_Housing (Rev L — 0.000 mm³ Verified):
+    CONV_HD_01_Geared_Motor_Housing (Rev L2 — Enclosed 2-Part Gearbox Inner Shell):
       - Mounts flush on CONV_01 -Y outer face at world (0.0, -32.5, 82.0).
-      - Holds NEMA 17 (31x31 mm M3 + Ø23.0 mm pilot) offset by exact C = 54.0 mm (X = -54.0, Z = 0.0)
-        in a 2.5 mm rear pocket (5.5 mm flange thickness -> NEMA 17 faceplate at Y = -43.0 mm,
-        24 mm shaft reaches Y = -67.0 mm for full pinion + hub engagement!).
-      - Stepped relief trims BOTH main gearbox plate AND standoff bridge to x <= +25.0 mm where z <= -9.5 mm
-        (world Z <= 72.5 mm), giving >= 1.0 mm clearance to CONV_01 shelf (Z<=71.5), >= 6.5 mm to 2020 rail
-        (Z<=66.0), and >= 8.5 mm to CONV_11 front leg (Z<=64.0)!
-      - Outboard 608ZZ bearing seat (Ø22.15 x 7.2 mm) at (X = 0.0, Z = 0.0) supports Ø8 mm drive shaft.
-      - 100% flat -Y face at y = -16.0 mm -> prints flat with ZERO overhangs and ZERO supports!
+      - Flat -Y mating backplate at y_local in [-23.0, -19.8] (world Y in [-55.5, -52.3],
+        >= 1.50 mm clear of CONV_11_Leg_Front at Y = -50.8!).
+      - Rigid standoff mounting bridge (y_local in [-19.8, 0.0]):
+        * Central Ø37.0 mm collar (|X| <= 18.5 mm, 7.5 mm clear of X = +26.0 V-Slot/shelf/leg!)
+          housing CONV_HD_03's Ø26.0 mm clamping hub inside an Ø30.0 mm bore (45° taper to Ø18.0 mm
+          retaining CONV_01's 608ZZ outer race at Y = -32.5!).
+        * Twin M4x20 frame bosses at X = +-25.0, Z = 0.0 (world Z = 82.0, Z_min = 74.0 mm -> >= 2.5 mm
+          above CONV_01 shelf at Z = 71.5 mm!) with Ø8.2 mm counterbores seated at y_local = -12.70
+          (world Y = -45.20 -> M4x20 tip at Y = -25.20 clears HD chain by 1.20 mm!) + 2-layer Voron bridge.
+      - 4x perimeter bosses (y_local in [-23.0, -17.0]) with upward-opening ISO 4032 M3 hex nut pockets
+        for bolting CONV_HD_06_Gearbox_Cover with 4x ISO 4762 M3x16.
+      - Finger-safe top Ø4.5 mm hex-key service port at (X = 0.0, y_local = -18.0 -> world Y = -50.5)
+        for tightening CONV_HD_03's 90°-offset M3x8 set-screws!
+      - 100% flat -Y face at y_local = -23.0 -> prints with Rot(-90, 0, 0) and ZERO supports!
     """
     with BuildPart() as p:
-        # 1. Main rigid gearbox plate: y in [-16.0, -8.0] (8.0 mm thick), x in [-78.0, +33.0], z in [-26.0, +26.0]
-        _rounded_box(-22.5, -12.0, 0.0, 111.0, 8.0, 52.0, r=6.0, axis="Y")
+        # 1. Flat 3.20 mm gearbox backplate at y_local in [-23.00, -19.80] (world Y in [-55.50, -52.30])
+        _extrude_gearbox_outer_silhouette(y_start=-23.00, thickness_y=3.20)
 
-        # 2. Standoff mounting bridge to CONV_01 at y in [-8.0, 0.0] (clears NEMA 17 body at x <= -33.0 by 2.0 mm!)
-        _rounded_box(0.0, -4.0, 0.0, 62.0, 8.0, 28.0, r=5.0, axis="Y")
-        # Reinforced circular bosses at X = +-25.0 mm M4 frame ears
+        # 2. 4x M3 captive-nut perimeter bosses extending to y_local = -17.00 (world Y = -49.50)
+        for bx, bz in COVER_BOLT_XZ:
+            with Locations(Pos(bx, -20.00, bz) * Rot(90, 0, 0)):
+                Cylinder(radius=5.20, height=6.00)
+
+        # 3. Rigid standoff bridge to CONV_01 (y_local in [-19.80, 0.00], world Y in [-52.30, -32.50]):
+        #    - Central Ø37.0 mm hub collar (|X| <= 18.50 mm < 26.0 mm VSlot/Leg!)
+        #    - Horizontal M4 bridge web (X in [-25.0, +25.0], z in [-8.0, +8.0] -> world Z in [74.0, 90.0])
+        #    - Reinforced Ø13.0 mm bosses at X = +-25.0, z = 0.0 (world Z in [75.5, 88.5] > 71.5 shelf!)
+        with Locations(Pos(0.0, -9.90, 0.0) * Rot(90, 0, 0)):
+            Cylinder(radius=18.50, height=19.80)
+        _rounded_box(0.0, -9.90, 0.0, 50.0, 19.80, 16.0, r=3.0, axis="Y")
         for ex in (-25.0, 25.0):
-            with Locations(Pos(ex, -4.0, 0.0) * Rot(90, 0, 0)):
-                Cylinder(radius=7.0, height=8.0)
+            with Locations(Pos(ex, -9.90, 0.0) * Rot(90, 0, 0)):
+                Cylinder(radius=6.50, height=19.80)
 
-        # 2B. Stepped clearance relief on BOTH main gearbox plate AND standoff bridge (y in [-18.0, +2.0]):
-        #     Trims x >= +25.0 mm wherever z <= -9.5 mm (world Z <= 72.5 mm -> >= 1.0 mm clear of CONV_01 shelf & 2020!)
-        with Locations((35.0, -8.0, -19.75)):
-            Box(20.0, 20.0, 20.5, mode=Mode.SUBTRACT)
+        # 4. Central shaft + Bull-Gear Ø26 hub bore with 45° self-supporting conical transition:
+        #    - y_local in [-23.00, -12.00] (Y in [-55.50, -44.50]): Ø30.0 mm (r = 15.0 mm)
+        #    - y_local in [-12.00, -6.00]  (Y in [-44.50, -38.50]): 45° cone r = 15.0 -> 9.0 mm (0 overhang!)
+        #    - y_local in [-6.00, 0.00]    (Y in [-38.50, -32.50]): Ø18.0 mm (retains CONV_01 608ZZ outer race!)
+        with Locations(Pos(0.0, -17.60, 0.0) * Rot(90, 0, 0)):
+            Cylinder(radius=15.00, height=11.20, mode=Mode.SUBTRACT)
+        with Locations(Pos(0.0, -12.00, 0.0) * Rot(-90, 0, 0)):
+            Cone(
+                bottom_radius=15.00,
+                top_radius=9.00,
+                height=6.00,
+                align=(Align.CENTER, Align.CENTER, Align.MIN),
+                mode=Mode.SUBTRACT,
+            )
+        with Locations(Pos(0.0, -3.50, 0.0) * Rot(90, 0, 0)):
+            Cylinder(radius=9.00, height=8.00, mode=Mode.SUBTRACT)
 
-        # 2C. Recessed 2.5 mm NEMA 17 faceplate pocket on +Y side of main plate (y in [-10.5, -7.5], leaves 5.5 mm flange)
-        with Locations((-54.0, -9.0, 0.0)):
-            Box(42.6, 3.0, 42.6, mode=Mode.SUBTRACT)
+        # 5. Top finger-safe Ø4.50 mm radial hex-key service port at (X = 0.0, y_local = -18.00 -> Y = -50.50)
+        with Locations((0.0, -18.00, 16.00)):
+            Cylinder(radius=2.25, height=12.00, mode=Mode.SUBTRACT)
 
-        # 3. Outboard 608ZZ bearing seat at (X = 0.0, Z = 0.0):
-        #    Ø22.15 mm (r = 11.075 mm) pocket from y = -15.2 to y = 0.0 (+ 0.80 mm outer retaining lip with Ø17.0 mm bore)
-        with Locations(Pos(0.0, -7.6, 0.0) * Rot(90, 0, 0)):
-            Cylinder(radius=11.075, height=15.2, mode=Mode.SUBTRACT)
-        with Locations(Pos(0.0, -12.0, 0.0) * Rot(90, 0, 0)):
-            Cylinder(radius=8.5, height=12.0, mode=Mode.SUBTRACT)
+        # 6. 2x M4x20 frame mounting holes at X = +-25.0, z = 0.0:
+        #    Ø8.20 mm counterbore from y_local = -23.00 to seat y_local = -12.70 (world Y = -45.20 mm!)
+        #    + 2-layer Voron sequential bridge ([-12.70, -12.30]) into Ø4.40 mm bore to y_local = 0.00!
+        for ex in (-25.0, 25.0):
+            with Locations(Pos(ex, -11.50, 0.0) * Rot(90, 0, 0)):
+                Cylinder(radius=2.20, height=25.00, mode=Mode.SUBTRACT)
+            with Locations(Pos(ex, -17.95, 0.0) * Rot(90, 0, 0)):
+                Cylinder(radius=4.10, height=10.50, mode=Mode.SUBTRACT)
+            with Locations((ex, -12.60, 0.0)):
+                Box(8.20, 0.20, 4.40, mode=Mode.SUBTRACT)
+            with Locations((ex, -12.40, 0.0)):
+                Box(4.40, 0.20, 4.40, mode=Mode.SUBTRACT)
 
-        # 4. NEMA 17 mount at X = -54.0 mm, Z = 0.0 mm (exact C = 54.0 mm center distance!)
-        with Locations(Pos(-54.0, -12.0, 0.0) * Rot(90, 0, 0)):
-            Cylinder(radius=11.5, height=14.0, mode=Mode.SUBTRACT)
+        # 7. 4x M3 clearance bores + upward-opening ISO 4032 M3 hex nut pockets (5.75 mm AF, y_local in [-20.00, -17.00])
+        r_m3_hex = 5.75 / math.sqrt(3.0)
+        nut_pln = Plane.XZ.offset(20.00)
+        for bx, bz in COVER_BOLT_XZ:
+            with Locations(Pos(bx, -20.00, bz) * Rot(90, 0, 0)):
+                Cylinder(radius=1.70, height=8.00, mode=Mode.SUBTRACT)
+            with BuildSketch(nut_pln) as sk_n:
+                with Locations((bx, bz)):
+                    RegularPolygon(radius=r_m3_hex, side_count=6, rotation=0.0)
+            extrude(sk_n.sketch, amount=-3.20, mode=Mode.SUBTRACT)
+
+    return p.part
+
+
+def build_hd_gearbox_cover():
+    """
+    CONV_HD_06_Gearbox_Cover (Rev L2 — Enclosed 2-Part Gearbox Outer Shell & Motor Plate):
+      - Placed at world (0.0, -80.5, 82.0) -> spans y_local in [0.0, 25.0] (world Y in [-80.5, -55.5]).
+      - Solid 6.00 mm NEMA 17 mounting flange at y_local in [0.0, 6.0], centered at (x = 0.0, z = -42.50)
+        (world X = 0.0, Z = 39.50 mm):
+        * Ø23.0 mm through-bore clears NEMA 17 Ø22x2 mm pilot boss + Ø5 mm shaft.
+        * 4x Ø3.4 mm holes (31x31 mm pattern) for standard 4x ISO 4762 M3x10 SHCS (inserted from +Y,
+          giving exact 4.00 mm thread engagement into 4.50 mm blind motor taps!).
+      - Closed outer 5th 608ZZ bearing pocket at (x = 0.0, z = 0.0 -> world X = 0.0, Z = 82.0):
+        * 1.50 mm solid outer safety wall (y_local in [0.0, 1.50] -> world Y in [-80.5, -79.0]).
+        * Ø22.15 x 7.20 mm bearing seat (y_local in [1.50, 8.70] -> world Y in [-79.0, -71.8]),
+          straddle-supporting the Ø8.0 x 125.0 mm HD drive shaft on the outboard side of Bull Gear!
+      - 4x M3x16 cover bolt counterbores (seat at y_local = 15.00 -> world Y = -65.50) with 2-layer
+        Voron sequential bridge for 100% support-free flat printing on y_local = 0.0!
+      - Finger-safe 3.80 x 10.00 mm gear-mesh inspection window on -X front wall at z = -31.875
+        (world Z = 50.125 mm exact pitch point!) + Ø4.50 mm radial hex-key port at (z = -42.50, y = 16.50)
+        for CONV_HD_02's M3x6 set-screw!
+    """
+    with BuildPart() as p:
+        # 1. Full 25.00 mm outer industrial shell (y_local in [0.00, 25.00], world Y in [-80.50, -55.50])
+        _extrude_gearbox_outer_silhouette(y_start=0.00, thickness_y=25.00)
+
+        # 2. Subtract internal gear chamber from y_local = 6.00 to 25.20 (leaves solid 6.00 mm front plate!)
+        _subtract_gearbox_inner_chamber(y_start=6.00, depth_y=19.20)
+
+        # 3. Reinforced 5th 608ZZ outer bearing boss at (x = 0.0, z = 0.0) inside front plate (y_local in [0.0, 8.70]):
+        #    Add Ø28.0 mm internal collar up to y_local = 8.70, then cut Ø22.15 mm bearing seat in y_local in [1.50, 8.80]
+        #    (leaves 1.50 mm solid closed safety cap on y_local in [0.0, 1.50]!).
+        with Locations(Pos(0.0, 4.35, 0.0) * Rot(90, 0, 0)):
+            Cylinder(radius=14.00, height=8.70)
+        with Locations(Pos(0.0, 5.20, 0.0) * Rot(90, 0, 0)):
+            Cylinder(radius=11.075, height=7.40, mode=Mode.SUBTRACT)
+
+        # 4. NEMA 17 mount at (x = 0.0, z = -42.50 -> world Z = 39.50 mm) through the 6.00 mm solid flange:
+        with Locations(Pos(0.0, 3.00, -42.50) * Rot(90, 0, 0)):
+            Cylinder(radius=11.50, height=8.00, mode=Mode.SUBTRACT)
         for dx in (-15.5, 15.5):
             for dz in (-15.5, 15.5):
-                with Locations(Pos(-54.0 + dx, -12.0, dz) * Rot(90, 0, 0)):
-                    Cylinder(radius=1.7, height=14.0, mode=Mode.SUBTRACT)
-                with Locations(Pos(-54.0 + dx, -14.75, dz) * Rot(90, 0, 0)):
-                    Cylinder(radius=3.2, height=2.6, mode=Mode.SUBTRACT)
+                with Locations(Pos(dx, 3.00, -42.50 + dz) * Rot(90, 0, 0)):
+                    Cylinder(radius=1.70, height=8.00, mode=Mode.SUBTRACT)
 
-        # 5. 2x M4 frame mounting holes at X = +-25.0 mm, Z = 0.0 mm + -Y flush counterbores
-        for ex in (-25.0, 25.0):
-            with Locations(Pos(ex, -8.0, 0.0) * Rot(90, 0, 0)):
-                Cylinder(radius=2.2, height=22.0, mode=Mode.SUBTRACT)
-            with Locations(Pos(ex, -14.4, 0.0) * Rot(90, 0, 0)):
-                Cylinder(radius=4.1, height=3.4, mode=Mode.SUBTRACT)
+        # 5. 4x M3x16 cover bolt holes at COVER_BOLT_XZ:
+        #    Ø6.40 mm counterbore from y_local = 0.00 to seat y_local = 15.00 (world Y = -65.50)
+        #    + 2-layer Voron sequential bridge ([15.00, 15.40]) + Ø3.40 mm bore through to y_local = 25.00!
+        for bx, bz in COVER_BOLT_XZ:
+            with Locations(Pos(bx, 12.50, bz) * Rot(90, 0, 0)):
+                Cylinder(radius=1.70, height=27.00, mode=Mode.SUBTRACT)
+            with Locations(Pos(bx, 7.40, bz) * Rot(90, 0, 0)):
+                Cylinder(radius=3.20, height=15.20, mode=Mode.SUBTRACT)
+            with Locations((bx, 15.10, bz)):
+                Box(6.40, 0.20, 3.40, mode=Mode.SUBTRACT)
+            with Locations((bx, 15.30, bz)):
+                Box(3.40, 0.20, 3.40, mode=Mode.SUBTRACT)
 
-        # 6. Lightening / cooling slots in bridge web between motor & drive shaft
-        for kz in (-16.0, 16.0):
-            _rounded_box(-27.0, -12.0, kz, 18.0, 14.0, 6.0, r=2.0, axis="Y", mode=Mode.SUBTRACT)
+        # 6. Finger-safe gear-mesh inspection window (3.80 mm tall < 5.0 mm x 10.00 mm along Y)
+        #    on -X front wall at pitch point z = -31.875 (world Z = 50.125 mm), y_local in [11.0, 21.0] (world Y in [-69.5, -59.5])
+        win_pln = Plane(origin=(-40.0, 16.00, -31.875), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+        with BuildSketch(win_pln) as sk_win:
+            SlotOverall(10.00, 3.80)
+        extrude(sk_win.sketch, amount=22.00, mode=Mode.SUBTRACT)
+
+        # 7. Finger-safe Ø4.50 mm radial hex-key service port on -X front wall at (z = -42.50, y_local = 16.50 -> world Y = -64.00)
+        #    coaxial with CONV_HD_02's -X M3x6 set-screw!
+        with Locations(Pos(-30.0, 16.50, -42.50) * Rot(0, 90, 0)):
+            Cylinder(radius=2.25, height=20.00, mode=Mode.SUBTRACT)
 
     return p.part
 
 
-def build_hd_pinion_18t():
+def build_hd_pinion_17t():
     """
-    CONV_HD_02_Pinion_18T (Rev L — Exact Z-Centered M3 Nut Trap):
-      - Involute spur gear: m = 1.5 mm, z = 18 (D_p = 27.0 mm, D_a = 30.0 mm, face width = 12.0 mm).
-      - Integrated Ø18.0 mm hub (z in [12.0, 20.0]) with NEMA 17 Ø5.15 mm D-shaft bore (flat at x = +2.075 mm -> 4.65 mm across flat).
-      - Captive ISO 4032 M3 hex nut trap (5.65 mm AF x 2.60 mm) AND radial M3 set-screw BOTH centered on exact z = 16.0 mm (0.0 mm offset!).
+    CONV_HD_02_Pinion_17T (Rev L2 — 100% Shaft Engagement & Dead-Center D-Flat Set-Screw):
+      - Involute spur gear: m = 1.25 mm, z = 17 (D_p = 21.25 mm, D_a = 23.75 mm, D_f = 18.125 mm),
+        zero involute undercut, phase-aligned for exact mesh at Rot(-90, 0, 0).
+      - Total length = 17.20 mm (z_local in [0.00, 17.20] -> world Y in [-73.70, -56.50]):
+        * 15.20 mm gear teeth (z_local in [0.00, 15.20]) + 2.00 mm Ø18.0 mm smooth upper collar ([15.20, 17.20]).
+        * Motor-side round Ø5.20 mm relief bore (z_local in [0.00, 2.80] + 45° conical lead-in to 3.35)
+          clears NEMA 17's 9.0 mm round shaft root (Y in [-80.5, -71.5]), followed by Ø5.15 mm D-bore
+          (flat on -X at x = -2.075 mm -> 4.65 mm across flat) to z_local = 17.20 (flush with shaft tip!).
+      - Captive ISO 4032 M3 hex nut trap (axial drop-in from +z_local inside r_f = 9.0625 mm!) and radial
+        -X DIN 916 M3x6 set-screw centered at exact z_local = 9.70 mm (world Y = -64.00 mm = exact midpoint
+        of NEMA 17's [-71.50, -56.50] 15.0 mm D-flat -> 7.50 mm margin to BOTH ends!).
     """
-    pts = _involute_gear_points(z=18, module_mm=1.5, pressure_angle_deg=20.0, backlash_mm=0.12)
+    pts = _involute_gear_points(
+        z=PINION_TEETH,
+        module_mm=GEAR_MODULE_MM,
+        pressure_angle_deg=20.0,
+        backlash_mm=0.12,
+        flank_steps=8,
+        phase_rad=-0.5 * math.pi,
+    )
     with BuildPart() as p:
-        # 1. Gear body (z in [0.0, 12.0])
+        # 1. Gear teeth (z in [0.0, 15.20]) + smooth Ø18.0 mm upper rim (z in [15.20, 17.20])
         with BuildSketch(Plane.XY) as sk_g:
             Polygon(pts, align=None)
-        extrude(sk_g.sketch, amount=12.0)
+        extrude(sk_g.sketch, amount=15.20)
+        with Locations((0.0, 0.0, 16.20)):
+            Cylinder(radius=9.00, height=2.00)
 
-        # 2. Integrated clamping hub (Ø18.0 mm, z in [12.0, 20.0])
-        with Locations((0.0, 0.0, 16.0)):
-            Cylinder(radius=9.0, height=8.0)
-
-        # 3. NEMA 17 Ø5.15 mm D-shaft bore (r = 2.575 mm, flat at x = +2.075 mm -> 4.65 mm across D-flat)
+        # 2. Stepped NEMA 17 bore:
+        #    - Full-height Ø5.15 mm D-bore (r = 2.575 mm, flat on -X at x = -2.075 mm)
+        #    - Motor-side round Ø5.20 mm (r = 2.60 mm) root relief in z in [0.00, 2.80] + 45° taper to 3.35 mm
         with BuildSketch(Plane.XY) as sk_d:
             Circle(2.575)
-            Polygon([(2.075, -3.5), (4.0, -3.5), (4.0, 3.5), (2.075, 3.5)], align=None, mode=Mode.SUBTRACT)
-        extrude(sk_d.sketch, amount=22.0, mode=Mode.SUBTRACT)
+            Polygon([(-4.0, -3.5), (-2.075, -3.5), (-2.075, 3.5), (-4.0, 3.5)], align=None, mode=Mode.SUBTRACT)
+        extrude(sk_d.sketch, amount=18.0, mode=Mode.SUBTRACT)
+        with Locations((0.0, 0.0, 1.35)):
+            Cylinder(radius=2.60, height=2.90, mode=Mode.SUBTRACT)
+        with Locations((0.0, 0.0, 2.80)):
+            Cone(
+                bottom_radius=2.60,
+                top_radius=2.05,
+                height=0.55,
+                align=(Align.CENTER, Align.CENTER, Align.MIN),
+                mode=Mode.SUBTRACT,
+            )
 
-        # 4. Captive ISO 4032 M3 hex nut trap & radial M3 set-screw BOTH centered at exact z = 16.0 mm (0.0 mm offset!)
-        with Locations(Pos(6.0, 0.0, 16.0) * Rot(0, 90, 0)):
-            Cylinder(radius=1.60, height=10.0, mode=Mode.SUBTRACT)
-        # Centered nut cavity (z in [12.75, 19.25], height 6.50 mm > e=6.351 mm, center = 16.0 mm) + top drop-in to z = 20.0
-        with Locations((5.5, 0.0, 16.0)):
+        # 3. Radial -X M3x6 set-screw bore & Z-centered captive ISO 4032 M3 hex nut trap at z = 9.70 mm
+        #    (r_max of nut pocket = hypot(6.75, 2.825) = 7.32 mm < r_f = 9.0625 mm -> 1.74 mm inside root circle!)
+        with Locations(Pos(-7.0, 0.0, 9.70) * Rot(0, 90, 0)):
+            Cylinder(radius=1.60, height=11.0, mode=Mode.SUBTRACT)
+        with Locations((-5.45, 0.0, 9.70)):
             Box(2.60, 5.65, 6.50, mode=Mode.SUBTRACT)
-        with Locations((5.5, 0.0, 18.5)):
-            Box(2.60, 5.65, 5.0, mode=Mode.SUBTRACT)
+        with Locations((-5.45, 0.0, 15.00)):
+            Box(2.60, 5.65, 5.00, mode=Mode.SUBTRACT)
 
     return p.part
 
 
-def build_hd_bull_gear_54t():
+def build_hd_bull_gear_51t():
     """
-    CONV_HD_03_Bull_Gear_54T (Rev L — Exact Z-Centered M3 Nut Traps):
-      - Involute spur gear: m = 1.5 mm, z = 54 (D_p = 81.0 mm, D_a = 84.0 mm, face width = 12.0 mm).
-      - Spoked weight-reduction cutouts + recessed upper web (flat bottom at z = 0.0 -> 0 supports!).
-      - Ø26.0 mm hub (z in [0.0, 21.0]) with Ø8.16 mm shaft bore + twin 90°-offset captive ISO 4032 M3
-        hex nut traps & radial M3 set-screws BOTH centered on exact z = 16.5 mm (0.0 mm offset!).
+    CONV_HD_03_Bull_Gear_51T (Rev L2 — Below-Belt OD 66.25 mm & Double-Bearing Hub):
+      - Involute spur gear: m = 1.25 mm, z = 51 (D_p = 63.75 mm, D_a = 66.25 mm -> Z_top = 115.125 mm
+        < 115.60 mm HD belt top!), face width = 12.00 mm (z_local in [0.00, 12.00]), phase-aligned
+        for exact 0.000 mm³ valley-to-tooth mesh at Rot(-90, 0, 0).
+      - Spoked weight-reduction cutouts + recessed upper web (100% flat z = 0.0 bottom -> 0 supports!).
+      - Ø26.0 mm clamping hub (z_local in [0.00, 24.50] -> world Y in [-70.50, -46.00]) with round
+        Ø8.16 mm shaft bore + twin 90°-offset captive ISO 4032 M3 hex nut traps & radial DIN 916 M3x8
+        set-screws at z_local = 20.00 mm (world Y = -50.50 mm: 180° = -X onto 0.50 mm shaft D-flat,
+        and -90° = +Z aligned with CONV_HD_01's top Ø4.5 mm hex-key service port!).
     """
-    pts = _involute_gear_points(z=54, module_mm=1.5, pressure_angle_deg=20.0, backlash_mm=0.12)
+    pts = _involute_gear_points(
+        z=BULL_TEETH,
+        module_mm=GEAR_MODULE_MM,
+        pressure_angle_deg=20.0,
+        backlash_mm=0.12,
+        flank_steps=8,
+        phase_rad=0.5 * math.pi + (math.pi / BULL_TEETH),
+    )
     with BuildPart() as p:
         # 1. Gear body (z in [0.0, 12.0])
         with BuildSketch(Plane.XY) as sk_g:
             Polygon(pts, align=None)
-        extrude(sk_g.sketch, amount=12.0)
+        extrude(sk_g.sketch, amount=12.00)
 
-        # 2. Recessed upper web ring (z in [6.5, 13.0], R in [13.0, 33.5]) -> flat z=0 bottom prints with 0 supports!
-        with Locations((0.0, 0.0, 9.75)):
-            Cylinder(radius=33.5, height=6.5, mode=Mode.SUBTRACT)
-        with Locations((0.0, 0.0, 10.5)):
-            Cylinder(radius=13.0, height=21.0)
+        # 2. Recessed upper web ring (z in [6.0, 12.5], R in [13.0, 26.5]) + Ø26.0 mm hub (z in [0.0, 24.5])
+        with Locations((0.0, 0.0, 9.25)):
+            Cylinder(radius=26.50, height=6.50, mode=Mode.SUBTRACT)
+        with Locations((0.0, 0.0, 12.25)):
+            Cylinder(radius=13.00, height=24.50)
 
-        # 3. 6x Spoked weight-reduction cutouts (r = 6.2 mm at R = 23.5 mm)
+        # 3. 6x Spoked weight-reduction cutouts (r = 4.5 mm at R = 19.8 mm -> 2.3 mm inner & 6.0 mm outer rims!)
         for k in range(6):
             ang = math.radians(k * 60.0 + 30.0)
-            with Locations((23.5 * math.cos(ang), 23.5 * math.sin(ang), 6.0)):
-                Cylinder(radius=6.2, height=16.0, mode=Mode.SUBTRACT)
+            with Locations((19.8 * math.cos(ang), 19.8 * math.sin(ang), 6.0)):
+                Cylinder(radius=4.50, height=16.0, mode=Mode.SUBTRACT)
 
-        # 4. Central Ø8.16 mm shaft bore (r = 4.08 mm)
-        with Locations((0.0, 0.0, 10.5)):
-            Cylinder(radius=4.08, height=26.0, mode=Mode.SUBTRACT)
+        # 4. Central Ø8.16 mm round shaft bore (r = 4.08 mm)
+        with Locations((0.0, 0.0, 12.25)):
+            Cylinder(radius=4.08, height=28.0, mode=Mode.SUBTRACT)
 
-        # 5. Twin 90°-offset radial M3 set-screws + captive ISO 4032 M3 hex nut traps BOTH centered at exact z = 16.5 mm!
-        for ang_deg in (0.0, 90.0):
+        # 5. Twin 90°-offset radial M3x8 set-screws + Z-centered captive ISO 4032 M3 hex nut traps at z = 20.00 mm
+        #    ang_deg = 180.0 -> -X_world (hits 0.50 mm filed D-flat perpendicularly!)
+        #    ang_deg = -90.0 -> +Z_world (aligns with CONV_HD_01 top Ø4.5 mm hex-key port!)
+        for ang_deg in (180.0, -90.0):
             with Locations(Rot(0, 0, ang_deg)):
-                with Locations(Pos(8.5, 0.0, 16.5) * Rot(0, 90, 0)):
+                with Locations(Pos(8.5, 0.0, 20.00) * Rot(0, 90, 0)):
                     Cylinder(radius=1.60, height=10.5, mode=Mode.SUBTRACT)
-                # Centered nut cavity (z in [13.25, 19.75], height 6.50 mm > e=6.351 mm, center = 16.5 mm) + top drop-in to z = 21.0
-                with Locations((7.8, 0.0, 16.5)):
+                with Locations((7.8, 0.0, 20.00)):
                     Box(2.60, 5.65, 6.50, mode=Mode.SUBTRACT)
-                with Locations((7.8, 0.0, 19.0)):
-                    Box(2.60, 5.65, 5.0, mode=Mode.SUBTRACT)
+                with Locations((7.8, 0.0, 23.00)):
+                    Box(2.60, 5.65, 4.50, mode=Mode.SUBTRACT)
 
     return p.part
 
@@ -380,9 +583,9 @@ def build_hd_heavy_chain_link():
     """
     CONV_HD_04_Heavy_Chain_Link:
       - Reinforced p = 15.0 mm, W = 48.0 mm chain link upgraded to Ø3.0 mm stainless hinge pins:
-        * Inner free eyes: Ø3.35 mm (r = 1.675 mm)
-        * Outer press-fit eyes: Ø3.04 mm (r = 1.52 mm)
-        * Outer eye OD: Ø6.80 mm (r = 3.40 mm -> 1.88 mm wall on press-fit eyes!)
+        * Inner free eyes: Ø3.35 mm CAD (r = 1.675 mm -> ~Ø3.25 mm as-printed free-running clearance on Ø3.00 mm pin)
+        * Outer retention eyes: Ø3.04 mm FDM-compensated CAD bore (r = 1.52 mm -> ~Ø2.94-2.96 mm as-printed PETG friction/press fit on Ø3.00 mm ground pin)
+        * Outer eye OD: Ø6.80 mm (r = 3.40 mm -> 1.88 mm wall on outer eyes!)
       - Integral 0.80 mm blind end-stop on +Y outer eye (xh = +7.5, y in [+22.5, +23.3]).
       - Thickened 3.8 mm top slat + 3x underside stiffening ribs for 3-5 kg payload.
     """
@@ -410,29 +613,18 @@ def build_hd_heavy_chain_link():
             with Locations(Pos(-7.5, yc, -1.2) * Rot(90, 0, 0)):
                 Cylinder(radius=3.40, height=6.2)
 
-        td_pln_full = Plane(origin=(0.0, -26.0, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
-        td_inner_pln = Plane(origin=(0.0, -17.2, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
         for xh in (-7.5, 7.5):
             r_o = 1.52
             if xh > 0:
                 with Locations(Pos(xh, -1.75, -1.2) * Rot(90, 0, 0)):
                     Cylinder(radius=r_o, height=48.5, mode=Mode.SUBTRACT)
-                with BuildSketch(td_pln_full) as sk_td_o:
-                    Polygon([(xh - r_o * 0.707, -1.2 + r_o * 0.707), (xh + r_o * 0.707, -1.2 + r_o * 0.707), (xh, -1.2 + r_o * 1.414)], align=None)
-                extrude(sk_td_o.sketch, amount=48.5, mode=Mode.SUBTRACT)
             else:
                 with Locations(Pos(xh, 0.0, -1.2) * Rot(90, 0, 0)):
                     Cylinder(radius=r_o, height=52.0, mode=Mode.SUBTRACT)
-                with BuildSketch(td_pln_full) as sk_td_o:
-                    Polygon([(xh - r_o * 0.707, -1.2 + r_o * 0.707), (xh + r_o * 0.707, -1.2 + r_o * 0.707), (xh, -1.2 + r_o * 1.414)], align=None)
-                extrude(sk_td_o.sketch, amount=52.0, mode=Mode.SUBTRACT)
 
             r_i = 1.675
             with Locations(Pos(xh, 0.0, -1.2) * Rot(90, 0, 0)):
                 Cylinder(radius=r_i, height=34.4, mode=Mode.SUBTRACT)
-            with BuildSketch(td_inner_pln) as sk_td_i:
-                Polygon([(xh - r_i * 0.707, -1.2 + r_i * 0.707), (xh + r_i * 0.707, -1.2 + r_i * 0.707), (xh, -1.2 + r_i * 1.414)], align=None)
-            extrude(sk_td_i.sketch, amount=34.4, mode=Mode.SUBTRACT)
 
     return p.part
 
@@ -446,27 +638,21 @@ def build_hd_full_slide_bed():
         with Rot(180, 0, 0) at X = 120.5 mm -> X_world in [35.5, 205.5]).
       - Twin sleek internal transverse web legs at x_local = +-55.5 mm (world X = 65.0 & 176.0 mm), |Y| <= 21.0 mm,
         extending down to z_local = 21.15 mm (world Z = 86.0 mm) to bolt straight down onto the two CONV_15_Cross_Brace_x2
-        beams with 4x M4 bolts (recessed counterbores below chain glide surface!).
-      - ZERO pillars outside CONV_01/02, ZERO collision with return chain (29.5 mm above!), ZERO supports!
+        beams with 4x M4x20 bolts (recessed counterbores below chain glide surface!).
     """
     with BuildPart() as p:
-        # 1. Main central slide deck: 170.0 x 42.0 x 8.0 mm (z in [0.0, 8.0], |Y| <= 21.0 mm) with 15° entry/exit ramps
         with BuildSketch(Plane.XZ.offset(-21.0)) as sk_deck:
             Polygon([(-85.0, 2.5), (-76.0, 0.0), (76.0, 0.0), (85.0, 2.5), (85.0, 8.0), (-85.0, 8.0)], align=None)
         extrude(sk_deck.sketch, amount=42.0)
 
-        # 2. Twin internal transverse support legs at x_local = +-55.5 mm (world X = 65.0 & 176.0 mm -> exact CONV_15 centers!)
-        #    Spans z_local in [8.0, 21.15] (world Z in [86.0, 99.15]), |Y| <= 21.0 mm (1.5 mm clear of CONV_01/02 glide shelves!)
         for bx in (-55.5, 55.5):
             _rounded_box(bx, 0.0, 14.575, 14.0, 42.0, 13.15, r=2.0, axis="Z")
-            # 2x vertical M4 bolt holes per leg at Y = +-12.0 mm (matching CONV_15 M4 holes!) + recessed top counterbores
             for sy in (-12.0, 12.0):
                 with Locations((bx, sy, 10.6)):
                     Cylinder(radius=2.2, height=24.0, mode=Mode.SUBTRACT)
                 with Locations((bx, sy, 6.5)):
                     Cylinder(radius=4.1, height=13.2, mode=Mode.SUBTRACT)
 
-        # 3. Underside longitudinal stiffening ribs between the two legs (z in [8.0, 12.0]) for 5 kg rigidity
         for ry in (-14.0, 0.0, 14.0):
             with Locations((0.0, ry, 10.0)):
                 Box(100.0, 3.2, 4.0)
@@ -475,123 +661,67 @@ def build_hd_full_slide_bed():
 
 
 def build_opt_diverter_base_mg996r():
-    """
-    CONV_OPT_05a_Diverter_Base_MG996R (Rev L — True 42.9 mm MG996R, 0.000 mm³ Verified):
-      - Mounts at world (X = 175.0, Y = -46.0, Z = 56.0) on -Y 2020 V-Slot outer face.
-      - V-Slot clamping plate: x in [-27.0, +19.0] (world X in [148.0, 194.0] -> 10 mm clear of CONV_07, 2 mm clear of CONV_11!),
-        y in [-6.0, 0.0] (world Y in [-52.0, -46.0]), z in [-10.0, +58.0] (world Z in [46.0, 114.0]), 2x M4 at x = +-14.0, z = 0.0.
-      - MG996R servo shelf at z in [20.0, 26.0] (world Z in [76.0, 82.0]):
-        * Servo body pocket centered at (x = -10.0, y = -16.5) -> world (X = 165.0, Y = -62.5)
-        * Output spline at (x = 0.0, y = -16.5) -> world (X = 175.0, Y = -62.5)!
-        * True 42.9 mm MG996R body spans world Z in [55.5, 98.4], spline Z in [98.4, 104.0].
-      - Side stiffening gussets strictly outside MG996R flange ears (|x - (-10)| in [28.5, 32.5] -> 1.5 mm clear of +-27 mm flange!).
-      - Top 608ZZ bearing bridge at z in [50.0, 58.0] (world Z in [106.0, 114.0] -> 7.6 mm clear above 98.4 mm servo body!).
-      - 100% flat +Y clamping face at y = 0.0 -> prints flat with Rot(-90, 0, 0) and ZERO supports!
-    """
+    """CONV_OPT_05a_Diverter_Base_MG996R (Rev L1 — Direct 25T Alu Disc Horn Mount, 0.000 mm³ Verified)."""
     with BuildPart() as p:
-        # 1. V-Slot clamping backplate (y in [-6.0, 0.0], x in [-27.0, +19.0], z in [-10.0, +58.0])
-        _rounded_box(-4.0, -3.0, 24.0, 46.0, 6.0, 68.0, r=3.5, axis="Y")
+        _rounded_box(-4.0, -3.0, 8.0, 46.0, 6.0, 36.0, r=3.5, axis="Y")
         for mx in (-14.0, 14.0):
             with Locations(Pos(mx, -3.0, 0.0) * Rot(90, 0, 0)):
                 Cylinder(radius=2.2, height=14.0, mode=Mode.SUBTRACT)
+            with Locations(Pos(mx, -4.30, 0.0) * Rot(90, 0, 0)):
+                Cylinder(radius=4.0, height=4.0, mode=Mode.SUBTRACT)
 
-        # 2. MG996R horizontal servo shelf (z in [20.0, 26.0], y in [-29.0, 0.0], x in [-42.5, +22.5])
         _rounded_box(-10.0, -14.5, 23.0, 65.0, 29.0, 6.0, r=3.0, axis="Z")
-        # MG996R body pocket: 40.8 x 20.4 mm centered at (x = -10.0, y = -16.5)
         with Locations((-10.0, -16.5, 23.0)):
             Box(40.8, 20.4, 12.0, mode=Mode.SUBTRACT)
-        # 4x M3 servo flange mounting holes (49.0 x 10.0 mm pattern -> x = -10 +- 24.5, y = -16.5 +- 5.0)
         for sx in (-34.5, 14.5):
             for sy in (-21.5, -11.5):
                 with Locations((sx, sy, 23.0)):
                     Cylinder(radius=1.55, height=12.0, mode=Mode.SUBTRACT)
 
-        # 3. Top 608ZZ bearing bridge (z in [50.0, 58.0] -> world Z in [106.0, 114.0], 7.6 mm clear of MG996R top 98.4 mm!)
-        _rounded_box(-10.0, -14.5, 54.0, 65.0, 29.0, 8.0, r=3.5, axis="Z")
-        # Twin side gussets strictly outside MG996R flange ears (x in [-42.5, -38.5] & [+18.5, +22.5], z in [20.0, 58.0])
         for gx in (-40.5, 20.5):
-            with Locations((gx, -14.5, 39.0)):
-                Box(4.0, 29.0, 38.0)
-
-        # 608ZZ bearing pocket coaxial with MG996R spline at (x = 0.0, y = -16.5):
-        # Ø22.15 mm (r = 11.075) x 7.2 mm deep from top (z in [50.8, 58.2]), 0.8 mm bottom lip + Ø16.0 mm bore
-        with Locations((0.0, -16.5, 54.5)):
-            Cylinder(radius=11.075, height=7.4, mode=Mode.SUBTRACT)
-        with Locations((0.0, -16.5, 54.0)):
-            Cylinder(radius=8.0, height=14.0, mode=Mode.SUBTRACT)
+            with Locations((gx, -19.0, 8.0)):
+                Box(4.0, 20.0, 24.0)
 
     return p.part
 
 
 def build_opt_diverter_arm():
-    """
-    CONV_OPT_05b_Diverter_Arm (Rev L — Direct 608ZZ + 25T Spline Power Stack):
-      - Built print-flat upside-down (paddle top at z = 0.0 -> mounted at world (175.0, -62.5, 134.0) with Rot(180, 0, 0)):
-        * 92.0 mm swept pusher paddle at z_local in [0.0, 17.0] -> world Z in [117.0, 134.0]
-          (clears BOTH Standard 114.2 mm and HD 115.6 mm chain by >= 1.4 mm; at 90° sweep reaches Y = +29.5 mm
-          to push Ø35 mm pucks completely off the +Y = +24 mm belt edge into CONV_OPT_05c!).
-        * Hub collar at z_local in [17.0, 19.8] (world Z in [114.2, 117.0], 0.2 mm clear of bearing bridge).
-        * Ø8.0 mm (r = 3.95 mm) bearing journal at z_local in [19.8, 35.0] (world Z in [99.0, 114.2]) running
-          straight through the 608ZZ bearing (Z in [106.8, 113.8]) and stopping 0.6 mm above MG996R body (98.4 mm)!
-        * Real Ø6.05 mm 25T spline socket at z_local in [28.0, 35.5] (world Z in [98.5, 106.0]) + coaxial M3
-          center bolt through-hole & top counterbore so an M3x12 screw locks directly onto the MG996R brass spline!
-      - 100% flat on z = 0.0 -> prints with ZERO supports!
-    """
+    """CONV_OPT_05b_Diverter_Arm (Rev L1 — Standard MG996R 25T Alu Disc Horn Mount)."""
     with BuildPart() as p:
-        # 1. 92.0 mm swept pusher paddle (z in [0.0, 17.0]) + hub boss
-        with Locations((0.0, 0.0, 8.5)):
-            Cylinder(radius=8.5, height=17.0)
+        with Locations((0.0, 0.0, 13.5)):
+            Cylinder(radius=12.6, height=27.0)
         with BuildSketch(Plane.XY) as sk_arm:
             Polygon(
                 [
-                    (0.0, -4.5),
+                    (0.0, -5.0),
                     (40.0, -4.0),
-                    (92.0, -2.5),
-                    (92.0, 3.0),
+                    (98.0, -2.5),
+                    (98.0, 3.0),
                     (40.0, 4.0),
-                    (0.0, 4.5),
+                    (0.0, 5.0),
                 ],
                 align=None,
             )
         extrude(sk_arm.sketch, amount=17.0)
 
-        # 2. Bearing clearance collar (Ø14.0 mm, z in [17.0, 19.8]) + Ø8.0 mm 608ZZ journal shaft (z in [19.8, 35.0])
-        with Locations((0.0, 0.0, 18.4)):
-            Cylinder(radius=7.0, height=2.8)
-        with Locations((0.0, 0.0, 27.4)):
-            Cylinder(radius=3.95, height=15.2)
+        with Locations((0.0, 0.0, 25.3)):
+            Cylinder(radius=4.0, height=3.6, mode=Mode.SUBTRACT)
 
-        # 3. Real Ø6.05 mm 25T spline socket at bottom (z in [28.0, 35.5] -> world Z in [98.5, 106.0])
-        with Locations((0.0, 0.0, 31.75)):
-            Cylinder(radius=3.025, height=7.5, mode=Mode.SUBTRACT)
-
-        # 4. Coaxial M3 center bolt through-hole (Ø3.3 mm) + top M3 SHCS access counterbore (Ø6.4 mm, z in [0, 24])
-        with Locations((0.0, 0.0, 17.5)):
-            Cylinder(radius=1.65, height=37.0, mode=Mode.SUBTRACT)
-        with Locations((0.0, 0.0, 12.0)):
-            Cylinder(radius=3.20, height=24.2, mode=Mode.SUBTRACT)
+        for hx in (-7.0, 7.0):
+            with Locations((hx, 0.0, 13.5)):
+                Cylinder(radius=1.70, height=29.0, mode=Mode.SUBTRACT)
+            with Locations((hx, 0.0, 4.9)):
+                Cylinder(radius=3.20, height=10.2, mode=Mode.SUBTRACT)
 
     return p.part
 
 
 def build_opt_side_exit_chute():
-    """
-    CONV_OPT_05c_Side_Exit_Chute (Rev L — Integral V-Slot Bracket, Zero Floating Parts):
-      - Mounts at world (X = 175.0, Y = +46.0, Z = 56.0) on +Y 2020 V-Slot outer face.
-      - Integral downward vertical V-Slot mounting plate (x in [-20.0, +19.0] -> world X in [155.0, 194.0],
-        y in [0.0, 6.0] -> world Y in [46.0, 52.0], z in [-10.0, +49.0] -> world Z in [46.0, 105.0])
-        with 2x M4 T-nut bolt holes at x = +-12.0, z = 0.0 (world Z = 56.0 mm)!
-      - 60.0 mm wide x 82.0 mm long 22° exit chute (world X in [145.0, 205.0]):
-        * Inlet top surface at world (Y = +26.0, Z = 113.5 mm) -> 2.0 mm clear of belt, 2.47 mm above CONV_02!
-        * Twin 15.0 mm tall side guide walls (53.0 mm clear internal channel for Ø35.0 mm pucks).
-      - Prints with Rot(+22, 0, 0) flat on its 22° chute bottom (bracket leans at 68° = 22° from vertical -> 0 supports!).
-    """
+    """CONV_OPT_05c_Side_Exit_Chute (Rev L — Integral V-Slot Bracket, Zero Floating Parts)."""
     ang_deg = 22.0
     ang = math.radians(ang_deg)
     ca, sa = math.cos(ang), math.sin(ang)
 
-    # Chute floor in YZ: inlet top at (y0 = -20.0, z0 = 57.5) -> world (Y = +26.0, Z = 113.5)
-    # Length L = 82.0 mm along (+ca, -sa), thickness T = 3.6 mm along (-sa, -ca), walls H = 15.0 mm along (+sa, +ca)
     y0, z0 = -20.0, 57.5
     L, T, H = 82.0, 3.6, 15.0
     y1, z1 = y0 + L * ca, z0 - L * sa
@@ -608,8 +738,6 @@ def build_opt_side_exit_chute():
         (y1 + H * sa, z1 + H * ca),
         (y0 + H * sa, z0 + H * ca),
     ]
-    # Vertical V-Slot mounting stem fused cleanly into chute underside at y in [0.0, 6.0]
-    # Chute underside z at y=0 is z0 - 20*tan(22) - T/cos(22) = 45.54 mm, at y=6 is 43.12 mm -> fuse up to z = 47.0!
     stem_pts = [
         (0.0, -10.0),
         (6.0, -10.0),
@@ -618,28 +746,25 @@ def build_opt_side_exit_chute():
     ]
 
     with BuildPart() as p:
-        # 1. Integral vertical V-Slot mounting stem (x in [-20.0, +19.0] -> world X in [155.0, 194.0])
         with BuildSketch(Plane.YZ.offset(-20.0)) as sk_stem:
             Polygon(stem_pts, align=None)
         extrude(sk_stem.sketch, amount=39.0)
 
-        # 2x M4 V-Slot T-nut bolt holes at x = +-12.0 mm, z = 0.0 mm (world Z = 56.0 mm)
         for mx in (-12.0, 12.0):
             with Locations(Pos(mx, 3.0, 0.0) * Rot(90, 0, 0)):
                 Cylinder(radius=2.2, height=14.0, mode=Mode.SUBTRACT)
 
-        # 2. Angled 22° chute floor (60.0 mm wide: x in [-30.0, +30.0] -> world X in [145.0, 205.0])
-        with BuildSketch(Plane.YZ.offset(-30.0)) as sk_fl:
+        # Floor offset DOWNSTREAM (local X in [-13, +50] -> world X in [162, 225]) so the puck released at the
+        # 65 deg gate tip (centre X ~ 200.6) lands fully between the side walls, while the V-Slot stem stays at [-20, +19].
+        with BuildSketch(Plane.YZ.offset(-13.0)) as sk_fl:
             Polygon(floor_pts, align=None)
-        extrude(sk_fl.sketch, amount=60.0)
+        extrude(sk_fl.sketch, amount=63.0)
 
-        # 3. Twin 15.0 mm tall side guide walls (3.5 mm thick at x in [-30.0, -26.5] and [+26.5, +30.0])
-        for x_start in (-30.0, 26.5):
+        for x_start in (-13.0, 46.5):
             with BuildSketch(Plane.YZ.offset(x_start)) as sk_w:
                 Polygon(wall_pts, align=None)
             extrude(sk_w.sketch, amount=3.5)
 
-        # 4. Twin underside triangular stiffening gussets connecting vertical stem (y=6) to chute underside (x = +-14.0)
         gus_pts = [
             (5.5, 22.0),
             (36.0, 32.0),
@@ -653,6 +778,18 @@ def build_opt_side_exit_chute():
     return p.part
 
 
+def _remove_obsolete_files() -> None:
+    """Deletes any superseded 18T / 54T STEP & STL files so zero stale files remain."""
+    obsolete_bases = ("CONV_HD_02_Pinion_18T", "CONV_HD_03_Bull_Gear_54T")
+    all_dirs = (HD_STEP_DIR, HD_STL_DIR, STD_STEP_DIR, STD_STL_DIR, GEN_STEP_DIR, GEN_STL_DIR, WEB_STL_DIR)
+    for d in all_dirs:
+        for base in obsolete_bases:
+            for ext in (".step", ".stl"):
+                f = d / f"{base}{ext}"
+                if f.exists():
+                    f.unlink()
+
+
 def save_part(part_solid, base_name: str, extra_stl_dirs: tuple[Path, ...] = (), extra_step_dirs: tuple[Path, ...] = ()) -> dict:
     step_path = HD_STEP_DIR / f"{base_name}.step"
     stl_path = HD_STL_DIR / f"{base_name}.stl"
@@ -662,18 +799,19 @@ def save_part(part_solid, base_name: str, extra_stl_dirs: tuple[Path, ...] = (),
     export_stl(part_solid, str(stl_path), tolerance=0.02, angular_tolerance=0.05)
 
     mesh = trimesh.load(str(stl_path), force="mesh")
-    mesh.export(str(web_stl_path), file_type="stl")
+    # Byte-identical copy to web/public/models/conveyor/ & extra dirs for 100% SHA-256 parity!
+    shutil.copy2(stl_path, web_stl_path)
 
     for d in extra_step_dirs:
         shutil.copy2(step_path, d / f"{base_name}.step")
     for d in extra_stl_dirs:
-        mesh.export(str(d / f"{base_name}.stl"), file_type="stl")
+        shutil.copy2(stl_path, d / f"{base_name}.stl")
 
     solids = len(part_solid.solids())
     wt = bool(mesh.is_watertight)
     bb = part_solid.bounding_box()
     sx, sy, sz = bb.size.X, bb.size.Y, bb.size.Z
-    print(f"  [HD/OPT Rev L] {base_name:<34} | Solids={solids} | Watertight={wt} | BBox: {sx:6.1f} x {sy:5.1f} x {sz:5.1f} mm")
+    print(f"  [HD/OPT Rev L2] {base_name:<34} | Solids={solids} | Watertight={wt} | BBox: {sx:6.1f} x {sy:5.1f} x {sz:5.1f} mm")
     assert solids == 1, f"{base_name} has Solids={solids} != 1"
     assert wt, f"{base_name} is NOT watertight!"
     return {"name": base_name, "solids": solids, "watertight": wt, "bbox": (sx, sy, sz)}
@@ -696,28 +834,61 @@ def _load_mesh(stl_path: Path, rot_xyz_deg: tuple[float, float, float] = (0.0, 0
     return m
 
 
-def _check_no_overlap(placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]) -> None:
+def _check_no_overlap(placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]], min_gap: float = 3.0) -> None:
     boxes = []
     for name, mesh, (tx, ty) in placed_items:
         b = mesh.bounds
         x0, y0 = b[0][0] + tx, b[0][1] + ty
         x1, y1 = b[1][0] + tx, b[1][1] + ty
-        assert x0 >= 0.0 and y0 >= 0.0 and x1 <= 220.0 and y1 <= 220.0, (
-            f"{name} exceeds 220x220 bed: X=[{x0:.1f},{x1:.1f}], Y=[{y0:.1f},{y1:.1f}]"
+        assert x0 >= 5.0 and y0 >= 5.0 and x1 <= 215.0 and y1 <= 205.0, (
+            f"{name} exceeds common safe envelope X[5,215] Y[5,205]: X=[{x0:.1f},{x1:.1f}], Y=[{y0:.1f},{y1:.1f}]"
         )
         for oname, ox0, oy0, ox1, oy1 in boxes:
             overlap_x = min(x1, ox1) - max(x0, ox0)
             overlap_y = min(y1, oy1) - max(y0, oy0)
-            assert not (overlap_x > 0 and overlap_y > 0), (
-                f"Overlap between {name} and {oname}: dx={overlap_x:.1f}, dy={overlap_y:.1f}"
+            assert not (overlap_x > -min_gap and overlap_y > -min_gap), (
+                f"Overlap or <{min_gap}mm gap between {name} and {oname}: dx={overlap_x:.1f}, dy={overlap_y:.1f}"
             )
         boxes.append((name, x0, y0, x1, y1))
+
+
+PETG_SLIC3R_CONFIG = """\
+; printer_model = MK4
+; gcode_flavor = marlin2
+; bed_shape = 0x0,250x0,250x210,0x210
+; max_print_height = 220
+; nozzle_diameter = 0.4
+; layer_height = 0.2
+; first_layer_height = 0.2
+; perimeters = 4
+; top_solid_layers = 5
+; bottom_solid_layers = 5
+; fill_density = 25%
+; fill_pattern = gyroid
+; filament_type = PETG
+; temperature = 245
+; first_layer_temperature = 240
+; bed_temperature = 80
+; first_layer_bed_temperature = 80
+; support_material = 0
+; support_material_auto = 0
+; support_material_style = organic
+; support_material_buildplate_only = 1
+"""
+
+
+# Complete, PrusaSlicer-normalized profile; supports the chute shelf at Z=59.5 mm.
+DIVERTER_SLIC3R_CONFIG = "".join(
+    "; " + line + "\n"
+    for line in (Path(__file__).resolve().parent / "diverter_petg_prusaslicer.ini").read_text().splitlines()
+    if line and not line.startswith("#")
+)
 
 
 def _write_3mf(
     out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]
 ) -> tuple[float, float]:
-    _check_no_overlap(placed_items)
+    _check_no_overlap(placed_items, min_gap=3.0)
 
     ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
     ET.register_namespace("", ns)
@@ -753,6 +924,9 @@ def _write_3mf(
         zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
         zf.writestr("_rels/.rels", RELS_XML)
         zf.writestr("3D/3dmodel.model", xml_bytes)
+        is_diverter = any(name == "CONV_OPT_05c_Side_Exit_Chute" for name, *_ in placed_items)
+        zf.writestr("Metadata/Slic3r_PE.config",
+                    DIVERTER_SLIC3R_CONFIG if is_diverter else PETG_SLIC3R_CONFIG)
 
     span = all_max - all_min
     return float(span[0]), float(span[1])
@@ -760,14 +934,16 @@ def _write_3mf(
 
 def generate_3mf_plates() -> None:
     print("-" * 86)
-    print("Generating Heavy-Duty 3:1 & MG996R Diverter .3mf Build Plates (<= 220x220 mm, 0 overlap)")
+    print("Generating Heavy-Duty 3:1 & MG996R Diverter .3mf Build Plates (safe X[5,215] Y[5,205])")
     print("-" * 86)
 
-    # Plate 1: 3:1 Gear & Housing
+    # Plate 1: Enclosed 2-Part 3:1 Gearbox (HD_01, HD_06, HD_03, HD_02) — ALL 4 print 100% flat with 0 supports!
+    # Note: Rot(90, 0, 0) maps local -Y (flat mating/outer face) to bed -Z (z_min = 0)!
     plate1_items = [
-        ("CONV_HD_01_Geared_Motor_Housing", _load_mesh(HD_STL_DIR / "CONV_HD_01_Geared_Motor_Housing.stl", (90, 0, 0)), (110.0, 42.0)),
-        ("CONV_HD_03_Bull_Gear_54T",        _load_mesh(HD_STL_DIR / "CONV_HD_03_Bull_Gear_54T.stl", (0, 0, 0)),         (72.0, 145.0)),
-        ("CONV_HD_02_Pinion_18T",           _load_mesh(HD_STL_DIR / "CONV_HD_02_Pinion_18T.stl", (0, 0, 0)),            (165.0, 145.0)),
+        ("CONV_HD_01_Geared_Motor_Housing", _load_mesh(HD_STL_DIR / "CONV_HD_01_Geared_Motor_Housing.stl", (90, 0, 0)), (54.0, 64.0)),
+        ("CONV_HD_06_Gearbox_Cover",        _load_mesh(HD_STL_DIR / "CONV_HD_06_Gearbox_Cover.stl", (90, 0, 0)),        (152.0, 64.0)),
+        ("CONV_HD_03_Bull_Gear_51T",        _load_mesh(HD_STL_DIR / "CONV_HD_03_Bull_Gear_51T.stl", (0, 0, 0)),         (65.0, 163.0)),
+        ("CONV_HD_02_Pinion_17T",           _load_mesh(HD_STL_DIR / "CONV_HD_02_Pinion_17T.stl", (0, 0, 0)),            (152.0, 163.0)),
     ]
 
     # Plate 2: Full Slide Bed + 2x Hex-Locking Cross Braces
@@ -777,31 +953,33 @@ def generate_3mf_plates() -> None:
         ("CONV_15_Cross_Brace_2",     _load_mesh(STD_STL_DIR / "CONV_15_Cross_Brace_x2.stl", (0, 0, 90)),  (110.0, 148.0)),
     ]
 
-    # Plate 3: 24x Heavy-Duty Chain Links (6 cols x 4 rows -> 156 x 204 mm <= 220x220 mm!)
-    link_mesh = _load_mesh(HD_STL_DIR / "CONV_HD_04_Heavy_Chain_Link.stl", (0, 0, 0))
-    plate3_items = []
-    idx = 1
-    for row in range(4):
-        for col in range(6):
-            tx = 42.0 + col * 27.0
-            ty = 31.0 + row * 52.0
-            plate3_items.append((f"CONV_HD_04_Heavy_Chain_Link_{idx:02d}", link_mesh, (tx, ty)))
-            idx += 1
+    # Plate 3A & 3B: 24 + 22 = 46x Heavy-Duty Chain Links (4 cols x 6 rows rotated 90° -> >= 4.0 mm gap)
+    link_mesh = _load_mesh(HD_STL_DIR / "CONV_HD_04_Heavy_Chain_Link.stl", (0, 0, 90))
+    plate3a_items = []
+    plate3b_items = []
+    for idx in range(1, 25):
+        r, c = divmod(idx - 1, 4)
+        tx = 32.0 + c * 52.0
+        ty = 27.0 + r * 30.0
+        plate3a_items.append((f"CONV_HD_04_Heavy_Chain_Link_{idx:02d}", link_mesh, (tx, ty)))
+    for idx in range(1, 23):
+        r, c = divmod(idx - 1, 4)
+        tx = 32.0 + c * 52.0
+        ty = 27.0 + r * 30.0
+        plate3b_items.append((f"CONV_HD_04_Heavy_Chain_Link_{idx:02d}", link_mesh, (tx, ty)))
 
     # Plate 4: Optional MG996R Active Sorting Diverter
-    # - 05a flat on +Y clamping face: Rot(-90, 0, 0) -> 0 supports!
-    # - 05b flat on paddle top (z=0): Rot(0, 0, 0) -> 0 supports!
-    # - 05c flat on 22° chute bottom: Rot(+22, 0, 0) -> bracket leans at 68° (22° from vertical) -> 0 supports!
     plate4_items = [
-        ("CONV_OPT_05a_Diverter_Base_MG996R", _load_mesh(HD_STL_DIR / "CONV_OPT_05a_Diverter_Base_MG996R.stl", (-90, 0, 0)), (56.0, 56.0)),
-        ("CONV_OPT_05b_Diverter_Arm",         _load_mesh(HD_STL_DIR / "CONV_OPT_05b_Diverter_Arm.stl", (0, 0, 0)),           (152.0, 56.0)),
-        ("CONV_OPT_05c_Side_Exit_Chute",      _load_mesh(HD_STL_DIR / "CONV_OPT_05c_Side_Exit_Chute.stl", (22, 0, 0)),       (110.0, 152.0)),
+        ("CONV_OPT_05a_Diverter_Base_MG996R", _load_mesh(HD_STL_DIR / "CONV_OPT_05a_Diverter_Base_MG996R.stl", (-90, 0, 0)), (56.0, 42.0)),
+        ("CONV_OPT_05b_Diverter_Arm",         _load_mesh(HD_STL_DIR / "CONV_OPT_05b_Diverter_Arm.stl", (0, 0, 0)),           (152.0, 42.0)),
+        ("CONV_OPT_05c_Side_Exit_Chute",      _load_mesh(HD_STL_DIR / "CONV_OPT_05c_Side_Exit_Chute.stl", (22, 90, 0)),      (110.0, 145.0)),
     ]
 
     plates = {
         "Pakke2_HeavyDuty_Plade1_3to1_Gear_og_Hus_PETG.3mf": plate1_items,
         "Pakke2_HeavyDuty_Plade2_Glidebund_og_Tvaerstivere_PETG.3mf": plate2_items,
-        "Pakke2_HeavyDuty_Plade3_24x_HD_Kaedeled_PETG.3mf": plate3_items,
+        "Pakke2_HeavyDuty_Plade3A_24x_HD_Kaedeled_PETG.3mf": plate3a_items,
+        "Pakke2_HeavyDuty_Plade3B_22x_HD_Kaedeled_PETG.3mf": plate3b_items,
         "Pakke2_Opt_Plade_MG996R_Diverter_PETG.3mf": plate4_items,
     }
 
@@ -812,18 +990,20 @@ def generate_3mf_plates() -> None:
             dst = PRINT_DIR / folder / plate_name
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(bambu_path, dst)
-        print(f"  [3MF OK] {plate_name:<58} | {sx:5.1f} x {sy:5.1f} mm ({len(items):2d} parts) | 0 overlap")
+        print(f"  [3MF OK] {plate_name:<58} | {sx:5.1f} x {sy:5.1f} mm ({len(items):2d} parts) | >=3mm gap")
 
 
 def main() -> None:
     print("=" * 86)
-    print("AAMS Pakke 2: Heavy-Duty 3:1 Geared Edition & MG996R Diverter (OCCT 8.0 Rev L)")
+    print("AAMS Pakke 2: Heavy-Duty 3:1 Enclosed Gearbox & MG996R Diverter (OCCT 8.0 Rev L1)")
     print("=" * 86)
+    _remove_obsolete_files()
     save_part(build_hd_geared_motor_housing(),  "CONV_HD_01_Geared_Motor_Housing")
-    save_part(build_hd_pinion_18t(),            "CONV_HD_02_Pinion_18T")
-    save_part(build_hd_bull_gear_54t(),         "CONV_HD_03_Bull_Gear_54T")
+    save_part(build_hd_pinion_17t(),            "CONV_HD_02_Pinion_17T")
+    save_part(build_hd_bull_gear_51t(),         "CONV_HD_03_Bull_Gear_51T")
     save_part(build_hd_heavy_chain_link(),      "CONV_HD_04_Heavy_Chain_Link")
     save_part(build_hd_full_slide_bed(),        "CONV_HD_05_Full_Slide_Bed")
+    save_part(build_hd_gearbox_cover(),         "CONV_HD_06_Gearbox_Cover")
     save_part(build_opt_diverter_base_mg996r(), "CONV_OPT_05a_Diverter_Base_MG996R")
     save_part(build_opt_diverter_arm(),         "CONV_OPT_05b_Diverter_Arm")
     save_part(build_opt_side_exit_chute(),      "CONV_OPT_05c_Side_Exit_Chute")
@@ -833,11 +1013,14 @@ def main() -> None:
         extra_stl_dirs=(STD_STL_DIR, GEN_STL_DIR),
         extra_step_dirs=(STD_STEP_DIR, GEN_STEP_DIR),
     )
-    TRANSFORMS_JSON.write_text(json.dumps(HD_ASSEMBLY_TRANSFORMS, indent=2) + "\n", encoding="utf-8")
-    print(f"  [SSOT] Exported verified world transforms -> {TRANSFORMS_JSON.name}")
+    tf_payload = json.dumps(HD_ASSEMBLY_TRANSFORMS, indent=2) + "\n"
+    TRANSFORMS_JSON.write_text(tf_payload, encoding="utf-8")
+    hd_pub_tf_json = HD_STEP_DIR.parent / "hd_assembly_transforms.json"
+    hd_pub_tf_json.write_text(tf_payload, encoding="utf-8")
+    print(f"  [SSOT] Exported verified world transforms -> {TRANSFORMS_JSON.name} & 03_cad_and_drawings/heavy_duty/{hd_pub_tf_json.name}")
     generate_3mf_plates()
     print("=" * 86)
-    print("All 9 HD/Diverter/Cross-Brace STEP+STL parts & 12 .3mf plates generated and verified!")
+    print("All 10 HD/Diverter/Cross-Brace STEP+STL parts & 15 .3mf plates generated and verified!")
 
 
 if __name__ == "__main__":

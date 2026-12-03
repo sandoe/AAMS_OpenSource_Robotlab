@@ -2,30 +2,59 @@
 GATE 1: POSITIVE CONTROL + HD CHAIN & M3 NUT TRAP GEOMETRIC VERIFICATION
 ======================================================================================
   [Pos-Control] Boolean Overlap Self-Test               : PASS (10.000 mm³)
-  [M3-Nut-Trap] Pinion(z=16.0) & Bull(z=16.5, 0°/90°)   : PASS (0.000 / 0.000 / 0.000 mm³)
+  [M3-Nut-Trap] Pinion(9.7) / Bull(20.0) / 4x HD_01     : PASS (0.000 / 0.000 / 0.000 / 0.000 mm³)
   [HD-Chain]    CONV_HD_04 Neighbor (0° & 30° bend)     : PASS (0.000 / 0.000 mm³)
 
 ======================================================================================
 GATE 2: FULL ASSEMBLED HEAVY-DUTY 3:1 + MG996R DIVERTER B-REP INTERFERENCE MATRIX
 ======================================================================================
-  [Matrix] Checked 405 B-Rep solid pairs -> 0 clashes (ALL 0.000 mm³ PASS!)
+  [Matrix] Checked 495 B-Rep solid pairs -> 0 clashes (ALL 0.000 mm³ PASS!)
+  [HD-Loop]     44x CONV_HD_04 vs All HD/Motor/Cover (0°&15°): PASS (0.000 mm³)
+
+======================================================================================
+GATE 2C: EXPLICIT 3D B-REP HD & DIVERTER FASTENER / NUT VERIFICATION (9 GROUPS)
+======================================================================================
+  [4x M3x10]    CONV_HD_06 -> NEMA 17 (pen=4.00<=4.20mm) : PASS (clash=0.000 mm³)
+  [4x M3x16+M3] CONV_HD_06 -> CONV_HD_01 Cover Enclosure         : PASS (clash=0.000 mm³)
+  [1x DIN916-6] CONV_HD_02_Pinion_17T (r_max=8.19<=9.06mm rf): PASS (clash=0.000 mm³)
+  [2x DIN916-8] CONV_HD_03_Bull_Gear_51T (r_max=12.14<=13.0mm): PASS (clash=0.000 mm³)
+  [4x M4x20+M4] CONV_HD_05 -> CONV_15 (head Z=98.05, tip Z=74.05): PASS (clash=0.000 mm³)
+  [2x M4x20+M4] CONV_HD_01 -> CONV_01 vs 44x HD Chain (tip Y=-25.20): PASS (clash=0.000 mm³)
+  [4x M3x12+M3] MG996R -> CONV_OPT_05a (tip Z=72.50<=73.60)       : PASS (clash=0.000 mm³)
+  [2x M3x20]    CONV_OPT_05b -> 25T Alu Horn (Rest & Gate65)      : PASS (clash=0.000 mm³)
+  [2xM4x8+2x10] CONV_OPT_05a & 05c -> VSlot_2020_L/R (+ 4x T-nuts): PASS (clash=0.000 mm³)
 
 ======================================================================================
 GATE 3: KEY VERIFIED PART WORLD BOUNDING BOXES (SSOT)
 ======================================================================================
-  CONV_HD_01_Housing     | X=[ -78.0,   33.0] | Y=[ -48.5,  -32.5] | Z=[  56.0,  108.0]
-  CONV_HD_02_Pinion      | X=[ -69.0,  -39.0] | Y=[ -71.5,  -51.5] | Z=[  67.2,   96.8]
-  CONV_HD_03_BullGear    | X=[ -42.0,   42.0] | Y=[ -72.5,  -51.5] | Z=[  40.0,  124.0]
+  CONV_HD_01_Housing     | X=[ -41.2,   41.2] | Y=[ -55.5,  -32.5] | Z=[   8.8,  116.5]
+  CONV_HD_06_Cover       | X=[ -41.2,   41.2] | Y=[ -80.5,  -55.5] | Z=[   8.8,  116.5]
+  CONV_HD_02_Pinion      | X=[ -11.9,   11.9] | Y=[ -73.7,  -56.5] | Z=[  27.8,   51.4]
+  CONV_HD_03_BullGear    | X=[ -33.1,   33.1] | Y=[ -70.5,  -46.0] | Z=[  48.9,  115.1]
   CONV_HD_05_SlideBed    | X=[  35.5,  205.5] | Y=[ -21.0,   21.0] | Z=[  86.0,  107.2]
   CONV_15_Brace_Front    | X=[  58.0,   72.0] | Y=[ -31.8,   31.8] | Z=[  76.2,   86.0]
   CONV_15_Brace_Rear     | X=[ 169.0,  183.0] | Y=[ -31.8,   31.8] | Z=[  76.2,   86.0]
-  CONV_OPT_05a_Base      | X=[ 132.5,  197.5] | Y=[ -75.0,  -46.0] | Z=[  46.0,  114.0]
-  CONV_OPT_05b_Rest      | X=[ 166.5,  267.0] | Y=[ -71.0,  -54.0] | Z=[  99.0,  134.0]
-  CONV_OPT_05b_Sweep     | X=[ 166.5,  183.5] | Y=[ -71.0,   29.5] | Z=[  99.0,  134.0]
-  CONV_OPT_05c_Chute     | X=[ 145.0,  205.0] | Y=[  24.7,  107.6] | Z=[  46.0,  127.4]
-  COTS_NEMA17_HD         | X=[ -75.0,  -33.0] | Y=[ -67.0,   -3.0] | Z=[  61.0,  103.0]
+  CONV_OPT_05a_Base      | X=[ 132.5,  197.5] | Y=[ -75.0,  -46.0] | Z=[  46.0,   82.0]
+  CONV_OPT_05b_Rest      | X=[ 162.4,  273.0] | Y=[ -75.1,  -49.9] | Z=[ 107.0,  134.0]
+  CONV_OPT_05b_Gate      | X=[ 162.4,  219.1] | Y=[ -75.1,   27.4] | Z=[ 107.0,  134.0]
+  CONV_OPT_05c_Chute     | X=[ 155.0,  225.0] | Y=[  24.7,  107.6] | Z=[  46.0,  127.4]
+  COTS_NEMA17_HD         | X=[ -21.0,   21.0] | Y=[-120.5,  -56.5] | Z=[  18.5,   60.5]
   COTS_MG996R            | X=[ 138.0,  192.0] | Y=[ -72.3,  -52.6] | Z=[  55.5,  104.0]
+  [Gate-3-Env]  Key Envelope Assertions (Bull<115.6, NEMA>=18.0Z, GateTipY>=24 belt edge): PASS
+  [Gate-3-Div]  alpha=65.0 deg, mu_w<=0.30 (u=0.151), 2D-Coulomb release=302.6mm < hold=320mm (FW=320mm), release=(200.6, +33.7), footprint X=[183.1, 218.1] in [165.5, 221.5] : PASS
+  [Gate-3-Swing] OPT_05b swing 10..65 deg vs all 29 solids: max clash=0.000 mm³  : PASS
 
 ======================================================================================
+GATE 4: POSITIVE MECHANICAL FUNCTION & ENGAGEMENT AUDIT
+======================================================================================
+  [4.1 Pinion-SetScrew] Bite=3.89 mm³ (>2.0), BoreClash=0.0000, |n·u|=1.0000, D-flat margins=[7.50, 7.50]>=3.5mm : PASS
+  [4.2 Bull+Base-Grubs] Bull=(3.89, 3.38 mm³, end_margin=28.0>=4mm), 04/05/08=(3.38/3.38/3.38 mm³, BoreClash=0.0000) : PASS
+  [4.3 Bore-Engagement] Pinion=100.0% (17.2/17.2mm), Bull=100.0% (24.5/24.5mm) >=95% : PASS
+  [4.4 8-Phase-Mesh]    MaxClash=0.0000 mm³, C_axis=42.500mm (BBox=42.45), AxialOverlap=12.00mm, AddendumOverlap=2.44>=2.0mm, ToothBlock=76.66>5.0mm³ : PASS
+  [4.5 Straddle+Guard]  608ZZ_in=7.0mm, 608ZZ_out=6.7mm (>=6.5), BullZ=115.12<115.6, Protrude=0.000mm³ : PASS
+  [4.6 Web-STL-SHA256]  34/34 STLs SHA-256 identical, 0 stale files : PASS
+
+======================================================================================
+GATES 1, 2, 2B, 2C, 3 & 4 POSITIVE MECHANICAL FUNCTION AUDIT: 100% PASS!
 RESULT: 100% PASS — 0.000 mm³ B-REP INTERFERENCE ACROSS ENTIRE HD + DIVERTER ASSEMBLY!
 ======================================================================================

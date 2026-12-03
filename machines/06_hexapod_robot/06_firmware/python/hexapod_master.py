@@ -17,7 +17,8 @@ Supports all 4 modular hardware editions:
 Supports all 3 under-belly payloads (sync handshake Park & Lock):
   - delta   (Pakke 3 Clavel Delta, 3x 48 mm drop-standoffs -> Z_DELTA_TOP=282 mm)
   - dof6    (Pakke 1 6-DOF Arm, MB1 4x M4 @ ±28 mm)
-  - stewart (Pakke 7 Stewart 6-UPS, Ø212 mm, 6x M5 @ R=98.5 mm, H_max=201 mm)
+  - stewart (Pakke 7 Stewart 6-UPS, Ø212 mm, 6x M5 @ R=98.5 mm) — TOP-MOUNTED upright on
+             HEX_CARRIER_02 at Z = 330 mm (Carrier & Tank), verified by --test-carrier CHECK 2/3
 
 Transport:
   - USB Serial (115200 baud, pyserial)
@@ -752,6 +753,302 @@ def _carrier_leg_segments_world(geom: HexapodGeometry) -> List[Tuple[Vec3, Vec3,
     return segs
 
 
+# =============================================================================
+# 4b. TOP-MOUNTED PAKKE 7 STEWART 6-UPS @ Z = 330 mm (issue #19)
+# =============================================================================
+# SSOT values mirrored from:
+#   machines/07_stewart_hexapod/06_firmware/python/stewart_master.py  (StewartGeometry)
+#   machines/07_stewart_hexapod/_generator/generate_stewart_occt_cad.py (STEW_01 / STEW_02)
+#   machines/06_hexapod_robot/_generator/generate_hexapod_carrier_cad.py (HEX_CARRIER_01/02)
+Z_STEWART_MOUNT_MM = 330.0            # STEW_01 bottom = HEX_CARRIER_02 top = chassis datum Z_CHASSIS
+CHASSIS_RING_H_MM = 14.0              # HEX_CARRIER_01 ring Z = 330..344 mm
+CHASSIS_R_OUTER_MM = 172.0
+STEW_BOLT_R_MM = 98.5                 # STEW_01 6x M5 ear holes
+STEW_BOLT_ANGLES_DEG: Tuple[float, ...] = tuple(c + s * 29.0 for c in (0.0, 120.0, 240.0) for s in (-1.0, 1.0))
+ADAPTER_STEWART_ANGLES_DEG: Tuple[float, ...] = (-29.0, 29.0, 91.0, 149.0, 211.0, 269.0)  # HEX_CARRIER_02
+ADAPTER_CHASSIS_M5_ANGLES_DEG: Tuple[float, ...] = (60.0, 180.0, 300.0)                     # HEX_CARRIER_02 -> 01 tabs
+ADAPTER_SPLICE_SEAM_DEG = 105.0       # MK4 split seam, 8x M4 at R = 99 / 26, t = ±7.5 mm
+STEW_BASE_R_MAIN_MM = 102.0           # STEW_01 main body Ø204
+STEW_BASE_R_EAR_MM = 106.0            # STEW_01 ears -> Ø212
+STEW_BASE_H_MM = 24.0
+STEW_SCALLOP_R_MM = 50.0              # STEW_01 concave scallops at 60/180/300° ...
+STEW_SCALLOP_C_MM = 136.0             # ... centred at R = 136 mm
+STEW_R_BASE_JOINT_MM = 92.0
+STEW_Z_BASE_JOINT_MM = 34.0           # base U-joint centre above STEW_01 bottom
+STEW_R_PLAT_JOINT_MM = 72.0
+STEW_PLAT_JOINT_BELOW_TOP_MM = 13.0 + 3.0  # joint plane 13 mm below platform mid-plane, top face +3 mm
+STEW_PLAT_R_MM = 88.0                 # STEW_02 Ø176 x 16 mm top platform
+STEW_H_NEUTRAL_MM = 155.0
+STEW_BASE_ANGLES_DEG: Tuple[float, ...] = (-11.0, 11.0, 109.0, 131.0, 229.0, 251.0)
+STEW_PLAT_ANGLES_DEG: Tuple[float, ...] = (-46.0, 46.0, 74.0, 166.0, 194.0, 286.0)
+STEW_UPS_MIN_MM, STEW_UPS_MAX_MM = 130.0, 195.0
+STEW_MAX_XY_MM, STEW_MAX_Z_MM, STEW_MAX_TILT_DEG, STEW_MAX_YAW_DEG = 32.0, 30.0, 20.0, 28.0
+STEW_ACTUATOR_R_MM = 12.0             # conservative capsule radius of a 6-UPS telescopic actuator
+TAB_LOCAL_PTS: Tuple[Tuple[float, float], ...] = ((98.5, -8.0), (118.0, -12.0), (136.0, -14.0),
+                                                   (136.0, 14.0), (118.0, 12.0), (98.5, 8.0))
+TAB_BOSSES: Tuple[Tuple[float, float], ...] = ((98.5, 8.0), (125.0, 12.0))  # (R, boss radius) on 60° tab
+M5_HEAD_R_MM = 4.25                   # ISO 4762 M5 dk = 8.5 mm
+M5_WASHER_R_MM = 5.0                  # ISO 7089 M5 d2 = 10 mm
+
+# Mass model (documented assumptions, kg) -> CoG & tipping stability
+HEXAPOD_BODY_MASS_KG: Dict[str, float] = {"carrier_3to1": 4.5, "tank_t8": 6.5}
+HEXAPOD_BODY_COG_Z_MM: Dict[str, float] = {"carrier_3to1": 337.0, "tank_t8": 300.0}
+STEW_BASE_MASS_KG = 1.2               # STEW_01 + STEW_08 + electronics + 6 lower actuator halves
+STEW_MOVING_MASS_KG = 0.8             # STEW_02 + 6 upper actuator halves + clevises
+STEWART_TOP_PAYLOAD_KG: Dict[str, float] = {"carrier_3to1": 1.0, "tank_t8": 5.0}  # rated top-deck payload
+PAYLOAD_COG_ABOVE_PLAT_MM = 50.0      # 100 mm tall payload block on STEW_02
+MIN_STABILITY_MARGIN_MM = 50.0
+MIN_TIP_ANGLE_DEG = 10.0
+MIN_ENVELOPE_CLR_MM = 20.0
+
+
+def _rot_zyx(roll_deg: float, pitch_deg: float, yaw_deg: float) -> Tuple[Tuple[float, float, float], ...]:
+    cr, sr = math.cos(math.radians(roll_deg)), math.sin(math.radians(roll_deg))
+    cp, sp = math.cos(math.radians(pitch_deg)), math.sin(math.radians(pitch_deg))
+    cy, sy = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+    return (
+        (cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr),
+        (sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr),
+        (-sp, cp * sr, cp * cr),
+    )
+
+
+def _mat_vec(m: Tuple[Tuple[float, float, float], ...], v: Vec3) -> Vec3:
+    return (
+        m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+        m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+        m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
+    )
+
+
+def stewart_top_pose_world(
+    x: float, y: float, z: float, roll: float, pitch: float, yaw: float, z_mount: float = Z_STEWART_MOUNT_MM
+) -> Optional[Dict[str, object]]:
+    """Upright 6-UPS Stewart on top of the hexapod: world-frame struts, platform centre & top height.
+
+    Returns None if the pose violates the Pakke 7 Cartesian workspace or the 130..195 mm UPS stroke.
+    """
+    if (abs(x) > STEW_MAX_XY_MM or abs(y) > STEW_MAX_XY_MM or abs(z) > STEW_MAX_Z_MM
+            or abs(roll) > STEW_MAX_TILT_DEG or abs(pitch) > STEW_MAX_TILT_DEG or abs(yaw) > STEW_MAX_YAW_DEG):
+        return None
+    rot = _rot_zyx(roll, pitch, yaw)
+    z_bj = z_mount + STEW_Z_BASE_JOINT_MM
+    centre: Vec3 = (x, y, z_bj + STEW_H_NEUTRAL_MM + z)  # platform joint-plane centre
+    struts: List[Tuple[Vec3, Vec3, float]] = []
+    lengths: List[float] = []
+    for i in range(6):
+        b_a, p_a = math.radians(STEW_BASE_ANGLES_DEG[i]), math.radians(STEW_PLAT_ANGLES_DEG[i])
+        b: Vec3 = (STEW_R_BASE_JOINT_MM * math.cos(b_a), STEW_R_BASE_JOINT_MM * math.sin(b_a), z_bj)
+        pl = _mat_vec(rot, (STEW_R_PLAT_JOINT_MM * math.cos(p_a), STEW_R_PLAT_JOINT_MM * math.sin(p_a), 0.0))
+        p: Vec3 = (centre[0] + pl[0], centre[1] + pl[1], centre[2] + pl[2])
+        length = math.dist(b, p)
+        if not (STEW_UPS_MIN_MM <= length <= STEW_UPS_MAX_MM):
+            return None
+        lengths.append(length)
+        struts.append((b, p, STEW_ACTUATOR_R_MM))
+    n_up = _mat_vec(rot, (0.0, 0.0, 1.0))
+    top_c: Vec3 = (centre[0] + n_up[0] * STEW_PLAT_JOINT_BELOW_TOP_MM,
+                   centre[1] + n_up[1] * STEW_PLAT_JOINT_BELOW_TOP_MM,
+                   centre[2] + n_up[2] * STEW_PLAT_JOINT_BELOW_TOP_MM)
+    rim_z_max = top_c[2] + STEW_PLAT_R_MM * math.hypot(n_up[0], n_up[1])
+    payload_cog: Vec3 = (top_c[0] + n_up[0] * PAYLOAD_COG_ABOVE_PLAT_MM,
+                         top_c[1] + n_up[1] * PAYLOAD_COG_ABOVE_PLAT_MM,
+                         top_c[2] + n_up[2] * PAYLOAD_COG_ABOVE_PLAT_MM)
+    return {"struts": struts, "lengths": lengths, "centre": centre, "top": top_c, "normal": n_up,
+            "rim_z_max": rim_z_max, "payload_cog": payload_cog}
+
+
+def _rotate_about_hip(pt: Vec3, hip_xy: Tuple[float, float], d_deg: float) -> Vec3:
+    c, s = math.cos(math.radians(d_deg)), math.sin(math.radians(d_deg))
+    dx, dy = pt[0] - hip_xy[0], pt[1] - hip_xy[1]
+    return (hip_xy[0] + c * dx - s * dy, hip_xy[1] + s * dx + c * dy, pt[2])
+
+
+def _leg_capsules_swept(geom: HexapodGeometry, sweep_deg: float = 35.0, step_deg: float = 7.0) -> List[Tuple[Vec3, Vec3, float]]:
+    """Standing leg capsules (+ Tank NEMA 17 Z-towers) swept ±sweep_deg in coxa yaw about each hip axis."""
+    base = _carrier_leg_segments_world(geom)
+    per_leg = 2 if geom.is_tank_t8 else 3
+    caps: List[Tuple[Vec3, Vec3, float]] = []
+    n_steps = int(round(2 * sweep_deg / step_deg))
+    for leg in range(6):
+        a = math.radians(geom.leg_angles_deg[leg])
+        hip = (geom.r_body_mm * math.cos(a), geom.r_body_mm * math.sin(a))
+        segs = list(base[leg * per_leg:(leg + 1) * per_leg])
+        if geom.is_tank_t8:
+            top = segs[0][1]
+            segs.append((top, (top[0], top[1], top[2] + 44.0 + 48.0), 31.0))  # HEX_TANK_01 + NEMA 17 body
+        for k in range(n_steps + 1):
+            d = -sweep_deg + k * step_deg
+            for p_a, p_b, r in segs:
+                caps.append((_rotate_about_hip(p_a, hip, d), _rotate_about_hip(p_b, hip, d), r))
+    return caps
+
+
+def _point_in_poly_margin(pt: Tuple[float, float], poly: List[Tuple[float, float]]) -> float:
+    """Signed distance from pt to the edges of convex CCW polygon (positive = inside)."""
+    m = 1e9
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % len(poly)]
+        ex, ey = x2 - x1, y2 - y1
+        m = min(m, (ex * (pt[1] - y1) - ey * (pt[0] - x1)) / math.hypot(ex, ey))
+    return m
+
+
+def run_top_stewart_case(check_no: int, geom: HexapodGeometry, payload_kg: float) -> bool:
+    """One complete top-mounted Stewart test case: bolt circle, mounting plane, envelope, CoG/tipping."""
+    key = "tank_t8" if geom.is_tank_t8 else "carrier_3to1"
+    label = "Tank T8" if geom.is_tank_t8 else "Carrier v2 3:1"
+    print(f"\n[CHECK {check_no}] {label} + Pakke 7 Stewart 6-UPS TOP-MOUNTED @ Z = {Z_STEWART_MOUNT_MM:.0f} mm")
+    ok = True
+
+    # --- 2a/3a. Bolt circle: STEW_01 ears <-> HEX_CARRIER_02 holes, clear of chassis M5 & MK4 splice M4
+    def _xy(r: float, a: float) -> Tuple[float, float]:
+        return (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+
+    stew = [_xy(STEW_BOLT_R_MM, a) for a in STEW_BOLT_ANGLES_DEG]
+    adp = [_xy(STEW_BOLT_R_MM, a) for a in ADAPTER_STEWART_ANGLES_DEG]
+    bolt_err = max(min(math.dist(p, q) for q in adp) for p in stew)
+    others = [_xy(STEW_BOLT_R_MM, a) for a in ADAPTER_CHASSIS_M5_ANGLES_DEG]
+    for seam in (ADAPTER_SPLICE_SEAM_DEG, ADAPTER_SPLICE_SEAM_DEG + 180.0):
+        u, n = _xy(1.0, seam), _xy(1.0, seam + 90.0)
+        for r in (99.0, 26.0):
+            for t in (-7.5, 7.5):
+                others.append((r * u[0] + t * n[0], r * u[1] + t * n[1]))
+    hole_sep = min(math.dist(p, q) for p in stew for q in others)
+    ring_margin = geom.r_inner_mm - (STEW_BOLT_R_MM + M5_WASHER_R_MM)
+    pcd_ok = bolt_err < 0.01 and hole_sep >= 15.0 and ring_margin >= 20.0
+    print(f"  Bolt circle            : 6x M5 PCD Ø{2 * STEW_BOLT_R_MM:.1f} @ {list(STEW_BOLT_ANGLES_DEG)}° | "
+          f"STEW_01<->HEX_CARRIER_02 max err {bolt_err:.3f} mm")
+    print(f"                           min sep to chassis-M5/splice-M4 holes {hole_sep:.1f} mm (>= 15) | "
+          f"washer-to-R_inner margin {ring_margin:.1f} mm (>= 20)")
+    ok = ok and pcd_ok
+
+    # --- 2b/3b. Mounting plane: base flush on adapter at Z = 330, recessed in ring, chassis tabs in scallops
+    base_rad_clr = geom.r_inner_mm - STEW_BASE_R_EAR_MM
+    recess = CHASSIS_RING_H_MM  # STEW_01 Z 330..354 vs ring Z 330..344
+    sc_c = (STEW_SCALLOP_C_MM, 0.0)  # local frame of the 60° tab
+    tab_far = max(math.dist(p, sc_c) for p in TAB_LOCAL_PTS)
+    boss_far = max(abs(STEW_SCALLOP_C_MM - r) + rb for r, rb in TAB_BOSSES)
+    head_far = abs(STEW_SCALLOP_C_MM - STEW_BOLT_R_MM) + M5_HEAD_R_MM
+    scallop_clr = STEW_SCALLOP_R_MM - max(tab_far, boss_far, head_far)
+    ear_to_scallop = min(math.dist(_xy(STEW_BOLT_R_MM, e), _xy(STEW_SCALLOP_C_MM, s_))
+                         for e in STEW_BOLT_ANGLES_DEG for s_ in ADAPTER_CHASSIS_M5_ANGLES_DEG) - STEW_SCALLOP_R_MM - 7.5
+    plane_ok = (abs(Z_STEWART_MOUNT_MM - geom.standing_z_mm) < 1e-9 and base_rad_clr >= 20.0
+                and scallop_clr >= 2.0 and ear_to_scallop >= 5.0)
+    print(f"  Mounting plane         : Z = {Z_STEWART_MOUNT_MM:.1f} mm = Z_CHASSIS ({geom.standing_z_mm:.1f}) | "
+          f"STEW_01 Z [{Z_STEWART_MOUNT_MM:.0f}, {Z_STEWART_MOUNT_MM + STEW_BASE_H_MM:.0f}] recessed {recess:.0f} mm in ring")
+    print(f"                           base R{STEW_BASE_R_EAR_MM:.0f} -> R_inner {geom.r_inner_mm:.0f}: {base_rad_clr:.1f} mm (>= 20) | "
+          f"chassis tabs + M5 heads inside STEW_01 scallops: {scallop_clr:.2f} mm (>= 2) | ear wall {ear_to_scallop:.1f} mm")
+    ok = ok and plane_ok
+
+    # --- 2c/3c. Moving envelope: 6-UPS struts & platform over the Pakke 7 workspace vs swept legs + ring
+    caps = _leg_capsules_swept(geom)
+    grid_xy, grid_z, grid_t, grid_yaw = (-STEW_MAX_XY_MM, 0.0, STEW_MAX_XY_MM), (-STEW_MAX_Z_MM, 0.0, STEW_MAX_Z_MM), \
+        (-STEW_MAX_TILT_DEG, 0.0, STEW_MAX_TILT_DEG), (-STEW_MAX_YAW_DEG, 0.0, STEW_MAX_YAW_DEG)
+    n_total = n_valid = 0
+    min_leg_clr = min_ring_clr = 1e9
+    r_reach = z_top_max = 0.0
+    z_plat_min = 1e9
+    l_min, l_max = 1e9, 0.0
+    worst_pose: Tuple[float, ...] = ()
+    poses: List[Tuple[float, float, float, float, float, float]] = []
+    axis_poses: List[Tuple[float, ...]] = [(0.0,) * 6]
+    for i_ax, lim in enumerate((STEW_MAX_XY_MM, STEW_MAX_XY_MM, STEW_MAX_Z_MM, STEW_MAX_TILT_DEG, STEW_MAX_TILT_DEG, STEW_MAX_YAW_DEG)):
+        for sgn in (-1.0, 1.0):
+            axis_poses.append(tuple(sgn * lim if k == i_ax else 0.0 for k in range(6)))
+    n_axis_valid = sum(stewart_top_pose_world(*ap) is not None for ap in axis_poses)
+    for ap in axis_poses:
+        if stewart_top_pose_world(*ap) is not None:
+            poses.append(ap)  # type: ignore[arg-type]
+    for x in grid_xy:
+        for y in grid_xy:
+            for z in grid_z:
+                for rl in grid_t:
+                    for pt in grid_t:
+                        for yw in grid_yaw:
+                            n_total += 1
+                            sol = stewart_top_pose_world(x, y, z, rl, pt, yw)
+                            if sol is None:
+                                continue
+                            n_valid += 1
+                            poses.append((x, y, z, rl, pt, yw))
+                            struts = sol["struts"]  # type: ignore[assignment]
+                            for l_ in sol["lengths"]:  # type: ignore[union-attr]
+                                l_min, l_max = min(l_min, l_), max(l_max, l_)
+                            z_top_max = max(z_top_max, float(sol["rim_z_max"]))  # type: ignore[arg-type]
+                            moving = list(struts)
+                            c = sol["top"]  # type: ignore[assignment]
+                            for k in range(12):  # platform rim as 12 short capsules
+                                a0, a1 = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
+                                rot = _rot_zyx(rl, pt, yw)
+                                q0 = _mat_vec(rot, (STEW_PLAT_R_MM * math.cos(a0), STEW_PLAT_R_MM * math.sin(a0), 0.0))
+                                q1 = _mat_vec(rot, (STEW_PLAT_R_MM * math.cos(a1), STEW_PLAT_R_MM * math.sin(a1), 0.0))
+                                moving.append(((c[0] + q0[0], c[1] + q0[1], c[2] + q0[2]),
+                                               (c[0] + q1[0], c[1] + q1[1], c[2] + q1[2]), 8.0))
+                                z_plat_min = min(z_plat_min, c[2] + q0[2] - 8.0 - STEW_PLAT_JOINT_BELOW_TOP_MM)
+                            for p_a, p_b, r_m in moving:
+                                r_reach = max(r_reach, math.hypot(p_a[0], p_a[1]) + r_m, math.hypot(p_b[0], p_b[1]) + r_m)
+                                for ti in range(9):
+                                    t = ti / 8.0
+                                    q: Vec3 = (p_a[0] + t * (p_b[0] - p_a[0]), p_a[1] + t * (p_b[1] - p_a[1]),
+                                               p_a[2] + t * (p_b[2] - p_a[2]))
+                                    min_ring_clr = min(min_ring_clr, _dist_point_to_hollow_ring(
+                                        q, geom.r_inner_mm, CHASSIS_R_OUTER_MM, geom.standing_z_mm,
+                                        geom.standing_z_mm + CHASSIS_RING_H_MM) - r_m)
+                                for c_a, c_b, r_c in caps:
+                                    d = _seg_seg_dist_3d(p_a, p_b, c_a, c_b) - (r_m + r_c)
+                                    if d < min_leg_clr:
+                                        min_leg_clr, worst_pose = d, (x, y, z, rl, pt, yw)
+    plat_base_clr = z_plat_min - (Z_STEWART_MOUNT_MM + STEW_BASE_H_MM)
+    env_ok = (n_axis_valid == len(axis_poses) and n_valid > 0 and min_leg_clr >= MIN_ENVELOPE_CLR_MM
+              and min_ring_clr >= MIN_ENVELOPE_CLR_MM and plat_base_clr >= MIN_ENVELOPE_CLR_MM)
+    print(f"  Moving envelope        : {n_axis_valid}/{len(axis_poses)} single-axis extremes + {n_valid}/{n_total} combined "
+          f"corner poses within UPS stroke ({l_min:.1f}..{l_max:.1f} mm in [{STEW_UPS_MIN_MM:.0f}, {STEW_UPS_MAX_MM:.0f}])")
+    print(f"                           reach R <= {r_reach:.1f} mm, platform Z [{z_plat_min:.1f}, {z_top_max:.1f}] mm "
+          f"(>= {plat_base_clr:.1f} mm above STEW_01) | legs swept ±35° coxa yaw")
+    print(f"                           min clr to legs {min_leg_clr:.1f} mm @ {worst_pose}, to chassis ring "
+          f"{min_ring_clr:.1f} mm (>= {MIN_ENVELOPE_CLR_MM:.0f})")
+    ok = ok and env_ok
+
+    # --- 2d/3d. CoG & tipping stability (tripod/wave worst-case 3-foot triangle + full hexagon)
+    m_body, z_body = HEXAPOD_BODY_MASS_KG[key], HEXAPOD_BODY_COG_Z_MM[key]
+    z_base_cog = Z_STEWART_MOUNT_MM + 0.5 * (STEW_Z_BASE_JOINT_MM + STEW_H_NEUTRAL_MM) * 0.65
+    m_tot = m_body + STEW_BASE_MASS_KG + STEW_MOVING_MASS_KG + payload_kg
+    feet = [(geom.standing_radius_mm * math.cos(math.radians(a)), geom.standing_radius_mm * math.sin(math.radians(a)))
+            for a in geom.leg_angles_deg]
+    tri_a, tri_b = [feet[0], feet[2], feet[4]], [feet[1], feet[3], feet[5]]
+    worst_tri = worst_hex = 1e9
+    worst_tip = 90.0
+    z_cog_max = 0.0
+    for pose in poses:
+        sol = stewart_top_pose_world(*pose)
+        assert sol is not None
+        c, pc = sol["top"], sol["payload_cog"]  # type: ignore[assignment]
+        cog_x = (STEW_MOVING_MASS_KG * c[0] + payload_kg * pc[0]) / m_tot
+        cog_y = (STEW_MOVING_MASS_KG * c[1] + payload_kg * pc[1]) / m_tot
+        cog_z = (m_body * z_body + STEW_BASE_MASS_KG * z_base_cog + STEW_MOVING_MASS_KG * c[2] + payload_kg * pc[2]) / m_tot
+        z_cog_max = max(z_cog_max, cog_z)
+        m_tri = min(_point_in_poly_margin((cog_x, cog_y), tri_a), _point_in_poly_margin((cog_x, cog_y), tri_b))
+        m_hex = _point_in_poly_margin((cog_x, cog_y), feet)
+        worst_tri, worst_hex = min(worst_tri, m_tri), min(worst_hex, m_hex)
+        worst_tip = min(worst_tip, math.degrees(math.atan2(m_tri, cog_z)))
+    a_lat_g = math.tan(math.radians(worst_tip))
+    cog_ok = worst_tri >= MIN_STABILITY_MARGIN_MM and worst_tip >= MIN_TIP_ANGLE_DEG
+    print(f"  CoG / tipping          : m = {m_body:.1f} body + {STEW_BASE_MASS_KG + STEW_MOVING_MASS_KG:.1f} Stewart + "
+          f"{payload_kg:.1f} payload = {m_tot:.1f} kg | Z_CoG <= {z_cog_max:.1f} mm")
+    print(f"                           worst stability margin: 3-foot {worst_tri:.1f} mm (>= {MIN_STABILITY_MARGIN_MM:.0f}), "
+          f"6-foot {worst_hex:.1f} mm | min tip angle {worst_tip:.1f}° (>= {MIN_TIP_ANGLE_DEG:.0f}°), "
+          f"a_lat,max {a_lat_g:.2f} g")
+    ok = ok and cog_ok
+
+    if ok:
+        print(f"  [PASS] {label} + top Stewart @ Z=330: bolt circle {bolt_err:.3f} mm, plane/scallop clr {scallop_clr:.2f} mm, "
+              f"envelope clr {min(min_leg_clr, min_ring_clr):.1f} mm, tip {worst_tip:.1f}°")
+    else:
+        print(f"  [FAIL] {label} + top Stewart: pcd={pcd_ok}, plane={plane_ok}, envelope={env_ok}, cog={cog_ok}")
+    return ok
+
+
 def run_carrier_verification_suite() -> bool:
     """
     Automated 3D Swept-Volume Collision & Mechanical Force/Torque Verification (--test-carrier).
@@ -774,7 +1071,7 @@ def run_carrier_verification_suite() -> bool:
     #            - Full-radius cylinder: Z_tcp in [0, 35] mm, R in [0, 65] mm, 360°
     #            - Center dome stroke:   Z_tcp in [40, 70] mm, R = 0 mm (70 mm center stroke)
     # -------------------------------------------------------------------------
-    print("\n[CHECK 1] Carrier v2 + Pakke 3 Clavel Delta 3D Swept-Volume Collision")
+    print("\n[CHECK 1] Carrier v2 + Pakke 3 Clavel Delta (UNDER-CHASSIS, separate case) 3D Swept-Volume Collision")
     z_delta_top = z_chassis - 48.0  # 282.0 mm (3x 48 mm drop-standoffs)
     z_tcp_off = 38.0                # Pakke 3 SSOT gripper TCP offset below wrist
     l_forearm_mm = 225.0            # TRUE Pakke 3 Delta carbon forearm rod length
@@ -882,54 +1179,19 @@ def run_carrier_verification_suite() -> bool:
         )
 
     # -------------------------------------------------------------------------
-    # CHECK 2: Carrier v2 / Tank T8 + Stewart 6-UPS (Ø212 mm, 6x M5 @ R=98.5 mm, H_max=201 mm)
-    #          Accounts for 12.0 mm HEX_CARRIER_02 adapter plate thickness!
+    # CHECK 2 + 3: TOP-MOUNTED Pakke 7 Stewart 6-UPS @ Z = 330 mm (issue #19)
+    #   Separate test cases for Carrier v2 + Stewart and Tank T8 + Stewart;
+    #   the under-chassis Delta above (CHECK 1) remains its own test case.
     # -------------------------------------------------------------------------
-    print("\n[CHECK 2] Carrier v2 / Tank T8 + Pakke 7 Stewart 6-UPS Envelope Clearance")
-    stewart_od_mm = 212.0
-    stewart_r_mm = stewart_od_mm * 0.5  # 106.0 mm
-    stewart_bolt_r_mm = 98.5            # 6x M5 bolt circle
-    stewart_h_max_mm = 201.0            # Height at max heave
-    adapter_t_mm = 12.0                 # HEX_CARRIER_02 adapter plate thickness
-
-    floor_clr_mm = z_chassis - adapter_t_mm - stewart_h_max_mm  # 330 - 12 - 201 = 117.0 mm
-    ring_rad_clr_mm = r_inner - stewart_r_mm                    # 132 - 106 = 26.0 mm
-    bolt_ring_margin_mm = r_inner - stewart_bolt_r_mm           # 33.5 mm
-
-    # Check 3D radial clearance from Stewart cylinder (R=106 mm, Z in [117, 318] mm) to all 6 Carrier & Tank T8 legs
-    min_stewart_leg_clr = 1e9
-    for label, geom in (("carrier_3to1", carrier), ("tank_t8", tank)):
-        for p_a, p_b, r_leg in _carrier_leg_segments_world(geom):
-            for ti in range(17):
-                t = ti / 16.0
-                px = p_a[0] + t * (p_b[0] - p_a[0])
-                py = p_a[1] + t * (p_b[1] - p_a[1])
-                pz = p_a[2] + t * (p_b[2] - p_a[2])
-                if pz >= floor_clr_mm - r_leg:
-                    rad_clr = math.hypot(px, py) - stewart_r_mm - r_leg
-                    min_stewart_leg_clr = min(min_stewart_leg_clr, rad_clr)
-
-    print(
-        f"  Stewart 6-UPS envelope : Ø{stewart_od_mm:.0f} mm (6x M5 @ R={stewart_bolt_r_mm:.1f} mm), "
-        f"H_max={stewart_h_max_mm:.0f} mm + {adapter_t_mm:.0f} mm HEX_CARRIER_02 adapter"
-    )
-    print(f"  Floor clearance        : {floor_clr_mm:.1f} mm (330 - 12 - 201, requirement > 100.0 mm)")
-    print(f"  Inner ring clearance   : {ring_rad_clr_mm:.1f} mm (bolt margin {bolt_ring_margin_mm:.1f} mm, req > 20.0 mm)")
-    print(f"  Min radial leg clr     : {min_stewart_leg_clr:.1f} mm across Carrier v2 & Tank T8 (req > 20.0 mm)")
-
-    if floor_clr_mm <= 100.0 or ring_rad_clr_mm <= 20.0 or min_stewart_leg_clr <= 20.0:
-        print("  [FAIL] Stewart 6-UPS clearance requirement not met!")
-        all_ok = False
-    else:
-        print(
-            f"  [PASS] Stewart 6-UPS: floor_clr={floor_clr_mm:.1f} mm > 100 mm, "
-            f"ring_clr={ring_rad_clr_mm:.1f} mm > 20 mm, leg_clr={min_stewart_leg_clr:.1f} mm > 20 mm"
-        )
+    for check_no, geom, payload_kg in ((2, carrier, STEWART_TOP_PAYLOAD_KG["carrier_3to1"]),
+                                       (3, tank, STEWART_TOP_PAYLOAD_KG["tank_t8"])):
+        ok_case = run_top_stewart_case(check_no, geom, payload_kg)
+        all_ok = ok_case and all_ok
 
     # -------------------------------------------------------------------------
-    # CHECK 3: Tank T8 (T8x2 Leadscrew) Axial Force & Self-Locking Verification
+    # CHECK 4: Tank T8 (T8x2 Leadscrew) Axial Force & Self-Locking Verification
     # -------------------------------------------------------------------------
-    print("\n[CHECK 3] Tank T8 Leadscrew (T8x2) Axial Force & Self-Locking")
+    print("\n[CHECK 4] Tank T8 Leadscrew (T8x2) Axial Force & Self-Locking")
     lead_m = 0.002             # T8x2 -> 2.0 mm lead/rev
     dm_m = 0.007               # Pitch diameter 7.0 mm
     mu_bronze = 0.15           # Steel leadscrew / brass-bronze nut friction coeff
@@ -954,9 +1216,9 @@ def run_carrier_verification_suite() -> bool:
         print(f"  [PASS] Tank T8 T8x2: F_axial = {f_axial_n:.1f} N/leg > 100 N/leg, 100% self-locking")
 
     # -------------------------------------------------------------------------
-    # CHECK 4: Carrier v2 DS3218 270° + 3:1 Femur Torque & Safety Factor @ 4.5 kg
+    # CHECK 5: Carrier v2 DS3218 270° + 3:1 Femur Torque & Safety Factor @ 4.5 kg
     # -------------------------------------------------------------------------
-    print("\n[CHECK 4] Carrier v2 DS3218 270° + 3:1 Geared Femur Torque & Safety Factor")
+    print("\n[CHECK 5] Carrier v2 DS3218 270° + 3:1 Geared Femur Torque & Safety Factor")
     ds3218_stall_kgcm = 21.5   # DS3218 270° @ 6.8 V (20 kg-class digital metal-gear servo)
     g_acc = 9.81
     tau_servo_nm = ds3218_stall_kgcm * g_acc / 100.0  # 2.109 N·m

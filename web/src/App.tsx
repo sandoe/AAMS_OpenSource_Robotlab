@@ -19,6 +19,7 @@ import {
   Wrench,
 } from "lucide-react";
 import {
+  BLOB,
   INITIAL_CONFIG,
   MACHINES,
   REPO,
@@ -411,14 +412,20 @@ function ConfiguratorApp() {
                 {/* Direct Docs Buttons */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <a
-                    href={activeMachine.guideUrl}
+                    href={
+                      activeId === "conveyor" && config.conveyor.variant === "heavy_duty"
+                        ? `${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide_heavy_duty.pdf`
+                        : activeMachine.guideUrl
+                    }
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-between rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
                   >
                     <span className="flex items-center gap-2">
                       <FileText className="h-4 w-4" />
-                      Samleguide (IKEA PDF)
+                      {activeId === "conveyor" && config.conveyor.variant === "heavy_duty"
+                        ? "Samleguide Heavy-Duty (PDF)"
+                        : "Samleguide (IKEA PDF)"}
                     </span>
                     <ExternalLink className="h-4 w-4" />
                   </a>
@@ -1174,8 +1181,8 @@ function ConfiguratorApp() {
                                   conveyor: { ...c.conveyor, variant: "standard" },
                                 }))
                               }
-                              title="Standard Rev L (Direkte 1:1 · 1 kg)"
-                              subtitle="Forstærkede CONV_06 øjer, M3 møtriklommer, 3,4 mm strammer & CONV_15 tværstivere"
+                              title="Standard Rev L1 (Direkte 1:1 · 1 kg)"
+                              subtitle="Forstærkede CONV_06 øjer, M3 møtriklommer, M3×16 trækstrammer & CONV_15 tværstivere"
                               badge="Basis"
                               badgeGreen
                             />
@@ -1188,7 +1195,7 @@ function ConfiguratorApp() {
                                 }))
                               }
                               title="Heavy Duty 3:1 Gear (3–5 kg)"
-                              subtitle="18T:54T Modul 1,5 PETG gear + 608ZZ modleje, Ø3 mm kædeled & fuld glidebund"
+                              subtitle="17T:51T lukket 3:1 gearkasse (CONV_HD_06 + 5× 608ZZ + Ø8×125 D-aksel), Ø3 mm kædeled & fuld glidebund"
                               badge={priceMode === "student" ? "+99 kr." : "+145 kr."}
                             />
                           </div>
@@ -1210,12 +1217,8 @@ function ConfiguratorApp() {
                                   len === "300"
                                     ? "Basis"
                                     : len === "450"
-                                    ? priceMode === "student"
-                                      ? "+50 kr."
-                                      : "+71 kr."
-                                    : priceMode === "student"
-                                    ? "+100 kr."
-                                    : "+143 kr."
+                                    ? "+32,50 kr."
+                                    : "+65 kr."
                                 }
                               />
                             ))}
@@ -1232,14 +1235,14 @@ function ConfiguratorApp() {
                               updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, diverter: v } }))
                             }
                             title="MG996R Sorterings-Diverter (CONV_OPT_05)"
-                            subtitle="Aktiv metalgear-sorteringsarm (~10 kg·cm) + 608ZZ modleje & sidesliske til automatisk udskubning"
+                            subtitle="Aktiv metalgear-sorteringsarm (~10 kg·cm) på 25T alu-skivehorn (Ø25×3 mm) & 22° sidesliske"
                             delta={priceMode === "student" ? "+85 kr." : "+109 kr."}
                           />
                         </div>
 
                         <div>
                           <div className="mb-2 text-xs font-semibold">
-                            4. Valgfrie Sensorer (tilvalg — vælg efter undervisningsforløb)
+                            4. Sensorik (M12 &amp; TCS34725 indgår i CONV_07 basis — tilvalg af ekstra beslag/sensorer)
                           </div>
                           <div className="space-y-2">
                             <ToggleRow
@@ -1250,9 +1253,9 @@ function ConfiguratorApp() {
                                   conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, inductiveM12: v } },
                                 }))
                               }
-                              title="M12 Induktiv Metalsensor (LJ12A3-4-Z/BX)"
-                              subtitle="Sidder lodret i CONV_07's Ø12,2 mm hul · 6–36 V metaldetektion"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              title="M12 Induktiv Metalsensor — Ekstra 2020-beslag (CONV_OPT_01)"
+                              subtitle="LJ12A3-4-Z/BX M12 indgår allerede i CONV_07 basis-kittet (170 / 412 kr.) · tilføjer separat 2020-beslag (.stl)"
+                              delta="Inkl. i basis"
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.colorTcs}
@@ -1262,9 +1265,9 @@ function ConfiguratorApp() {
                                   conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, colorTcs: v } },
                                 }))
                               }
-                              title="TCS34725 RGB Farvesensor (I2C)"
-                              subtitle="Sidder planforsænket i toppen af CONV_07 til rød/grøn/blå puck-sortering"
-                              delta={priceMode === "student" ? "+22 kr." : "+55 kr."}
+                              title="TCS34725 RGB Farvesensor — Ekstra 2020-beslag (CONV_OPT_02)"
+                              subtitle="TCS34725 I2C indgår allerede i CONV_07 basis-kittet (170 / 412 kr.) · tilføjer separat 2020-beslag (.stl)"
+                              delta="Inkl. i basis"
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.tofVl53}
@@ -1312,8 +1315,8 @@ function ConfiguratorApp() {
                               onChange={(v) =>
                                 updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, w5500: v } }))
                               }
-                              title="W5500 Ethernet LAN-modul (kablet Modbus TCP)"
-                              subtitle="Udelades hvis ESP32 kører over WiFi eller USB"
+                              title="W5500 SPI-LAN Hardware-udvidelse (v1.1 Ethernet-lab)"
+                              subtitle="VSPI klargjort på GPIO 18/19/23/5/4 til 3. sem. netværksøvelser (v1.0 kører USB-C 921600 baud)"
                               delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
                             />
                             <ToggleRow

@@ -1,0 +1,39 @@
+Package 2 fixes #5 / #7 verification (2026-12-03)
+
+Python: requested venv/bin/python (all Python checks run with -B).
+Docstring now states CONV_05: 2x M3x8 pinoler.
+Standard generator AST, excluding module docstring: unchanged.
+HD generator function AST: only _write_3mf changed; CAD functions unchanged.
+
+Diverter profile: complete 343-key PrusaSlicer 2.9.6 normalized configuration.
+support_material = 1; support_material_auto = 1;
+support_material_buildplate_only = 1; support_material_style = organic.
+All 3 slicer archives: ZIP CRC PASS; profile matches generator source exactly;
+all three archives byte-identical. Non-profile ZIP members SHA-256 unchanged.
+Freshness checker now compares all 3 embedded profiles with the profile source;
+regression check: changed source profile rejected for all 3 archives.
+
+PrusaSlicer 2.9.6 CLI loaded embedded profile and exported G-code, exit 0.
+419 support feature sections generated.
+Chute downward shelf: area 1230.0 mm2 (15 x 82 mm), Z=59.5 mm;
+world X=130.0464..145.0464, Y=104..186 mm.
+Support interface extrusion endpoints at Z=59.0, 59.2, 59.4 mm:
+X=130.694..145.029, Y=104.179..185.821 mm.
+This verifies generated support under the specified shelf; no physical print performed.
+
+Embedded mesh metrics (vertices / triangles / open edges / non-manifold edges):
+05a Base: 4828 / 9680 / 0 / 0
+05b Arm: 3035 / 6074 / 0 / 0
+05c Chute: 1052 / 2108 / 0 / 0
+Geometry and orientation were preserved, rather than regenerated.
+
+Original CAD generator mtimes were explicitly preserved after AST checks because
+only documentation and profile serialization changed. No CAD, drawings, renders,
+verification reports, web assets or PDFs were rebuilt or timestamp-touched.
+The profile change is checked by exact content comparison in pipeline stage 5.
+Existing modified samleguide_heavy_duty.pdf was left unchanged.
+
+Final check_pipeline_freshness.py: 11/11 PASS, exit 0.
+Git diff whitespace check: PASS.
+Temporary slicer installation and generated G-code removed after verification.
+LaTeX temp files removed: 5; remaining requested LaTeX temp extensions: 0.

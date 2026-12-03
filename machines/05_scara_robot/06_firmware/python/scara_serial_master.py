@@ -27,7 +27,7 @@ from typing import Any, Optional
 L1_MM = 150.0
 L2_MM = 130.0
 J1_OFFSET_X_MM = 62.0
-MIN_REACH_MM = 45.0
+MIN_REACH_MM = 108.7
 MAX_REACH_MM = 280.0
 
 Z_MIN_MM = 15.0

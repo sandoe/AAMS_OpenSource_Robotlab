@@ -88,7 +88,7 @@
 \begin{figure}[H]
   \centering
   \fcolorbox{aamsborder}{white}{\includegraphics[width=0.72\textwidth, height=62mm, keepaspectratio]{images/aams_pakke7_stewart_macro_verification.png}}
-  \caption{OpenCASCADE B-Rep makro-verifikation: (A) \texttt{6-UPS} teleskopisk aktuator \& kardanled, (B) \texttt{6-RUS} \texttt{MG996R} + 25T arm + \texttt{POS3}, (C) Indbygget elektronik i \partid{STEW\_01}, (D) Topplatform \partid{STEW\_02} m.\ $\varnothing\,50\text{ mm}$ hul \& optisk hulmønster.}
+  \caption{OpenCASCADE B-Rep makro-verifikation: (A) \texttt{6-UPS} teleskopisk aktuator \& kardanled, (B) \texttt{6-RUS} \texttt{MG996R} + 25T aluminiumhorn + boltet arm + \texttt{POS3}, (C) Indbygget elektronik i \partid{STEW\_01}, (D) Topplatform \partid{STEW\_02} m.\ $\varnothing\,50\text{ mm}$ hul \& optisk hulmønster.}
 \end{figure}
 
 \subsection{Sammenligning: \texttt{6-RUS} Servo vs.\ \texttt{6-UPS} Industriel Lineær}
@@ -144,6 +144,7 @@
   \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_03.png}}
 \end{figure}
 \begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item Brug 6 separate 25T aluminium-skivehorn med fladt $\varnothing25$ mm sæde og 4 M3 gevindhuller på $\varnothing16$ mm boltcirkel ved $45/135/225/315^\circ$. Bolt hver PETG-arm fast med 4 M3 bolte gennem $\varnothing3{,}2$ mm huller. Centerhullet $\varnothing7{,}4$ mm giver adgang til servoskruen. Kontrollér boltlængde mod hornets gevinddybde; PETG-delen har ingen spline. Horn og 24 bolte kræver særskilt tilbud ud over tidligere BOM-totaler.
   \item Sæt alle 6 \texttt{MG996R} i 90$^\circ$ centerposition, skru \partid{STEW\_03\_Servo\_Crank\_Arm} ($L_c = 30\text{ mm}$) vandret på, og indsmelt 12$\times$ M3 messingindsatse i de 6 \partid{STEW\_04}-stænger til eksakt $148{,}0\text{ mm}$ C-C med \texttt{POS3}-kugleled.
 \end{enumerate}
 
@@ -188,6 +189,8 @@ For en ønsket platform-pose $\mathbf{T} = [X,\; Y,\; Z_0 + \Delta Z]^T$ og rota
 \[
   \mathbf{L}_i = \mathbf{T} + \mathbf{R}(\phi, \theta, \psi)\,\mathbf{p}_i - \mathbf{b}_i, \qquad \ell_i = \|\mathbf{L}_i\| \in [130,\; 195]\text{ mm}
 \]
+For \texttt{6-UPS} er $\Delta Z=155{,}0$ mm mellem pivotplanerne ved $Z=34$ og $189$ mm. Toppladens underside er derfor $Z=202$ mm. Neutral pivotlængde er $163{,}77$ mm, inden for aktuatorintervallet $130$--$195$ mm (midtpunkt $162{,}5$ mm). YAML-parameteren \texttt{neutral\_height\_mm} styrer denne pivotafstand i CAD og ASM-00 og svarer til firmware/IK.
+
 I \texttt{6-UPS} mode styres hver lineær aktuator direkte til længden $\ell_i$. I \texttt{6-RUS} mode løses servo-armens vinkel $\alpha_i$ eksakt ud fra $\|\mathbf{L}_i - \mathbf{h}_i(\alpha_i)\| = L_{\text{rod}} = 148{,}0\text{ mm}$.
 
 \subsection{Modbus TCP Holding Registers (Port 502 — Siemens / WAGO PLC)}

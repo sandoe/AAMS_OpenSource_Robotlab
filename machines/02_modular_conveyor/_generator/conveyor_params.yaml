@@ -2,14 +2,14 @@
 # AAMS Pakke 2: 300.0 / 450.0 / 600.0 mm Modulært Kæde-Transportbånd & Farvesortering
 # Single Source of Truth (SSOT) — Mekanisk, Kinematisk & Elektrisk Specifikation
 # ==============================================================================
-# Revision: Rev L (2026-11-30) — Standard Rev L Reinforcements (0 kr. ekstra BOM) + Optional Heavy-Duty 3:1 (3-5 kg) & MG996R Diverter
-#           100% Real-COTS & OpenCASCADE 8.0 B-Rep Verificeret (Solids=1, watertight, 0 overlap på 220x220 mm plader)
+# Revision: Rev L1 (2026-11-30) — Unified Production Release (45 mm pins, captive M3 hex on 04/05/08, M3x16 tensioner [-1.0,+2.5], Ø20 idler washers, 59 screws, HD 3:1 & MG996R 25T alu disc)
+#           100% Real-COTS & OpenCASCADE 8.0 B-Rep Verificeret (Solids=1, watertight, 0 overlap på X[5,215] Y[5,205] plader)
 # ==============================================================================
 
 project:
   name: "AAMS Modulært Kæde-Transportbånd (300 / 450 / 600 mm System)"
   code: "AAMS-CONV-300-450-600"
-  revision: "L"
+  revision: "L1"
   date: "2026-11-30"
   institution: "Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. semester"
   cad_engine: "OpenCASCADE 8.0 (build123d B-Rep STEP ISO 10303-21 + Watertight STL)"
@@ -20,7 +20,7 @@ versions:
   version_s_300mm_compact:
     overall_belt_length_mm: 300.0
     shaft_center_distance_mm: 240.0
-    tensioner_travel_mm: [-1.0, 5.5]
+    tensioner_travel_mm: [-1.0, 2.5]
     chain_links_count: 44
     chain_links_printed_with_spares: 46
     chain_total_loop_length_mm: 660.0
@@ -31,7 +31,7 @@ versions:
   version_m_450mm_cell_standard:
     overall_belt_length_mm: 450.0
     shaft_center_distance_mm: 390.0
-    tensioner_travel_mm: [-1.0, 5.5]
+    tensioner_travel_mm: [-1.0, 2.5]
     chain_links_count: 64
     chain_total_loop_length_mm: 960.0
     vslot_2020_length_mm: 338.0
@@ -41,7 +41,7 @@ versions:
   version_l_600mm_inline_factory:
     overall_belt_length_mm: 600.0
     shaft_center_distance_mm: 540.0
-    tensioner_travel_mm: [-1.0, 5.5]
+    tensioner_travel_mm: [-1.0, 2.5]
     chain_links_count: 84
     chain_total_loop_length_mm: 1260.0
     vslot_2020_length_mm: 488.0
@@ -52,7 +52,7 @@ versions:
 kinematics_and_dimensions:
   overall_belt_length_mm: 300.0        # x in [-30.0, +270.0] mm (30.0 cm vangelængde)
   overall_length_with_chute_mm: 348.7  # inkl. CONV_10 udløbssliske (x in [-30.0, +318.7] mm)
-  shaft_center_distance_mm: 240.0      # C = 16 * 15.0 mm (justerbar i [-0.5, +1.5] mm med 2x M3x16 træk-strammere -> >= 1.50 mm fri før 608ZZ!)
+  shaft_center_distance_mm: 240.0      # C = 16 * 15.0 mm (justerbar i [-1.0, +2.5] mm med 2x M3x16 træk-strammere -> >= 1.50 mm fri før 608ZZ!)
   chain_pitch_mm: 15.0                 # Hængsel-til-hængsel afstand (x = -7.5 til +7.5 mm)
   chain_links_count: 44                # 2 * 16 lige led + 12 led omkring de to 12T kædehjul
   chain_total_loop_length_mm: 660.0    # 44 * 15.0 mm
@@ -77,12 +77,12 @@ step_and_stl_parts:
   - pos: 1
     id: "CONV_01_Frame_Side_L"
     qty: 0
-    bbox_mm: [300.0, 17.7, 42.5]
+    bbox_mm: [300.0, 17.7, 42.95]
     role: "Valgfri 1-styk venstre 300 mm sidevange (til >=350 mm printer; MK4 bruger 01A+01B) m. ren 608ZZ lejelomme, +1.5 mm CONV_14 glidestyr, Z=107.15 mm glideskinne m. 15° indløb & X=+-25.0 mm M4 motorører"
   - pos: 2
     id: "CONV_02_Frame_Side_R"
     qty: 0
-    bbox_mm: [300.0, 40.0, 42.5]
+    bbox_mm: [300.0, 40.0, 42.95]
     role: "Valgfri 1-styk højre 300 mm sidevange (til >=350 mm printer) m. M3x6+Ø12 mm ydre lejeholder ved X=0/C+0.5, Z=107.15 mm glideskinne & forlænget FC-03 konsol til Y=+52.5 mm m. twin side-ribber"
   - pos: "1A"
     id: "CONV_01A_Frame_Side_L_Front"
@@ -92,7 +92,7 @@ step_and_stl_parts:
   - pos: "1B"
     id: "CONV_01B_Frame_Side_L_Rear"
     qty: 1
-    bbox_mm: [155.9, 17.7, 42.6]
+    bbox_mm: [155.9, 17.7, 42.95]
     role: "Modulær venstre bagvange til 250x210 mm Prusa MK4 m. CONV_14 træk-strammerstyr, M3x16 bagboring, M3x6+Ø12 mm blind lejeholder & hex Z-halvlaske"
   - pos: "2A"
     id: "CONV_02A_Frame_Side_R_Front"
@@ -102,7 +102,7 @@ step_and_stl_parts:
   - pos: "2B"
     id: "CONV_02B_Frame_Side_R_Rear"
     qty: 1
-    bbox_mm: [155.9, 40.0, 42.6]
+    bbox_mm: [155.9, 40.0, 42.95]
     role: "Modulær højre bagvange til 250x210 mm Prusa MK4 m. CONV_14 strammerstyr, M3x6+Ø12 mm lejeholder, FC-03 konsol ved Y=+52.5 mm & twin side-ribber"
   - pos: "1M"
     id: "CONV_01M_Frame_Side_L_Mid_150mm"
@@ -117,22 +117,22 @@ step_and_stl_parts:
   - pos: "1-450"
     id: "CONV_01_Frame_Side_L_450mm"
     qty: 0
-    bbox_mm: [450.0, 17.7, 42.5]
+    bbox_mm: [450.0, 17.7, 42.95]
     role: "Fuld 450 mm 1-styk venstre vange (kun til storformat >=480 mm printer)"
   - pos: "2-450"
     id: "CONV_02_Frame_Side_R_450mm"
     qty: 0
-    bbox_mm: [450.0, 40.0, 42.5]
+    bbox_mm: [450.0, 40.0, 42.95]
     role: "Fuld 450 mm 1-styk højre vange (kun til storformat >=480 mm printer)"
   - pos: "1-600"
     id: "CONV_01_Frame_Side_L_600mm"
     qty: 0
-    bbox_mm: [600.0, 17.7, 42.5]
+    bbox_mm: [600.0, 17.7, 42.95]
     role: "Fuld 600 mm 1-styk venstre vange (kun til storformat >=620 mm printer)"
   - pos: "2-600"
     id: "CONV_02_Frame_Side_R_600mm"
     qty: 0
-    bbox_mm: [600.0, 40.0, 42.5]
+    bbox_mm: [600.0, 40.0, 42.95]
     role: "Fuld 600 mm 1-styk højre vange (kun til storformat >=620 mm printer)"
   - pos: 3
     id: "CONV_03_Motor_Mount"
@@ -157,13 +157,13 @@ step_and_stl_parts:
   - pos: 7
     id: "CONV_07_Sensor_Gantry"
     qty: 1
-    bbox_mm: [47.5, 109.4, 107.5]
-    role: "100% støtteløs Rev L sensorportal m. tvillinge side-gusset ribber, 3.0 mm beskyttende front-stødlæbe, integreret kabelkanal + stripsøjer, 25.0 mm adskilte sensorer (TCS34725 @ X=-10.0; M12 @ X=+15.0) & 37.5 mm puck-styr"
+    bbox_mm: [47.5, 110.3, 107.5]
+    role: "100% støtteløs Rev L1 sensorportal m. tvillinge side-gusset ribber (Z=[-22.5, +57.0]), 3.0 mm beskyttende front-stødlæbe, integreret gennemgående kabelkanal + stripsøjer, 25.0 mm adskilte sensorer (TCS34725 @ X=-10.0; M12 @ X=+15.0) & 37.5 mm puck-styr"
   - pos: 8
     id: "CONV_08_Encoder_Wheel_20Slot"
     qty: 1
     bbox_mm: [35.6, 21.2, 35.6]
-    role: "Lukket 20-slids optisk encoderskive ved Y=+52.5 mm m. integreret Ø11.2 mm inderspacer, 10.0 mm bred Ø19.4 mm klemkrave (>=2.12 mm vægge!) & radial DIN 916 M3x6 pinol"
+    role: "Lukket 20-slids optisk encoderskive ved Y=+52.5 mm m. integreret Ø11.2 mm inderspacer, 10.0 mm bred Ø19.4 mm krave (>=2.0 mm aksial godstykkelse!) & radial DIN 916 M3x6 pinol + indstøbt ISO 4032 M3 sekskantmøtrik"
   - pos: 9
     id: "CONV_09_Electronics_Box_ESP32"
     qty: 1
@@ -193,12 +193,12 @@ step_and_stl_parts:
     id: "CONV_14_Tensioner_Slider_x2"
     qty: 2
     bbox_mm: [34.3, 7.0, 29.0]
-    role: "Forstærket Rev L symmetrisk 608ZZ trækslæde (>=3.425 mm godstykkelse rundt om Ø22.15 mm lejesæde, indstøbt M3 sekskant-møtriklomme 5.75 mm AF) m. trækskrue M3x16 & ydre Ø12 mm spændeskive"
+    role: "Forstærket Rev L1 symmetrisk 608ZZ trækslæde (3.425 mm godstykkelse rundt om Ø22.15 mm lejesæde, indstøbt M3 sekskant-møtriklomme 5.75 mm AF) m. trækskrue M3x16 (vandring [-1.0, +2.5] mm) & ydre M4 Ø20x1.25 mm spændeskive ved Idler L/R (z=+18 mm)"
   - pos: 15
     id: "CONV_15_Cross_Brace_x2"
     qty: 2
-    bbox_mm: [14.0, 88.0, 12.0]
-    role: "Stiv PETG tværstiver (Rev L, 72.0 mm C-C mellem 2020 V-Slot ved Y=+-36.0 mm, 2x M4 bolthuller, 14x8 mm bjælke m. 4x4 mm afstivningsribbe) der eliminerer rammevridning ved excentrisk last"
+    bbox_mm: [14.0, 63.6, 9.8]
+    role: "Hex-låsende indvendig PETG tværstiver (Rev L1) mellem sidevanger CONV_01/02 ved X=65 & 176 mm, Z=82.0 mm (50.6 mm bjælke + r=6.75 mm sekskant-tapper -> 63.6 mm total bredde, 0 skruer i standardkit; 2x M4 huller + indstøbte ISO 4032 M4 møtriklommer v. Y=+-12.0 mm til CONV_HD_05)"
 
 cable_routing_and_bearings:
   rail_zip_tie_slots_mm: [4.5, 2.4]
@@ -209,9 +209,9 @@ cable_routing_and_bearings:
     - type: "608ZZ Deep Groove Ball Bearing (8x22x7 mm)"
       qty: 4
       locations: ["Drive L (x=0, y=-29.0)", "Drive R (x=0, y=+29.0)", "Idler Slider L (x=C+ΔC, y=-29.0)", "Idler Slider R (x=C+ΔC, y=+29.0)"]
-    - type: "DIN 705 A8 (Ø8x16x8 mm) Shaft Collar (set-screw) + Ø8x11x1.5 mm Shim + Ø12x0.8 mm M3 Fender Washers"
-      qty: "2 collars + 2 shims + 3 retention washers"
-      locations: ["Drive R (shaft Y in [-46.5, +48.5]) shim Y=+33.25 + collar Y=+38.0", "Idler L (shaft Y in [-42.0, +53.0]) shim Y=-33.25 + collar Y=-38.0", "3x outer M3x6 + Ø12x0.8 mm washers at Drive R, Idler L, Idler R"]
+    - type: "DIN 705 A8 (Ø8x16x8 mm) Shaft Collar (set-screw) + Ø8x11x1.5 mm Shim + 1x Ø12x0.8 mm M3 Washer + 2x M4 Fender Washers (4.3x20x1.25 mm)"
+      qty: "2 collars + 2 shims + 1x Ø12 washer (Drive R) + 2x Ø20 M4 fender washers (Idler L/R)"
+      locations: ["Drive R (shaft Y in [-46.5, +48.5]) shim Y=+33.25 + collar Y=+38.0 + M3x6/Ø12x0.8 @ Drive R", "Idler L (shaft Y in [-42.0, +53.0]) shim Y=-33.25 + collar Y=-38.0", "2x M3x6 + Ø20x1.25 mm M4 fender washers @ Idler L/R (z=+18.0 mm)"]
 
 electronics_zones_and_cots:
   zone_1_esp32: "30-pin ESP32 DevKit V1 (28.3 x 51.5 mm) i snap-vugge @ (X=-49.0, Y=+1.0, Z_pcb=18.0 mm -> 16 mm DuPont bundrum)"
@@ -220,10 +220,10 @@ electronics_zones_and_cots:
   zone_4_tmc2209: "Standard 42x42 mm TMC2209 Sokkel (35.5x35.5 mm) + 9x9x10 mm køleprofil @ (X=+46.5, Y=0.0, 4x M3x6 blind boring)"
   puck_steel_insert_m601_z_mm: 17.20
   fasteners_installed_300mm:
-    total_screws: 58
+    total_screws: 59
     iso4762_shcs: { M4x10: 20, M4x12: 8, M3x16: 2, M3x10: 4, M3x8: 5, M3x6: 13, M2.5x6: 2 }
-    din916_grub: { M3x8: 3, M3x6: 1 }
-    hex_nuts_iso4032: { M4: 8, M3: 11 }
+    din916_grub: { M3x8: 4, M3x6: 1 }
+    hex_nuts_iso4032: { M4: 8, M3: 12 }
     vslot_t_nuts_m4: 20
 
 bom_summary_dkk:
@@ -239,44 +239,76 @@ rev_l_reinforcements:
   chain_link_eyelet_od_mm: 6.06
   chain_link_eyelet_wall_min_mm: 1.85
   chain_link_blind_stop_wall_mm: 0.80
+  chain_pin_dims_mm: [2.0, 45.0]
   sprocket_captive_m3_nut_af_mm: 5.65
   sprocket_captive_m3_nut_slot_mm: 2.60
   tensioner_slider_wall_min_mm: 3.425
   support_leg_bench_holes_qty_per_leg: 4
   support_leg_rubber_foot_pocket_mm: [12.2, 1.5]
-  cross_brace_cc_mm: 72.0
+  cross_brace_x_mm: [65.0, 176.0]
+  cross_brace_width_y_mm: 63.6
 
 heavy_duty_3to1_edition:
-  gear_module_mm: 1.5
-  pinion_teeth: 18
-  bull_gear_teeth: 54
+  gear_module_mm: 1.25
+  pinion_teeth: 17
+  bull_gear_teeth: 51
   gear_ratio: 3.0
-  center_distance_mm: 54.0
+  center_distance_mm: 42.5
   face_width_mm: 12.0
-  outboard_bearing: "608ZZ (Ø22.15 x 7.2 mm)"
+  enclosure_type: "100% enclosed 2-part industrial gearbox at X=0.0 (CONV_HD_01 inner shell + CONV_HD_06 outer cover, Z_max=116.5 mm)"
+  outboard_bearing: "608ZZ (Ø22.15 x 7.2 mm in CONV_HD_06 — double-bearing straddle-mounted Ø8 drive shaft, zero cantilever!)"
+  drive_shaft_dims_mm: [8.0, 125.0]
+  drive_shaft_d_flat_depth_mm: 0.50
+  drive_shaft_d_flat_across_mm: 7.50
+  drive_shaft_d_flat_span_y_mm: [-56.0, -44.0]
+  inspection_window_mm: [10.0, 3.8]
+  hex_service_ports_diameter_mm: 4.5
   chain_pin_diameter_mm: 3.0
+  chain_pin_length_mm: 45.0
   chain_eyelet_od_mm: 6.8
   chain_eyelet_wall_press_mm: 1.88
   full_slide_bed_top_z_mm: 107.15
-  full_slide_bed_dims_mm: [170.0, 50.0, 10.0]
+  full_slide_bed_dims_mm: [170.0, 42.0, 21.15]
   rated_payload_mu025_kg: 3.0
   rated_payload_mu015_kg: 5.0
   parts:
     - "CONV_HD_01_Geared_Motor_Housing"
-    - "CONV_HD_02_Pinion_18T"
-    - "CONV_HD_03_Bull_Gear_54T"
+    - "CONV_HD_02_Pinion_17T"
+    - "CONV_HD_03_Bull_Gear_51T"
     - "CONV_HD_04_Heavy_Chain_Link"
     - "CONV_HD_05_Full_Slide_Bed"
+    - "CONV_HD_06_Gearbox_Cover"
+  fasteners:
+    hd_01_to_rail: "2x ISO 4762 M4x20 (into CONV_01 captive M4 nuts at X=+-25.0, Z=82.0)"
+    hd_06_to_nema17: "4x ISO 4762 M3x10 (through 6.0 mm solid PETG flange at X=0.0, Z=39.5 -> 4.0 mm tap grip)"
+    hd_06_to_hd_01: "4x ISO 4762 M3x16 + 4x ISO 4032 M3 captive nuts (4-point perimeter enclosure)"
+    hd_02_pinion: "1x DIN 916 M3x6 + 1x ISO 4032 M3 nut (Y=-64.0, dead-center on 15.0 mm NEMA 17 D-flat)"
+    hd_03_bull_gear: "2x DIN 916 M3x8 + 2x ISO 4032 M3 nuts (90 deg at Y=-50.5 onto 0.50 mm filed shaft D-flat)"
+    hd_05_to_conv_15: "4x ISO 4762 M4x20 + 4x ISO 4032 M4 nuts (X=65/176, Y=+-12.0)"
+    chain_pins_qty_300_450_600: ["44 (+2)", "64 (+2)", "84 (+2)"]
 
 optional_diverter_mg996r:
   servo_model: "MG996R Metal-Gear Servo (6V)"
-  servo_pocket_mm: [40.6, 20.4]
+  servo_pocket_mm: [40.7, 19.7]
   stall_torque_nm: 1.08
-  operating_arm_mm: 50.0
-  paddle_length_mm: 62.0
+  operating_arm_mm: 98.0
+  paddle_dims_mm: [110.6, 25.2, 27.0]
+  arm_length_mm: 98.0                  # pivot -> tip (Rev L1 gate redesign; was 92 mm 90-deg kicker)
+  active_gate_angle_deg: 65.0          # angled deflector gate (u_slide = cos65 - mu_w*sin65 = 0.151 for mu_w = 0.30)
+  active_gate_pwm_us: 1722             # 1000 us = 0 deg rest, 2000 us = 90 deg -> 65 deg = 1722 us
+  max_wall_friction_mu: 0.30           # dry deburred PLA-on-PETG <= 0.30 (<= 0.15 with PTFE strip); 2D Coulomb belt travel <= 303 mm
+  gate_close_after_m12_mm: 5.0         # encoder belt travel after M12 metal trigger before gate closes
+  gate_open_after_m12_mm: 320.0        # gate held closed for 320 mm belt travel (> 303 mm worst-case 2D Coulomb transport @ mu_w=0.30)
+  min_puck_spacing_mm: 320.0           # FAT 9: min. belt spacing between consecutive pucks when sorting mixed stream
+  side_exit_floor_x_mm: [162.0, 225.0]   # OPT_05c floor offset downstream under gate release (stem/bolts unchanged at X=163/187)
+  horn_type: "25T Aluminium Disc Horn (Ø25 x 3.0 mm, 2x M3x20 @ BCD r=7.0 mm)"
   horn_bcd_radius_mm: 7.0
-  top_bearing: "608ZZ (Ø22.15 x 7.2 mm)"
+  top_bearing: "none (25T aluminium disc horn bolted directly to CONV_OPT_05b)"
   parts:
     - "CONV_OPT_05a_Diverter_Base_MG996R"
     - "CONV_OPT_05b_Diverter_Arm"
     - "CONV_OPT_05c_Side_Exit_Chute"
+  fasteners:
+    arm_to_horn: "2x ISO 4762 M3x20 (@ BCD r=7.0 mm into 25T alu disc horn)"
+    servo_to_opt_05a: "4x ISO 4762 M3x12 + 4x ISO 4032 M3 nuts"
+    vslot_mounts_05a_05c: "2x ISO 4762 M4x8 (05a, Ø8.0x3.7 CB) + 2x ISO 4762 M4x10 (05c) + 4x Series-20 M4 T-nuts"

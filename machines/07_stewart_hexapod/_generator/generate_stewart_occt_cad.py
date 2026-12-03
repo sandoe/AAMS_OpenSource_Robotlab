@@ -9,7 +9,7 @@ inspireret af klassisk Physik Instrumente (PI) scalloped industriel hexapod:
 
   1. STEW_01_Base_Plate                (PETG, Ø212 x 24 mm, R_BASE=92 mm)
   2. STEW_02_Top_Platform              (PETG, Ø176 x 16 mm, Ø50 hul, R_PLAT=72 mm)
-  3. STEW_03_Servo_Crank_Arm_x6        (PETG, L_CRANK=30,0 mm C-C, 25T hub)
+  3. STEW_03_Servo_Crank_Arm_x6        (PETG, L_CRANK=30,0 mm C-C, bolted metal horn seat)
   4. STEW_04_RUS_Strut_Rod_x6          (PETG, L=116,0 mm langs +Z -> 148 mm C-C)
   5. STEW_05_UPS_Actuator_Cylinder_x6  (PETG, Ø26 x 92 mm langs +Z, side-gland)
   6. STEW_06_UPS_Actuator_Piston_x6    (PETG, Ø18 x 82 mm langs +Z, clevis-øje)
@@ -39,7 +39,10 @@ PARAMS_PATH = GEN_DIR / "stewart_params.yaml"
 
 STEP_DIR = ROOT_DIR / "03_cad_and_drawings" / "step"
 STL_DIR = ROOT_DIR / "03_cad_and_drawings" / "stl"
-WEB_STL_DIR = REPO_ROOT / "web" / "public" / "models" / "stewart"
+# Package-local exports only.
+DELTA_Z = float(yaml.safe_load(PARAMS_PATH.read_text())["kinematics"]["neutral_height_mm"])
+LOWER_PIVOT_Z = 34.0
+TOP_UNDERSIDE_Z = LOWER_PIVOT_Z + DELTA_Z + 13.0
 
 # Load parameters
 with PARAMS_PATH.open("r", encoding="utf-8") as fh:
@@ -398,7 +401,7 @@ def build_stew_02_top_platform() -> bd.Part:
 def build_stew_03_servo_crank_arm() -> bd.Part:
     """
     Local frame:
-      Origin (0, 0, 0) at 25T servo spline hub center, bottom face on Z = 0.
+      Origin (0, 0, 0) at metal horn rotation center, bottom face on Z = 0.
       Arm extends along +X to M3 ball-joint ear at (+30.0, 0, 0).
       Height Z = 0..8.0 mm. Prints flat on Z = 0 with 0% support.
     """
@@ -406,9 +409,9 @@ def build_stew_03_servo_crank_arm() -> bd.Part:
     h_arm = 6.0
 
     with bd.BuildPart() as bp:
-        # 25T servo spline hub at (0, 0)
+        # Flat Ø25 mm seat for a separate 25T aluminium disc horn
         bd.Cylinder(
-            radius=7.5,
+            radius=12.5,
             height=h_hub,
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
         )
@@ -442,21 +445,19 @@ def build_stew_03_servo_crank_arm() -> bd.Part:
                 mode=bd.Mode.SUBTRACT,
             )
 
-        # 25T spline bore (Ø5.8 mm) + top M3 screw counterbore (Ø7.4 mm, Z = 4.5..8.0 mm)
+        # Four M3 clearance holes on Ø16 mm BCD, at 45/135/225/315 deg.
+        # Specify this exact pattern when purchasing the Ø25 mm 25T aluminium horn.
+        for angle in (45.0, 135.0, 225.0, 315.0):
+            x, y = _pt(8.0, angle)
+            with bd.Locations((x, y, -1.0)):
+                bd.Cylinder(radius=1.6, height=10.0,
+                            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+                            mode=bd.Mode.SUBTRACT)
+        # Ø7.4 through clearance for the servo retaining screw/tool; no printed spline.
         with bd.Locations((0.0, 0.0, -1.0)):
-            bd.Cylinder(
-                radius=2.9,
-                height=h_hub + 2.0,
-                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-                mode=bd.Mode.SUBTRACT,
-            )
-        with bd.Locations((0.0, 0.0, 4.5)):
-            bd.Cylinder(
-                radius=3.7,
-                height=5.0,
-                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-                mode=bd.Mode.SUBTRACT,
-            )
+            bd.Cylinder(radius=3.7, height=10.0,
+                        align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+                        mode=bd.Mode.SUBTRACT)
 
         # M3 ball-joint ear bore (Ø3.2 mm) at (+30.0, 0)
         with bd.Locations((L_CRANK, 0.0, -1.0)):
@@ -841,7 +842,6 @@ BUILDERS = [
 def main() -> None:
     STEP_DIR.mkdir(parents=True, exist_ok=True)
     STL_DIR.mkdir(parents=True, exist_ok=True)
-    WEB_STL_DIR.mkdir(parents=True, exist_ok=True)
 
     print("=" * 98)
     print("AAMS Pakke 7: 6-DOF Stewart Platform (Industriel Hexapod) — OpenCASCADE B-Rep CAD Generator")
@@ -857,12 +857,9 @@ def main() -> None:
 
         step_path = STEP_DIR / f"{name}.step"
         stl_path = STL_DIR / f"{name}.stl"
-        web_stl_path = WEB_STL_DIR / f"{name}.stl"
 
         bd.export_step(part, str(step_path))
         bd.export_stl(part, str(stl_path), tolerance=0.05, angular_tolerance=0.1, ascii_format=False)
-        # Copy identical binary STL to web/public/models/stewart/
-        web_stl_path.write_bytes(stl_path.read_bytes())
 
         mesh = trimesh.load(str(stl_path), force="mesh")
         assert mesh.is_watertight, f"{name}: STL mesh is NOT watertight!"
@@ -877,7 +874,6 @@ def main() -> None:
     print(f"Alle {len(BUILDERS)} OpenCASCADE B-Rep dele eksporteret til:")
     print(f"  STEP:    {STEP_DIR}")
     print(f"  STL:     {STL_DIR}")
-    print(f"  Web STL: {WEB_STL_DIR}")
 
 
 if __name__ == "__main__":

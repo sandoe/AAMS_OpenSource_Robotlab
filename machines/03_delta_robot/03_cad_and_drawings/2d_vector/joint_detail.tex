@@ -1,0 +1,36 @@
+\section*{Printsamling: DELTA\_01A/01B og DELTA\_02A/02B}
+\noindent\textbf{Supplerende 2D-detalje DLT-SPLIT-01. Alle mål i mm.}\par
+Topplade og bundbakke deles ved $Y=-22$. De to svalehaleformede,
+trinvise låsetapper har center ved $X=-45$ og $X=+45$ i CAD-modellens
+koordinatsystem. A er siden $Y\leq-22$ med hantapper; B er siden
+$Y\geq-22$ med tilsvarende lommer. Figuren viser planrids, set fra $+Z$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.075cm,y=0.13cm, line width=0.6pt]
+  \draw[dashed] (-70,-22)--(70,-22);
+  \node[right] at (70,-22) {$Y=-22$};
+  \foreach \x in {-45,45} {
+    \draw (\x-18,-22)--(\x-7,-22)--(\x-7,-17)--(\x-9,-17)--(\x-9,-13)--(\x+9,-13)--(\x+9,-17)--(\x+7,-17)--(\x+7,-22)--(\x+18,-22);
+    \draw[dash dot] (\x,-28)--(\x,-9);
+    \node[above] at (\x,-9) {$X=\x$};
+  }
+  \node at (0,-29) {A: hantapper};
+  \node at (0,-5) {B: lommer};
+  \draw[<->] (-45,-36)--(45,-36);
+  \node[fill=white] at (0,-36) {90};
+\end{tikzpicture}
+\end{center}
+\noindent\textbf{Tapdetalje, begge positioner:}
+Smal hals: bredde 14, fra $Y=-22$ til $-17$; bredt hoved:
+bredde 18, fra $Y=-17$ til $-13$. Fremspring fra delelinjen: 9.
+Lommerne er konstrueret med 14,5 og 18,5 i bredde samt 8,5 og 4,5 i
+længde (0,25 frigang pr. side). Dette er en trinformet lås, ikke en skrå fræsersvalehale.
+
+\medskip
+\noindent\textbf{Montering før trin 1 og 2:}
+Fjern grater og prøv samlingen tørt. Sænk B over A's tapper langs $Z$;
+træk ikke delene sammen langs $Y$, da hovedet er bredere end halsen.
+Kontrollér, at overfladerne ligger plant, og at søjlesoklerne flugter.
+Lim samlingen med en lim egnet til det valgte printmateriale, og lad den
+hærde efter limproducentens anvisning, før søjler og servoer monteres.
+Prøv samlingen fysisk før belastning; der foreligger endnu ingen bordtest.

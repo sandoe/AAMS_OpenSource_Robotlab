@@ -12,7 +12,7 @@ Komplet modulær firmware til **ESP32-WROOM-32 DevKit V1** samt tilhørende Pyth
 ### Valgfri Industri- & Under-Belly Payload-konfiguration
 - `#define UNDER_PAYLOAD` (`0=NONE`, `1=DELTA`, `2=DOF6`, `3=STEWART`): Sync-handshake over GPIO (`GPIO25`/`GPIO26` på roterende udgaver; **ren I2C** `0x51`/`0x52`/`0x53` på `TANK_T8`, da `GPIO25`/`GPIO26` er dedikeret til Tank T8 STEP-signaler), som parkerer og låser Carrier i Wave/T8-stance før under-belly robotten aktiveres.
   - **Pakke 3 Delta (`0x51`)**: `L_forearm = 225 mm`, `Z_DELTA_TOP = 282 mm` (`3× 48 mm` afstandsstykker), servo `[-5°, +82°]`, frikørt arbejdsrum `Z_tcp ∈ [0, 35] mm` ved `R ∈ [0, 65] mm` (`360°`) + centerkuppel til `Z_tcp = 70 mm` (`min_clr = 32.27 mm` til ring `R_outer = 172 mm`, `67.71 mm` til ben).
-  - **Pakke 7 Stewart 6-UPS (`0x53`)**: `Ø212 mm`, `H_max = 201 mm` + `12 mm` `HEX_CARRIER_02` adapterplade → eksakt **`117.0 mm` gulvfrihøjde** (`330 − 12 − 201 = 117 mm > 100 mm`), `26.0 mm` ring-frihøjde og `38.0 mm` radial ben-frihøjde.
+  - **Pakke 7 Stewart 6-UPS (`0x53`)**: boltes **opret ovenpå** `HEX_CARRIER_02` med monteringsplan **Z = 330 mm** (STEW_01 forsænket 14 mm i Ø264-ringen, chassis-flige i STEW_01-scallops, 4,50 mm frigang). `--test-carrier` CHECK 2 (Carrier) og CHECK 3 (Tank) verificerer boltcirkel (6× M5 PCD Ø197, 0,000 mm afvigelse), monteringsplan, bevægelseskonvolut (13/13 akse-ekstremer, min. 32,7 mm frigang til ring/ben) og CoG/væltestabilitet (Carrier 20,3° / Tank 15,9° væltevinkel). Delta under chassiset er fortsat sin egen test (CHECK 1).
 - `#define USE_W5500_LAN 1`: W5500 SPI Ethernet med Modbus TCP Server (port `502`, Holding Registers `40001..40010`).
 - `#define USE_PLC_24V_PC817 1`: 24 V PLC optokoblet I/O (E-Stop NC, Start/Permit, Payload-request, Ready & Parked-and-Locked status).
 
@@ -154,7 +154,8 @@ pip install -r requirements.txt
 # 1. Kør offline 4-edition IK + 6-DOF pose + alle 3 gangarter test-suite (kræver ingen hardware)
 python3 hexapod_master.py --test
 
-# 2. Kør 3D swept-volume kollisions- & moment/kraft-verifikation for Carrier v2 / Tank T8 + Delta / Stewart
+# 2. Kør 3D swept-volume kollisions- & moment/kraft-verifikation: Delta under chassis (CHECK 1),
+#    top-monteret Stewart @ Z=330 på Carrier (CHECK 2) & Tank (CHECK 3), T8 (CHECK 4), 3:1 femur (CHECK 5)
 python3 hexapod_master.py --test-carrier
 
 # 2. Styr robotten over WiFi AP (standard 192.168.4.1) eller USB Serial

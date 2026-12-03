@@ -662,63 +662,86 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   const m = createMaterials();
   const { root, cad } = createCadRoot();
   const isHD = cfg.variant === "heavy_duty";
-  // Center conveyor along X (center_dist = 240 -> shift -120)
+  const lenMm = cfg.length === "600" ? 600 : cfg.length === "450" ? 450 : 300;
+  const CENTER_DIST = lenMm - 60; // 240 / 390 / 540 mm
+  const MID_X = CENTER_DIST / 2;  // 120 / 195 / 270 mm
+  const VSLOT_LEN = lenMm - 112;  // 188 / 338 / 488 mm
+  const GANTRY_X = 120.0;         // Fixed upstream portal/electronics X=120.0 mm across 300/450/600 mm (matches firmware & manual!)
+  // Center conveyor along X
   const asm = new THREE.Group();
-  asm.position.set(-120, 0, 0);
+  asm.position.set(-MID_X, 0, 0);
   cad.add(asm);
 
-  const CENTER_DIST = 240;
   const DECK_Z = 82;
-  const R_POLY = 15 / (2 * Math.sin(15 * DEG2RAD)); // 28.978 mm
+  const PITCH_MM = 15;
+  const Z_TEETH = 12;
+  const R_POLY = PITCH_MM / (2 * Math.sin(15 * DEG2RAD)); // 28.977775 mm
+  const SPROCKET_BASE_RAD = 15 * DEG2RAD; // +15° B-Rep valley alignment with closed chain pins
   const R_PITCH_EXACT = 180 / (2 * Math.PI); // Exact 180.0 mm/rev belt pitch radius
   const ENCODER_PULSES_PER_MM = 20 / 180; // Real 20-slot encoder wheel at 180 mm/rev
 
   const driveGrp = new THREE.Group();
   driveGrp.position.set(0, 0, DECK_Z);
+  driveGrp.rotation.y = SPROCKET_BASE_RAD;
   const idlerGrp = new THREE.Group();
   idlerGrp.position.set(CENTER_DIST, 0, DECK_Z);
+  idlerGrp.rotation.y = SPROCKET_BASE_RAD;
   const encGrp = new THREE.Group();
   encGrp.position.set(CENTER_DIST, 52.5, DECK_Z);
   asm.add(driveGrp, idlerGrp, encGrp);
 
-  // Heavy-Duty 3:1 gear groups (SSOT: 18T pinion @ (-54, -51.5, 82), 54T bull gear @ (0, -51.5, 82))
+  // Heavy-Duty 3:1 enclosed gearbox groups (SSOT: 17T pinion @ (0, -73.7, 39.5), 51T bull gear @ (0, -70.5, 82.0))
   const pinionGrp = new THREE.Group();
-  pinionGrp.position.set(-54, -51.5, DECK_Z);
+  pinionGrp.position.set(0.0, -73.7, 39.5);
   const bullGearGrp = new THREE.Group();
-  bullGearGrp.position.set(0, -51.5, DECK_Z);
+  bullGearGrp.position.set(0.0, -70.5, DECK_Z);
   if (isHD) {
     asm.add(pinionGrp, bullGearGrp);
   }
 
-  // Active MG996R Sorting Diverter pivot group (SSOT: CONV_OPT_05b @ (175.0, -62.5, 134.0))
+  // Active MG996R Sorting Diverter pivot group (SSOT: CONV_OPT_05b @ fixed X=175.0, Y=-62.5, Z=134.0 matching firmware POS_DIVERTER_MM=175.0f!)
+  const diverterX = 175.0;
+  const DIVERTER_PIVOT_Y = -62.5;
+  const DIVERTER_ARM_MM = 98.0; // CONV_OPT_05b pivot -> tip
+  const DIVERTER_GATE_DEG = 65.0; // closed angled deflector gate (firmware DIVERTER_GATE_DEG, 1722 µs)
+  const DIVERTER_CLOSE_AFTER_M12_MM = 5.0; // firmware DIVERTER_CLOSE_AFTER_M12_MM
+  const DIVERTER_OPEN_AFTER_M12_MM = 320.0; // firmware DIVERTER_OPEN_AFTER_M12_MM (> 303 mm 2D Coulomb transport @ mu_w<=0.30)
+  const DIVERTER_MU_WALL = 0.25; // smooth PLA-puck on PETG-arm sliding coefficient -> u_slide = cos65° - 0.25*sin65° = 0.196
+  const PUCK_R_MM = 17.5;
   const diverterArmGrp = new THREE.Group();
-  diverterArmGrp.position.set(175.0, -62.5, 134.0);
+  diverterArmGrp.position.set(diverterX, -62.5, 134.0);
   if (cfg.diverter) {
     asm.add(diverterArmGrp);
   }
 
   const linkGroups: THREE.Group[] = [];
-  const N_LINKS = 44;
+  const N_LINKS = Math.round((2 * CENTER_DIST) / PITCH_MM + Z_TEETH); // 44 / 64 / 84 links
   for (let i = 0; i < N_LINKS; i++) {
     const g = new THREE.Group();
     asm.add(g);
     linkGroups.push(g);
   }
 
-  // 3 Real Puck containers (with lateral diverter offset y)
+  // 3 Real Puck containers in a 420 mm-spaced feeder stream (>= 320 mm FAT min. spacing on 300/450/600 mm!)
+  const PUCK_STREAM_SPACING_MM = 420.0;
+  const PUCK_STREAM_LOOP_MM = 3 * PUCK_STREAM_SPACING_MM; // 1260 mm cycle covering [-620, +640)
   const pucks = [
-    { x: 25, y: 0, color: "RØD", metal: false, grp: new THREE.Group(), mat: m.redPuck },
-    { x: 115, y: 0, color: "GRØN (METAL)", metal: true, grp: new THREE.Group(), mat: m.greenPuck },
-    { x: 205, y: 0, color: "BLÅ", metal: false, grp: new THREE.Group(), mat: m.bluePuck },
+    { x: -305, streamX: -305, y: 0, color: "RØD", metal: false, trigDistMm: null as number | null, sAlongGate: null as number | null, inChute: false, grp: new THREE.Group(), mat: m.redPuck },
+    { x: 115, streamX: 115, y: 0, color: "GRØN (METAL)", metal: true, trigDistMm: null as number | null, sAlongGate: null as number | null, inChute: false, grp: new THREE.Group(), mat: m.greenPuck },
+    { x: 535, streamX: 535, y: 0, color: "BLÅ", metal: false, trigDistMm: null as number | null, sAlongGate: null as number | null, inChute: false, grp: new THREE.Group(), mat: m.bluePuck },
   ];
-  for (const p of pucks) asm.add(p.grp);
+  for (const p of pucks) {
+    p.grp.position.set(p.x, 0, isHD ? 115.6 : 114.2);
+    p.grp.visible = p.x >= -12 && p.x <= CENTER_DIST + 12;
+    asm.add(p.grp);
+  }
 
-  // Exact CAD sensor X positions matching CONV_07 built-in seats (TCS34725 @ X=110, M12 @ X=135)
-  const irX = 120;
-  const tcsX = 110;
-  const m12X = 135;
-  const tofX = 192;
-  const usX = 52;
+  // Exact CAD & Firmware sensor X positions matching CONV_07 built-in seats (TCS34725 @ X=110.0, M12 @ X=135.0, Diverter @ X=175.0)
+  const irX = GANTRY_X;
+  const tcsX = 110.0;
+  const m12X = 135.0;
+  const tofX = 212.0;
+  const usX = 52.0;
 
   const irBeam = new THREE.Mesh(
     new THREE.CylinderGeometry(1.1, 1.1, 66, 8),
@@ -794,7 +817,13 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   const ready = (async () => {
     const names = [
       "CONV_01_Frame_Side_L",
+      "CONV_01A_Frame_Side_L_Front",
+      "CONV_01M_Frame_Side_L_Mid_150mm",
+      "CONV_01B_Frame_Side_L_Rear",
       "CONV_02_Frame_Side_R",
+      "CONV_02A_Frame_Side_R_Front",
+      "CONV_02M_Frame_Side_R_Mid_150mm",
+      "CONV_02B_Frame_Side_R_Rear",
       "CONV_03_Motor_Mount",
       "CONV_04_Drive_Sprocket_12T",
       "CONV_05_Idler_Sprocket_12T",
@@ -812,10 +841,10 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     const geos = await Promise.all(names.map((n) => loadSTL(`${base}/${n}.stl`)));
     const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
 
-    // 2x 2020 V-Slot Alu Rails (SSOT: 188 mm length, X in [26, 214], centered at X = 120)
+    // 2x 2020 V-Slot Alu Rails (SSOT: 188 / 338 / 488 mm length, centered at MID_X)
     for (const sy of [-36, 36]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(188, 20, 20), m.alu);
-      rail.position.set(120, sy, 56);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(VSLOT_LEN, 20, 20), m.alu);
+      rail.position.set(MID_X, sy, 56);
       rail.castShadow = true;
       asm.add(rail);
     }
@@ -828,76 +857,120 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       return mesh;
     };
 
-    // Real STL Rev L Cross-Braces (SSOT: CONV_15_Cross_Brace_x2 at X = 65.0 and X = 176.0, Z = 82.0 -> Z in [76.2, 86.0])
+    // Real STL Rev L1 Cross-Braces seated in exact hex-truss windows (0.000 mm³ B-Rep verified!)
     place(map["CONV_15_Cross_Brace_x2"], m.petgSky, [65.0, 0.0, 82.0]);
-    place(map["CONV_15_Cross_Brace_x2"], m.petgSky, [176.0, 0.0, 82.0]);
+    if (lenMm > 300 && isHD) {
+      place(map["CONV_15_Cross_Brace_x2"], m.petgSky, [180.0, 0.0, 82.0]);
+    }
+    place(map["CONV_15_Cross_Brace_x2"], m.petgSky, [CENTER_DIST - 64.0, 0.0, 82.0]);
 
-    place(map["CONV_01_Frame_Side_L"], m.petgCharcoal, [0, -29, DECK_Z]);
-    place(map["CONV_02_Frame_Side_R"], m.petgCharcoal, [0, 29, DECK_Z]);
+    // True modular step-lap side rails (01A + k*01M + 01B / 02A + k*02M + 02B -> 0.000 mm³ B-Rep overlap at 300/450/600 mm!)
+    const midCount = lenMm === 600 ? 2 : lenMm === 450 ? 1 : 0;
+    place(map["CONV_01A_Frame_Side_L_Front"], m.petgCharcoal, [0, -29, DECK_Z]);
+    place(map["CONV_02A_Frame_Side_R_Front"], m.petgCharcoal, [0, 29, DECK_Z]);
+    for (let j = 0; j < midCount; j++) {
+      place(map["CONV_01M_Frame_Side_L_Mid_150mm"], m.petgCharcoal, [150 * j, -29, DECK_Z]);
+      place(map["CONV_02M_Frame_Side_R_Mid_150mm"], m.petgCharcoal, [150 * j, 29, DECK_Z]);
+    }
+    place(map["CONV_01B_Frame_Side_L_Rear"], m.petgCharcoal, [150 * midCount, -29, DECK_Z]);
+    place(map["CONV_02B_Frame_Side_R_Rear"], m.petgCharcoal, [150 * midCount, 29, DECK_Z]);
     place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, -29, DECK_Z], [Math.PI, 0, 0]);
     place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, 29, DECK_Z]);
 
     let chainLinkGeo = map["CONV_06_Chain_Link"];
 
     if (isHD) {
-      // Heavy-Duty 3:1 Geared Drive — 100% Real OpenCASCADE STLs at exact hd_assembly_transforms.json SSOT!
-      const [hdHousingGeo, hdPinionGeo, hdBullGeo, hdChainGeo, hdSlideBedGeo] = await Promise.all([
+      // Heavy-Duty 3:1 Enclosed Gearbox (Rev L1) — 100% Real OpenCASCADE STLs at exact hd_assembly_transforms.json SSOT!
+      const [hdHousingGeo, hdPinionGeo, hdBullGeo, hdChainGeo, hdSlideBedGeo, hdCoverGeo] = await Promise.all([
         tryLoadSTL(`${base}/CONV_HD_01_Geared_Motor_Housing.stl`),
-        tryLoadSTL(`${base}/CONV_HD_02_Pinion_18T.stl`),
-        tryLoadSTL(`${base}/CONV_HD_03_Bull_Gear_54T.stl`),
+        tryLoadSTL(`${base}/CONV_HD_02_Pinion_17T.stl`),
+        tryLoadSTL(`${base}/CONV_HD_03_Bull_Gear_51T.stl`),
         tryLoadSTL(`${base}/CONV_HD_04_Heavy_Chain_Link.stl`),
         tryLoadSTL(`${base}/CONV_HD_05_Full_Slide_Bed.stl`),
+        tryLoadSTL(`${base}/CONV_HD_06_Gearbox_Cover.stl`),
       ]);
 
       if (hdChainGeo) chainLinkGeo = hdChainGeo;
 
+      // Inner shell CONV_HD_01 (SSOT: (0, -32.5, 82)) + 2× M4×20 mounting bolts
       if (hdHousingGeo) {
         place(hdHousingGeo, m.petgCharcoal, [0.0, -32.5, DECK_Z]);
       }
+      for (const ex of [-25.0, 25.0]) {
+        const m4Head = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 4.0, 16), m.chrome);
+        m4Head.position.set(ex, -47.2, DECK_Z);
+        asm.add(m4Head);
+      }
 
-      // Offset NEMA 17 on +Y rear side of CONV_HD_01 (SSOT: flange Y = -43.0, body Y in [-43.0, -3.0], Ø5 shaft to Y = -67.0)
+      // Outer protective cover CONV_HD_06 (SSOT: (0, -80.5, 82)) in smoked semi-translucent industrial PETG
+      // so students see both the finger-safe enclosed housing + window AND the 17T:51T gears meshing inside!
+      const hdCoverMat = new THREE.MeshPhysicalMaterial({
+        color: 0x164a84,
+        transparent: true,
+        opacity: 0.74,
+        roughness: 0.24,
+        metalness: 0.1,
+      });
+      if (hdCoverGeo) {
+        place(hdCoverGeo, hdCoverMat, [0.0, -80.5, DECK_Z]);
+      }
+      for (const [bx, bz] of [
+        [-36.0, 16.0],
+        [36.0, 16.0],
+        [-15.0, -68.0],
+        [15.0, -68.0],
+      ] as [number, number][]) {
+        const m3CoverBolt = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 3.0, 14), m.chrome);
+        m3CoverBolt.position.set(bx, -67.0, DECK_Z + bz);
+        asm.add(m3CoverBolt);
+      }
+
+      // Vertical NEMA 17 on -Y face of CONV_HD_06 (SSOT: flange (0, -80.5, 39.5), body Y in [-120.5, -80.5], Ø5×24 shaft +Y to -56.5)
       const nemaCapFront = new THREE.Mesh(new THREE.BoxGeometry(42, 7, 42), m.alu);
-      nemaCapFront.position.set(-54, -39.5, DECK_Z);
+      nemaCapFront.position.set(0, -84.0, 39.5);
       const nemaStator = new THREE.Mesh(new THREE.BoxGeometry(41.8, 26, 41.8), m.servoDark);
-      nemaStator.position.set(-54, -23.0, DECK_Z);
+      nemaStator.position.set(0, -100.5, 39.5);
       const nemaCapBack = new THREE.Mesh(new THREE.BoxGeometry(42, 7, 42), m.alu);
-      nemaCapBack.position.set(-54, -6.5, DECK_Z);
+      nemaCapBack.position.set(0, -117.0, 39.5);
       const nemaPilot = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 2, 20), m.alu);
-      nemaPilot.position.set(-54, -44.0, DECK_Z);
+      nemaPilot.position.set(0, -79.5, 39.5);
       const motorShaft = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 24, 16), m.chrome);
-      motorShaft.position.set(-54, -55.0, DECK_Z);
+      motorShaft.position.set(0, -68.5, 39.5);
       asm.add(nemaCapFront, nemaStator, nemaCapBack, nemaPilot, motorShaft);
 
-      // Rotating real STL 18T safety-orange pinion + 54T navy bull gear (SSOT: back face Y = -51.5, bull phase +180/54 deg!)
+      // Rotating real STL 17T safety-orange pinion + 51T industrial-blue bull gear (m=1.25, exact 1:-3 mesh at Rot(-90, 0, 0)!)
       if (hdPinionGeo) {
         const pm = makeMesh(hdPinionGeo, m.petgSky);
-        pm.rotation.set(90 * DEG2RAD, 0, 0, "XYZ");
+        pm.rotation.set(-90 * DEG2RAD, 0, 0, "XYZ");
         pinionGrp.add(pm);
       } else {
-        pinionGrp.add(makeSpurGearMesh(18, 1.5, 12, 2.6, m.petgSky));
+        pinionGrp.add(makeSpurGearMesh(17, 1.25, 15.2, 2.58, m.petgSky));
       }
       if (hdBullGeo) {
         const bm = makeMesh(hdBullGeo, m.petgNavy);
-        bm.rotation.set(90 * DEG2RAD, 0, (180 / 54) * DEG2RAD, "XYZ");
+        bm.rotation.set(-90 * DEG2RAD, 0, 0, "XYZ");
         bullGearGrp.add(bm);
       } else {
-        bullGearGrp.add(makeSpurGearMesh(54, 1.5, 12, 4.1, m.petgNavy));
+        bullGearGrp.add(makeSpurGearMesh(51, 1.25, 12.0, 4.08, m.petgNavy));
       }
 
-      // Extended Ø8 mm chrome drive shaft (Y in [-72.0, +48.5], 120.5 mm) + outboard 608ZZ bearing at SSOT Y = -44.1 mm
-      const driveShaftHD = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 120.5, 16), m.chrome);
-      driveShaftHD.position.set(0, -11.75, DECK_Z);
+      // Straddle-mounted Ø8×125 mm chrome drive shaft (Y in [-78.5, +46.5], center Y = -16.0) + 5th 608ZZ outboard bearing at Y = -75.3
+      const driveShaftHD = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 125.0, 16), m.chrome);
+      driveShaftHD.position.set(0, -16.0, DECK_Z);
       const outboard608 = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 7, 18), m.chrome);
-      outboard608.position.set(0, -44.1, DECK_Z);
-      asm.add(driveShaftHD, outboard608);
+      outboard608.position.set(0, -75.3, DECK_Z);
+      const collarDriveR = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 8, 18), m.servoDark);
+      collarDriveR.position.set(0, 38.0, DECK_Z);
+      asm.add(driveShaftHD, outboard608, collarDriveR);
 
-      // Real STL Full-Width Central Slide Bed (SSOT: CONV_HD_05 at (120.5, 0, 107.15), rot [180, 0, 0])
+      // Real STL Full-Width Primary Load Slide Bed (SSOT: single CONV_HD_05 at X = 120.5, Y = 0, Z = 107.15, rot [180, 0, 0];
+      // spans X in [35.5, 205.5], while side-rail glide shelves carry the rest at identical Z = 107.15 mm!)
       if (hdSlideBedGeo) {
         place(hdSlideBedGeo, m.petgCharcoal, [120.5, 0.0, 107.15], [Math.PI, 0, 0]);
       }
 
       asm.add(
-        makeCable([[-54, -3, 62], [-24, -18, 36], [42, -36, 24], [85, -34, 18]], 2.2, 0x111827)
+        makeCable([[0, -102, 19], [22, -72, 18], [56, -46, 18], [85, -34, 18]], 2.2, 0x111827)
       );
     } else {
       place(map["CONV_03_Motor_Mount"], m.petgNavy, [0, -53, DECK_Z]);
@@ -937,7 +1010,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       makeCable([[145, -48, 16], [156, -82, 12], [172, -112, 6]], 2.2, 0x111827)
     );
 
-    // Active MG996R Sorting Diverter (SSOT: CONV_OPT_05a/b/c real STLs + true 42.9 mm MG996R + coaxial 608ZZ)
+    // Active MG996R Sorting Diverter (SSOT: CONV_OPT_05a/b/c real STLs + true 42.9 mm MG996R + 25T Alu Disc Horn)
     if (cfg.diverter) {
       const [divBaseGeo, divArmGeo, divChuteGeo] = await Promise.all([
         tryLoadSTL(`${base}/CONV_OPT_05a_Diverter_Base_MG996R.stl`),
@@ -946,28 +1019,43 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       ]);
 
       if (divBaseGeo) {
-        place(divBaseGeo, m.petgCharcoal, [175.0, -46.0, 56.0]);
+        place(divBaseGeo, m.petgCharcoal, [diverterX, -46.0, 56.0]);
       }
       if (divChuteGeo) {
-        place(divChuteGeo, m.petgNavy, [175.0, 46.0, 56.0]);
+        place(divChuteGeo, m.petgNavy, [diverterX, 46.0, 56.0]);
       }
 
       // True 40.7 x 19.7 x 42.9 mm MG996R servo body (SSOT: flange at Z=82.0, body Z in [55.5, 98.4], spline Z in [98.4, 104.0])
       const servoBody = new THREE.Mesh(new THREE.BoxGeometry(40.7, 19.7, 42.9), m.servoDark);
-      servoBody.position.set(165.0, -62.5, 82.0 - 5.05);
+      servoBody.position.set(diverterX - 10.0, -62.5, 82.0 - 5.05);
       servoBody.castShadow = true;
       const servoFlange = new THREE.Mesh(new THREE.BoxGeometry(54.0, 19.7, 2.5), m.servoDark);
-      servoFlange.position.set(165.0, -62.5, 82.0 + 1.25);
+      servoFlange.position.set(diverterX - 10.0, -62.5, 82.0 + 1.25);
       const servoSpline = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 5.6, 16), m.brass);
       servoSpline.rotation.x = Math.PI / 2;
-      servoSpline.position.set(175.0, -62.5, 82.0 + 19.2);
-      // Coaxial 608ZZ bearing in CONV_OPT_05a bridge (Z in [106.0, 113.0])
-      const topB608 = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 7, 18), m.chrome);
-      topB608.rotation.x = Math.PI / 2;
-      topB608.position.set(175.0, -62.5, 109.5);
-      asm.add(servoBody, servoFlange, servoSpline, topB608);
+      servoSpline.position.set(diverterX, -62.5, 82.0 + 19.2);
+      asm.add(servoBody, servoFlange, servoSpline);
 
-      // Real STL Diverter Arm (SSOT: pivot at (175.0, -62.5, 134.0), base Rx(180°), sweeps 0° -> +90° across belt to Y=+29.5!)
+      // 25T CNC Aluminium Disc Horn (Ø25.0 × 3.0 mm at Z in [104.0, 107.0] -> z_rel = -28.5 from pivot Z=134.0)
+      // + 2× M3×20 socket cap bolts on BCD r = 7.0 mm rotating rigidly with CONV_OPT_05b_Diverter_Arm!
+      const aluDiscHorn = new THREE.Mesh(new THREE.CylinderGeometry(12.5, 12.5, 3.0, 28), m.alu);
+      aluDiscHorn.rotation.x = Math.PI / 2;
+      aluDiscHorn.position.set(0, 0, -28.5);
+      aluDiscHorn.castShadow = true;
+      diverterArmGrp.add(aluDiscHorn);
+
+      for (const hx of [-7.0, 7.0]) {
+        const m3Head = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 3.0, 14), m.chrome);
+        m3Head.rotation.x = Math.PI / 2;
+        m3Head.position.set(hx, 0, -8.5); // Z_world = 125.5 inside counterbore (seat at Z=124.0)
+        const m3Shank = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 20.0, 12), m.chrome);
+        m3Shank.rotation.x = Math.PI / 2;
+        m3Shank.position.set(hx, 0, -20.0); // Z_world in [104.0, 124.0]
+        diverterArmGrp.add(m3Head, m3Shank);
+      }
+
+      // Real STL Diverter Arm (SSOT: pivot at (175.0, -62.5, 134.0), base Rx(180°); closes 0° -> +65° as an angled
+      // DEFLECTOR GATE (98 mm arm, tip at (216.4, +26.3)) — never a cross-belt fence)
       if (divArmGeo) {
         const armMesh = makeMesh(divArmGeo, m.petgSky);
         armMesh.rotation.set(Math.PI, 0, 0, "XYZ");
@@ -978,10 +1066,10 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       asm.add(
         makeCable(
           [
-            [165, -72, 60],
-            [165, -62, 42],
-            [148, -46, 24],
-            [132, -26, 18],
+            [diverterX - 10, -72, 60],
+            [diverterX - 10, -62, 42],
+            [GANTRY_X + 28, -46, 24],
+            [GANTRY_X + 12, -26, 18],
           ],
           1.7,
           0xf97316
@@ -993,25 +1081,25 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     const fc03 = new THREE.Mesh(new THREE.BoxGeometry(14, 18, 22), m.servoDark);
     fc03.position.set(CENTER_DIST + 14, 52.5, DECK_Z + 12);
     asm.add(fc03);
-    asm.add(makeCable([[CENTER_DIST + 14, 52.5, DECK_Z], [220, 48, 42], [170, 38, 22], [148, 24, 18]], 1.6, 0x334155));
+    asm.add(makeCable([[CENTER_DIST + 14, 52.5, DECK_Z], [CENTER_DIST - 20, 48, 42], [GANTRY_X + 50, 38, 22], [GANTRY_X + 28, 24, 18]], 1.6, 0x334155));
 
-    place(map["CONV_07_Sensor_Gantry"], m.petgNavy, [120, 0, 89.5]);
+    place(map["CONV_07_Sensor_Gantry"], m.petgNavy, [GANTRY_X, 0, 89.5]);
     // Physical IR emitter/receiver pods on CONV_07 gantry + cable to CONV_09
     for (const sy of [-31, 31]) {
       const irPod = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 14), m.servoDark);
-      irPod.position.set(120, sy, 122);
+      irPod.position.set(GANTRY_X, sy, 122);
       asm.add(irPod);
     }
-    asm.add(makeCable([[120, 34, 118], [120, 44, 72], [120, 38, 32], [120, 26, 18]], 1.6, 0x111827));
-    place(map["CONV_09_Electronics_Box_ESP32"], m.petgNavy, [120, 0, 0]);
-    place(map["CONV_13_Electronics_Box_Lid"], m.petgSky, [120, 0, 32.75]);
-    place(map["CONV_10_Sorting_Chute_End"], m.petgSlate, [276.5, 0, 94]);
+    asm.add(makeCable([[GANTRY_X, 34, 118], [GANTRY_X, 44, 72], [GANTRY_X, 38, 32], [GANTRY_X, 26, 18]], 1.6, 0x111827));
+    place(map["CONV_09_Electronics_Box_ESP32"], m.petgNavy, [GANTRY_X, 0, 0]);
+    place(map["CONV_13_Electronics_Box_Lid"], m.petgSky, [GANTRY_X, 0, 32.75]);
+    place(map["CONV_10_Sorting_Chute_End"], m.petgSlate, [CENTER_DIST + 36.5, 0, 94]);
     place(map["CONV_11_Support_Leg_x2"], m.petgCharcoal, [35, 0, 0]);
-    place(map["CONV_11_Support_Leg_x2"], m.petgCharcoal, [205, 0, 0]);
+    place(map["CONV_11_Support_Leg_x2"], m.petgCharcoal, [CENTER_DIST - 35, 0, 0]);
 
     if (cfg.plc24v) {
       const plc = new THREE.Mesh(new THREE.BoxGeometry(46, 22, 24), m.amber);
-      plc.position.set(120, -64, 18);
+      plc.position.set(GANTRY_X, -64, 18);
       asm.add(plc);
     }
 
@@ -1029,30 +1117,32 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     // Standard Rev K2 sensors seated DIRECTLY into CONV_07's real molded pockets + optional V-Slot rail sensors!
     if (cfg.sensors.inductiveM12) {
       // LJ12A3-4-Z/BX M12 threaded VERTICALLY right through CONV_07's built-in Ø12.2 mm bore at (X=135, Y=0, Z=152)!
+      // Exact Z_spids = 135.60 mm on HD (134.20 mm on Std) = 2.00 mm air gap above the 18.0 mm puck top (133.60 / 132.20 mm)!
+      const m12TipBottomZ = (isHD ? 115.6 : 114.2) + 18.0 + 2.0;
       const cyl = new THREE.Mesh(new THREE.CylinderGeometry(6.0, 6.0, 56, 20), m.chrome);
       cyl.rotation.x = Math.PI / 2;
-      cyl.position.set(m12X, 0, 162);
+      cyl.position.set(m12X, 0, m12TipBottomZ + 30.5);
       const tip = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 5, 20), m.amber);
       tip.rotation.x = Math.PI / 2;
-      tip.position.set(m12X, 0, 134);
+      tip.position.set(m12X, 0, m12TipBottomZ + 2.5);
       const nutTop = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 9.5, 4.5, 6), m.brass);
       nutTop.rotation.x = Math.PI / 2;
-      nutTop.position.set(m12X, 0, 155.5);
+      nutTop.position.set(m12X, 0, m12TipBottomZ + 21.5);
       const nutBot = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 9.5, 4.5, 6), m.brass);
       nutBot.rotation.x = Math.PI / 2;
-      nutBot.position.set(m12X, 0, 140.5);
+      nutBot.position.set(m12X, 0, m12TipBottomZ + 6.5);
       asm.add(cyl, tip, nutTop, nutBot);
 
       m12Led = new THREE.MeshBasicMaterial({ color: 0x334155 });
       const led = new THREE.Mesh(new THREE.SphereGeometry(4.2, 12, 12), m12Led);
-      led.position.set(m12X, 0, 191);
+      led.position.set(m12X, 0, m12TipBottomZ + 59.5);
       asm.add(led);
       // Cable neatly routed from top of M12 barrel down CONV_07's +Y leg into CONV_09
       asm.add(
         makeCable(
           [
-            [m12X, 0, 192],
-            [m12X, 26, 198],
+            [m12X, 0, m12TipBottomZ + 60.5],
+            [m12X, 26, m12TipBottomZ + 64.5],
             [m12X, 49, 156],
             [m12X, 50, 96],
             [m12X, 42, 42],
@@ -1166,39 +1256,139 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     }
   })();
 
-  // Closed stadium path helper for 44 chain links
-  const perimTop = CENTER_DIST;
-  const perimArc = Math.PI * R_POLY;
-  const totalPerim = 2 * perimTop + 2 * perimArc;
+  // Exact analytical shared-hinge closed-chain kinematics solver ported 1:1 from verify_conveyor_interferences.py!
+  // Guarantees rigid ~15.0000 mm pin-to-pin pitch and 0.000 mm³ B-Rep neighbor overlap across ALL phases (0°..30°)!
+  const mSpan = (N_LINKS - Z_TEETH) / 2;
+  const eyeRadiusMm = isHD ? 3.4 : 3.03;
+  const totalPerim = N_LINKS * PITCH_MM; // Exact 660.0 / 960.0 / 1260.0 mm
   let offsetMm = 0;
   let totalDistMm = 0;
   let pulses = 0;
   let diverterAngleDeg = 0;
 
-  function sampleStadium(s: number): { x: number; z: number; ang: number } {
-    const u = ((s % totalPerim) + totalPerim) % totalPerim;
-    if (u < perimTop) {
-      return { x: u, z: DECK_Z + R_POLY, ang: 0 };
-    }
-    if (u < perimTop + perimArc) {
-      const a = (u - perimTop) / R_POLY; // 0..pi
-      return {
-        x: CENTER_DIST + R_POLY * Math.sin(a),
-        z: DECK_Z + R_POLY * Math.cos(a),
-        ang: a,
-      };
-    }
-    if (u < 2 * perimTop + perimArc) {
-      const d = u - (perimTop + perimArc);
-      return { x: CENTER_DIST - d, z: DECK_Z - R_POLY, ang: Math.PI };
-    }
-    const a = (u - (2 * perimTop + perimArc)) / R_POLY;
-    return {
-      x: -R_POLY * Math.sin(a),
-      z: DECK_Z - R_POLY * Math.cos(a),
-      ang: Math.PI + a,
+  function solveClosedChainPins(phaseDeg: number): { pins: [number, number][]; dRad: number; phModRad: number } {
+    const stepDeg = 360 / Z_TEETH; // 30°
+    const kTooth = Math.floor((phaseDeg + 0.5 * stepDeg - 1e-9) / stepDeg);
+    const phMod = phaseDeg - kTooth * stepDeg; // Symmetric (-15°, +15°] tooth-handoff wrapping
+    const phRad = phMod * DEG2RAD;
+    const angDrvTop = 0.5 * Math.PI - phRad;
+    const p6x = R_POLY * Math.cos(angDrvTop);
+    const p6z = DECK_Z + R_POLY * Math.sin(angDrvTop);
+    const targetTopLen = mSpan * PITCH_MM;
+
+    const topDistErr = (dR: number) => {
+      const ang = angDrvTop - dR;
+      const px = CENTER_DIST + R_POLY * Math.cos(ang);
+      const pz = DECK_Z + R_POLY * Math.sin(ang);
+      return Math.hypot(px - p6x, pz - p6z) - targetTopLen;
     };
+
+    let dRad = 0;
+    if (Math.abs(topDistErr(0)) >= 1e-11) {
+      let lo = -0.35;
+      let hi = 0.35;
+      for (let it = 0; it < 56; it++) {
+        const mid = 0.5 * (lo + hi);
+        if (topDistErr(mid) < 0) lo = mid;
+        else hi = mid;
+      }
+      dRad = 0.5 * (lo + hi);
+    }
+
+    const pins: [number, number][] = [];
+    for (let k = 0; k < 7; k++) {
+      const ang = (-90 - phMod - stepDeg * k) * DEG2RAD;
+      pins.push([R_POLY * Math.cos(ang), DECK_Z + R_POLY * Math.sin(ang)]);
+    }
+
+    const angIdlTop = angDrvTop - dRad;
+    const pTopEndX = CENTER_DIST + R_POLY * Math.cos(angIdlTop);
+    const pTopEndZ = DECK_Z + R_POLY * Math.sin(angIdlTop);
+    const zRailPinMin = 107.15 + eyeRadiusMm;
+    for (let j = 1; j < mSpan; j++) {
+      const t = j / mSpan;
+      const px = p6x + t * (pTopEndX - p6x);
+      let pz = p6z + t * (pTopEndZ - p6z);
+      if (px >= 32.0 && px <= CENTER_DIST - 32.0 && pz < zRailPinMin) {
+        pz = zRailPinMin;
+      }
+      pins.push([px, pz]);
+    }
+
+    for (let k = 0; k < 7; k++) {
+      const ang = angIdlTop - k * stepDeg * DEG2RAD;
+      pins.push([CENTER_DIST + R_POLY * Math.cos(ang), DECK_Z + R_POLY * Math.sin(ang)]);
+    }
+
+    const pBotStart = pins[pins.length - 1];
+    const pBotEnd = pins[0];
+    const vx = pBotEnd[0] - pBotStart[0];
+    const vz = pBotEnd[1] - pBotStart[1];
+    const chordLen = Math.hypot(vx, vz);
+    const pRet = Math.max(PITCH_MM, chordLen / mSpan);
+
+    if (mSpan * pRet <= chordLen + 1e-10) {
+      for (let j = 1; j < mSpan; j++) {
+        const t = j / mSpan;
+        pins.push([pBotStart[0] + t * vx, pBotStart[1] + t * vz]);
+      }
+    } else {
+      const ratio = chordLen / pRet;
+      let loA = 1e-9;
+      let hiA = Math.PI / mSpan - 1e-6;
+      for (let it = 0; it < 64; it++) {
+        const midA = 0.5 * (loA + hiA);
+        if (Math.sin(mSpan * midA) / Math.sin(midA) > ratio) loA = midA;
+        else hiA = midA;
+      }
+      const alpha = 0.5 * (loA + hiA);
+      const rArc = pRet / (2 * Math.sin(alpha));
+      const ux = vx / chordLen;
+      const uz = vz / chordLen;
+      const nxUp = uz;
+      const nzUp = -ux;
+      const midChordX = 0.5 * (pBotStart[0] + pBotEnd[0]);
+      const midChordZ = 0.5 * (pBotStart[1] + pBotEnd[1]);
+      const hCenter = rArc * Math.cos(mSpan * alpha);
+      const cxArc = midChordX + hCenter * nxUp;
+      const czArc = midChordZ + hCenter * nzUp;
+      const th0 = Math.atan2(pBotStart[1] - czArc, pBotStart[0] - cxArc);
+      const thEnd = Math.atan2(pBotEnd[1] - czArc, pBotEnd[0] - cxArc);
+      let dth = ((thEnd - th0 + Math.PI) % (2 * Math.PI));
+      if (dth < 0) dth += 2 * Math.PI;
+      dth -= Math.PI;
+      const stepTh = dth / mSpan;
+      for (let j = 1; j < mSpan; j++) {
+        const th = th0 + j * stepTh;
+        pins.push([cxArc + rArc * Math.cos(th), czArc + rArc * Math.sin(th)]);
+      }
+    }
+
+    return { pins, dRad, phModRad: phRad };
   }
+
+  function placeChainLinks(sOffset: number) {
+    const phaseDeg = (sOffset / PITCH_MM) * (360 / Z_TEETH);
+    const { pins } = solveClosedChainPins(phaseDeg);
+    for (let i = 0; i < N_LINKS; i++) {
+      const [x0, z0] = pins[i];
+      const [x1, z1] = pins[(i + 1) % N_LINKS];
+      const dxSeg = x1 - x0;
+      const dzSeg = z1 - z0;
+      const seg = Math.hypot(dxSeg, dzSeg) || PITCH_MM;
+      const ux = dxSeg / seg;
+      const uz = dzSeg / seg;
+      const nx = -uz;
+      const nz = ux;
+      // Coaxial press-fit bore alignment (+X_local = +7.5) + exact +1.20 mm outward hinge-to-origin offset from verify_conveyor_interferences.py:205!
+      const shiftFwd = 0.5 * (seg - PITCH_MM);
+      const mx = 0.5 * (x0 + x1) + shiftFwd * ux + 1.2 * nx;
+      const mz = 0.5 * (z0 + z1) + shiftFwd * uz + 1.2 * nz;
+      linkGroups[i].position.set(mx, 0, mz);
+      linkGroups[i].rotation.y = -Math.atan2(uz, ux);
+    }
+  }
+  placeChainLinks(0);
 
   function step(dt: number, speedMmPerSec: number): ConveyorSensorStatus {
     const dx = speedMmPerSec * dt;
@@ -1206,22 +1396,17 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     totalDistMm += dx;
     pulses += Math.abs(dx) * ENCODER_PULSES_PER_MM;
 
-    // Exact 180.0 mm/rev sprocket rotation (distance / (180 / (2 * Math.PI)))
-    const rot = totalDistMm / R_PITCH_EXACT;
-    driveGrp.rotation.y = rot;
-    idlerGrp.rotation.y = rot;
+    // Exact 30°/link polygonal sprocket rotation synchronized with solveClosedChainPins + 15° B-Rep valley base phase!
+    const rot = (totalDistMm / PITCH_MM) * (30 * DEG2RAD);
+    driveGrp.rotation.y = SPROCKET_BASE_RAD + rot;
+    idlerGrp.rotation.y = SPROCKET_BASE_RAD + rot;
     encGrp.rotation.y = rot;
     if (isHD) {
       bullGearGrp.rotation.y = rot;
       pinionGrp.rotation.y = -rot * 3;
     }
 
-    const stepS = totalPerim / N_LINKS;
-    for (let i = 0; i < N_LINKS; i++) {
-      const p = sampleStadium(i * stepS + offsetMm);
-      linkGroups[i].position.set(p.x, 0, p.z);
-      linkGroups[i].rotation.y = p.ang;
-    }
+    placeChainLinks(offsetMm);
 
     let irBlocked = false;
     let metalDetected = false;
@@ -1231,39 +1416,95 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     let diverterTargetDeg = 0;
 
     for (const p of pucks) {
-      p.x += dx;
-      if (p.x > CENTER_DIST + 10) {
-        p.x = -10;
-        p.y = 0;
+      const prevX = p.x;
+      // Advance monotonic 420 mm-spaced feeder stream coordinate (maintains exact >= 420 mm > 320 mm spacing!)
+      p.streamX += dx;
+      const streamMin = -540.0;
+      const streamMax = streamMin + PUCK_STREAM_LOOP_MM; // [-540, +720) covers [-12, 552] on 300/450/600 mm!
+      let wrapped = false;
+      if (p.streamX >= streamMax) {
+        p.streamX -= PUCK_STREAM_LOOP_MM;
+        wrapped = true;
+      } else if (p.streamX < streamMin) {
+        p.streamX += PUCK_STREAM_LOOP_MM;
+        wrapped = true;
       }
-      if (p.x < -10) {
-        p.x = CENTER_DIST + 10;
+      if (wrapped) {
+        p.x = p.streamX;
         p.y = 0;
+        p.trigDistMm = null;
+        p.sAlongGate = null;
+        p.inChute = false;
       }
 
-      if (cfg.diverter && p.metal) {
-        if (p.x >= 152 && p.x <= 186) {
-          // Smooth 0° -> 90° -> 0° sweep so 92 mm paddle reaches Y = +29.5 mm and pushes puck onto CONV_OPT_05c
-          const phase = (p.x - 152) / 34; // 0..1
-          diverterTargetDeg = Math.max(diverterTargetDeg, Math.sin(phase * Math.PI) * 90);
-          p.y = Math.min(44, p.y + Math.abs(dx) * 1.55);
-        } else if (p.x > 186 && p.y > 0) {
-          // Gently continue sliding down 22° CONV_OPT_05c side exit chute before wrapping
-          p.y = Math.min(78, p.y + Math.abs(dx) * 0.85);
+      if (cfg.diverter && dx >= 0) {
+        if (!p.inChute && p.sAlongGate === null) {
+          p.x = p.streamX;
+          // Inductive M12 trigger at X = 135.0 mm latches ONLY on metal pucks (firmware g_diverter_trig_pos_mm)
+          if (p.metal && p.trigDistMm === null && prevX < m12X && p.x >= m12X) {
+            p.trigDistMm = totalDistMm - (p.x - m12X);
+          }
+          // Physical contact against the diverter arm applies to ALL puck types whenever the arm extends across the belt!
+          const onBelt = p.x >= -12 && p.x <= CENTER_DIST + 12;
+          if (onBelt && diverterAngleDeg > 12) {
+            const aCur = diverterAngleDeg * DEG2RAD;
+            const rx = p.x - diverterX;
+            const ry = p.y - DIVERTER_PIVOT_Y;
+            const dSigned = rx * Math.sin(aCur) - ry * Math.cos(aCur);
+            const sAlong = rx * Math.cos(aCur) + ry * Math.sin(aCur);
+            if (dSigned > -PUCK_R_MM && sAlong > 0 && sAlong < DIVERTER_ARM_MM) {
+              p.sAlongGate = sAlong;
+              p.x = diverterX + sAlong * Math.cos(aCur) - PUCK_R_MM * Math.sin(aCur);
+              p.y = DIVERTER_PIVOT_Y + sAlong * Math.sin(aCur) + PUCK_R_MM * Math.cos(aCur);
+            }
+          }
+        } else if (p.sAlongGate !== null) {
+          // 2D Coulomb steady-state transport along closed gate: u_slide = cos(a) - mu_w*sin(a)
+          const aCur = Math.max(12, diverterAngleDeg) * DEG2RAD;
+          const uSlide = Math.max(0.12, Math.cos(aCur) - DIVERTER_MU_WALL * Math.sin(aCur));
+          p.sAlongGate += dx * uSlide;
+          const sClamp = Math.min(DIVERTER_ARM_MM, p.sAlongGate);
+          p.x = diverterX + sClamp * Math.cos(aCur) - PUCK_R_MM * Math.sin(aCur);
+          p.y = DIVERTER_PIVOT_Y + sClamp * Math.sin(aCur) + PUCK_R_MM * Math.cos(aCur);
+          if (p.sAlongGate >= DIVERTER_ARM_MM) {
+            // Exact CAD arm-tip release at s = 98.0 mm -> (200.6, +33.7) onto 22° CONV_OPT_05c floor X in [162, 225]!
+            p.sAlongGate = null;
+            p.inChute = true;
+          }
+        } else if (p.inChute) {
+          // Off the moving belt: descend down stationary 22° CONV_OPT_05c side exit chute at constant X ≈ 200.6 mm
+          p.y = Math.min(82, p.y + dx * 0.95);
+        }
+
+        // Hold 65° gate closed over the exact firmware encoder window [5, 320] mm after M12 metal trigger!
+        if (p.metal && p.trigDistMm !== null) {
+          const distAfterM12 = totalDistMm - p.trigDistMm;
+          if (distAfterM12 >= DIVERTER_CLOSE_AFTER_M12_MM && distAfterM12 <= DIVERTER_OPEN_AFTER_M12_MM) {
+            diverterTargetDeg = Math.max(diverterTargetDeg, DIVERTER_GATE_DEG);
+          }
         }
       } else {
+        p.x = p.streamX;
         p.y = 0;
+        p.trigDistMm = null;
+        p.sAlongGate = null;
+        p.inChute = false;
       }
+
+      const onPhysicalBelt = p.x >= -12 && p.x <= CENTER_DIST + 12;
+      p.grp.visible = onPhysicalBelt || p.sAlongGate !== null || p.inChute;
 
       const puckBaseZ = isHD ? 115.6 : 114.2;
       const zDrop = p.y > 26 ? (p.y - 26) * Math.tan(22 * DEG2RAD) : 0;
       p.grp.position.set(p.x, p.y, puckBaseZ - zDrop);
 
-      if (Math.abs(p.x - irX) < 18) irBlocked = true;
-      if (cfg.sensors.inductiveM12 && p.metal && Math.abs(p.x - m12X) < 20) metalDetected = true;
-      if (cfg.sensors.colorTcs && Math.abs(p.x - tcsX) < 20) colorDetected = p.color;
-      if (cfg.sensors.tofVl53 && Math.abs(p.x - tofX) < 18) tofHeightMm = 18;
-      if (cfg.sensors.ultrasonic && Math.abs(p.x - usX) < 22) ultrasonicDetected = true;
+      if (p.grp.visible) {
+        if (Math.abs(p.x - irX) < 18 && p.y < 18) irBlocked = true;
+        if (cfg.sensors.inductiveM12 && p.metal && Math.abs(p.x - m12X) < 20 && p.y < 18) metalDetected = true;
+        if (cfg.sensors.colorTcs && Math.abs(p.x - tcsX) < 20 && p.y < 18) colorDetected = p.color;
+        if (cfg.sensors.tofVl53 && Math.abs(p.x - tofX) < 18 && p.y < 18) tofHeightMm = 18;
+        if (cfg.sensors.ultrasonic && Math.abs(p.x - usX) < 22 && p.y < 18) ultrasonicDetected = true;
+      }
     }
 
     if (cfg.diverter) {

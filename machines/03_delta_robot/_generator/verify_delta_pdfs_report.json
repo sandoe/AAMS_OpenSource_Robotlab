@@ -1,0 +1,28 @@
+{
+  "05_assembly_guide/samleguide.pdf": {
+    "pages": 11,
+    "dark_pixels_per_page": [
+      213102,
+      58839,
+      96499,
+      64888,
+      85487,
+      75129,
+      75911,
+      82429,
+      80186,
+      86439,
+      22556
+    ],
+    "threshold": 128,
+    "render_max_dimension": 1100
+  },
+  "03_cad_and_drawings/2d_vector/DLT-SPLIT-01.pdf": {
+    "pages": 1,
+    "dark_pixels_per_page": [
+      13893
+    ],
+    "threshold": 128,
+    "render_max_dimension": 1100
+  }
+}

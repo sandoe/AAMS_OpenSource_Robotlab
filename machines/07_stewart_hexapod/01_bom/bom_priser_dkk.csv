@@ -1,8 +1,10 @@
 Pos;Kategori;Varenavn / Specifikation;Antal;Enhedspris_Kit_Andel_DKK_inkl_moms;Total_Komplet_Kit_DKK;Total_Genbrugs_Kit_DKK;Dansk_Leverandoer_Loessalg_og_Varenr;Noter_og_Installationstegning_Rev_A
-1;Aktuatorer 6-RUS (COTS-01);6x MG996R Metal-Gear Servo (inkl. 25T horn) til 6-RUS hurtig Stewart-platform;6;58,00;348,00;180,00;bitbyg.dk (MG996R);6-UPS Heavy Linear-udgave bruger 6x mikro lineære aktuatorer (+550 kr.)
+1;Aktuatorer 6-RUS (COTS-01);6x MG996R Metal-Gear Servo (separate aluminiumhorn kræves) til 6-RUS hurtig Stewart-platform;6;58,00;348,00;180,00;bitbyg.dk (MG996R);6-UPS Heavy Linear-udgave bruger 6x mikro lineære aktuatorer (+550 kr.)
 2;Kugleled (COTS-02);12x POS3 M3 Sfæriske Kugleled (han-gevind) + M3x12 bolte & messingindsatse;1;145,00;145,00;60,00;3deksperten.dk (M3, gevindindsats);6 stænger x 2 kugleled = 0 slør i alle 6 frihedsgrader
 3;Styring & IMU (COTS-03);ESP32 DevKit V1 + PCA9685 16-ch PWM + MPU6050 6-DOF IMU (aktiv bølgekompensering);1;145,00;145,00;75,00;bitbyg.dk (ESP32, PCA9685, MPU6050);Valgfrit W5500 Ethernet (+35 kr.) til Siemens/WAGO PLC
 4;Strøm (COTS-04);5 V / 10 A (50 W) Switching Strømforsyning + WAGO 221 fordeler;1;115,00;115,00;0,00;bitbyg.dk (strømforsyning);Stabil 5 V strøm til alle 6 servoer samtidig
 5;3D-Print (STEW_01..08);8 unikke OpenCASCADE STEP/STL-modeller (~0,55 kg PETG/PLA+ til 3 byggeplader);1;62,00;62,00;35,00;3deksperten.dk (PETG filament);Inkl. både 6-RUS servo-arme og 6-UPS teleskop-aktuatorhus
 TOTAL;SUM;SAMLET PRIS INKL. MOMS (6-DOF STEWART HEXAPOD 6-RUS — KLASSESÆT 10+);1;-;815,00;350,00;-;Rev A 6-RUS Klassesæt: 815,00 kr. inkl. moms (Enkeltstk. DK ~1.085 kr. / 6-UPS Linear ~1.365 kr. klassesæt)
 TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS (AAMS SKOLEBUDGET REV A — 6-DOF STEWART HEXAPOD);1;-;652,00;280,00;-;Lab-Standard ekskl. moms: 652,00 kr. / Studenter-Genbrug ekskl. moms: 280,00 kr.
+6;Metalhorn;25T aluminium disc Ø25 mm 4x M3 Ø16 mm BCD 45/135/225/315 grader;6;;;;Tilbud kræves;Ikke inkluderet i tidligere total
+7;Hornbolte;M3 bolte til 8 mm PETG og hornets gevinddybde;24;;;;Tilbud kræves;Laengde kontrolleres mod valgt horn

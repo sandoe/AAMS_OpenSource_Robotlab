@@ -145,8 +145,8 @@ def _check_blind_bores(label: str, bores: list[tuple[tuple[float, float, float],
 
 
 def _audit_bom_and_readme() -> tuple[bool, int]:
-    """Dynamically verify bom_priser_dkk.csv and README.md match the exact Rev K installed counts."""
-    csv_path = os.path.join(BASE_DIR, "bom_priser_dkk.csv")
+    """Dynamically verify 01_bom/bom_priser_dkk.csv and README.md match the exact Rev L1 installed counts."""
+    csv_path = os.path.join(BASE_DIR, "01_bom", "bom_priser_dkk.csv")
     readme_path = os.path.join(BASE_DIR, "README.md")
     with open(csv_path, encoding="utf-8", newline="") as f:
         csv_text = f.read()
@@ -154,62 +154,67 @@ def _audit_bom_and_readme() -> tuple[bool, int]:
         readme_text = f.read()
 
     errs: list[str] = []
-    # Forbidden obsolete items from Rev J
+    # Forbidden obsolete items from Rev J / K2
     for doc_name, txt in (("bom_priser_dkk.csv", csv_text), ("README.md", readme_text)):
         if "KFL08" in txt:
             errs.append(f"{doc_name} stadig indeholder KFL08")
         if re.search(r"M3x4|M3×4", txt, re.IGNORECASE):
             errs.append(f"{doc_name} stadig indeholder M3x4")
+        if re.search(r"47[.,]6", txt):
+            errs.append(f"{doc_name} stadig indeholder forældet 47.6 mm stiftlængde")
+        if re.search(r"split-clamp|M3x14", txt, re.IGNORECASE):
+            errs.append(f"{doc_name} stadig indeholder K2 split-clamp")
 
-    # Mandatory Rev K installed hardware markers in BOM & README
+    # Mandatory Rev L1 installed hardware markers in BOM & README
     required_csv = [
         ("Pos 4 bearings", r"4x?\s*608ZZ", csv_text),
-        ("Pos 4 collars+shims", r"DIN\s*705\s*A8.*8×16×8.*2x?\s*Ø?8×11×1[.,]5", csv_text),
-        ("Pos 4 Ø12 ret washers", r"3x?\s*Ø?12", csv_text),
+        ("Pos 4 collars+shims", r"DIN\s*705\s*A8.*8x16x8.*2x?\s*Ø?8x11x1[.,]5", csv_text),
+        ("Pos 4 Drive/Idler washers", r"1x?\s*Ø?12x0[.,]8.*2x?\s*Ø?20x1[.,]25", csv_text),
         ("Pos 8 M4x10", r"20x?\s*M4x10", csv_text),
         ("Pos 8 M4x12", r"8x?\s*M4x12", csv_text),
         ("Pos 8 M3x16", r"2x?\s*M3x16", csv_text),
         ("Pos 8 M3x10", r"4x?\s*M3x10", csv_text),
-        ("Pos 8 M3x8 SHCS", r"5x?\s*M3x8.*ISO\s*4762", csv_text),
-        ("Pos 8 DIN 916 M3x8", r"3x?\s*DIN\s*916\s*M3x8", csv_text),
-        ("Pos 8 M3x6 SHCS", r"13x?\s*M3x6.*ISO\s*4762", csv_text),
+        ("Pos 8 M3x8 SHCS", r"5x?\s*M3x8", csv_text),
+        ("Pos 8 DIN 916 M3x8", r"4x?\s*DIN\s*916\s*M3x8", csv_text),
+        ("Pos 8 M3x6 SHCS", r"13x?\s*M3x6", csv_text),
         ("Pos 8 DIN 916 M3x6", r"1x?\s*DIN\s*916\s*M3x6", csv_text),
         ("Pos 8 M2.5x6", r"2x?\s*M2[.,]5x6", csv_text),
-        ("Pos 8 44 pins", r"44x?\s*Ø?2×47[.,]6", csv_text),
+        ("Pos 3 46 pins Ø2x45.0", r"46x?\s*Ø?2[.,]0x45[.,]0", csv_text),
     ]
     for desc, pat, txt in required_csv:
         if not re.search(pat, txt, re.IGNORECASE | re.DOTALL):
-            errs.append(f"bom_priser_dkk.csv mangler Rev K-post: {desc}")
+            errs.append(f"bom_priser_dkk.csv mangler Rev L1-post: {desc}")
 
-    # Check README explicitly lists Rev K and 58 installed screws
-    if "Rev K" not in readme_text or "58" not in readme_text:
-        errs.append("README.md mangler 'Rev K' / '58' skruesammendrag")
+    # Check README explicitly lists Rev L1 and 59 installed screws
+    if "Rev L1" not in readme_text or "59" not in readme_text:
+        errs.append("README.md mangler 'Rev L1' / '59' skruesammendrag")
     for pat_lbl, pat in [
         ("DIN 916 M3x8", r"DIN\s*916\s*M3[x×]8"),
         ("DIN 916 M3x6", r"DIN\s*916\s*M3[x×]6"),
         ("M2.5x6", r"M2[.,]5[x×]6"),
         ("608ZZ", r"4[x×]?\s*608ZZ"),
         ("M601", r"M601"),
+        ("45.0 mm pins", r"Ø?2[.,]0[x×]45[.,]0"),
     ]:
         if not re.search(pat, readme_text, re.IGNORECASE):
             errs.append(f"README.md mangler {pat_lbl}")
 
-    # Also check CSV total rows stay pinned cleanly (DKK 490,00 / 197,50 inkl. moms & 392,00 / 158,00 ekskl. moms)
+    # Also check CSV total rows stay pinned cleanly (DKK 412,00 / 170,00 inkl. moms & 329,60 / 136,00 ekskl. moms)
     with open(csv_path, encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f, delimiter=";"))
     by_pos = {r.get("Pos", ""): r for r in rows}
     tot_inc = by_pos.get("TOTAL", {})
     tot_ex = by_pos.get("TOTAL_EKSKL_MOMS", {})
-    if tot_inc.get("Total_Komplet_Kit_DKK") != "490,00" or tot_inc.get("Total_Genbrugs_Kit_DKK") != "197,50":
-        errs.append("bom_priser_dkk.csv TOTAL inkl. moms != 490,00 / 197,50")
-    if tot_ex.get("Total_Komplet_Kit_DKK") != "392,00" or tot_ex.get("Total_Genbrugs_Kit_DKK") != "158,00":
-        errs.append("bom_priser_dkk.csv TOTAL ekskl. moms != 392,00 / 158,00")
+    if tot_inc.get("Total_Komplet_Kit_DKK") != "412,00" or tot_inc.get("Total_Genbrugs_Kit_DKK") != "170,00":
+        errs.append("bom_priser_dkk.csv TOTAL inkl. moms != 412,00 / 170,00")
+    if tot_ex.get("Total_Komplet_Kit_DKK") != "329,60" or tot_ex.get("Total_Genbrugs_Kit_DKK") != "136,00":
+        errs.append("bom_priser_dkk.csv TOTAL ekskl. moms != 329,60 / 136,00")
 
     ok = len(errs) == 0
     if ok:
-        print("  [Sync] BOM CSV + README.md Rev K Fastener Reconciliation             : PASS (58 screws + DIN 916 + COTS synced)")
+        print("  [Sync] BOM CSV + README.md Rev L1 Fastener Reconciliation          : PASS (59 screws + DIN 916 + COTS synced)")
     else:
-        print(f"  [Sync] BOM CSV + README.md Rev K Fastener Reconciliation             : FAIL ({'; '.join(errs[:4])})")
+        print(f"  [Sync] BOM CSV + README.md Rev L1 Fastener Reconciliation          : FAIL ({'; '.join(errs[:4])})")
     return ok, (0 if ok else len(errs))
 
 
@@ -323,25 +328,27 @@ def main() -> int:
     failures += e
     total_screws += 4
 
-    # Group 7 (2x): DIN 916 M3x8 Cup-Point Grub -> CONV_04 Drive Sprocket (+15 deg indexed between teeth!)
+    # Group 7 (2x): DIN 916 M3x8 Cup-Point Grub -> CONV_04 Drive Sprocket (dual 90°-offset at y=+-13.5!)
     g7_checks = [
-        ("Grub1-shank", _axis_cylinder((0.0, -12.8, 12.0), (0, 0, -1), 8.0, 1.50).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), [sprk_d]),
-        ("Grub1-ray", _axis_cylinder((0.0, -12.8, 12.0), (0, 0, 1), 60.0, 1.9).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), [sprk_d]),
-        ("Grub2-shank", _axis_cylinder((12.0, 12.8, 0.0), (-1, 0, 0), 8.0, 1.50).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), [sprk_d]),
-        ("Grub2-ray", _axis_cylinder((12.0, 12.8, 0.0), (1, 0, 0), 60.0, 1.9).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), [sprk_d]),
+        ("Grub1-shank", _axis_cylinder((0.0, -13.5, 12.0), (0, 0, -1), 8.0, 1.50).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), [sprk_d]),
+        ("Grub1-ray",   _axis_cylinder((0.0, -13.5, 12.0), (0, 0, 1), 60.0, 1.9).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), [sprk_d]),
+        ("Grub2-shank", _axis_cylinder((0.0,  13.5, 12.0), (0, 0, -1), 8.0, 1.50).moved(Rot(0, -105.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), [sprk_d]),
+        ("Grub2-ray",   _axis_cylinder((0.0,  13.5, 12.0), (0, 0, 1), 60.0, 1.9).moved(Rot(0, -105.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), [sprk_d]),
     ]
     _, e = _check_group("DIN 916 M3x8 Grub — CONV_04 Drive Sprocket (90-deg)", 2, g7_checks)
     failures += e
     total_screws += 2
 
-    # Group 8 (1x): DIN 916 M3x8 Cup-Point Grub -> CONV_05 Idler Sprocket (+15 deg indexed between teeth!)
+    # Group 8 (2x): DIN 916 M3x8 Cup-Point Grub -> CONV_05 Idler Sprocket (dual 90°-offset at y=+-13.5!)
     g8_checks = [
-        ("IdlerGrub-shank", _axis_cylinder((0.0, 12.8, 12.0), (0, 0, -1), 8.0, 1.50).moved(Rot(0, -15.0, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z)), [sprk_i]),
-        ("IdlerGrub-ray", _axis_cylinder((0.0, 12.8, 12.0), (0, 0, 1), 60.0, 1.9).moved(Rot(0, -15.0, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z)), [sprk_i]),
+        ("IdlerGrub1-shank", _axis_cylinder((0.0, -13.5, 12.0), (0, 0, -1), 8.0, 1.50).moved(Rot(0, -15.0, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z)), [sprk_i]),
+        ("IdlerGrub1-ray",   _axis_cylinder((0.0, -13.5, 12.0), (0, 0, 1), 60.0, 1.9).moved(Rot(0, -15.0, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z)), [sprk_i]),
+        ("IdlerGrub2-shank", _axis_cylinder((0.0,  13.5, 12.0), (0, 0, -1), 8.0, 1.50).moved(Rot(0, -105.0, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z)), [sprk_i]),
+        ("IdlerGrub2-ray",   _axis_cylinder((0.0,  13.5, 12.0), (0, 0, 1), 60.0, 1.9).moved(Rot(0, -105.0, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z)), [sprk_i]),
     ]
-    _, e = _check_group("DIN 916 M3x8 Grub — CONV_05 Idler Sprocket", 1, g8_checks)
+    _, e = _check_group("DIN 916 M3x8 Grub — CONV_05 Idler Sprocket (90-deg)", 2, g8_checks)
     failures += e
-    total_screws += 1
+    total_screws += 2
 
     # Group 9 (1x): DIN 916 M3x6 Cup-Point Grub -> CONV_08 Encoder Wheel (plus >=2.0mm collar walls!)
     g9_checks = [
@@ -372,16 +379,16 @@ def main() -> int:
     failures += e
     total_screws += 1
 
-    # Group 11 (3x): M3x6 SHCS + Ø12x0.8mm Washers -> Blind Outer 608ZZ & CONV_14 Retention!
+    # Group 11 (3x): M3x6 SHCS + 1x Ø12 (Drive R) + 2x Ø20 M4 Fender Washers (Idler L/R @ z=+18.0 mm)
     ret_bores = [
         ((0.0, 32.5, DECK_Z + 15.2), (0.0, -1.0, 0.0)),
-        ((CENTER_DIST + 0.5, -32.5, DECK_Z + 16.2), (0.0, 1.0, 0.0)),
-        ((CENTER_DIST + 0.5, 32.5, DECK_Z + 16.2), (0.0, -1.0, 0.0)),
+        ((CENTER_DIST + 0.5, -32.5, DECK_Z + 18.0), (0.0, 1.0, 0.0)),
+        ((CENTER_DIST + 0.5, 32.5, DECK_Z + 18.0), (0.0, -1.0, 0.0)),
     ]
     _, e1 = _check_blind_bores("M3x6 + Ø12mm Washer — Drive R Blind Retention Bore", [ret_bores[0]], 1.30, 5.2, 0.60, 0.25, rail_r)
-    _, e2 = _check_blind_bores("M3x6 + Ø12mm Washer — Idler L Blind Retention Bore", [ret_bores[1]], 1.30, 5.2, 0.60, 0.25, rail_l)
-    _, e3 = _check_blind_bores("M3x6 + Ø12mm Washer — Idler R Blind Retention Bore", [ret_bores[2]], 1.30, 5.2, 0.60, 0.25, rail_r)
-    print(f"  [ 3x] Total Outer Bearing/Slider Retention M3x6 + Ø12 Washers         : {'PASS' if (e1 + e2 + e3) == 0 else 'FAIL'}")
+    _, e2 = _check_blind_bores("M3x6 + Ø20mm Fender Washer — Idler L Blind Retention Bore", [ret_bores[1]], 1.30, 5.2, 0.60, 0.25, rail_l)
+    _, e3 = _check_blind_bores("M3x6 + Ø20mm Fender Washer — Idler R Blind Retention Bore", [ret_bores[2]], 1.30, 5.2, 0.60, 0.25, rail_r)
+    print(f"  [ 3x] Total Outer Bearing/Slider Retention M3x6 + Ø12/Ø20 Washers     : {'PASS' if (e1 + e2 + e3) == 0 else 'FAIL'}")
     failures += e1 + e2 + e3
     total_screws += 3
 
@@ -469,17 +476,18 @@ def main() -> int:
     for lx in (-66.5, 66.5):
         for ly in (-22.0, 22.0):
             nut_clash += _intersection_volume(m3_nut.moved(Pos(GANTRY_X + lx, ly, 27.2)), ebox)
-    # Slider 2x M3 + Sprockets 3x M3 + Encoder 1x M3 + FC03 1x M3 = 11x M3 total
+    # Slider 2x M3 + Sprockets 4x M3 (dual on CONV_04 & CONV_05 w/ Rot(0,0,90)) + Encoder 1x M3 + FC03 1x M3 + Lid 4x M3 = 12x M3 total
     m3_slider_proto = m3_nut.moved(Rot(0, 90.0, 0)).moved(Rot(90.0, 0.0, 0.0))
     nut_clash += _intersection_volume(m3_slider_proto.moved(Pos(CENTER_DIST + 16.35, -RAIL_Y, DECK_Z)), sl_l)
     nut_clash += _intersection_volume(m3_slider_proto.moved(Pos(CENTER_DIST + 16.35, RAIL_Y, DECK_Z)), sl_r)
-    nut_clash += _intersection_volume(m3_nut.moved(Pos(0.0, -12.8, 7.5)).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), sprk_d)
-    nut_clash += _intersection_volume(m3_nut.moved(Rot(0, 90.0, 0)).moved(Pos(7.5, 12.8, 0.0)).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z)), sprk_d)
-    nut_clash += _intersection_volume(m3_nut.moved(Pos(0.0, 12.8, 7.5)).moved(Rot(0, -15.0, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z)), sprk_i)
+    m3_sp_rot = m3_nut.moved(Rot(0, 0, 90.0))
+    for y_pos, ang_deg in ((-13.5, -15.0), (13.5, -105.0)):
+        nut_clash += _intersection_volume(m3_sp_rot.moved(Pos(0.0, y_pos, 7.6)).moved(Rot(0, ang_deg, 0)).moved(Pos(0.0, 0.0, DECK_Z)), sprk_d)
+        nut_clash += _intersection_volume(m3_sp_rot.moved(Pos(0.0, y_pos, 7.6)).moved(Rot(0, ang_deg, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z)), sprk_i)
     nut_clash += _intersection_volume(m3_nut.moved(Pos(CENTER_DIST, 52.5 - 13.0, DECK_Z + 6.9)), enc)
     nut_clash += _intersection_volume(m3_nut.moved(Pos(CENTER_DIST - 30.8, 50.0, DECK_Z - 11.2)), rail_r)
     ok_nuts = nut_clash < 0.001
-    print(f"  [19x] Captive Hex Nuts (8x M4 + 11x M3) Zero-Spin & Clear            : {'PASS (0.000 mm^3)' if ok_nuts else f'FAIL ({nut_clash:.3f} mm^3)'}")
+    print(f"  [20x] Captive Hex Nuts (8x M4 + 12x M3) Zero-Spin & Clear            : {'PASS (0.000 mm^3)' if ok_nuts else f'FAIL ({nut_clash:.3f} mm^3)'}")
     if not ok_nuts:
         failures += 1
 
@@ -538,12 +546,12 @@ def main() -> int:
 
     print("=" * 80)
     print(f"TOTAL SCREWS VERIFIED IN 3D B-REP: {total_screws} (across 17 groups) | Failures: {failures}")
-    if failures == 0 and total_screws == 58:
-        print("ALL 17 FASTENER GROUPS & ALL 58 INSTALLED SCREWS PASSED WITH ZERO INTERFERENCE, ZERO BOTTOM-OUT & BOM/README SYNC!")
+    if failures == 0 and total_screws == 59:
+        print("ALL 17 FASTENER GROUPS & ALL 59 INSTALLED SCREWS PASSED WITH ZERO INTERFERENCE, ZERO BOTTOM-OUT & BOM/README SYNC!")
     else:
         print(f"FASTENER AUDIT FOUND {failures} ISSUE(S)!")
     print("=" * 80)
-    return 0 if (failures == 0 and total_screws == 58) else 1
+    return 0 if (failures == 0 and total_screws == 59) else 1
 
 
 if __name__ == "__main__":

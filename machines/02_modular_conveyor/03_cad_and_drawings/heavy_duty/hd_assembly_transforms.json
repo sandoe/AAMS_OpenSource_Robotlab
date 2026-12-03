@@ -1,0 +1,175 @@
+{
+  "CONV_HD_01_Geared_Motor_Housing": {
+    "pos_mm": [
+      0.0,
+      -32.5,
+      82.0
+    ],
+    "rot_xyz_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "notes": "Inner gearbox backplate (Y in [-55.5, -52.3], >=1.5 mm clear of CONV_11) + standoff bridge to CONV_01 (Y=-32.5, 2x M4x20 at X=+-25, Z=82) + 4x captive M3 nuts + top \u00d84.5 hex port."
+  },
+  "CONV_HD_02_Pinion_17T": {
+    "pos_mm": [
+      0.0,
+      -73.7,
+      39.5
+    ],
+    "rot_xyz_deg": [
+      -90.0,
+      0.0,
+      0.0
+    ],
+    "notes": "m=1.25 17T involute pinion (OD=23.75 mm) on inward +Y NEMA 17 shaft at (X=0, Z=39.5); spans Y in [-73.7, -56.5] (100% shaft engagement), DIN 916 M3x6 + M3 nut at Y=-64.0 (dead-center on 15 mm D-flat!)."
+  },
+  "CONV_HD_03_Bull_Gear_51T": {
+    "pos_mm": [
+      0.0,
+      -70.5,
+      82.0
+    ],
+    "rot_xyz_deg": [
+      -90.0,
+      0.0,
+      0.0
+    ],
+    "notes": "m=1.25 51T involute bull gear (OD=66.25 mm, Z_top=115.125 < 115.60 belt!); 12.0 mm teeth Y in [-70.5, -58.5] + \u00d826 hub to Y=-46.0 with 2x 90\u00b0 DIN 916 M3x8 + M3 nuts at Y=-50.5 over 0.5 mm shaft D-flat."
+  },
+  "CONV_HD_05_Full_Slide_Bed": {
+    "pos_mm": [
+      120.5,
+      0.0,
+      107.15
+    ],
+    "rot_xyz_deg": [
+      180.0,
+      0.0,
+      0.0
+    ],
+    "notes": "42 mm wide deck (|Y|<=21.0, 1.5 mm clear of CONV_01/02 glide shelves); internal legs at X=65 & 176 bolt straight down onto CONV_15 at Z=86.0."
+  },
+  "CONV_HD_06_Gearbox_Cover": {
+    "pos_mm": [
+      0.0,
+      -80.5,
+      82.0
+    ],
+    "rot_xyz_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "notes": "Outer gearbox cover & 6.0 mm NEMA 17 flange (Y in [-80.5, -55.5], Z<=116.5): 4x M3x10 motor mount at (0, 39.5), closed 5th 608ZZ outer bearing pocket at (0, 82), 4x M3x16 cover bolts, 3.8x10 mm mesh window & \u00d84.5 hex port."
+  },
+  "CONV_15_Cross_Brace_Front": {
+    "part_id": "CONV_15_Cross_Brace_x2",
+    "pos_mm": [
+      65.0,
+      0.0,
+      82.0
+    ],
+    "rot_xyz_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "notes": "Hex-locking internal cross-brace seated in CONV_01/02 hex-truss windows at X=65.0 (Z in [76.2, 86.0])."
+  },
+  "CONV_15_Cross_Brace_Rear": {
+    "part_id": "CONV_15_Cross_Brace_x2",
+    "pos_mm": [
+      176.0,
+      0.0,
+      82.0
+    ],
+    "rot_xyz_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "notes": "Hex-locking internal cross-brace seated in CONV_01/02 hex-truss windows at X=176.0 (Z in [76.2, 86.0])."
+  },
+  "CONV_OPT_05a_Diverter_Base_MG996R": {
+    "pos_mm": [
+      175.0,
+      -46.0,
+      56.0
+    ],
+    "rot_xyz_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "notes": "Clamps to -Y 2020 V-Slot (X in [148, 194], Z in [46, 82]); MG996R flange at Z=82.0, body center (165.0, -62.5), spline at (175.0, -62.5)."
+  },
+  "CONV_OPT_05b_Diverter_Arm_Rest": {
+    "part_id": "CONV_OPT_05b_Diverter_Arm",
+    "pos_mm": [
+      175.0,
+      -62.5,
+      134.0
+    ],
+    "rot_xyz_deg": [
+      180.0,
+      0.0,
+      0.0
+    ],
+    "notes": "Rest pose (0 deg): paddle along +X at Y=-62.5 (Z in [117, 134]); \u00d825.2 mm hub to Z=107.0 bolted with 2x M3x20 (BCD r=7.0) onto MG996R 25T alu disc horn (Z in [104, 107])."
+  },
+  "CONV_OPT_05b_Diverter_Arm_Gate65": {
+    "part_id": "CONV_OPT_05b_Diverter_Arm",
+    "pos_mm": [
+      175.0,
+      -62.5,
+      134.0
+    ],
+    "rot_xyz_deg": [
+      180.0,
+      0.0,
+      -65.0
+    ],
+    "notes": "Active 65 deg DEFLECTOR-GATE pose (held over [5, 320] mm after M12): 98 mm arm slants downstream (+X) toward +Y, tip at (216.4, +26.3); belt drag transports \u00d835 puck along arm (u=cos65-mu_w*sin65>=0.151 for mu_w<=0.30, <=303 mm < 320 mm hold) to release (200.6, +33.7) into OPT_05c."
+  },
+  "CONV_OPT_05c_Side_Exit_Chute": {
+    "pos_mm": [
+      175.0,
+      46.0,
+      56.0
+    ],
+    "rot_xyz_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "notes": "Integral vertical V-Slot bracket on +Y 2020 rail (X in [155, 194], 2x M4x10 at X=163/187); 22 deg exit chute inlet at Y=+26.0, Z=113.5; 63 mm floor offset DOWNSTREAM to X in [162, 225] (catch wall X in [221.5, 225]) under the 65 deg gate release point."
+  },
+  "COTS_NEMA17_HD": {
+    "pos_mm": [
+      0.0,
+      -80.5,
+      39.5
+    ],
+    "rot_xyz_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "notes": "42x42x40 mm NEMA 17 body extending in -Y (Y in [-120.5, -80.5], Z in [18.5, 60.5]); 24.0 mm \u00d85 shaft (9 mm round root + 15 mm -X D-flat) pointing INWARD (+Y) to Y=-56.5."
+  },
+  "COTS_MG996R_Diverter": {
+    "pos_mm": [
+      165.0,
+      -62.5,
+      82.0
+    ],
+    "rot_xyz_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "notes": "True 40.7x19.7x42.9 mm MG996R (flange at Z=82.0, bottom Z=55.5, top Z=98.4, brass spline at X=175.0, Y=-62.5, Z in [98.4, 104.0])."
+  }
+}

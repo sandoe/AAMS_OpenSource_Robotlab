@@ -1,0 +1,1319 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+
+% --- Dokument-metadata ---
+\aamsmachine{Pakke 2: Heavy-Duty 3:1 \& MG996R Diverter}
+\aamsdoctype{Selvstændig Samle- \& Idriftsættelsesmanual}
+\aamsrev{Rev L1}
+\aamsdate{2026-12-01}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+% --- Hjælpemakroer til ensartet typografi ---
+\setlength{\headheight}{20pt}
+\newcommand{\partid}[1]{\texttt{\textbf{#1}}}
+\newcommand{\pin}[1]{\texttt{#1}}
+\newcommand{\dwg}[1]{{\footnotesize\raggedright\textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{#1} i \texttt{AAMS\_Conveyor\_300mm\_Tegningssaet\_Komplet.pdf} (42 A3-ark)}\par}}
+
+% Defensiv billedindlæsning (bruger altid den ægte PNG på disk)
+\newcommand{\hdimg}[2]{%
+  \IfFileExists{#2}{%
+    \includegraphics[#1]{#2}%
+  }{%
+    \parbox[c][48mm][c]{0.88\linewidth}{\centering\bfseries\color{aamsorange} Manglende billede: \texttt{#2}}%
+  }%
+}
+
+\newcommand{\ikeahdpanel}[2][\linewidth]{%
+  \begin{center}
+    \vspace{-0.8mm}
+    \fcolorbox{aamsborder}{white}{%
+      \IfFileExists{images/ikea_steps/#2}{%
+        \includegraphics[width=\dimexpr#1-2\fboxsep-2\fboxrule\relax, height=55mm, keepaspectratio]{images/ikea_steps/#2}%
+      }{%
+        \parbox[c][48mm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\bfseries\color{aamsorange} Afventer panel: \texttt{#2}}%
+      }%
+    }%
+    \vspace{1.0mm}
+  \end{center}
+}
+
+\newcommand{\komponentkort}[6]{%
+  \noindent\begin{tcolorbox}[
+    colback=white, colframe=aamsnavy, boxrule=0.7pt, arc=2pt,
+    left=2.5mm, right=2.5mm, top=1.0mm, bottom=1.0mm,
+    title={\bfseries\small #1.\ #2}, coltitle=white, colbacktitle=aamsnavy,
+    breakable=false, before skip=1.2mm, after skip=1.2mm
+  ]
+  \footnotesize
+  \textbf{\textcolor{aamsblue}{Fysisk placering \& montering:}} #3\\[1pt]
+  \textbf{\textcolor{aamsorange}{Kabelføringsvej (Fra $\rightarrow$ Gennem $\rightarrow$ Til):}} #4\\[1.5pt]
+  #5\\[1pt]
+  \textbf{\textcolor{aamsgreen}{Verifikation \& vigtigt:}} #6
+  \end{tcolorbox}
+}
+
+\begin{document}
+
+% =============================================================================
+% SIDE 1: FORSIDE, HERO-BILLEDE & HEAVY-DUTY SIKKERHEDSKRAV
+% =============================================================================
+\aamstitlebanner{Heavy-Duty 3:1 Geared Edition \& MG996R Sorterings-Diverter}{%
+  AAMS Pakke 2 --- Komplet Selvstændig Samle- \& Idriftsættelsesmanual (300 / 450 / 600 mm, Rev L1)%
+}
+
+\begin{figure}[H]
+  \centering
+  \fcolorbox{aamsborder}{white}{%
+    \hdimg{width=0.90\textwidth, height=48mm, keepaspectratio}{images/conveyor_hd_hero.png}%
+  }
+  \caption{Færdigsamlet AAMS Pakke 2 \textbf{Heavy-Duty 3:1 Geared Edition} (Rev L1) med 100\,\% lukket 2-delt $17\text{T}:51\text{T}$ industri-gearkasse ved $X=0$ (\partid{CONV\_HD\_01/06}), dobbelt-lejret $\varnothing 8\times 125\text{ mm}$ drivaksel (5$\times$ \texttt{608ZZ}), \partid{CONV\_HD\_05} fuld glidebund, $\varnothing 3\text{ mm}$ forstærket kæde (\partid{CONV\_HD\_04}) samt valgfri \textbf{\texttt{MG996R} aktiv sorterings-diverter} (\partid{CONV\_OPT\_05a/b/c}; vist her som lukket $65^\circ$ skrå afvisningsport --- ved $0^\circ$ montering peger armen mod $+X$ langs $-Y$-vangen!).}
+\end{figure}
+
+\begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE HEAVY-DUTY / DIVERTER KRAV --- LÆS FØR MONTERING!]
+  \begin{itemize}[leftmargin=1.4em, itemsep=1.2pt, topsep=1pt]
+    \item \textbf{Kun lavspænding ($\le 24\text{ V DC SELV}$):} Forsyn anlægget fra en kortslutningssikret SELV-strømforsyning på \textbf{12--24 V DC (min.\ 4--5 A ved HD + Diverter)} med \textbf{5 A hovedsikring} ($3\text{ A}$ uden Diverter) + fysisk hovedafbryder. Tilslut aldrig 230 V AC.
+    \item \textbf{LUKKET GEARKASSESKÆRM (\partid{CONV\_HD\_06}) FØR STRØM:} Yderskallen \partid{CONV\_HD\_06\_Gearbox\_Cover} \textbf{skal være fuldt monteret med alle 4$\times$ \texttt{ISO 4762 M3$\times$16} lukkeskruer}, før motorstrøm tilsluttes. Kun det fingersikre $3{,}8\times 10{,}0\text{ mm}$ inspektionsvindue er åbent under drift (nul adgang til tandindgreb og akselende).
+    \item \textbf{OBLIGATORISK \texttt{LM2596S} \#1 kalibrering til 5,00 V DC:} Indstil altid logik-regulatoren (\texttt{LM2596S} \#1 i Zone 3) til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} med multimeter \textbf{FØR} \texttt{ESP32 DevKit V1} og \texttt{W5500} isættes!
+    \item \textbf{SEPARAT 6,0 V / 3 A DC-DC BUCK (\#2) TIL \texttt{MG996R} SERVO:} Forsyn \textbf{ALDRIG} \texttt{MG996R}-servoen fra ESP32's \texttt{5,00 V} \texttt{LM2596S} (\#1) eller \pin{3V3}-ben! Servoens blokeringsstrøm ($\sim 2{,}5\text{ A}$) forårsager øjeblikkeligt spændingsdyk (brownout) på ESP32. Brug en separat \textbf{6,0 V / 3 A step-down regulator} fra 12--24 V med \textbf{fælles \pin{GND}} og PWM-signal på \pin{GPIO 13}.
+    \item \textbf{Firmwarebaseret NC-nødstop (\texttt{SAFE\_01} på \pin{GPIO 33}) \& port-zone:} NC-stopknappen til \pin{GND} udløser \texttt{STATE\_ESTOP}, afbryder stepperens udgangstrin (\pin{TMC2209 EN = HIGH} på \pin{GPIO 27}) og slukker straks diverterens 50 Hz PWM-styrepulser (\texttt{duty = 0}), men \pin{VMOT}/6\,V er stadig spændingsførende (ikke ISO 13849-1 fail-safe). Hold fingre væk fra \partid{CONV\_OPT\_05b}-armens svingfelt og kædehjul.
+    \item \textbf{100\,\% PETG til gearkasse/struktur \& kulstofstål i pucks:} Print \partid{CONV\_01..11}, \partid{13..15}, \partid{CONV\_HD\_01..06} og \partid{CONV\_OPT\_05a..c} i \textbf{PETG} ($T_g \approx 80\,^\circ\text{C}$). Brug kun \textbf{forzinkede kulstofstål \texttt{DIN 9021 M6}}-skiver i \partid{CONV\_12} (IKKE A2/A4 rustfri!).
+  \end{itemize}
+\end{sikkerhed}
+
+\vspace{0.5mm}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  \textbf{Selvstændig manual} & Byg direkte fra Trin 1 til Trin 12 her i manualen --- ingen standarddele skal monteres og afmonteres igen! \\
+  \textbf{Forventet tidsforbrug} & Ca.\ 3,0--3,5 timer (inkl.\ filning af $0{,}50\text{ mm}$ D-flade, lukket 3:1 gearkasse, diverter, dual-buck \& FAT). \\
+  \textbf{Tegningssæt \& Rapport} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_Conveyor\_300mm\_Tegningssaet\_Komplet.pdf} (42 ark) $|$ \texttt{styrkeberegning.pdf} \\
+  \textbf{HD Kinematik \& Last} & $51\text{T} / 17\text{T} = \mathbf{3{,}000 : 1}$ ($m=1{,}25$, $C=42{,}50\text{ mm}$) $|$ 16$\times$ microstep: \textbf{53,3333 steps/mm} $|$ Encoder: \textbf{9,00 mm/spalte} $|$ 3--5 kg. \\
+  \bottomrule
+\end{tabularx}
+
+% =============================================================================
+% SIDE 2: 1:1 HARDWARE-, AKSEL- (D-FLADE), STIFT-, LEJE- & 25T SKIVEHORNSKABELON
+% =============================================================================
+\clearpage
+\section{1:1 Skrue-, Aksel- (D-Flade), Stift- \& 25T-Skivehornskabelon}
+\label{sec:skabelon}
+
+\begin{tip}[PRINT DENNE SIDE I 100\,\% / FAKTISK STØRRELSE --- TJEK 50{,}0 mm LINIEN FØRST!]
+  Deaktivér ``Tilpas til side'' i PDF-udskriften og mål \textbf{50,0 mm kontrolstregen} nederst med skydelære. Læg derefter både skruer, $\varnothing 3{,}0\times 45{,}0\text{ mm}$ HD-stifter, \texttt{25T} alu-skivehorn \textbf{og din $\varnothing 8{,}0\times 125{,}0\text{ mm}$ HD-drivaksel} direkte på skabelonen for opmærkning af D-fladen!
+\end{tip}
+
+\vspace{1mm}
+\noindent
+\begin{tikzpicture}[x=1mm, y=1mm, every node/.style={font=\sffamily}]
+  % Ydre ramme: 174 mm bred x 205 mm høj
+  \draw[aamsnavy, line width=0.9pt, rounded corners=2pt] (0,0) rectangle (174,205);
+
+  % Titelbjælke
+  \fill[aamsnavy] (0,196.5) rectangle (174,205);
+  \node[white, font=\bfseries\footnotesize, anchor=west] at (3.5,200.7) {1:1 HARDWARE- \& D-FLADESKABELON --- HEAVY-DUTY 3:1 + MG996R DIVERTER (REV L1)};
+  \node[aamslight, font=\scriptsize, anchor=east] at (170.5,200.7) {Skala 1:1 (mm)};
+
+  % ---------------------------------------------------------------------------
+  % VENSTRE KOLONNE (X = 4..95): SAMTLIGE 12 SKRUETYPER I ÆGTE 1:1
+  % ---------------------------------------------------------------------------
+  \node[aamsblue, font=\bfseries\footnotesize, anchor=west] at (4,192) {A. Cylinderskruer (ISO 4762) \& Pinolskruer (DIN 916)};
+  \draw[aamsborder, line width=0.4pt] (4,189.8) -- (95,189.8);
+
+  % #1=y0, #2=head_d, #3=head_h, #4=shaft_d, #5=shaft_l, #6=label, #7=note
+  \newcommand{\hdshcs}[7]{%
+    \fill[aamslight] (5.5, #1 - #2/2) rectangle (5.5 + #3, #1 + #2/2);
+    \draw[aamsnavy, line width=0.65pt] (5.5, #1 - #2/2) rectangle (5.5 + #3, #1 + #2/2);
+    \fill[gray!18] (5.5 + #3, #1 - #4/2) rectangle (5.5 + #3 + #5, #1 + #4/2);
+    \draw[aamsnavy, line width=0.65pt] (5.5 + #3, #1 - #4/2) rectangle (5.5 + #3 + #5, #1 + #4/2);
+    \draw[aamsorange, line width=0.4pt, <->, >=stealth] (5.5 + #3, #1 - #2/2 - 1.5) -- (5.5 + #3 + #5, #1 - #2/2 - 1.5);
+    \node[anchor=west, font=\bfseries\scriptsize, color=aamsnavy] at (31.5, #1 + 1.3) {#6};
+    \node[anchor=west, font=\tiny, color=gray!85!black] at (31.5, #1 - 1.9) {#7};
+  }
+  \newcommand{\hdgrub}[5]{%
+    \fill[aamswarnbg] (9.5, #1 - #2/2) rectangle (9.5 + #3, #1 + #2/2);
+    \draw[aamswarnbd, line width=0.7pt] (9.5, #1 - #2/2) rectangle (9.5 + #3, #1 + #2/2);
+    \draw[aamswarnbd, line width=0.4pt, <->, >=stealth] (9.5, #1 - #2/2 - 1.5) -- (9.5 + #3, #1 - #2/2 - 1.5);
+    \node[anchor=west, font=\bfseries\scriptsize, color=aamswarnbd] at (31.5, #1 + 1.3) {#4};
+    \node[anchor=west, font=\tiny, color=gray!85!black] at (31.5, #1 - 1.9) {#5};
+  }
+
+  % 12 rækker fra y=182.5 ned til y=34.0 (step = 13.5 mm)
+  \hdshcs{182.5}{7.0}{4.0}{4.0}{20.0}{ISO 4762 M4 $\times$ 20 (6 stk.)}{HD\_01 i vange (2) + HD\_05 i CONV\_15 (4)}
+  \hdshcs{169.0}{7.0}{4.0}{4.0}{12.0}{ISO 4762 M4 $\times$ 12 (6 stk.)}{Sidevange-halvlasker (4) + CONV\_10 sliske (2)}
+  \hdshcs{155.5}{7.0}{4.0}{4.0}{10.0}{ISO 4762 M4 $\times$ 10 (22 stk.)}{2020 V-Slot ramme/boks/portal (20) + OPT\_05c (2)}
+  \hdshcs{142.0}{7.0}{4.0}{4.0}{8.0}{ISO 4762 M4 $\times$ 8 (2 stk.)}{OPT\_05a forsænket ($\varnothing 8\times 3{,}7$) bag MG996R}
+  \hdshcs{128.5}{5.5}{3.0}{3.0}{20.0}{ISO 4762 M3 $\times$ 20 (2 stk.)}{OPT\_05b port-arm gennem 25T alu-horn (r=7)}
+  \hdshcs{115.0}{5.5}{3.0}{3.0}{16.0}{ISO 4762 M3 $\times$ 16 (6 stk.)}{HD\_06$\rightarrow$HD\_01 dæksel (4) + CONV\_14 strammer (2)}
+  \hdshcs{101.5}{5.5}{3.0}{3.0}{12.0}{ISO 4762 M3 $\times$ 12 (4 stk.)}{MG996R servoflange på OPT\_05a (+4$\times$ M3 møt.)}
+  \hdshcs{88.0}{5.5}{3.0}{3.0}{10.0}{ISO 4762 M3 $\times$ 10 (4 stk.)}{NEMA 17 på HD\_06 6,0 mm flange (4,0 mm greb)}
+  \hdshcs{74.5}{5.5}{3.0}{3.0}{8.0}{ISO 4762 M3 $\times$ 8 (5 stk.)}{FC-03 encoder-gaffel (1) + CONV\_13 låg (4)}
+  \hdshcs{61.0}{5.5}{3.0}{3.0}{6.0}{ISO 4762 M3 $\times$ 6 (13 stk.)}{CONV\_09: LM2596 (2) + TMC (4) + valgfri W5500 (4) $|$ 608ZZ (3)}
+  \hdgrub{47.5}{3.0}{8.0}{DIN 916 M3 $\times$ 8 Pinol (6 stk.)}{HD\_03 51T (2) + CONV\_04 (2) + CONV\_05 (2)}
+  \hdgrub{35.5}{3.0}{6.0}{DIN 916 M3 $\times$ 6 Pinol (2 stk.)}{HD\_02 17T (1) + CONV\_08 (1) [samt 2$\times$ ISO 4762 M2,5$\times$6 cyl.\ til RGB]}
+
+  % Skillelinje mellem venstre og højre kolonne
+  \draw[aamsborder, dashed, line width=0.5pt] (96.5,28) -- (96.5,193);
+
+  % ---------------------------------------------------------------------------
+  % HØJRE KOLONNE (X = 99..171): D-FLADE AKSEL, Ø3 vs Ø2 STIFT, 608ZZ & 25T HORN
+  % ---------------------------------------------------------------------------
+  \node[aamsblue, font=\bfseries\footnotesize, anchor=west] at (99,192) {B. Aksel D-Flade, $\varnothing$3 Stift, Leje \& 25T Horn};
+  \draw[aamsborder, line width=0.4pt] (99,189.8) -- (171,189.8);
+
+  % B1: Ø8,0 x 125,0 mm HD-drivaksel (-Y ende med 22,5..34,5 mm D-flade i 1:1!)
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsnavy] at (99,185.5) {1. HD Drivaksel $\varnothing 8{,}0\times 125{,}0\text{ mm}$ ($-Y$ ende i 1:1):};
+  \node[anchor=west, font=\tiny, color=aamsorange] at (99,181.8) {Læg $-Y$ akselenden ved 0 mm og afmærk \textbf{22,5--34,5 mm} (fil 0,50 mm!):};
+  % Akselprofil fra x=100 til x=152 (52 mm vist i 1:1, total 125 mm)
+  \fill[aamsblue!20] (100,170.5) -- (152,170.5) -- (152,178.5) -- (134.5,178.5) -- (134.5,178.0) -- (122.5,178.0) -- (122.5,178.5) -- (100,178.5) -- cycle;
+  \draw[aamsnavy, line width=0.75pt] (152,170.5) -- (100,170.5) -- (100,178.5) -- (122.5,178.5) -- (122.5,178.0) -- (134.5,178.0) -- (134.5,178.5) -- (152,178.5);
+  \draw[aamsnavy, densely dashed, line width=0.6pt] (152,170.0) -- (152,179.0);
+  % Fremhæv 0,50 mm D-flade (x=122.5 til 134.5)
+  \draw[aamsorange, line width=1.2pt] (122.5,178.0) -- (134.5,178.0);
+  \draw[aamsorange, line width=0.45pt] (100,170.0) -- (100,165.5);
+  \draw[aamsorange, line width=0.45pt] (122.5,177.5) -- (122.5,165.5);
+  \draw[aamsorange, line width=0.45pt] (134.5,177.5) -- (134.5,165.5);
+  \draw[aamsnavy, line width=0.45pt, <->, >=stealth] (100,166.8) -- (122.5,166.8)
+    node[midway, below=0.2mm, font=\tiny\bfseries, color=aamsnavy] {22,5 mm};
+  \draw[aamsorange, line width=0.55pt, <->, >=stealth] (122.5,166.8) -- (134.5,166.8)
+    node[midway, below=0.2mm, font=\tiny\bfseries, color=aamsorange] {12,0};
+  \node[anchor=west, font=\tiny, align=left, color=aamsnavy] at (153.2,174.5) {til $+Y$\\(125 mm)\\\textbf{7,50 mm}\\tværmål};
+
+  % B2: Ø3,0 x 45,0 mm HD-stift vs. Ø2,0 x 45,0 mm std.-stift (sand 45,0 mm længde!)
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsnavy] at (99,158.5) {2. Kædestift HD $\varnothing 3{,}0\times 45{,}0\text{ mm}$ vs.\ Std.\ $\varnothing 2{,}0$:};
+  % Ø3,0 x 45,0 mm (x=100..145, y=151..154)
+  \fill[aamsgreenbg] (100,151.0) rectangle (145.0,154.0);
+  \draw[aamsgreen, line width=0.75pt] (100,151.0) rectangle (145.0,154.0);
+  \node[anchor=west, font=\tiny\bfseries, color=aamsgreen] at (146.2,152.5) {$\checkmark$ HD $\varnothing 3{,}0$ (44+2)};
+  % Ø2,0 x 45,0 mm (x=100..145, y=145.5..147.5) - udgået i HD
+  \fill[gray!18] (100,145.5) rectangle (145.0,147.5);
+  \draw[gray!70, dashed, line width=0.55pt] (100,145.5) rectangle (145.0,147.5);
+  \node[anchor=west, font=\tiny, color=aamsorange] at (146.2,146.5) {$\times$ Std.\ $\varnothing 2{,}0$ (ej HD)};
+  \draw[aamsnavy, line width=0.4pt, <->, >=stealth] (100,143.3) -- (145.0,143.3)
+    node[midway, below=0.1mm, font=\tiny\bfseries, color=aamsnavy] {45,0 mm (AISI 304)};
+
+  % B3: 608ZZ Kugleleje (5 stk. i HD!) + DIN 705 A8 Stopring (2 stk.)
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsnavy] at (99,136.5) {3. \texttt{608ZZ} Leje (5 stk.\ i HD!) \& \texttt{DIN 705 A8} (2 stk.):};
+  % 608ZZ ved (112, 121.5), r=11.0 / r=4.0
+  \fill[aamslight] (112,121.5) circle (11.0);
+  \fill[white] (112,121.5) circle (4.0);
+  \draw[aamsnavy, line width=0.8pt] (112,121.5) circle (11.0);
+  \draw[aamsblue, dashed, line width=0.35pt] (112,121.5) circle (7.5);
+  \draw[aamsnavy, line width=0.8pt] (112,121.5) circle (4.0);
+  \node[font=\tiny\bfseries, color=aamsnavy] at (112,107.8) {5$\times$ 608ZZ ($\varnothing 22/\varnothing 8\times 7$)};
+  % DIN 705 A8 ved (148, 121.5), r=8.0 / r=4.0
+  \fill[aamsgray] (148,121.5) circle (8.0);
+  \fill[white] (148,121.5) circle (4.0);
+  \draw[aamsnavy, line width=0.8pt] (148,121.5) circle (8.0);
+  \draw[aamsnavy, line width=0.8pt] (148,121.5) circle (4.0);
+  \node[font=\tiny\bfseries, color=aamsnavy] at (148,107.8) {2$\times$ DIN 705 A8 ($\varnothing 16$)};
+
+  % B4: 25T Aluminium Skivehorn (Ø25,0 x 3,0 mm, BCD r=7,0 mm -> 14,0 mm C-C)
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsnavy] at (99,101.5) {4. \texttt{25T} Alu-Skivehorn ($\varnothing 25{,}0\times 3{,}0\text{ mm}$) \& Puck-skive:};
+  % 25T skivehorn ved (113.5, 85.5), r=12.5
+  \fill[aamslight] (113.5,85.5) circle (12.5);
+  \fill[white] (113.5,85.5) circle (3.0);
+  \draw[aamsnavy, line width=0.8pt] (113.5,85.5) circle (12.5);
+  \draw[aamsnavy, line width=0.7pt] (113.5,85.5) circle (3.0);
+  \draw[aamsorange, dashed, line width=0.45pt] (113.5,85.5) circle (7.0);
+  % 2x M3 gevindhuller ved r = +-7.0 mm
+  \fill[white] (106.5,85.5) circle (1.5);
+  \draw[aamsorange, line width=0.7pt] (106.5,85.5) circle (1.5);
+  \fill[white] (120.5,85.5) circle (1.5);
+  \draw[aamsorange, line width=0.7pt] (120.5,85.5) circle (1.5);
+  \node[font=\tiny\bfseries, color=aamsnavy, align=center] at (113.5,69.5) {25T Horn (BCD $r\!=\!7{,}0$)\\2$\times$ M3$\times$20 gennem 05b};
+
+  % DIN 9021 M6 kulstofstål-skive ved (151, 85.5), r=9.0 / r=3.2
+  \fill[aamswarnbg] (151,85.5) circle (9.0);
+  \fill[white] (151,85.5) circle (3.2);
+  \draw[aamswarnbd, line width=0.8pt] (151,85.5) circle (9.0);
+  \draw[aamswarnbd, line width=0.8pt] (151,85.5) circle (3.2);
+  \node[font=\tiny\bfseries, color=aamswarnbd, align=center] at (151,69.5) {5$\times$ DIN 9021 M6\\Kun kulstofstål!};
+
+  % B5: Shims & lejeholder-skiver i kompakt stribe (y = 33..62)
+  \fill[aamsgreenbg] (108,52) circle (5.5);
+  \fill[white] (108,52) circle (4.0);
+  \draw[aamsgreen, line width=0.7pt] (108,52) circle (5.5);
+  \draw[aamsgreen, line width=0.7pt] (108,52) circle (4.0);
+  \fill[aamslight] (124,52) circle (6.0);
+  \fill[white] (124,52) circle (1.6);
+  \draw[aamsblue, line width=0.7pt] (124,52) circle (6.0);
+  \draw[aamsblue, line width=0.7pt] (124,52) circle (1.6);
+  \node[anchor=west, font=\tiny, align=left, color=aamsnavy] at (133,52) {%
+    2$\times$ Shim $\varnothing 8\!\times\!11\!\times\!1{,}5$\\
+    1$\times$ $\varnothing 12$ skive (Driv H)\\
+    2$\times$ $\varnothing 20$ M4 (Idler V/H)
+  };
+  \node[anchor=west, font=\tiny\bfseries, color=aamsteal] at (99,35.5) {Husk: 5.\ 608ZZ sidder i HD\_06 yderskal (nul udhæng!)};
+
+  % ---------------------------------------------------------------------------
+  % BUND-BJÆLKE: 50,0 mm KONTROLSTREG & MØTRIK-OPTÆLLING
+  % ---------------------------------------------------------------------------
+  \fill[aamsgray] (0,0) rectangle (174,27.5);
+  \draw[aamsnavy, line width=0.8pt] (0,27.5) -- (174,27.5);
+
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsorange] at (4,23) {PRINTVERIFIKATION --- SKAL MÅLE EKSAKT 50,0 mm:};
+  \draw[aamsnavy, line width=1.1pt] (8,10.5) -- (58,10.5);
+  \foreach \x in {0,5,...,50} {
+    \draw[aamsnavy, line width=0.5pt] (8+\x, 10.5) -- (8+\x, 13.5);
+  }
+  \foreach \x in {0,10,...,50} {
+    \draw[aamsnavy, line width=0.9pt] (8+\x, 9.0) -- (8+\x, 15.2);
+    \node[below=1.0mm, font=\scriptsize\bfseries, color=aamsnavy] at (8+\x, 9.0) {\x};
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, color=aamsnavy] at (60,11.8) {mm (1:1)};
+
+  \draw[aamsborder, line width=0.5pt] (88,3) -- (88,25);
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsblue] at (91,22.5) {Optælling (300 mm HD 3:1 + Diverter):};
+  \node[anchor=west, font=\tiny, align=left] at (91,11.5) {%
+    $\bullet$ \textbf{80 skruer} (70 uden Diverter) $|$ \textbf{24$\times$} M4 T-møtrikker (20 uden Div.)\\
+    $\bullet$ \textbf{12$\times$ ISO 4032 M4} møtrikker (8 i vanger + 4 i CONV\_15)\\
+    $\bullet$ \textbf{23$\times$ ISO 4032 M3} møtrikker (19 uden Div.: +4 HD\_01, +1 HD\_02, +2 HD\_03)
+  };
+\end{tikzpicture}
+
+% =============================================================================
+% SIDE 3: KNOLLING, EKSPLODERET GEARKASSE, PRINTPLADER & LÆNGDEVARIANTER
+% =============================================================================
+\clearpage
+\section{Overblik: Printplader, Arkitektur \& Længdevarianter (300 / 450 / 600 mm)}
+
+\subsection{Visuelt komponentoverblik: Heavy-Duty \& Diverter printdele samt eksploderet gearkasse}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\hdimg{width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=45mm, keepaspectratio}{images/conveyor_hd_all_stls_knolling.png}}
+    \caption{\textbf{Heavy-Duty \& Diverter 3D-printdele:} Inderskal (\partid{HD\_01}), yderskal (\partid{HD\_06}), $17\text{T}$ pinion (\partid{HD\_02}), $51\text{T}$ hjul (\partid{HD\_03}), $\varnothing 3$ kædeled (\partid{HD\_04}), glidebund (\partid{HD\_05}), \partid{CONV\_15} samt \partid{CONV\_OPT\_05a/b/c}.}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{aamsborder}{white}{\hdimg{width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=45mm, keepaspectratio}{images/conveyor_hd_exploded_overview.png}}
+    \caption{\textbf{Eksploderet arkitektur:} NEMA 17 m.\ indadvendt $+Y$ D-aksel $\rightarrow$ \partid{HD\_06} m.\ 5.\ \texttt{608ZZ} $\rightarrow$ $17\text{T}:51\text{T}$ gearpar $\rightarrow$ \partid{HD\_01} inderskal, \partid{HD\_05} glidebund og \texttt{MG996R} \texttt{25T}-skivehorn (diverter-arm vist som lukket $65^\circ$ port).}
+  \end{minipage}
+\end{figure}
+
+\subsection{Komplet printplade-opskrift til Heavy-Duty 3:1 \& Diverter (\texttt{02\_print\_files/})}
+
+Alle \texttt{.3mf}-plader ligger inden for \textbf{$X \in [5, 215]\text{ mm} \times Y \in [5, 205]\text{ mm}$} (Prusa MK4, Bambu X1C/P1S/A1, Creality K1). Når du bygger \textbf{Heavy-Duty 3:1}, skal du \textbf{udelade standard \texttt{Pakke2\_Plade4A} og \texttt{Plade4B}} ($\varnothing 2\text{ mm}$ kædeled) og i stedet printe følgende plader (4 vægge, 5 top/bund, 25\,\% Gyroid i tørt \textbf{PETG}; kun Plade 5 i \textbf{Mat PLA}):
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.17}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries}l l c X @{}}
+    \toprule
+    \rowcolor{aamsnavy}
+    \textcolor{white}{\textbf{Byggeplade (\texttt{Pakke2\_*.3mf})}} &
+    \textcolor{white}{\textbf{Materiale}} &
+    \textcolor{white}{\textbf{Antal (300/450/600)}} &
+    \textcolor{white}{\textbf{Indhold \& vigtige printnoter for HD-byggere}} \\
+    \midrule
+    \texttt{Pakke2\_Testplade0\_Tol...} & PETG & $1\times$ (først!) & Pasningskontrol af \texttt{608ZZ} i \partid{CONV\_14} og $\varnothing 8\text{ mm}$ aksel i \partid{CONV\_08}. \\
+    \rowcolor{aamsgray}
+    \texttt{Pakke2\_Plade1A\_Ramme...} & PETG & $1\times$ & \partid{CONV\_01A}, \partid{CONV\_01B} + $2\times$ \partid{CONV\_14} trækslæder. \\
+    \texttt{Pakke2\_Plade1B\_Stoette...} & PETG & $1\times$ & $2\times$ \partid{CONV\_11} støtteben (\texttt{DECK\_Z = 82,0 mm}). \\
+    \rowcolor{aamsgray}
+    \texttt{Pakke2\_Plade2\_Ramme...} & PETG (6 mm brim) & $1\times$ & \partid{02A/02B}, \partid{04}, \partid{05}, \partid{08}, \partid{10} (\emph{\partid{CONV\_03} på pladen gemmes som reserve!}). \\
+    \texttt{Pakke2\_Plade3A\_Gantry...} & PETG & $1\times$ & \partid{CONV\_07} sensorportal + $2\times$ \partid{CONV\_15} tværstivere. \\
+    \rowcolor{aamsgray}
+    \texttt{Pakke2\_Plade3B\_Elektronik...} & PETG & $1\times$ & \partid{CONV\_09} 4-zone styreboks + \partid{CONV\_13} låg m.\ returskinner. \\
+    \texttt{Pakke2\_Plade5\_5x\_Pucks...} & \textbf{Mat PLA} & $1\times$ & $5\times$ \partid{CONV\_12} m.\ \texttt{M601} pause v.\ $Z=17{,}20\text{ mm}$ for kulstofstål-skiver! \\
+    \rowcolor{aamslight}
+    \texttt{Pakke2\_HeavyDuty\_Plade1...} & \textbf{PETG (0 support)} & $\mathbf{1\times}$ & \textbf{Komplet lukket gearkasse:} \partid{HD\_01}, \partid{HD\_06}, \partid{HD\_03} ($51\text{T}$) \& \partid{HD\_02} ($17\text{T}$). \\
+    \rowcolor{aamslight}
+    \texttt{Pakke2\_HeavyDuty\_Plade2...} & \textbf{PETG} & $\mathbf{1\times}$ & \partid{CONV\_HD\_05} fuld glidebund ($170\times 42\text{ mm}$) + $1\times$ reserve-\partid{CONV\_15}. \\
+    \rowcolor{aamslight}
+    \texttt{Pakke2\_HeavyDuty\_Plade3A...} & \textbf{PETG} & $\mathbf{1\times}$ & $24\times$ \partid{CONV\_HD\_04} $\varnothing 3\text{ mm}$ forstærkede kædeled ($8{,}0\text{ mm}$ høje). \\
+    \rowcolor{aamslight}
+    \texttt{Pakke2\_HeavyDuty\_Plade3B...} & \textbf{PETG} & $\mathbf{1\times / 2\times / 3\times}$ & $22\times$ \partid{CONV\_HD\_04} $\Rightarrow$ totalt $46$ (300 mm), $68$ (450 mm), $90$ led (600 mm). \\
+    \texttt{Pakke2\_Plade6\_450\_600mm...} & PETG & $0\times / 1\times / 2\times$ & Kun til 450 mm ($1\times$) og 600 mm ($2\times$): \partid{CONV\_01M} + \partid{CONV\_02M}. \\
+    \rowcolor{aamswarnbg}
+    \texttt{Pakke2\_Opt\_Plade\_MG996R...} & \textbf{PETG} & $1\times$ (tilvalg) & \partid{CONV\_OPT\_05a} servo-base, \partid{05b} $98\text{ mm}$ port-arm \& \partid{05c} $22^\circ$ sidesliske. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Eksakt printplan for Heavy-Duty 3:1 udgaven. Bemærk at \texttt{Plade 4A/4B} ($\varnothing 2\text{ mm}$ kæde) \textbf{ikke} printes til Heavy-Duty.}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries}l c c >{\centering\arraybackslash}X c c c @{}}
+    \toprule
+    \rowcolor{aamsblue}
+    \textcolor{white}{\textbf{HD-Variant}} &
+    \textcolor{white}{\textbf{Aksel $C$}} &
+    \textcolor{white}{\textbf{Moduler}} &
+    \textcolor{white}{\textbf{\texttt{HD\_04} \& $\varnothing 3\times 45$}} &
+    \textcolor{white}{\textbf{2020 V-Slot}} &
+    \textcolor{white}{\textbf{Skr./M/T (HD)}} &
+    \textcolor{white}{\textbf{Skr./M/T (+Div.)}} \\
+    \midrule
+    Ver.\ S (300 mm) & 240,0 mm & 0 sæt & \textbf{44} (+2 res.\ $|$ 660 mm) & 2$\times$ 188 mm & 70 / 31 / 20 & \textbf{80 / 35 / 24} \\
+    \rowcolor{aamsgray}
+    Ver.\ M (450 mm) & 390,0 mm & 1 sæt (\texttt{01M+02M}) & \textbf{64} (+2 res.\ $|$ 960 mm) & 2$\times$ 338 mm & 78 / 35 / 24 & \textbf{88 / 39 / 28} \\
+    Ver.\ L (600 mm) & 540,0 mm & 2 sæt (\texttt{01M+02M}) & \textbf{84} (+2 res.\ $|$ 1260 mm) & 2$\times$ 488 mm & 86 / 39 / 28 & \textbf{96 / 43 / 32} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Skalering af Heavy-Duty 3:1 (med og uden valgfri \texttt{MG996R} Diverter). Ved 450/600 mm støtter \partid{CONV\_HD\_05} det primære lastfelt ($X \in [35{,}5;\;205{,}5]\text{ mm}$), mens vange-glideskinnerne bærer resten ved samme $Z = 107{,}15\text{ mm}$.}
+\end{table}
+
+% =============================================================================
+% SIDE 4: ERSTATNINGSTABEL (STD -> HD), BOM & MÅLSAT GEARKASSE-TVÆRSNIT
+% =============================================================================
+\clearpage
+\section{Standard 1:1 vs.\ Heavy-Duty 3:1 \& Gearkasse-Tværsnit}
+
+\subsection{Erstatningstabel: Hvilke dele fra Standard 1:1 monteres \emph{IKKE} i Heavy-Duty 3:1?}
+
+Hvis du har indkøbt et standard 300 mm basis-kit sammen med Heavy-Duty opgraderingen, skal følgende \textbf{5 standarddele lægges til side} (monteres ikke), mens resten af basis-kittet indgår direkte:
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsorange}}l >{\bfseries\color{aamsgreen}}l X @{}}
+    \toprule
+    \rowcolor{aamsnavy}
+    \textcolor{white}{\textbf{Udgår fra Standard 1:1 (monteres IKKE)}} &
+    \textcolor{white}{\textbf{Erstattes / tilføjes i Heavy-Duty 3:1}} &
+    \textcolor{white}{\textbf{Teknisk årsag \& fastgørelse (Rev L1)}} \\
+    \midrule
+    \texttt{CONV\_03\_Motor\_Mount} + 2$\times$ M4$\times$12 & \texttt{CONV\_HD\_01} + \texttt{CONV\_HD\_06} & 100\,\% lukket 2-delt gearkassehus ($2\times$ M4$\times$20 i vange + $4\times$ M3$\times$16 + M3; de $4\times$ M3$\times$10 til NEMA 17 \emph{genbruges} på \texttt{HD\_06}!). \\
+    \rowcolor{aamsgray}
+    $5\times 8\text{ mm}$ fleksibel alu-akselkobling & \texttt{CONV\_HD\_02} ($17\text{T}$) + \texttt{HD\_03} ($51\text{T}$) & Eksakt $51/17 = 3{,}000:1$ stirnhjulstrin ($m=1{,}25$, $C=42{,}50\text{ mm}$); $Z_{\text{top}} = 115{,}13\text{ mm}$ holder sig under båndfladen ($115{,}60\text{ mm}$)! \\
+    1$\times$ $\varnothing 8{,}0\times 95{,}0\text{ mm}$ forreste aksel & 1$\times$ $\varnothing 8{,}0\times 125{,}0\text{ mm}$ + 5.\ \texttt{608ZZ} & Drivakslen får $0{,}50\text{ mm}$ filet D-flade ($Y \in [-56,-44]$) og støttes i \texttt{608ZZ} på \emph{begge} sider af $51\text{T}$ (den anden $\varnothing 8\times 95$ bruges bagtil!). \\
+    \rowcolor{aamsgray}
+    44$\times$ \texttt{CONV\_06} ($7{,}2\text{ mm}$, $\varnothing 6{,}06$ øje) & 44 (+2) $\times$ \texttt{CONV\_HD\_04} ($8{,}0\text{ mm}$) & Forstærkede $\varnothing 6{,}80\text{ mm}$ øjer ($1{,}88\text{ mm}$ væg, $\text{SF} = 22{,}5$ ved $41{,}4\text{ N}$ holdetræk); øvre båndflade løftes $+1{,}4\text{ mm}$ til $Z = 115{,}60\text{ mm}$. \\
+    44 (+2) $\times$ $\varnothing 2{,}0\times 45{,}0\text{ mm}$ stifter & 44 (+2) $\times$ $\varnothing 3{,}0\times 45{,}0\text{ mm}$ stifter & $2{,}25\times$ større ståltværsnit ($7{,}07\text{ mm}^2$ vs.\ $3{,}14\text{ mm}^2$); + \texttt{CONV\_HD\_05} glidebund boltet i $2\times$ \texttt{CONV\_15} med $4\times$ M4$\times$20 + $4\times$ M4 møt. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Komplet tilkøbsliste til Heavy-Duty 3:1 \& Valgfri \texttt{MG996R} Diverter}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries}l X c l @{}}
+    \toprule
+    \rowcolor{aamsblue}
+    \textcolor{white}{\textbf{Modul}} &
+    \textcolor{white}{\textbf{Ekstra COTS-hardware ud over 300 mm basis-kit}} &
+    \textcolor{white}{\textbf{Antal}} &
+    \textcolor{white}{\textbf{Placering i samlingen}} \\
+    \midrule
+    HD Drivaksel & $\varnothing 8{,}0\times 125{,}0\text{ mm}$ AISI 304 rundstål (files m.\ $0{,}50\text{ mm}$ D-flade $22{,}5\text{--}34{,}5\text{ mm}$ fra $-Y$ ende) & 1 stk. & Trin 4--7 ($Y \in [-78{,}5, +46{,}5]$) \\
+    \rowcolor{aamsgray}
+    HD Yderleje & Ekstra \texttt{608ZZ} kugleleje ($8\times 22\times 7\text{ mm}$ $\Rightarrow$ \textbf{5 stk.\ totalt} i maskinen) & 1 stk. & Trin 6 (\texttt{CONV\_HD\_06}, $Y=-75{,}3$) \\
+    HD Kædestifter & $\varnothing 3{,}0\times 45{,}0\text{ mm}$ AISI 304 cylindriske stifter (64+2 v.\ 450 mm / 84+2 v.\ 600 mm) & 44 (+2) & Trin 9 (\texttt{CONV\_HD\_04} kæde) \\
+    \rowcolor{aamsgray}
+    HD Skruer/Møtr. & $6\times$ M4$\times$20 + $4\times$ M4 møt., $4\times$ M3$\times$16 + $4\times$ M3 møt., $1\times$ DIN\,916 M3$\times$6 + $2\times$ DIN\,916 M3$\times$8 + $3\times$ M3 møt. & 13 skr./11 m. & Trin 3, 5, 6, 7 \\
+    Diverter Mekanik & \texttt{MG996R} metalgear-servo + \textbf{25T alu-skivehorn ($\varnothing 25\times 3$, $r=7$)} + $2\times$ M4$\times$8, $2\times$ M4$\times$10, $4\times$ T-nuts, $4\times$ M3$\times$12 + $4\times$ M3 møt., $2\times$ M3$\times$20 & 1 sæt & Trin 12 ($X = 175{,}0\text{ mm}$) \\
+    \rowcolor{aamsgray}
+    Diverter 6 V El & \textbf{Separat 6,0 V / 3 A DC-DC Buck Converter} (\texttt{LM2596S HV/3A} el.\ \texttt{XL4015}) + DuPont/22 AWG & 1 stk. & Trin 11 \& Kort 12 (\pin{GPIO 13}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Målsat Y-akse tværsnit gennem lukket 3:1 gearkasse \& dobbelt-lejret drivstation ($X = 0$)}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=0.88mm, y=0.78mm, >=Stealth, every node/.style={font=\sffamily}]
+    % Koordinat-mapping: u(Y_cad) = Y_cad + 126  (Y_cad fra -122 til +52 -> u fra 4 til 178)
+    % v(Z_cad): aksel Z=82 -> v=58; motor Z=39.5 -> v=24; bund v=0, top v=92
+    \draw[aamsborder, fill=aamsgray!30, rounded corners=2pt] (0,0) rectangle (196,94);
+    \node[anchor=west, font=\bfseries\scriptsize, color=aamsnavy] at (3,90) {Skematisk Y-Z snit ved $X = 0{,}0\text{ mm}$ ($Y$ fra $-120{,}5\text{ mm}$ venstre til $+46{,}5\text{ mm}$ højre): $51\text{T}$ bæres af \texttt{608ZZ} på BEGGE sider!};
+
+    % Båndoverflade reference Z = 115,60 mm (v = 83.5)
+    \draw[aamsgreen, densely dashed, line width=0.7pt] (46,83.5) -- (168,83.5);
+    \node[anchor=east, font=\tiny\bfseries, color=aamsgreen] at (194,85.2) {HD båndtop $Z=115{,}60 > 51\text{T}$ ($115{,}13$)!};
+
+    % 1) NEMA 17 hus: Y in [-120.5, -80.5] -> u in [5.5, 45.5], v in [8, 40] (center v=24 -> Z=39.5)
+    \fill[gray!30] (5.5,8) rectangle (45.5,40);
+    \draw[aamsnavy, line width=0.85pt] (5.5,8) rectangle (45.5,40);
+    \node[font=\tiny\bfseries, color=aamsnavy, align=center] at (25.5,24) {NEMA 17\\17HS4401\\($Z=39{,}5$)};
+
+    % NEMA 17 indadvendt +Y aksel: Y in [-80.5, -56.5] -> u in [45.5, 69.5], v in [22, 26]
+    % 9 mm rund rod [45.5, 54.5] + 15 mm D-flade [54.5, 69.5]
+    \fill[aamsblue!30] (45.5,22) rectangle (69.5,26);
+    \draw[aamsnavy, line width=0.7pt] (45.5,22) rectangle (69.5,26);
+    \draw[aamsorange, line width=1.1pt] (54.5,25.6) -- (69.5,25.6);
+
+    % 2) CONV_HD_06 Yderskal: Y in [-80.5, -55.5] -> u in [45.5, 70.5], v in [7, 84.5]
+    \fill[aamsblue!15] (45.5,7) -- (51.5,7) -- (51.5,81) -- (70.5,81) -- (70.5,84.5) -- (45.5,84.5) -- cycle;
+    \draw[aamsblue, line width=0.9pt] (45.5,7) -- (51.5,7) -- (51.5,42) (45.5,7) -- (45.5,84.5) -- (70.5,84.5) -- (70.5,81);
+    % 4x M3x10 i 6,0 mm motorflange [45.5, 51.5]
+    \fill[aamsorange] (47.5,37) rectangle (53.5,38.8);
+    \fill[aamsorange] (47.5,9.5) rectangle (53.5,11.3);
+
+    % 5. 608ZZ yderleje i HD_06: Y in [-78.8, -71.8] -> u in [47.2, 54.2], v in [50, 66]
+    \fill[gray!55] (47.2,50) rectangle (54.2,66);
+    \draw[black, line width=0.75pt] (47.2,50) rectangle (54.2,66);
+
+    % 3) CONV_HD_02 17T Pinion: Y in [-73.7, -56.5] -> u in [52.3, 69.5], tandbane [52.3, 67.5]
+    \fill[aamswarnbg] (52.3,15) rectangle (67.5,33);
+    \fill[aamswarnbg] (67.5,18) rectangle (69.5,30);
+    \draw[aamswarnbd, line width=0.8pt] (52.3,15) rectangle (67.5,33) (67.5,18) rectangle (69.5,30);
+    % Pinol M3x6 ved Y=-64.0 -> u=62.0
+    \fill[aamsorange] (61.0,26) rectangle (63.0,32.5);
+    \node[font=\tiny\bfseries, color=aamswarnbd] at (60.0,18.5) {17T};
+
+    % 4) CONV_HD_03 51T Bull Gear: Y in [-70.5, -46.0] -> u in [55.5, 80.0], tandbane [55.5, 67.5], nav [67.5, 80.0]
+    \fill[aamslight] (55.5,33.2) rectangle (67.5,82.8);
+    \fill[aamslight] (67.5,49) rectangle (80.0,67);
+    \draw[aamsnavy, line width=0.8pt] (55.5,33.2) rectangle (67.5,82.8) (67.5,49) rectangle (80.0,67);
+    \node[font=\tiny\bfseries, color=aamsnavy] at (61.5,73) {51T};
+    % Tandindgreb ved v=33
+    \draw[aamsorange, line width=1.3pt] (55.5,33.1) -- (67.5,33.1);
+
+    % 5) CONV_HD_01 Inderskal + bro: Y in [-55.5, -32.5] -> u in [70.5, 93.5]
+    \fill[aamsnavy!14] (70.5,7) rectangle (73.7,84.5);
+    \fill[aamsnavy!14] (73.7,48) rectangle (93.5,70);
+    \draw[aamsnavy, line width=0.85pt] (70.5,7) rectangle (73.7,84.5) (73.7,66) -- (93.5,66) (73.7,50) -- (93.5,50);
+    % 4x M3x16 lukkebolt ved top/bund mellem HD_06 og HD_01
+    \fill[aamsteal] (65,81.8) rectangle (74,83.4);
+
+    % 6) Ø8,0 x 125,0 mm HD-drivaksel: Y in [-78.5, +46.5] -> u in [47.5, 172.5], v in [55, 61]
+    \fill[aamsblue!35] (47.5,55) rectangle (172.5,61);
+    \draw[aamsnavy, line width=0.75pt] (47.5,55) rectangle (172.5,61);
+    % 0,50 mm D-flade Y in [-56, -44] -> u in [70.0, 82.0] + pinol ved Y=-50.5 -> u=75.5
+    \draw[aamsorange, line width=1.2pt] (70.0,60.5) -- (82.0,60.5);
+    \fill[aamsorange] (74.5,60.5) rectangle (76.5,67.0);
+
+    % 7) CONV_01 Venstre vange + indre 608ZZ (Y=-29 -> u=97.0)
+    \fill[gray!22] (93.5,42) rectangle (101.2,80);
+    \draw[aamsnavy, line width=0.8pt] (93.5,42) rectangle (101.2,80);
+    \fill[gray!55] (93.5,50) rectangle (100.5,66);
+    \draw[black, line width=0.75pt] (93.5,50) rectangle (100.5,66);
+
+    % 8) CONV_04 12T Drivhjul omkring Y=0 -> u=126.0 (Y in [-25.2, +25.2] -> u in [100.8, 151.2])
+    \fill[aamsteal!18] (100.8,52) rectangle (151.2,64);
+    \fill[aamsteal!28] (114,40) rectangle (138,76);
+    \draw[aamsteal, line width=0.8pt] (114,40) rectangle (138,76);
+    \node[font=\tiny\bfseries, color=aamsnavy, align=center] at (126,70) {CONV\_04\\12T ($Y\!=\!0$)};
+
+    % 9) CONV_02 Højre vange + 608ZZ (Y=+29 -> u=155.0) + Shim + DIN 705 A8 (Y=+38 -> u=164.0)
+    \fill[gray!22] (150.8,42) rectangle (158.5,80);
+    \draw[aamsnavy, line width=0.8pt] (150.8,42) rectangle (158.5,80);
+    \fill[gray!55] (151.5,50) rectangle (158.5,66);
+    \draw[black, line width=0.75pt] (151.5,50) rectangle (158.5,66);
+    % Shim (u=159.2) + DIN 705 A8 (u=160..168)
+    \fill[aamsgreen] (158.8,52) rectangle (160.2,64);
+    \fill[aamsnavy!70] (160.4,51) rectangle (168.0,65);
+    \draw[black, line width=0.7pt] (160.4,51) rectangle (168.0,65);
+
+    % Callouts (øverst & nederst — 0 overlap!)
+    \node[font=\tiny\bfseries, color=aamsblue, anchor=east] at (43.8,58) {5.\ 608ZZ ($Y\!=\!-75{,}3$)};
+    \draw[->, aamsblue, line width=0.65pt] (44.0,58) -- (47.0,58);
+
+    \node[font=\tiny\bfseries, color=aamsorange, fill=white, inner sep=1pt, rounded corners=1pt] at (91.5,75.0) {2$\times$M3$\times$8 mod D-flade ($Y\!=\!-50{,}5$)};
+    \draw[->, aamsorange, line width=0.65pt] (79.0,73.0) -- (76.0,67.2);
+
+    \draw[->, aamsnavy, line width=0.6pt] (97,36) -- (97,49.5);
+    \node[font=\tiny\bfseries, color=aamsnavy] at (97,33) {Indre 608ZZ ($Y\!=\!-29{,}0$)};
+
+    \draw[->, aamswarnbd, line width=0.6pt] (62,7) -- (62,14.8);
+    \node[font=\tiny\bfseries, color=aamswarnbd] at (55,3.8) {M3$\times$6 midt på 15 mm D-flade ($Y\!=\!-64{,}0$)};
+
+    \draw[->, aamsnavy, line width=0.6pt] (155,36) -- (155,49.5);
+    \node[font=\tiny\bfseries, color=aamsnavy] at (154,33) {Driv H 608ZZ ($+29{,}0$)};
+
+    \draw[->, aamsnavy, line width=0.6pt] (165,72) -- (164.5,65.2);
+    \node[font=\tiny\bfseries, color=aamsnavy] at (172,75) {Shim + DIN 705 ($+38{,}0$)};
+
+    % Bagaksel-reference nederst til højre
+    \draw[aamsteal, fill=aamsgreenbg, rounded corners=1.5pt] (113,3) rectangle (193,26);
+    \node[anchor=west, font=\tiny\bfseries, color=aamsteal] at (115,22) {Bagerste medløberaksel ($X = C = 240/390/540$):};
+    \node[anchor=west, font=\tiny, align=left, color=aamsnavy] at (115,11.5) {%
+      $\bullet$ Standard $\varnothing 8{,}0\times 95{,}0\text{ mm}$ rundaksel i $2\times$ \texttt{CONV\_14}\\
+      $\bullet$ \texttt{CONV\_05} ($Y=0$) + Shim/DIN 705 ($Y=-38{,}0$)\\
+      $\bullet$ \textbf{\texttt{CONV\_08} 20-slids encoder + \texttt{FC-03} ved $Y=+52{,}5\text{ mm}$!}
+    };
+  \end{tikzpicture}
+  \caption{Målsat Y-akse opbygning fra $Y = -120{,}5\text{ mm}$ til $+46{,}5\text{ mm}$. Da \partid{CONV\_HD\_03} ($51\text{T}$) sidder mellem to \texttt{608ZZ}-lejer ($Y=-75{,}3$ og $Y=-29{,}0$), elimineres akseludhæng 100\,\%, og \partid{CONV\_HD\_06} indkapsler begge tandhjul berøringssikkert.}
+\end{figure}
+
+% =============================================================================
+% SIDE 5-11: KOMPLET 12-TRINS IKEA SAMLEMANUAL (TRIN 1 .. TRIN 12)
+% =============================================================================
+\clearpage
+\section{Trin-for-Trin IKEA Samlemanual (Trin 1--12)}
+\vspace{-2mm}
+\begin{sikkerhed}[FØR DU STARTER --- PRINTKONTROL $\cdot$ ELEFANTFOD \& INDVENDIGE MØTRIKKER!]
+  Rens eventuel elefantfod på tænderne af \partid{CONV\_HD\_02} ($17\text{T}$) og \partid{CONV\_HD\_03} ($51\text{T}$) samt i halvlaskerne, og ilæg altid alle indvendige \texttt{ISO 4032 M4/M3}-møtrikker i deres sekskantlommer \textbf{FØR} modulerne spændes sammen!
+\end{sikkerhed}
+
+% --- TRIN 1 ---
+\begin{samletrin}{1}{Alu-basisramme: 2$\times$ \texttt{2020 V-Slot}, 24$\times$ T-møtrikker, 2$\times$ \partid{CONV\_11} \& \partid{CONV\_09} pasning}{15 min}
+  \ikeahdpanel[0.74\linewidth]{ikea_hd_step_01.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
+    \item \chk \textbf{For-indfør ALLE \texttt{Series-20 M4} T-møtrikker i begge \texttt{2020 V-Slot}-profiler ($L = 188/338/488\text{ mm}$) FØR enderne lukkes:} T-møtrikkerne glider ind fra profilenderne (20 stk.\ uden Diverter; \textbf{24 stk.\ med Diverter} ved 300 mm, $+4$ pr.\ $+150\text{ mm}$):
+      \begin{itemize}[leftmargin=1.4em, itemsep=0.5pt, topsep=0.5pt]
+        \item \textbf{Topspor ($+Z$):} \textbf{4 stk.} i venstre + \textbf{4 stk.} i højre profil ($X = 64, 96, 144, 176\text{ mm}$ til sidevanger i Trin 2).
+        \item \textbf{Yderspor ($\mp Y$):} \textbf{6 stk.} i venstre ($-Y$: $2\times$ ben v.\ $X=35/205$, $2\times$ portal v.\ $X=108{,}5/127{,}5$, \textbf{$+2\times$ \partid{OPT\_05a} v.\ $X=161/189$}) og \textbf{6 stk.} i højre ($+Y$: $2\times$ ben, $2\times$ portal v.\ $X=108{,}5/127{,}5$, \textbf{$+2\times$ \partid{OPT\_05c} v.\ $X=163/187$}).
+        \item \textbf{Bundspor ($-Z$):} \textbf{2 stk.} i venstre + \textbf{2 stk.} i højre profil ($X = 55, 185\text{ mm}$ til \partid{CONV\_09} styreboks i Trin 11).
+      \end{itemize}
+    \item \chk \textbf{Montér 2$\times$ \partid{CONV\_11} ben nu (4$\times$ \texttt{M4$\times$10}) \& gem \partid{CONV\_09} på bordet til Trin 11:} Spænd for- og bagben ved $X = 35{,}0$ og $205{,}0\text{ mm}$ ($355 / 505\text{ mm}$ v.\ 450/600 mm) med \textbf{4$\times$ \texttt{ISO 4762 M4$\times$10}} ($\sim 1{,}2\text{ Nm}$), så der er et frit $152{,}0\text{ mm}$ spænd mellem benene. Kontroller at de $4\times$ bund-T-møtrikker står ud for tårnene på \partid{CONV\_09} ($147{,}4\text{ mm}$ lang), men \textbf{lad \partid{CONV\_09} + de $4\times$ \texttt{M4$\times$10} bundskruer ligge på arbejdsbordet indtil Trin 11}, så printkort og lågets møtrikker monteres med 100\,\% fri adgang oppefra!
+  \end{itemize}
+  \dwg{AAMS-CONV-COTS-02, AAMS-CONV-11, AAMS-CONV-09}
+\end{samletrin}
+
+% --- TRIN 2 ---
+\begin{samletrin}{2}{Sidevanger (\partid{CONV\_01A/B} \& \partid{CONV\_02A/B}), 8$\times$ M4 lommemøtrikker \& halvlasker}{15 min}
+  \ikeahdpanel[0.74\linewidth]{ikea_hd_step_02.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
+    \item \chk \textbf{Saml Z-halvlasker \& ilæg ALLE 8$\times$ indvendige \texttt{ISO 4032 M4} møtrikker:} Saml \partid{CONV\_01A+01B} (venstre) og \partid{CONV\_02A+02B} (højre) --- samt evt.\ \partid{01M+02M} ved 450/600 mm --- med \textbf{4$\times$ \texttt{ISO 4762 M4$\times$12} + 4$\times$ \texttt{M4} møtrikker} ($+4$ pr.\ $+150\text{ mm}$). Tryk samtidig de resterende \textbf{4$\times$ \texttt{M4} møtrikker} helt i bund i de indvendige sekskantlommer ved $X = \pm 25{,}0\text{ mm}$ i \partid{CONV\_01A} (til \partid{CONV\_HD\_01} i Trin 5) samt ved bagenden i \partid{01B/02B} (til \partid{CONV\_10} i Trin 8).
+    \item \chk \textbf{Skru vangerne let an i topsporet:} Placer venstre og højre vange oven på \texttt{2020 V-Slot}-profilerne ($|Y| = 36{,}0\text{ mm}$) med \textbf{8$\times$ \texttt{ISO 4762 M4$\times$10}} i topsporets T-møtrikker. \textbf{Vigtigt:} Spænd kun venstre vange fast nu, og lad højre vange stå $2\text{ mm}$ løs, så tværstiverne \partid{CONV\_15} kan klikkes ind i sekskantvinduerne i Trin 3!
+  \end{itemize}
+  \dwg{AAMS-CONV-ASM-L, AAMS-CONV-ASM-R, AAMS-CONV-01A/B, AAMS-CONV-02A/B}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 3 ---
+\begin{samletrin}{3}{Tværstivere (2$\times$ \partid{CONV\_15}) \& fuld intern glidebund (\partid{CONV\_HD\_05})}{15 min}
+  \ikeahdpanel[0.74\linewidth]{ikea_hd_step_03.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
+    \item \chk \textbf{Ilæg 4$\times$ \texttt{ISO 4032 M4} møtrikker i de 2$\times$ \partid{CONV\_15\_Cross\_Brace\_x2}:} Hver tværstiver ($14{,}0\times 63{,}6\times 9{,}8\text{ mm}$) har to sekskantlommer på undersiden ved $Y = \pm 12{,}0\text{ mm}$. Pres \textbf{2$\times$ \texttt{M4} møtrikker i hver tværstiver} (\textbf{4 stk.\ totalt}), så de sidder plant og fastholdt.
+    \item \chk \textbf{Lås tværstivere i vangerne \& spænd højre vange:} Før sekskant-tapperne ($r = 6{,}75\text{ mm}$) på de to \partid{CONV\_15} ind i sidevangernes sekskantvinduer ved \textbf{$X = 65{,}0\text{ mm}$ og $X = 176{,}0\text{ mm}$} ($Z = 82{,}0\text{ mm}$), tryk højre vange helt ind mod skuldrene, og spænd alle $8\times$ \texttt{M4$\times$10} vangeskruer fast.
+    \item \chk \textbf{Bolt \partid{CONV\_HD\_05\_Full\_Slide\_Bed} ($170{,}0\times 42{,}0\text{ mm}$) fast oppefra:} Læg glidebunden ned mellem vangerne ($|Y| \le 21{,}0\text{ mm}$, $1{,}5\text{ mm}$ fri luft til sidevangernes egne glideskinner) og spænd den fast med \textbf{4$\times$ \texttt{ISO 4762 M4$\times$20}} gennem de forsænkede tårne ned i \partid{CONV\_15}. Kontrollér med en finger at alle 4 skruehoveder ligger forsænket \textbf{under} glidefladen ($Z = 107{,}15\text{ mm}$)!
+  \end{itemize}
+  \dwg{AAMS-CONV-15, AAMS-CONV-HD-05}
+\end{samletrin}
+
+% --- TRIN 4 ---
+\begin{samletrin}{4}{Filning af $0{,}50\text{ mm}$ D-flade på $\varnothing 8\times 125\text{ mm}$ HD-aksel, indre \texttt{608ZZ} \& \partid{CONV\_04}}{20 min}
+  \ikeahdpanel[0.72\linewidth]{ikea_hd_step_04.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
+    \item \chk \textbf{VÆRKSTEDSTRIN --- Fil en $0{,}50\text{ mm}$ dyb D-flade ($7{,}50\text{ mm}$ tværmål) på $\varnothing 8{,}0\times 125{,}0\text{ mm}$ akslen:}
+      \begin{enumerate}[leftmargin=1.4em, itemsep=0.8pt, topsep=0.5pt]
+        \item Læg akslen på Side~\pageref{sec:skabelon}'s 1:1-skabelon og sæt to tydelige tuschstreger \textbf{22,5 mm og 34,5 mm målt fra den ene ende} ($-Y$ gearkasse-enden, svarende til $Y \in [-56{,}0,\,-44{,}0]\text{ mm}$ i maskinen --- midt under \partid{CONV\_HD\_03} og helt fri af alle \texttt{608ZZ}-lejer!).
+        \item Spænd akslen vandret i en skruestik med \textbf{bløde aluminiums- eller plastbakker} (beskyt lejesæderne!). Fil en plan flade mellem $22{,}5$ og $34{,}5\text{ mm}$-mærkerne med en fladfil, indtil skydelæren måler \textbf{$7{,}50 \pm 0{,}05\text{ mm}$} over fladen ($0{,}50\text{ mm}$ dybde).
+        \item \textbf{Afgrat omhyggeligt} alle kanter omkring D-fladen og akselenderne med fint smergellærred (korn 400), og prøv at et løst \texttt{608ZZ}-leje glider helt uden modstand hen over D-fladen!
+      \end{enumerate}
+    \item \chk \textbf{Pres indre \texttt{608ZZ}-lejer \& saml \partid{CONV\_04} ($12\text{T}$) ved $X = 0$:} Pres $1\times$ \texttt{608ZZ} i \partid{CONV\_01} ($Y=-29{,}0$) og $1\times$ \texttt{608ZZ} i \partid{CONV\_02} ($Y=+29{,}0$; lås højre leje udefra med \textbf{1$\times$ $\varnothing 12\times 0{,}8\text{ mm}$ skive + \texttt{M3$\times$6}}). Ilæg $2\times$ \texttt{M3} møtrikker + $2\times$ \texttt{DIN 916 M3$\times$8} i \partid{CONV\_04}. Før $\varnothing 8\times 125\text{ mm}$ akslen (med D-flade-enden mod venstre $-Y$!) gennem lejerne og \partid{CONV\_04}, monter \textbf{1$\times$ $1{,}5\text{ mm}$ shim + \texttt{DIN 705 A8}} ved $Y = +38{,}0\text{ mm}$ (akselende ved $Y = +46{,}5\text{ mm}$ $\Rightarrow$ $-Y$-enden rager eksakt ud til \textbf{$Y = -78{,}5\text{ mm}$}), og spænd \partid{CONV\_04}'s pinoler gennem $\varnothing 4\text{ mm}$ fælghullet.
+  \end{itemize}
+  \dwg{AAMS-CONV-COTS-04, AAMS-CONV-04}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 5 ---
+\begin{samletrin}{5}{Gearkasse-inderskal (\partid{CONV\_HD\_01}) \& montering af $51\text{T}$ hjul (\partid{CONV\_HD\_03}) på D-fladen}{15 min}
+  \ikeahdpanel[0.66\linewidth]{ikea_hd_step_05.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=0.9pt, topsep=0.3pt]
+    \item \chk \textbf{For-indsæt 4$\times$ \texttt{ISO 4032 M3} møtrikker \& bolt \partid{CONV\_HD\_01} på venstre vange:} Tryk \textbf{4$\times$ \texttt{M3} møtrikker} helt i bund i inderskallens 4 perifere sekskantlommer ($\pm 36 / +16$ og $\pm 15 / -68\text{ mm}$ rel.\ til aksel). Før \partid{CONV\_HD\_01} ind over den udstikkende $\varnothing 8$-aksel og spænd den plan mod \partid{CONV\_01} ved $X = \pm 25{,}0, Z = 82{,}0\text{ mm}$ med \textbf{2$\times$ \texttt{ISO 4762 M4$\times$20}} i vangens indstøbte M4-møtrikker (\emph{brug præcis \texttt{M4$\times$20}, så skruespidsen ved $Y=-25{,}2\text{ mm}$ går $1{,}2\text{ mm}$ fri af kædeløkken!}).
+    \item \chk \textbf{Montér \partid{CONV\_HD\_03\_Bull\_Gear\_51T} ($m=1{,}25$, $\text{OD}=66{,}25\text{ mm}$):} Ilæg \textbf{2$\times$ \texttt{ISO 4032 M3} møtrikker + 2$\times$ \texttt{DIN 916 M3$\times$8}} ($90^\circ$ forskudt i det $\varnothing 26\text{ mm}$ nav). Skub hjulet med navet indad ($+Y$) på akslen, indtil det ene pinolhul i navet står \textbf{præcis centreret under $\varnothing 4{,}5\text{ mm}$ top-serviceporten} i \partid{CONV\_HD\_01} ($Y = -50{,}5\text{ mm}$; navets $+Y$-ende ved $Y = -46{,}0\text{ mm}$, tandbane $Y \in [-70{,}5,\,-58{,}5]\text{ mm}$).
+    \item \chk \textbf{Formsluttende låsning af BEGGE pinoler gennem den øvre $\varnothing 4{,}5\text{ mm}$ serviceport:} Fordi det $\varnothing 26\text{ mm}$ nav hviler inde i \partid{CONV\_HD\_01}'s navkammer, spændes begge $90^\circ$-pinoler oppefra gennem \textbf{$\varnothing 4{,}5\text{ mm}$ unbrako-serviceporten i toppen af \partid{CONV\_HD\_01}} ($X=0, Y = -50{,}5\text{ mm}$):
+      (1) Drej $\varnothing 8$-akslen og $51\text{T}$-hjulet sammen, så \textbf{den filede $0{,}50\text{ mm}$ D-flade og pinolhul \#1 peger lige opad ($+Z$)} under topporten, og spænd pinol \#1 vinkelret mod D-fladen ($1{,}5\text{ mm}$ unbrako, $\sim 0{,}5\text{ Nm}$).
+      (2) Drej derefter akslen + $51\text{T}$-hjulet \textbf{$90^\circ$ rundt}, så \textbf{pinolhul \#2 står lige opad ($+Z$)} under samme $\varnothing 4{,}5\text{ mm}$ topport, og spænd sekundærpinolen fast!
+  \end{itemize}
+  \dwg{AAMS-CONV-HD-01, AAMS-CONV-HD-03}
+\end{samletrin}
+
+% --- TRIN 6 ---
+\begin{samletrin}{6}{Gearkasse-yderskal (\partid{CONV\_HD\_06}), 5.\ \texttt{608ZZ} yderleje, NEMA 17 \& $17\text{T}$ pinion (\partid{HD\_02})}{15 min}
+  \ikeahdpanel[0.66\linewidth]{ikea_hd_step_06.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=0.9pt, topsep=0.3pt]
+    \item \chk \textbf{Pres det 5.\ \texttt{608ZZ} yderleje i \partid{CONV\_HD\_06\_Gearbox\_Cover}:} Pres det femte \texttt{608ZZ}-kugleleje helt i bund i det lukkede lejesæde ($\varnothing 22{,}15\times 7{,}2\text{ mm}$ ved $X=0, Z=82{,}0$, leje i $Y \in [-78{,}8,\,-71{,}8]\text{ mm}$ bag den $1{,}5\text{ mm}$ lukkede ydervæg $Y \in [-80{,}5,\,-79{,}0]\text{ mm}$).
+    \item \chk \textbf{Montér NEMA 17 (\texttt{17HS4401}) med indadvendt $+Y$-aksel:} Placer steppermotoren uden på den massive \textbf{6,0 mm PETG-flange} ved $(X=0, Z=39{,}5\text{ mm})$ med \textbf{JST-stikket pegende nedad/indad} og den $24{,}0\text{ mm}$ lange D-aksel pegende \textbf{ind i gearkassen ($+Y$)}. Spænd fast fra indersiden med \textbf{4$\times$ \texttt{ISO 4762 M3$\times$10}} ($4{,}0\text{ mm}$ gevindindgreb i motorens $4{,}5\text{ mm}$ huller --- bundslår ikke!).
+    \item \chk \textbf{Lås \partid{CONV\_HD\_02\_Pinion\_17T} midt på den $15\text{ mm}$ lange D-flade:} Ilæg \textbf{1$\times$ \texttt{ISO 4032 M3} møtrik + 1$\times$ \texttt{DIN 916 M3$\times$6}} i \partid{CONV\_HD\_02}. Vend den trinudborede $\varnothing 5{,}20\text{ mm}$ rod-ende ind mod motorflangen, drej motorakslen så D-fladen og pinolen vender ud mod $-X$ (ud for \partid{HD\_06}'s $\varnothing 4{,}5\text{ mm}$ sideport!), og skub tandhjulet ind til $Y \in [-73{,}7,\,-56{,}5]\text{ mm}$, så motorakslens spids flugter 100\,\% med hjulets $+Y$-endeflade! Spænd pinolen ved $Y = -64{,}0\text{ mm}$ (\textbf{midt på den $15{,}0\text{ mm}$ D-flade}, $7{,}5\text{ mm}$ fra begge ender!).
+  \end{itemize}
+  \dwg{AAMS-CONV-HD-06, AAMS-CONV-HD-02, AAMS-CONV-COTS-01}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 7 ---
+\begin{samletrin}{7}{Lukning af 3:1 gearkasse (4$\times$ \texttt{M3$\times$16}) \& tandslørskontrol i inspektionsvinduet}{15 min}
+  \ikeahdpanel[0.74\linewidth]{ikea_hd_step_07.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=0.5pt]
+    \item \chk \textbf{Skub yderskallen i indgreb langs $+Y$:} Før den samlede enhed (\partid{CONV\_HD\_06} + NEMA 17 + $17\text{T}$) retlinjet ind mod \partid{CONV\_HD\_01}. Drej let på \partid{CONV\_04} med fingrene, så $17\text{T}$-tænderne glider ubesværet ind i $51\text{T}$-hjulet ($12{,}0\text{ mm}$ fuld aksial tanddækning i $Y \in [-70{,}5,\,-58{,}5]\text{ mm}$), samtidig med at det 5.\ \texttt{608ZZ}-yderleje griber om $\varnothing 8$-akslens $-Y$-ende ($6{,}7\text{ mm}$ lejebæring = \textbf{nul akseludhæng!}).
+    \item \chk \textbf{Luk huset berøringssikkert med 4$\times$ \texttt{ISO 4762 M3$\times$16}:} Spænd de 4 forsænkede lukkeskruer på kryds ind i de 4 indstøbte M3-møtrikker i \partid{CONV\_HD\_01}. Pinolen på $17\text{T}$ kan altid nås gennem $-X$ $\varnothing 4{,}5\text{ mm}$ serviceporten ved $(Y=-64{,}0, Z=39{,}5\text{ mm})$.
+    \item \chk \textbf{KVALITETSTJEK --- Tandslør \& papirstrimmel-test i $3{,}8\times 10{,}0\text{ mm}$ vinduet:} Hold fast i den ene ende af en $5\times 80\text{ mm}$ strimmel $80\text{ g/m}^2$ printerpapir ($\approx 0{,}10\text{ mm}$) uden for det fingersikre vindue ($-X, Z = 50{,}1\text{ mm}$): stik spidsen $5\text{ mm}$ ind i tandindgrebet, drej \partid{CONV\_04} $2\text{--}3$ tænder frem \textbf{og straks tilbage igen, så strimlen trækkes ud} (den skal have rene tandbølger uden at klippes over!). Bekræft et lille mærkbart klik-slør ($\approx 0{,}10\text{--}0{,}15\text{ mm}$) og at $3{,}00$ motoromgange giver én jævn omdrejning på \partid{CONV\_04}.
+  \end{itemize}
+  \dwg{AAMS-CONV-ASM-02, AAMS-CONV-HD-01, AAMS-CONV-HD-06}
+\end{samletrin}
+
+% --- TRIN 8 ---
+\begin{samletrin}{8}{Bagerste medløberstation ($X=C$): 2$\times$ \partid{CONV\_14}, \partid{CONV\_05}, \partid{CONV\_08}/\texttt{FC-03} \& \partid{CONV\_10}}{15 min}
+  \ikeahdpanel[0.74\linewidth]{ikea_hd_step_08.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
+    \item \chk \textbf{2$\times$ \partid{CONV\_14} slæder \& \texttt{M3$\times$16} trækstrammere:} Pres $2\times$ \texttt{608ZZ} i de to \partid{CONV\_14}-slæder ($3{,}425\text{ mm}$ vægge), ilæg $2\times$ \texttt{M3} møtrikker, skub slæderne i bagvangernes styr (helt fremme i løs stilling), sæt \textbf{2$\times$ \texttt{ISO 4762 M3$\times$16}} i bagfra, og sikr lejerne udvendigt med \textbf{2$\times$ $\varnothing 20\times 1{,}25\text{ mm}$ M4 fender-skiver + 2$\times$ \texttt{M3$\times$6}} ved $z = +18{,}0\text{ mm}$.
+    \item \chk \textbf{Medløberaksel ($\varnothing 8{,}0\times 95{,}0\text{ mm}$), \partid{CONV\_05} \& \partid{CONV\_08} encoder:} Før den runde $\varnothing 8\times 95\text{ mm}$ aksel ($Y \in [-42{,}0,\,+53{,}0]\text{ mm}$) gennem begge slædelejer og \partid{CONV\_05} ($2\times$ \texttt{DIN 916 M3$\times$8 + M3} spændes så akslen roterer med!). Lås venstre side med \textbf{1$\times$ $1{,}5\text{ mm}$ shim + \texttt{DIN 705 A8}} ved $Y=-38{,}0\text{ mm}$, spænd \partid{CONV\_08} på højre akselende ($Y=+52{,}5\text{ mm}$, $1\times$ \texttt{DIN 916 M3$\times$6 + M3}) og montér \texttt{FC-03} på \partid{CONV\_02B}-konsollen med \textbf{1$\times$ \texttt{M3$\times$8 + M3}} ($9{,}00\text{ mm/spalte}$).
+    \item \chk \textbf{22$^\circ$ endesliske (\partid{CONV\_10}):} Før sliskens sidearme udvendigt over bagvangerne og fastgør med \textbf{2$\times$ \texttt{ISO 4762 M4$\times$12}} i de indstøbte M4-møtrikker ($> 1{,}45\text{ mm}$ fri af kæde og fuld frigang til \partid{CONV\_08}).
+  \end{itemize}
+  \dwg{AAMS-CONV-14, AAMS-CONV-05, AAMS-CONV-08, AAMS-CONV-10}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 9 ---
+\begin{samletrin}{9}{Heavy-Duty $8\text{ mm}$ kæde: 44 / 64 / 84$\times$ \partid{CONV\_HD\_04} \& $\varnothing 3{,}0\times 45{,}0\text{ mm}$ stifter}{20 min}
+  \ikeahdpanel[0.74\linewidth]{ikea_hd_step_09.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=0.5pt]
+    \item \chk \textbf{Saml kædestrengen med $\varnothing 3{,}0\times 45{,}0\text{ mm}$ AISI 304 stifter:} Forbind \textbf{44 stk.\ \partid{CONV\_HD\_04\_Heavy\_Chain\_Link}} (64 stk.\ v.\ 450 mm / 84 stk.\ v.\ 600 mm; brug \emph{kun} $\varnothing 3{,}0\text{ mm}$ stifter!). Indfør hver stift fra $-Y$-siden gennem de 4 yderøjer (FDM-kompenseret $\varnothing 3{,}04\text{ mm}$ CAD-boring $\rightarrow$ ca.\ $\varnothing 2{,}95\text{ mm}$ printet klem-/friktionsgreb om $\varnothing 3{,}00\text{ mm}$ stift) og 3 indre øjer ($\varnothing 3{,}35\text{ mm}$ friløbsboring), indtil stiften bundstoppes mod den integrerede $0{,}80\text{ mm}$ blinde endestoplæbe i $+Y$-yderøjet. Tjek at hvert eneste led knækker helt frit af egen vægt!
+    \item \chk \textbf{Luk kædeløkken over \partid{CONV\_HD\_05}:} Træk kæden rundt om \partid{CONV\_04} og \partid{CONV\_05} hen over \partid{CONV\_HD\_05}, og luk løkken med den 44.\ stift. (\emph{Bemærk:} \partid{CONV\_09} + \partid{CONV\_13} ligger stadig frit på arbejdsbordet til Trin 11; ved korrekt spænding hænger returløbet ved $Z \approx 48\text{ mm}$, over $10\text{ mm}$ frit over \partid{CONV\_13}'s $Z = 37{,}5\text{ mm}$ sikkerhedsskinner!)
+    \item \chk \textbf{Korrekt spænding til 3--5 kg last:} Spænd de to bagerste \texttt{M3$\times$16} trækskruer lige meget på venstre og højre side (mål med skydelære at begge \partid{CONV\_14}-slæder står i eksakt samme X-position!), så overparten hviler plant mod \partid{CONV\_HD\_05} (kan løftes \textbf{1--2 mm} med en finger midt på båndet) og returløbet har \textbf{1--2 mm let kædeslæk} (overstram aldrig!). Bekræft at kæden løber $100\,\%$ fri af \partid{CONV\_HD\_01}, og at topkanten af \partid{CONV\_HD\_03} ($115{,}13\text{ mm}$) ligger \textbf{under} den nye HD-båndflade ($Z = 115{,}60\text{ mm}$)!
+  \end{itemize}
+  \dwg{AAMS-CONV-HD-04, AAMS-CONV-ASM-02}
+\end{samletrin}
+
+% --- TRIN 10 ---
+\begin{samletrin}{10}{Sensorportal (\partid{CONV\_07}), \texttt{TCS34725} RGB \& eksakt HD Z-justering af M12 induktiv}{15 min}
+  \ikeahdpanel[0.74\linewidth]{ikea_hd_step_10.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=0.5pt]
+    \item \chk \textbf{Kontrollér \partid{CONV\_12} pucks (\texttt{M601} kulstofstål):} Hver $\varnothing 35\times 18{,}0\text{ mm}$ puck indeholder en forzinket kulstofstål \texttt{DIN 9021 M6} skive indkapslet ved $Z_{\text{print}} = 17{,}20\text{ mm}$ ($0{,}80\text{ mm}$ under puckens topflade).
+    \item \chk \textbf{Montér sensorer \& portal ved $X = 120{,}0\text{ mm}$:} Fastgør \texttt{TCS34725} ved $X = 110{,}0\text{ mm}$ med \textbf{2$\times$ \texttt{ISO 4762 M2,5$\times$6}}, og spænd \partid{CONV\_07} i \texttt{2020 V-Slot} ydersporene med \textbf{4$\times$ \texttt{ISO 4762 M4$\times$10}}.
+    \item \chk \textbf{EKSAKT Z-INDSTILLING AF \texttt{LJ12A3-4-Z/BX} M12 PÅ HEAVY-DUTY BÅND ($X = 135{,}0\text{ mm}$):} Fordi \partid{CONV\_HD\_04}-kæden er $8{,}0\text{ mm}$ høj, ligger båndets top på \textbf{$Z_{\text{bånd,HD}} = 115{,}60\text{ mm}$}. Med en $18{,}0\text{ mm}$ puck ovenpå ligger puckens top ved $Z = 133{,}60\text{ mm}$ og den indstøbte stålskive ved \textbf{$Z_{\text{skive}} = 115{,}60 + 17{,}20 = 132{,}80\text{ mm}$}. Skru M12-sensoren og de to \texttt{NV17} kontramøtrikker (17 mm nøgle), så sensorens spids står ved \textbf{$Z_{\text{spids}} = 135{,}6\text{ mm}$} (tilladt $135{,}1\text{--}135{,}6\text{ mm}$) --- dvs.\ \textbf{2,0 mm fri luftspalte over puckens plasttop} ($2{,}8\text{ mm} < 4{,}0\text{ mm}$ nominel tasteafstand $S_n$ til stålskiven!).
+  \end{itemize}
+  \dwg{AAMS-CONV-07, AAMS-CONV-COTS-05, AAMS-CONV-12}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 11 ---
+\begin{samletrin}{11}{Styreboks (\partid{CONV\_09}), Dual-Buck (5,00 V + 6,00 V), firmware \& kabling}{25 min}
+  \ikeahdpanel[0.78\linewidth]{ikea_hd_step_11.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.5pt, topsep=0.5pt]
+    \item \chk \textbf{STOP --- KALIBRÉR BEGGE BUCK-KONVERTERE PÅ ARBEJDSBORDET FØR TILSLUTNING:}
+      \begin{enumerate}[leftmargin=1.4em, itemsep=0.8pt, topsep=0.5pt]
+        \item \textbf{\texttt{LM2596S} \#1 (Zone 3 --- KUN ESP32 logik):} Tilslut 12--24 V via WAGO 221-415 (\emph{uden} ESP32/W5500!) og justér til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)}.
+        \item \textbf{DC-DC Buck \#2 (3 A --- KUN \texttt{MG996R} servo):} Tilslut 12--24 V indgang (\emph{uden} servo!) og justér udgangen til eksakt \textbf{6,00 V DC ($\pm 0{,}10\text{ V}$)}. Sluk derefter hovedafbryderen!
+      \end{enumerate}
+    \item \chk \textbf{Montér moduler \& 4$\times$ lågmøtrikker frit oppefra i \partid{CONV\_09} (10$\times$ \texttt{M3$\times$6}) \& flash firmware:} Mens \partid{CONV\_09} står frit på bordet: pres \textbf{4$\times$ \texttt{ISO 4032 M3} møtrikker} i hjørnelommerne ($\pm 66{,}5,\pm 22{,}0$), klik \texttt{ESP32} i Zone 1's styreriller (0 skruer, USB fremad), og skru \texttt{LM2596S} \#1 i Zone 3 (\textbf{2$\times$ \texttt{M3$\times$6}}), \texttt{TMC2209} m.\ køleprofil i Zone 4 (\textbf{4$\times$ \texttt{M3$\times$6}}; 16$\times$ microstep, UART2 \pin{GPIO 16/17} via $1\text{ k}\Omega$, \pin{DIAG GPIO 14}, $10\text{ k}\Omega$ pull-up på \pin{EN GPIO 27}, $100\,\mu\text{F}$ på \pin{VMOT}) samt evt.\ valgfri \texttt{W5500} i Zone 2 (\textbf{4$\times$ \texttt{M3$\times$6}}; gemmes som reserve hvis udeladt). Forbind \pin{GPIO 35} Schottky (\texttt{BAT85}/\texttt{1N5819} + $10\text{ k}\Omega$), \texttt{SAFE\_01} NC (\pin{GPIO 33}) og \pin{GPIO 13} PWM. \textbf{Udfør derefter AL resterende kabling iht.\ Kort 1--12 (Side~\pageref{sec:komponentkort}) før boksen skrues op:} NEMA 17 $\rightarrow$ \texttt{TMC2209} (Spole A vendt: \pin{1B/1A}), WAGO +V/GND-fordeling, \texttt{TCS34725} (I\textsuperscript{2}C), \texttt{FC-03}, M12-forsyning, Jog-knap (\pin{GPIO 32}) og \texttt{TMC2209} \pin{VIO} $\rightarrow$ \pin{3V3}. Upload firmwaren med \texttt{CONVEYOR\_HEAVY\_DUTY\_3TO1 1} og \texttt{USE\_MG996R\_DIVERTER 1} (se Side~\pageref{sec:firmware}) mens 12--24 V er slukket!
+    \item \chk \textbf{Skru \partid{CONV\_09} op nedefra (4$\times$ \texttt{M4$\times$10}) \& aflast kabler:} Læg \partid{CONV\_13}-låget løst oven på \partid{CONV\_09}, løft boksen ($147{,}4\text{ mm}$) op nedefra i det $152\text{ mm}$ frie spænd mellem benene (100\,\% under returkæden!), og skru de 4 ydre tårne fast i de for-indførte bund-T-møtrikker ved $X=55/185, |Y|=36\text{ mm}$ med \textbf{4$\times$ \texttt{ISO 4762 M4$\times$10}} nedefra. Strips Buck \#2 under venstre V-Slot med \textbf{15$\times$ kabelstrips}. (\emph{Efter bestået FAT på Side~\pageref{sec:fat} løsnes de $4\times$ \texttt{M4$\times$10} nedefra på 30 sek., \partid{CONV\_13}-låget skrues frit fast oppefra i de 4 indstøbte M3-lommer med \textbf{4$\times$ \texttt{M3$\times$8}}, og boksen skrues op igen!})
+  \end{itemize}
+  \dwg{AAMS-CONV-09, AAMS-CONV-13, AAMS-CONV-COTS-07}
+\end{samletrin}
+
+\clearpage
+% --- TRIN 12 ---
+\begin{samletrin}{12}{Valgfri \texttt{MG996R} Diverter (\partid{CONV\_OPT\_05a/b/c}), elektrisk $0^\circ$-homing \& \texttt{25T} alu-horn}{20 min}
+  \ikeahdpanel[0.68\linewidth]{ikea_hd_step_12.png}
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
+    \item \chk \textbf{1.\ Montér FØRST \partid{CONV\_OPT\_05a} ($-Y$) \& \partid{CONV\_OPT\_05c} ($+Y$) på \texttt{2020 V-Slot} ($X = 175\text{ mm}$):} Spænd \partid{CONV\_OPT\_05a} fast i venstre yderspor ($X = 161 / 189\text{ mm}$) med \textbf{2$\times$ \texttt{ISO 4762 M4$\times$8}} i de $\varnothing 8{,}0\times 3{,}7\text{ mm}$ forsænkninger + 2$\times$ T-møtrikker \textbf{FØR servoen isættes} (skruehovedet ved $X=161$ sidder skjult bag servohuset med $0{,}35\text{ mm}$ frigang!). Spænd overfor \partid{CONV\_OPT\_05c} ($22^\circ$ sidesliske) på højre yderspor ($X = 163 / 187\text{ mm}$; sliskens bund er forskudt nedstrøms til $X = 162$--$225\text{ mm}$ under portens slippunkt) med \textbf{2$\times$ \texttt{ISO 4762 M4$\times$10}} + 2$\times$ T-møtrikker.
+    \item \chk \textbf{2.\ Fastgør \texttt{MG996R}-servoen i \partid{CONV\_OPT\_05a}:} Sænk servoen ned i lommen ($40{,}7\times 19{,}7\text{ mm}$, udgangsaksel ved $X = 175{,}0, Y = -62{,}5\text{ mm}$) og spænd servoflangen fast med \textbf{4$\times$ \texttt{ISO 4762 M3$\times$12} oppefra + 4$\times$ \texttt{ISO 4032 M3} møtrikker på undersiden af servoørerne} (hold igen på hver møtrik med en $5{,}5\text{ mm}$ nøgle/spidstang; $8{,}4\text{ mm}$ klemhøjde $\Rightarrow$ fuldt gevindindgreb).
+    \item \chk \textbf{3.\ OBLIGATORISK ELEKTRISK $0^\circ$-NULSTILLING FØR \texttt{25T} SKIVEHORN MONTERES:} Tilslut servoen til den kalibrerede \textbf{6,0 V / 3 A Buck \#2} + fælles \pin{GND} + \pin{GPIO 13}, slut NC-stopkredsen (\pin{GPIO 33} til \pin{GND}) og tænd 12--24 V. \textbf{Åbn Serial Monitor (\texttt{921600 baud}), send \texttt{?} (og send \texttt{R} hvis \texttt{state} viser \texttt{ESTOP\_LATCHED}), bekræft at JSON viser \texttt{"state":"IDLE"}, og mærk med to fingre på messing-splinen at servoen aktivt holder modstand i sin $0^\circ$-stilling ($1000\,\mu\text{s}$)!} \emph{Først nu} trykkes det runde \textbf{25T aluminium-skivehorn ($\varnothing 25\times 3{,}0\text{ mm}$, BCD $r = 7{,}0\text{ mm}$)} ned på splinen ($Z \in [104, 107]\text{ mm}$) \textbf{med to modstående M3-gevindhuller langs $\pm X$-aksen ($X = 168{,}0$ og $182{,}0\text{ mm}$, parallelt med vangen)}, og sikres med servoens centerskrue!
+    \item \chk \textbf{4.\ Bolt \partid{CONV\_OPT\_05b} port-armen på skivehornet:} Sæt armen ned over skivehornet \textbf{pegende mod $+X$ ved $0^\circ$ hvile (parallelt med $-Y$-vangen ved $Y = -62{,}5\text{ mm}$, mod \partid{CONV\_10})} og spænd \textbf{2$\times$ \texttt{ISO 4762 M3$\times$20}} oppefra ned i de to $\pm X$ M3-huller. Bekræft i $0^\circ$-hvile at armen ($Y \in [-75{,}1; -49{,}9]\text{ mm}$) svæver $1{,}4\text{ mm}$ frit over HD-båndet ($Z = 117{,}0 > 115{,}6\text{ mm}$) og går helt fri af både $-Y$-vangen og \partid{CONV\_10}'s sidearme ($|Y| \le 33{,}5\text{ mm}$, $> 16\text{ mm}$ sidefrigang).
+    \item \chk \textbf{5.\ Kontrollér den lukkede $65^\circ$ port (strømløs):} Drej armen forsigtigt med hånden til $65^\circ$: spidsen skal stå skråt \emph{nedstrøms} ved $X \approx 216$, $Y \approx +26\text{ mm}$, med $\geq 2\text{ mm}$ luft til \partid{OPT\_05c}'s nedstrøms væg. Skub en puck langs armen --- den skal glide frit af spidsen ned i slisken.
+  \end{itemize}
+  \dwg{AAMS-CONV-OPT-05A, AAMS-CONV-OPT-05B, AAMS-CONV-OPT-05C, AAMS-CONV-ASM-02}
+\end{samletrin}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}p{29mm} >{\leavevmode\color{aamsgreen}\bfseries}X >{\leavevmode\color{aamsorange}}X @{}}
+    \toprule
+    \rowcolor{aamsnavy}
+    \textcolor{white}{\textbf{Kontrolpunkt}} &
+    \textcolor{white}{\textbf{RIGTIGT ($\checkmark$)}} &
+    \textcolor{white}{\textbf{FORKERT ($\times$ --- undgå disse fejl!)}} \\
+    \midrule
+    1.\ Drivaksel D-flade & $0{,}50\text{ mm}$ flade ($7{,}50\text{ mm}$) ved $22{,}5\text{--}34{,}5\text{ mm}$ fra $-Y$, glat afgratet. & Ufilet rundaksel (glider v.\ $1{,}2\text{ Nm}$) el.\ grat der ridser \texttt{608ZZ}. \\
+    \rowcolor{aamsgray}
+    2.\ \texttt{HD\_01} vangebolte & Præcis $2\times$ \texttt{ISO 4762 M4$\times$20} ($1{,}2\text{ mm}$ fri af kæde). & For lange M4-skruer, der stikker ind i kædeløkken! \\
+    3.\ \texttt{HD\_02} $17\text{T}$ orientering & $\varnothing 5{,}20$ rod-frigang ind mod NEMA 17; M3$\times$6 midt på $15\text{ mm}$ D-flade. & Vendt omvendt så navet stopper på den $9\text{ mm}$ runde akselrod. \\
+    \rowcolor{aamsgray}
+    4.\ \texttt{OPT\_05a} rækkefølge & $2\times$ \texttt{M4$\times$8} forsænket spændes i V-Slot \emph{før} \texttt{MG996R} sættes i. & Servo monteret først (blokerer unbrakonøglen ved $X=161\text{ mm}$!). \\
+    5.\ \texttt{25T} skivehorn & Elektrisk $0^\circ$ ($1000\,\mu\text{s}$) \emph{før} horn sættes på spline. & Tilfældig vinkel $\Rightarrow$ armen kolliderer med vange ved opstart! \\
+    \rowcolor{aamsgray}
+    6.\ Servo-strøm & Separat \textbf{6,0 V / 3 A Buck \#2} + fælles \pin{GND}. & Koblet på ESP32's \texttt{5,00 V} \texttt{LM2596S} \#1 $\Rightarrow$ ESP32 brownout! \\
+    \bottomrule
+  \end{tabularx}
+  \caption{De 6 vigtigste værkstedskontroller for en fejlfri førstegangssamling af Heavy-Duty 3:1 \& Diverter.}
+\end{table}
+
+% =============================================================================
+% SIDE 12-15: PLACERINGSKORT & 12 INDIVIDUELLE KOMPONENT-INSTALLATIONSKORT
+% =============================================================================
+\clearpage
+\section{Placeringskort \& Enkeltvis Installation (12 Komponenter)}
+\label{sec:komponentkort}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=0.52mm, y=0.50mm, every node/.style={font=\sffamily}]
+    \draw[aamsborder, fill=aamsgray!25, rounded corners=2pt] (0,0) rectangle (332,128);
+    % 2020 V-Slot profil
+    \fill[gray!35] (28,46) rectangle (296,62);
+    \draw[aamsnavy, line width=0.9pt] (28,46) rectangle (296,62);
+    \node[font=\bfseries\tiny, color=aamsnavy] at (114,54) {2$\times$ 2020 V-Slot + CONV\_15 ($X=65, 176$)};
+    % Kædebånd + HD_05 glidebund
+    \fill[aamsgreenbg] (68,82) rectangle (252,88);
+    \draw[aamsgreen, line width=0.7pt] (68,82) rectangle (252,88);
+    \fill[aamsblue!18] (58,68) rectangle (280,90);
+    \draw[aamsnavy, line width=1.0pt] (58,68) rectangle (280,90);
+    \draw[aamsnavy, fill=white, line width=0.9pt] (68,79) circle (10);
+    \draw[aamsnavy, fill=white, line width=0.9pt] (280,79) circle (11);
+    \node[font=\bfseries\tiny, color=aamsnavy] at (68,79) {04};
+    \node[font=\bfseries\tiny, color=aamsnavy] at (280,79) {CONV\_05};
+    \node[font=\bfseries\tiny, color=aamsnavy] at (102,79) {HD\_04+05 ($Z=115{,}6$)};
+    % Lukket 3:1 gearkasse ved X=0 (Kort 11)
+    \draw[aamsorange, fill=aamswarnbg, line width=1.0pt, rounded corners=1.5pt] (4,62) rectangle (56,122);
+    \node[font=\bfseries\tiny, color=aamsorange, align=center] at (30,108) {\textbf{Kort 11: HD\_01+06}\\Lukket 3:1 (17T:51T)\\5.\ 608ZZ + NEMA 17};
+    \node[font=\tiny, color=aamsnavy] at (30,72) {$C=42{,}5$ ($Z_{\text{mot}}=39{,}5$)};
+    % Sensorportal CONV_07 (Kort 6 & 7)
+    \draw[aamsnavy, fill=aamslight, line width=0.9pt] (126,62) rectangle (190,122);
+    \node[font=\bfseries\tiny, color=aamsnavy] at (158,117) {CONV\_07 ($X=120$)};
+    \node[draw=aamsgreen, fill=aamsgreenbg, rounded corners=1pt, font=\tiny\bfseries, align=center] at (143,99) {Kort 6: RGB\\(GP21/22)};
+    \node[draw=aamsorange, fill=aamswarnbg, rounded corners=1pt, font=\tiny\bfseries, align=center] at (173,99) {Kort 7: M12\\(GP35+BAT85)};
+    % MG996R Diverter ved X=175 (Kort 12)
+    \draw[aamsteal, fill=aamsgreenbg, line width=0.95pt, rounded corners=1.5pt] (196,62) rectangle (252,122);
+    \node[font=\bfseries\tiny, color=aamsteal, align=center] at (224,104) {\textbf{Kort 12: OPT\_05}\\MG996R + 25T Horn\\GP13 PWM ($X=175$)};
+    % Encoder + Sliske (Kort 8)
+    \node[draw=aamsblue, fill=white, rounded corners=1pt, font=\tiny\bfseries, align=center] at (292,108) {Kort 8: CONV\_08\\+ FC-03 (GP34)};
+    \draw[aamsorange, line width=1.1pt] (292,84) -- (324,69);
+    \node[font=\tiny\bfseries, color=aamsorange] at (312,85) {CONV\_10};
+    % 4-zone el-boks CONV_09 + Buck #2
+    \draw[aamsnavy, fill=white, line width=1.0pt] (36,6) rectangle (236,42);
+    \draw[aamsnavy, dashed] (86,6) -- (86,34) (136,6) -- (136,34) (186,6) -- (186,34);
+    \node[fill=white, text=aamsnavy, inner sep=1pt, font=\bfseries\tiny] at (136,38) {CONV\_09 4-Zone PETG Styreboks ($Z=46\text{ mm}$)};
+    \node[draw=aamsblue, fill=aamslight, rounded corners=1pt, font=\tiny\bfseries, align=center] at (61,20) {Zone 1 (K3)\\ESP32};
+    \node[draw=aamsgreen, fill=aamsgreenbg, rounded corners=1pt, font=\tiny\bfseries, align=center] at (111,20) {Zone 2 (K5)\\W5500};
+    \node[draw=aamswarnbd, fill=aamswarnbg, rounded corners=1pt, font=\tiny\bfseries, align=center] at (161,20) {Zone 3 (K1/2)\\WAGO+5,00V};
+    \node[draw=aamsorange, fill=aamswarnbg, rounded corners=1pt, font=\tiny\bfseries, align=center] at (211,20) {Zone 4 (K4)\\TMC2209};
+    % Buck #2 6.0V + SAFE_01
+    \node[draw=aamsorange, fill=aamswarnbg, line width=0.8pt, rounded corners=1pt, font=\tiny\bfseries, align=center] at (268,28) {Buck \#2 (K12)\\6,0 V / 3 A Servo};
+    \node[draw=aamswarnbd, fill=white, rounded corners=1pt, font=\tiny\bfseries, align=center] at (308,14) {Kort 9: SAFE\_01\\NC (33) + Jog (32)};
+    % Kabelruter (100% fri af alle tekstlabels!)
+    \draw[->, >=stealth, aamsorange, line width=0.85pt, dashed] (18,62) -- (18,20) -- (36,20);
+    \draw[->, >=stealth, aamsorange, line width=0.85pt, dashed] (182,62) -- (182,42);
+    \draw[->, >=stealth, aamsteal, line width=0.85pt, dashed] (246,62) -- (246,28) -- (241,28);
+  \end{tikzpicture}
+  \caption{Samlet placerings- og kabelføringskort for Heavy-Duty 3:1 \& \texttt{MG996R} Diverter (Kort 1--12).}
+\end{figure}
+
+\komponentkort{1}{12--24 V DC SELV Forsyning (4--5 A), 5 A Sikring, Hovedafbryder \& WAGO 221-415 (Zone 3)}{%
+  Indgang i \partid{CONV\_09} Zone 3 med \textbf{5 A rørsikring} ($3\text{ A}$ uden Diverter) + fysisk hovedafbryder på \pin{+12/24 V}. Brug 5-polede \textbf{\texttt{WAGO 221-415}} (en 3-polet \texttt{221-413} har for få pladser!): adskil strengt \textbf{+12/24 V klemme} og \textbf{0 V / stjerne-GND klemme} (ved både HD og Diverter laskes én ekstra \texttt{221-415} på \pin{+V} og \pin{GND}, så hver leder får sin egen klemplads!).
+}{%
+  \texttt{20 AWG} ($0{,}5\text{ mm}^2$) rød fra PSU \pin{+} $\rightarrow$ 5 A sikring/afbryder $\rightarrow$ \textbf{WAGO +V} $\rightarrow$ \texttt{22 AWG} grene til \texttt{LM2596S \#1 IN+}, \texttt{Buck \#2 IN+}, \texttt{TMC2209 VMOT} og \texttt{LJ12A3} brun. \texttt{20 AWG} sort fra PSU \pin{-} $\rightarrow$ \textbf{WAGO GND} $\rightarrow$ \texttt{22 AWG} til begge buck \pin{IN-}, \texttt{TMC2209 GND}, \texttt{LJ12A3} blå og \texttt{ESP32 GND}.
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \textbf{Skinne} & \textbf{Kabel} & \textbf{Klemmegruppe} & \textbf{Tilsluttede forbrugere} \\ \hline
+    \pin{+12--24 V DC} & Rød (20/22 AWG) & \textbf{WAGO +V (kun +)} & PSU+, \texttt{LM2596S \#1} (5V), \texttt{Buck \#2} (6V), \texttt{TMC2209 VMOT}, \texttt{M12} brun \\
+    \pin{0 V / GND} & Sort (20/22 AWG) & \textbf{WAGO GND (kun 0V)} & PSU-, \texttt{LM2596S \#1}, \texttt{Buck \#2 / Servo GND}, \texttt{TMC2209}, \texttt{M12} blå, \texttt{ESP32} \\
+  \end{tabularx}
+}{%
+  Mål altid med multimeter i gennemgangs-/ohm-funktion at \pin{+V} og \pin{GND} ikke er kortsluttede før strømmen tændes!
+}
+
+\komponentkort{2}{LM2596S Buck \#1 --- DEDIKERET 5,00 V Logikforsyning til ESP32 (Zone 3)}{%
+  Skrues i Zone 3 i \partid{CONV\_09} med \textbf{2$\times$ \texttt{M3$\times$6}}. Forsyner \textbf{udelukkende} \texttt{ESP32 VIN} (aldrig \texttt{MG996R}-servoen!).
+}{%
+  \pin{IN+/IN-} fra WAGO +V/GND i Zone 3 $\rightarrow$ \pin{OUT+} (\textbf{5,00 V}) internt til \texttt{ESP32 VIN} i Zone 1.
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \textbf{LM2596S \#1} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Krav} \\ \hline
+    \pin{IN+} / \pin{IN-} & Rød / Sort & \texttt{WAGO +V} / \texttt{WAGO GND} & 12--24 V indgang \\
+    \pin{OUT+} / \pin{OUT-} & Orange / Sort & \texttt{ESP32 VIN} / (Fælles GND) & \textbf{Kalibrér til 5,00 V $\pm$ 0,05 V FØR ESP32 isættes!} \\
+  \end{tabularx}
+}{%
+  Alle sensorer (\texttt{TCS34725}, \texttt{FC-03}, pull-ups) forsynes fra \texttt{ESP32 3V3} (\textbf{3,3 V}), aldrig fra 5,00 V.
+}
+
+\clearpage
+\komponentkort{3}{ESP32-WROOM-32D DevKit V1 (200 Hz Dual-Core Controller --- Zone 1)}{%
+  Klikkes/skubbes i Zone 1's støbte styreriller i \partid{CONV\_09} (\textbf{0 skruer}; boksens $10\times$ \texttt{M3$\times$6} bruges til \texttt{LM2596S} [2], \texttt{TMC2209} [4] og valgfri \texttt{W5500} [4]) med \textbf{USB-porten (USB-C / Micro-USB) ud mod frontåbningen}.
+}{%
+  Modtager \textbf{5,00 V} på \pin{VIN} fra \texttt{LM2596S \#1} og distribuerer \textbf{3,3 V} (\pin{3V3}) + fælles \pin{GND} til logik og sensorer.
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \textbf{ESP32-ben} & \textbf{Funktion} & \textbf{Tilsluttes} & \textbf{Vigtigt} \\ \hline
+    \pin{VIN} / \pin{GND} & 5,00 V ind & \texttt{LM2596S \#1 OUT+} / \texttt{WAGO GND} & Sluk 12--24 V hovedafbryder når USB sættes i PC! \\
+    \pin{3V3} & 3,3 V reference & \texttt{TMC2209 VIO, TCS34725, FC-03, W5500, pull-ups} & Maks.\ $3{,}6\text{ V}$ på alle ESP32 GPIO-indgange! \\
+  \end{tabularx}
+}{%
+  Åbn Serial Monitor på \textbf{921600 baud} og send \texttt{?} for JSON-diagnostik af sensorer, encoder og TMC2209 UART.
+}
+
+\komponentkort{4}{TMC2209 Stepper-Driver m.\ UART2 \& StallGuard4 til 3--5 kg Last (Zone 4)}{%
+  Skrues i Zone 4 med \textbf{4$\times$ \texttt{M3$\times$6}} med påklæbet alu-køleprofil. Jumpere på \textbf{16$\times$ microstep} (\pin{MS1=HIGH, MS2=HIGH}); ved \texttt{TMC2209\_UART\_NATIVE 1} konfigureres 16$\times$ microstep, \texttt{StealthChop2} og \texttt{StallGuard4} automatisk over UART2.
+}{%
+  \pin{VMOT/GND} fra WAGO (22 AWG + \textbf{100\,$\mu$F $\ge 35\text{ V}$} elektrolyt!), logik + UART2 + \pin{DIAG} fra ESP32 Zone 1, 4-leder kabel til NEMA 17 på \partid{CONV\_HD\_06}.
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \textbf{TMC2209-ben} & \textbf{ESP32 / Forb.} & \textbf{Komponent / Indstilling} & \textbf{Funktion i Heavy-Duty 3:1} \\ \hline
+    \pin{STEP / DIR / EN} & \pin{GPIO 25 / 26 / 27} & \textbf{10\,k$\Omega$ pull-up} fra \pin{EN (27)} til \pin{3V3} & Holder driver låst (\pin{EN=HIGH}) under boot og \texttt{STATE\_ESTOP} \\
+    \pin{PDN\_UART} & \pin{GPIO 16} (RX, direkte) & \textbf{1\,k$\Omega$ fra \pin{GPIO 17} (TX) til \pin{GPIO 16}} & 1-tråds 115200 baud UART2 (\texttt{IRUN} $\approx 750\text{--}900\text{ mA}$) \\
+    \pin{DIAG} & \pin{GPIO 14} & Direkte 3,3 V signal (\texttt{RISING} ISR) & Øjeblikkeligt StallGuard4 jam-stop ($250\text{ ms}$ start-blanking) \\
+    \pin{VMOT / GND} & \texttt{WAGO +V / GND} & \textbf{100\,$\mu$F ($\ge 35\text{ V}$)} tæt på benene & Analog backup: $V_{\text{ref}} \approx 1{,}00\text{--}1{,}15\text{ V}$ ved 3--5 kg last \\
+  \end{tabularx}
+}{%
+  Afbryd \textbf{ALDRIG} motorkablet med spænding på \pin{VMOT}! Hold NEMA 17 overfladetemperatur $< 55\,^\circ\text{C}$.
+}
+
+\komponentkort{5}{W5500 Hardware SPI-LAN Modul (Valgfri 3.\ Semester Ethernet --- Zone 2)}{%
+  Monteres i Zone 2 i \partid{CONV\_09} med \textbf{4$\times$ \texttt{M3$\times$6}} med RJ45-stikket ud mod sideudskæringen.
+}{%
+  6 korte interne ledere til ESP32 hardware \texttt{VSPI} i Zone 1 (0 pin-konflikter med hverken TMC2209 UART2 eller Diverter!).
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l l @{}}
+    \textbf{W5500} & \textbf{ESP32 GPIO} & \textbf{W5500} & \textbf{ESP32 GPIO} \\ \hline
+    \pin{VCC} / \pin{GND} & \pin{3V3} / \pin{GND} & \pin{SCLK / MISO / MOSI} & \pin{GPIO 18 / 19 / 23} \\
+    \pin{SCS (CS)} / \pin{RST} & \pin{GPIO 5} / \pin{GPIO 4} & \pin{INT} & Ikke forbundet (NC) \\
+  \end{tabularx}
+}{%
+  Hardware-SPI og reset initialiseres ved boot og er klar til Modbus TCP / industrielt Ethernet på 3.\ semester.
+}
+
+\komponentkort{6}{TCS34725 RGB Farvesensor (I$^2$C \texttt{0x29} --- \partid{CONV\_07}, $X = 110{,}0\text{ mm}$)}{%
+  Fastgøres under \partid{CONV\_07} med \textbf{2$\times$ \texttt{M2,5$\times$6}} ($2{,}0\text{ mm}$ unbrako) med linse og hvid LED pegende lodret ned mod båndmidten.
+}{%
+  4-leder kabel (26 AWG) gennem portalens indbyggede kabelkanal og stripsøjer ned i \partid{CONV\_09} Zone 1.
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \textbf{TCS34725} & \textbf{Tilsluttes} & \textbf{TCS34725} & \textbf{Tilsluttes} \\ \hline
+    \pin{VIN} / \pin{GND} & \texttt{ESP32 3V3} / \pin{GND} & \pin{SDA} / \pin{SCL} & \pin{GPIO 21} / \pin{GPIO 22} (400 kHz I$^2$C) \\
+  \end{tabularx}
+}{%
+  Send \texttt{C} i Serial Monitor med en hvid reference under portalen for hvidbalance; test derefter rød/grøn/blå puck.
+}
+
+\clearpage
+\komponentkort{7}{LJ12A3-4-Z/BX M12 Induktiv Sensor (\pin{GPIO 35} + Schottky --- \partid{CONV\_07}, $X = 135{,}0\text{ mm}$)}{%
+  Monteres i M12-boringen ($25{,}0\text{ mm}$ nedstrøms RGB) med $2\times$ \texttt{NV17} møtrikker indstillet til \textbf{2,0 mm luftspalte} (tilladt $1{,}5\text{--}2{,}0\text{ mm}$) over en \partid{CONV\_12}-puck på HD-kæden ($Z_{\text{spids}} = 135{,}6\text{ mm}$; $Z_{\text{skive}} = 132{,}8\text{ mm}$).
+}{%
+  Kabel langs \partid{CONV\_07} til Zone 3/1: brun til \texttt{WAGO +V}, blå til \texttt{WAGO GND}, sort via \textbf{\texttt{BAT85}/\texttt{1N5819} Schottky + $10\text{ k}\Omega$ pull-up} til \pin{GPIO 35}.
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l X @{}}
+    \textbf{M12-leder} & \textbf{Tilsluttes} & \textbf{Obligatorisk beskyttelse på \pin{GPIO 35} (input-only, ingen intern pull-up)} \\ \hline
+    Brun / Blå & \texttt{WAGO +12/24V} / \texttt{GND} & 6--36 V DC sensorforsyning (SKAL være NPN NO model \texttt{-Z/BX}!) \\
+    Sort (NPN) & \textbf{Katode (streg)} på \texttt{BAT85/1N5819} & \textbf{Anode} til \pin{GPIO 35} + \textbf{$10\text{ k}\Omega$} til \pin{3V3} ($3{,}3\text{ V}$ u.\ metal; $<0{,}70\text{ V}$ v.\ metal) \\
+  \end{tabularx}
+}{%
+  Verificér med multimeter på \pin{GPIO 35} \emph{før} drift: aldrig over $3{,}6\text{ V}$! Brug kun Schottky (\texttt{BAT85}/\texttt{1N5819}), ikke langsomme ensretterdioder.
+}
+
+\komponentkort{8}{FC-03 Optisk Gaffel-Encoder (\pin{GPIO 34}) \& \partid{CONV\_08} på 1:1 Medløberaksel}{%
+  \partid{CONV\_08} (20 spalter) sidder på bagerste $\varnothing 8\times 95\text{ mm}$ medløberaksel ($Y=+52{,}5\text{ mm}$), og \texttt{FC-03} skrues på \partid{CONV\_02B} med \textbf{1$\times$ \texttt{M3$\times$8 + M3}}. Fordi encoderen sidder på medløberakslen, er opløsningen \textbf{altid $180{,}0 / 20 = 9{,}00\text{ mm/spalte}$} uanset 3:1 gearet!
+}{%
+  3-leder kabel (26 AWG) stripses langs højre \texttt{2020 V-Slot} ind i \partid{CONV\_09} Zone 1.
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \textbf{FC-03 ben} & \textbf{Tilsluttes} & \textbf{Spænding} & \textbf{Funktion i Heavy-Duty} \\ \hline
+    \pin{VCC / GND / DO} & \pin{3V3} / \pin{GND} / \pin{GPIO 34} & \textbf{Kun 3,3 V!} & Lukket-sløjfe slip-lås ($>27{,}0\text{ mm}$ afvigelse $\Rightarrow$ \texttt{ERR\_BELT\_SLIP}) \\
+  \end{tabularx}
+}{%
+  Én omdrejning af \partid{CONV\_05} (= 3 omdrejninger på NEMA 17!) skal give præcis \textbf{20 blink} på \texttt{FC-03}.
+}
+
+\komponentkort{9}{SAFE\_01 Firmwarebaseret NC-Nødstop (\pin{GPIO 33}) \& Manuel Jog/Reset (\pin{GPIO 32})}{%
+  Rød paddehat-nødstopknap (\textbf{NC}, lukket i normal drift) og grøn trykknap (\textbf{NO}) ved front/bordkant.
+}{%
+  2$\times$ 2-leder kabler direkte til \pin{GPIO 33}, \pin{GPIO 32} og \texttt{ESP32 GND} i Zone 1.
+}{%
+  \begin{tabularx}{\linewidth}{@{} l c l X @{}}
+    \textbf{Kontakt} & \textbf{Type} & \textbf{Tilsluttes} & \textbf{Sikkerhedsadfærd i firmware} \\ \hline
+    \texttt{SAFE\_01} Stop & \textbf{NC} & \pin{GPIO 33} $\leftrightarrow$ \pin{GND} & Åben kreds $\Rightarrow$ \texttt{STATE\_ESTOP}, \pin{EN=HIGH} (\pin{GPIO 27}), diverter inaktiv \\
+    Jog / Reset & \textbf{NO} & \pin{GPIO 32} $\leftrightarrow$ \pin{GND} & Kort tryk = lokal jog; \textbf{hold 2{,}0 s} (efter lukket NC) = nulstil til \texttt{STATE\_IDLE} \\
+  \end{tabularx}
+}{%
+  På testbænk uden fysisk NC-knap forbindes en jumper mellem \pin{GPIO 33} og \pin{GND}, hvorefter der sendes \texttt{R}.
+}
+
+\komponentkort{10}{\partid{CONV\_HD\_05} Fuld Glidebund \& \partid{CONV\_HD\_04} $\varnothing 3\text{ mm}$ Heavy-Kæde (3--5 kg Last)}{%
+  \partid{CONV\_HD\_05} ($170\times 42\text{ mm}$ midterbund, $4\times$ \texttt{M4$\times$20 + M4} i $2\times$ \partid{CONV\_15}) og sidevangernes glideskinner understøtter den $48\text{ mm}$ brede kæde plant ved $Z = 107{,}15\text{ mm}$ uden nedbøjning.
+}{%
+  Rent mekanisk modul mellem vangerne ($X \in [35{,}5, 205{,}5]\text{ mm}$) --- alle kabler føres \emph{under} V-Slot profilerne!
+}{%
+  \begin{tabularx}{\linewidth}{@{} l c c X @{}}
+    \textbf{Driftsklasse} & \textbf{Friktion $\mu$} & \textbf{Sikkerhedsfaktor} & \textbf{Krav til glideflade på \partid{CONV\_HD\_05}} \\ \hline
+    \textbf{3,0 kg nyttelast} & $\mu = 0{,}25$ & $\text{SF} = 1{,}72$ & Standard tør, glat PETG-printet overflade ($18{,}6\text{ N}$ disponibelt træk) \\
+    \textbf{5,0 kg nyttelast} & $\mu = 0{,}15$ & $\text{SF} = 1{,}57$ & Påklæb tynd lavfriktions \textbf{PTFE-glidetape} el.\ tør PTFE-film på \partid{HD\_05} \\
+  \end{tabularx}
+}{%
+  Brug aldrig våd olie/fedt på åbne plastkæder i støvet miljø --- tør PTFE-tape giver stabil lav friktion og ren drift.
+}
+
+\clearpage
+\komponentkort{11}{Lukket 2-Delt 3:1 Gearkasse (\partid{CONV\_HD\_01/02/03/06}), 5.\ \texttt{608ZZ} \& NEMA 17 Omløbsretning}{%
+   Monteret ved $X=0, Y \in [-120{,}5,\,-32{,}5]\text{ mm}$: \partid{HD\_01} ($2\times$ \texttt{M4$\times$20}), \partid{HD\_03} $51\text{T}$ ($2\times$ \texttt{M3$\times$8}), \partid{HD\_02} $17\text{T}$ ($1\times$ \texttt{M3$\times$6}), \partid{HD\_06} m.\ 5.\ \texttt{608ZZ} ($4\times$ \texttt{M3$\times$16 + M3}) og NEMA 17 ($4\times$ \texttt{M3$\times$10} ved $Z=39{,}5\text{ mm}$, indadvendt $+Y$ D-aksel).
+}{%
+  4-leder motorkabel ($\sim 30\text{ cm}$) føres fra NEMA 17's nedadvendte JST-stik direkte ind under venstre \texttt{2020 V-Slot} til \texttt{TMC2209} i Zone 4 (0 kontakt med kæde!).
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \textbf{Spolepar} & \textbf{Typiske farver} & \textbf{TMC2209 (HD 3:1!)} & \textbf{VIGTIG NOTE OM 1-TRINS STIRNHJULS-VENDING!} \\ \hline
+    Spole A ($\sim 2\,\Omega$) & Grøn + Sort & \textbf{\pin{1B} + \pin{1A} (vendt!)} & Et udvendigt stirnhjulspar ($17\text{T}\!\rightarrow\!51\text{T}$) \textbf{vender omløbsretningen} ift.\ 1:1 kobling! \\
+    Spole B ($\sim 2\,\Omega$) & Rød + Blå & \pin{2A} + \pin{2B} & Kører båndet mod $-X$? Sluk strømmen og byt om på de to ledere i \textbf{Spole A} (\pin{1A}$\leftrightarrow$\pin{1B}). \\
+  \end{tabularx}
+}{%
+  Kontrollér at alle $4\times$ \texttt{M3$\times$16} i \partid{CONV\_HD\_06} er spændt, før du aktiverer motoren!
+}
+
+\komponentkort{12}{MG996R Aktiv Sorterings-Diverter (\partid{OPT\_05a/b/c}) \& Separat 6,0 V / 3 A Buck \#2 (\pin{GPIO 13})}{%
+  \partid{OPT\_05a} på $-Y$ V-Slot ($2\times$ \texttt{M4$\times$8} forsænket), \texttt{MG996R} ($4\times$ \texttt{M3$\times$12 + M3}), \texttt{25T} alu-skivehorn + \partid{OPT\_05b} ($2\times$ \texttt{M3$\times$20} efter $0^\circ$-homing) ved $X = 175{,}0\text{ mm}$ ($+40{,}0\text{ mm}$ efter M12), samt \partid{OPT\_05c} på $+Y$ V-Slot ($2\times$ \texttt{M4$\times$10} ved $X = 163/187$; sliskebund $X = 162$--$225\text{ mm}$).
+}{%
+  3-leder servokabel føres ned under venstre V-Slot: \textbf{Rød (\pin{V+})} til \textbf{Buck \#2 \pin{OUT+} (6,0 V)}, \textbf{Brun (\pin{GND})} til \textbf{fælles stjerne-GND} (Buck \#2 \pin{OUT-} / WAGO GND), og \textbf{Orange (\pin{PWM})} til \textbf{\texttt{ESP32 GPIO 13}} (gerne via $220\text{--}470\,\Omega$ seriemodstand).
+}{%
+  \begin{tabularx}{\linewidth}{@{} l l l X @{}}
+    \textbf{MG996R-leder} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Elektrisk krav (KRITISK!)} \\ \hline
+    Servo \pin{V+} & Rød & \textbf{Buck \#2 \pin{OUT+} (6,00 V / 3 A)} & \textbf{ALDRIG} til \texttt{LM2596S \#1} (5,00 V) eller \texttt{ESP32 VIN/3V3}! \\
+    Servo \pin{GND} & Brun / Sort & \textbf{Buck \#2 \pin{OUT-} + WAGO GND} & Fælles stjerne-GND med ESP32 er obligatorisk for PWM-reference \\
+    Servo \pin{PWM} & Orange / Gul & \textbf{\texttt{ESP32 GPIO 13}} (50 Hz LEDC) & $0^\circ = 1000\,\mu\text{s}$ (arm mod $+X$ langs $-Y$-vange) $|$ $65^\circ = 1722\,\mu\text{s}$ (lukket skrå port) \\
+  \end{tabularx}
+}{%
+  Når M12 detekterer en metal-puck ved $X=135\text{ mm}$, lukker firmwaren armen til $65^\circ$ efter $5\text{ mm}$ båndvandring og holder porten lukket i $320\text{ mm}$ båndvandring (kræver glat afgratet forkant / PTFE med $\mu_w \le 0{,}30$ samt $\ge 320\text{ mm}$ afstand mellem pucks), så båndet fører pucken langs armen ud i \partid{CONV\_OPT\_05c}!
+}
+
+% =============================================================================
+% SIDE 16: KOMPLET VEKTOR EL-SKEMA FOR HEAVY-DUTY 3:1 & MG996R DIVERTER (TIKZ)
+% =============================================================================
+\clearpage
+\section{Komplet El-Skema (Dual-Buck HD + Diverter) \& ESP32 Pinout}
+\label{sec:elektronik}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm, >=Stealth, every node/.style={font=\sffamily}]
+    % Hovedramme: 174 x 216 mm (hele siden i skarp vektorgrafik, 0 overlap!)
+    \draw[aamsnavy, fill=aamsgray!30, line width=0.9pt, rounded corners=2.5pt] (0,0) rectangle (174,216);
+    \fill[aamsnavy] (0,208) rectangle (174,216);
+    \node[white, font=\bfseries\footnotesize, anchor=west] at (4,212) {KOMPLET EL- \& FORBINDELSESSKEMA --- PAKKE 2 HEAVY-DUTY 3:1 \& MG996R DIVERTER (REV L1)};
+    \node[aamslight, font=\scriptsize, anchor=east] at (170,212) {$\le 24\text{ V DC SELV}$};
+
+    % --- VENSTRE TOP: 12-24V PSU + SIKRING + WAGO FORDELING ---
+    \draw[aamsnavy, fill=white, line width=0.85pt, rounded corners=2pt] (4,174) rectangle (54,203);
+    \fill[aamsnavy] (4,196) rectangle (54,203);
+    \node[white, font=\bfseries\scriptsize] at (29,199.5) {12--24 V DC SELV PSU (4--5 A)};
+    \node[font=\tiny, align=left, anchor=west] at (6,190) {$\bullet$ \textbf{5 A Sikring} + Fysisk Hovedafbryder};
+    \node[font=\tiny\bfseries, color=aamsorange, anchor=west] at (6,184) {+12--24 V $\rightarrow$ WAGO +V (221-415)};
+    \node[font=\tiny\bfseries, color=aamsblue, anchor=west] at (6,178.5) {0 V / GND $\rightarrow$ WAGO Stjerne-GND};
+
+    % +12-24V hovedskinne (rød/orange) og Fælles GND-skinne (blå)
+    \draw[aamsorange, line width=1.2pt] (54,184) -- (62,184) (62,191) -- (62,118);
+    \fill[aamsorange] (62,184) circle (1.1);
+    \draw[aamsblue, line width=1.2pt] (54,178.5) -- (58,178.5) -- (58,12);
+    \fill[aamsblue] (58,178.5) circle (1.1);
+
+    % --- GREN 1: LM2596S #1 (5,00 V KUN LOGIK) ---
+    \draw[aamsblue, fill=white, line width=0.85pt, rounded corners=2pt] (68,180) rectangle (114,203);
+    \fill[aamsblue] (68,196) rectangle (114,203);
+    \node[white, font=\bfseries\scriptsize] at (91,199.5) {LM2596S \#1 (Zone 3)};
+    \node[font=\tiny\bfseries, color=aamsgreen, align=center] at (91,188) {Kalibrér til \textbf{5,00 V $\pm$ 0,05 V}\\FØR ESP32 monteres!\\(KUN logik --- aldrig servo)};
+    \draw[aamsorange, line width=0.9pt, ->] (62,191) -- (68,191);
+    \draw[aamsblue, line width=0.9pt] (58,185) -- (68,185);
+
+    % --- GREN 2: SEPARAT BUCK #2 (6,00 V / 3 A KUN MG996R SERVO) ---
+    \draw[aamswarnbd, fill=aamswarnbg, line width=0.95pt, rounded corners=2pt] (68,144) rectangle (114,174);
+    \fill[aamswarnbd] (68,167) rectangle (114,174);
+    \node[white, font=\bfseries\scriptsize] at (91,170.5) {Buck \#2: 6,0 V / 3 A};
+    \node[font=\tiny\bfseries, color=aamswarnbd, align=center] at (91,156) {SEPARAT SERVO-BUCK!\\Kalibrér til \textbf{6,00 V $\pm$ 0,10 V}\\Isolerer $2{,}5\text{ A}$ stall-spidser};
+    \draw[aamsorange, line width=0.9pt, ->] (62,162) -- (68,162);
+    \fill[aamsorange] (62,162) circle (0.9);
+    \draw[aamsblue, line width=0.9pt] (58,150) -- (68,150);
+    \fill[aamsblue] (58,150) circle (0.9);
+
+    % MG996R Boks til højre for Buck #2
+    \draw[aamsteal, fill=aamsgreenbg, line width=0.9pt, rounded corners=2pt] (124,144) rectangle (170,174);
+    \fill[aamsteal] (124,167) rectangle (170,174);
+    \node[white, font=\bfseries\scriptsize] at (147,170.5) {MG996R Diverter ($X=175$)};
+    \node[font=\tiny, align=left, anchor=west] at (126,161.5) {\textcolor{aamsorange}{\textbf{Rød (V+):}} 6,0 V fra Buck \#2};
+    \node[font=\tiny, align=left, anchor=west] at (126,155.5) {\textcolor{aamsblue}{\textbf{Brun (GND):}} Fælles GND};
+    \node[font=\tiny, align=left, anchor=west] at (126,149.0) {\textcolor{aamsteal}{\textbf{Orange (PWM):}} \textbf{GPIO 13} (50 Hz)};
+    \draw[aamsorange, line width=1.0pt, ->] (114,161.5) -- (124,161.5);
+    \draw[aamsblue, line width=0.9pt] (114,155.5) -- (124,155.5);
+
+    % --- CENTRAL HØJRE: ESP32 DEVKIT V1 (ZONE 1) ---
+    \draw[aamsnavy, fill=white, line width=1.0pt, rounded corners=2pt] (118,50) rectangle (170,138);
+    \fill[aamsnavy] (118,130) rectangle (170,138);
+    \node[white, font=\bfseries\scriptsize] at (144,134) {ESP32 DevKit V1 (Zone 1)};
+
+    % 5,00 V fra LM2596S #1 til ESP32 VIN
+    \draw[aamsorange, line width=1.0pt, ->] (114,191) -- (164,191) -- (164,138);
+    \node[font=\tiny\bfseries, color=aamsorange, fill=white, inner sep=1pt] at (143,194) {5,00 V $\rightarrow$ ESP32 VIN};
+
+    % PWM GPIO 13 op til MG996R
+    \draw[aamsteal, line width=0.95pt, ->] (147,138) -- (147,144);
+    \node[font=\tiny\bfseries, color=aamsteal, anchor=east] at (146,141) {GPIO 13};
+
+    % ESP32 interne pin-labels
+    \node[font=\tiny\bfseries, color=aamsnavy, anchor=west] at (120,124) {\pin{3V3} $\rightarrow$ 3,3 V Logik/Sensorer};
+    \node[font=\tiny\bfseries, color=aamsnavy, anchor=west] at (120,116) {\pin{GPIO 25 / 26} $\rightarrow$ STEP / DIR};
+    \node[font=\tiny\bfseries, color=aamsnavy, anchor=west] at (120,109) {\pin{GPIO 27} $\rightarrow$ EN (+10k til 3V3)};
+    \node[font=\tiny\bfseries, color=aamsnavy, anchor=west] at (120,102) {\pin{GPIO 16/17} $\rightarrow$ UART2 (1k$\Omega$)};
+    \node[font=\tiny\bfseries, color=aamsnavy, anchor=west] at (120,95) {\pin{GPIO 14} $\leftarrow$ TMC DIAG (Stall)};
+    \node[font=\tiny\bfseries, color=aamsteal, anchor=west] at (120,86) {\pin{GPIO 35} $\leftarrow$ M12 via BAT85};
+    \node[font=\tiny\bfseries, color=aamsgreen, anchor=west] at (120,78) {\pin{GPIO 21 / 22} $\leftrightarrow$ RGB I$^2$C};
+    \node[font=\tiny\bfseries, color=aamsblue, anchor=west] at (120,70) {\pin{GPIO 34} $\leftarrow$ FC-03 DO (3,3V)};
+    \node[font=\tiny\bfseries, color=aamsorange, anchor=west] at (120,62) {\pin{GPIO 33} $\leftarrow$ SAFE\_01 NC};
+    \node[font=\tiny\bfseries, color=gray!85!black, anchor=west] at (120,55.5) {\pin{GPIO 32} Jog $|$ \pin{18/19/23/5/4} SPI};
+
+    % Fælles GND til ESP32
+    \draw[aamsblue, line width=1.0pt] (58,51.2) -- (118,51.2);
+    \fill[aamsblue] (58,51.2) circle (0.9);
+
+    % --- GREN 3: TMC2209 (ZONE 4) + NEMA 17 I LUKKET 3:1 GEARKASSE ---
+    \draw[aamsorange, fill=white, line width=0.85pt, rounded corners=2pt] (68,92) rectangle (108,136);
+    \fill[aamsorange] (68,129) rectangle (108,136);
+    \node[white, font=\bfseries\scriptsize] at (88,132.5) {TMC2209 (Zone 4)};
+    \node[font=\tiny, align=center] at (88,122) {16$\times$ ustep + Køleprofil\\+ \textbf{100\,$\mu$F ($\ge 35\text{ V}$)} på VMOT};
+    \node[font=\tiny\bfseries, color=aamsnavy, align=center] at (88,108) {10k$\Omega$ pull-up på EN\\1k$\Omega$ mellem TX17/RX16\\StallGuard4 på DIAG};
+    \node[font=\tiny, color=aamsorange] at (88,96) {53,3333 steps/mm (3:1)};
+
+    \draw[aamsorange, line width=0.95pt, ->] (62,118) -- (68,118);
+    \draw[aamsblue, line width=0.9pt] (58,112) -- (68,112);
+    \fill[aamsblue] (58,112) circle (0.9);
+    \draw[aamsnavy, line width=0.75pt, <->] (108,116) -- (118,116);
+    \draw[aamsnavy, line width=0.75pt, <->] (108,102) -- (118,102);
+    \draw[aamsnavy, line width=0.75pt, ->] (108,95) -- (118,95);
+
+    % NEMA 17 + 3:1 Gearkasse til venstre
+    \draw[aamsnavy, fill=aamslight, line width=0.85pt, rounded corners=2pt] (4,96) rectangle (54,136);
+    \fill[aamsnavy] (4,129) rectangle (54,136);
+    \node[white, font=\bfseries\scriptsize] at (29,132.5) {NEMA 17 i HD\_06 (3:1)};
+    \node[font=\tiny, align=center] at (29,113) {Lukket \textbf{17T : 51T} gearkasse\\5$\times$ 608ZZ (0 udhæng)\\\textbf{Spole A (1B/1A)} + Spole B (2A/2B)};
+    \draw[aamsnavy, line width=0.9pt, <->] (54,100) -- (68,100);
+
+    % --- GREN 4 (NEDERST): M12 + BAT85 SCHOTTKY, TCS34725, FC-03 & SAFE_01 NC ---
+    % M12 + BAT85 boks
+    \draw[aamsnavy, fill=white, line width=0.85pt, rounded corners=2pt] (4,58) rectangle (108,88);
+    \fill[aamsteal] (4,81.5) rectangle (108,88);
+    \node[white, font=\bfseries\scriptsize, anchor=west] at (6,84.7) {LJ12A3-4-Z/BX M12 ($X=135$) + Obligatorisk Schottky-Beskyttelse};
+    \node[font=\tiny, anchor=west] at (6,76) {\textcolor{aamsorange}{\textbf{Brun:}} WAGO +12/24V \quad $|$ \quad \textcolor{aamsblue}{\textbf{Blå:}} WAGO GND \quad $|$ \quad \textbf{Sort (NPN NO):} til Katode på \textbf{\texttt{BAT85 / 1N5819}}};
+    % Mini-diode i boksen (100 % ortogonal føring uden kryds af tekst!)
+    \draw[black, line width=0.9pt] (16,65) -- (42,65);
+    \node[font=\tiny\bfseries, anchor=east] at (16,65) {Sort};
+    \draw[aamsnavy, line width=1.4pt] (42,62) -- (42,68);
+    \filldraw[fill=aamslight, draw=aamsnavy, line width=0.8pt] (49,62) -- (49,68) -- (42,65) -- cycle;
+    \draw[black, line width=0.9pt, ->] (49,65) -- (113.2,65) -- (113.2,86) -- (118,86);
+    \node[font=\tiny\bfseries, color=aamsnavy] at (45.5,70.3) {BAT85};
+    \fill[black] (75,65) circle (0.8);
+    \draw[aamsnavy, line width=0.75pt] (75,65) -- (75,68.2);
+    \draw[aamsnavy, fill=aamswarnbg, line width=0.7pt] (67.5,68.2) rectangle (82.5,72.5);
+    \node[font=\tiny\bfseries, color=aamsnavy] at (75,70.35) {10 k$\Omega$ til 3V3};
+
+    % TCS34725 + FC-03 + SAFE_01 nederst (ortogonal kabelføring gennem kanal y=53..56.5 & x=114..117)
+    \draw[aamsgreen, fill=aamsgreenbg, line width=0.8pt, rounded corners=2pt] (4,20) rectangle (54,50);
+    \node[font=\bfseries\scriptsize, color=aamsgreen] at (29,45) {3,3 V Sensorer (Portal \& Bag)};
+    \node[font=\tiny, align=left, anchor=west] at (6,36) {\textbf{TCS34725 RGB:} 3V3, GND,};
+    \node[font=\tiny, align=left, anchor=west] at (6,31) {\pin{SDA=GPIO 21}, \pin{SCL=GPIO 22}};
+    \node[font=\tiny, align=left, anchor=west] at (6,24.5) {\textbf{FC-03 Encoder:} \textbf{KUN 3V3!}, \pin{DO=34}};
+    \draw[aamsgreen, line width=0.8pt, ->] (54,39) -- (60.2,39) -- (60.2,55.8) -- (114.6,55.8) -- (114.6,78) -- (118,78);
+    \draw[aamsblue, line width=0.8pt, ->] (54,24.5) -- (61.8,24.5) -- (61.8,53.6) -- (115.8,53.6) -- (115.8,70) -- (118,70);
+
+    \draw[aamswarnbd, fill=aamswarnbg, line width=0.85pt, rounded corners=2pt] (64,20) rectangle (112,50);
+    \node[font=\bfseries\scriptsize, color=aamswarnbd] at (88,45) {Sikkerhed \& Betjening};
+    \node[font=\tiny, align=left, anchor=west] at (66,36.5) {\textbf{SAFE\_01 NC:} \pin{GPIO 33} $\leftrightarrow$ \pin{GND}};
+    \node[font=\tiny, align=left, anchor=west] at (66,31.0) {(Åben $\Rightarrow$ \texttt{STATE\_ESTOP}, \pin{EN=HIGH})};
+    \node[font=\tiny, align=left, anchor=west] at (66,24.5) {\textbf{Jog / 2s Reset NO:} \pin{GPIO 32} $\leftrightarrow$ \pin{GND}};
+    \draw[aamsorange, line width=0.8pt, ->] (112,36.5) -- (117.0,36.5) -- (117.0,62) -- (118,62);
+
+    % Jord-symbol i bund
+    \draw[aamsblue, line width=1.1pt] (54,12) -- (62,12);
+    \draw[aamsblue, line width=0.9pt] (55.5,9.8) -- (60.5,9.8);
+    \draw[aamsblue, line width=0.7pt] (57,7.6) -- (59,7.6);
+    \node[anchor=west, font=\tiny\bfseries, color=aamsblue] at (64,10.5) {FÆLLES STJERNE-GND (PSU-, LM2596S \#1, Buck \#2 / MG996R, TMC2209, M12 blå \& ESP32 GND)};
+  \end{tikzpicture}
+  \caption{Komplet system- og beskyttelsesskema for Heavy-Duty 3:1 \& \texttt{MG996R} Diverter. Bemærk den fuldstændige adskillelse mellem \texttt{LM2596S \#1} (\textbf{5,00 V} til ESP32) og \texttt{Buck \#2} (\textbf{6,00 V / 3 A} til \texttt{MG996R}) med fælles stjerne-GND.}
+\end{figure}
+
+% =============================================================================
+% SIDE 17: DUAL-BUCK KONTROL & KOMPLET ESP32 PINOUT-TABEL
+% =============================================================================
+\clearpage
+\subsection{Detaljekontrol: Hvorfor Dual-Buck (5,00 V + 6,00 V) og Schottky på \pin{GPIO 35} er ufravigelige}
+
+\begin{sikkerhed}[UNDGÅ DE TO DYRESTE ELEKTRONIKFEJL I LABORATORIET!]
+  \begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=1pt]
+    \item \textbf{Aldrig fælles 5 V regulator mellem ESP32 og \texttt{MG996R}:} Når \texttt{MG996R} accelererer en puk på tværs af båndet eller møder modstand, trækker dens jævnstrømsmotor kortvarigt \textbf{2,0--2,5 A}. På en fælles \texttt{LM2596S} dykker 5 V-skinnen kortvarigt under $3{,}8\text{ V}$, hvilket genstarter ESP32 midt i en 200 Hz styrecyklus. Med \textbf{separat 6,0 V / 3 A Buck \#2} opnår servoen sit fulde nominelle drejningsmoment ($1{,}08\text{ Nm}$), mens ESP32 kører 100\,\% uforstyrret!
+    \item \textbf{Katode-retning på \texttt{BAT85} / \texttt{1N5819} ved \pin{GPIO 35}:} Den sølv/sorte ring (\textbf{katoden}) \emph{skal} vende mod M12's \textbf{sorte} signalledning, så 12--24 V fra sensorens interne modstand spærres. Ved metal trækker NPN-udgangen katoden til \pin{GND}, og Schottky-diodens lave fremspænding ($V_F \approx 0{,}25\text{ V}$) sikrer $V_{\text{GPIO35}} \approx 0{,}45\text{ V} < 0{,}70\text{ V}$ ($< V_{IL,\max} = 0{,}825\text{ V}$).
+  \end{enumerate}
+\end{sikkerhed}
+
+\subsection{Komplet ESP32 DevKit V1 Pinout-tabel (Heavy-Duty 3:1 + Diverter + W5500 VSPI)}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries}l c >{\ttfamily\footnotesize}c X @{}}
+    \toprule
+    \rowcolor{aamsnavy}
+    \textcolor{white}{\textbf{Delsystem / Modul}} &
+    \textcolor{white}{\textbf{ESP32 GPIO}} &
+    \textcolor{white}{\textbf{Signal}} &
+    \textcolor{white}{\textbf{Spændingsniveau, beskyttelse \& Heavy-Duty 3:1 funktion}} \\
+    \midrule
+    TMC2209 Step/Dir & \textbf{25 / 26} & STEP / DIR & 3,3 V logik (LEDC hardware-timer). \textbf{53,3333 steps/mm} ved 3:1 og 16$\times$ microstep. \\
+    \rowcolor{aamsgray}
+    TMC2209 Enable & \textbf{27} & EN (Aktiv LAV) & \textbf{10\,k$\Omega$ pull-up til 3,3 V!} Sættes straks \texttt{HIGH} ved boot, StallGuard-jam og \texttt{STATE\_ESTOP}. \\
+    TMC2209 UART2 & \textbf{16 / 17} & RX / TX (PDN) & 1-tråds 115200 baud UART via \textbf{1\,k$\Omega$ modstand} mellem \pin{GPIO 17} og \pin{GPIO 16}. \\
+    \rowcolor{aamsgray}
+    TMC2209 StallGuard4 & \textbf{14} & DIAG (Input) & Hardware jam-interrupt (\texttt{RISING}, $250\text{ ms}$ start-blanking) ved overbelastning/klemning. \\
+    MG996R Diverter & \textbf{13} & PWM (50 Hz) & 14-bit LEDC PWM ($1000\,\mu\text{s} = 0^\circ$ hvile, $1722\,\mu\text{s} = 65^\circ$ lukket port). \textbf{6,0 V fra separat Buck \#2!} \\
+    \rowcolor{aamsgray}
+    FC-03 Gaffel-Encoder & \textbf{34} & DO (Input) & \textbf{Kun 3,3 V forsyning!} Læser \partid{CONV\_08} på 1:1 bagaksel (\textbf{9,00 mm/spalte}, 20/omdr.). \\
+    LJ12A3-4-Z/BX M12 & \textbf{35} & NPN (Input) & \textbf{Schottky \texttt{BAT85}/\texttt{1N5819}} (katode mod M12 sort, anode v.\ \pin{GPIO 35}) + \textbf{10\,k$\Omega$ til 3,3 V}. \\
+    \rowcolor{aamsgray}
+    TCS34725 RGB-sensor & \textbf{21 / 22} & SDA / SCL & 3,3 V I$^2$C (\texttt{0x29}, 400 kHz) ved $X=110{,}0\text{ mm}$ ($25{,}0\text{ mm}$ opstrøms M12). \\
+    SAFE\_01 NC-nødstop & \textbf{33} & ESTOP\_NC & Firmwarebaseret NC-sløjfe til \pin{GND}. Åben kreds $\Rightarrow$ låst \texttt{STATE\_ESTOP} (\pin{EN=HIGH}). \\
+    \rowcolor{aamsgray}
+    Jog / Reset \& LED & \textbf{32 / 2} & JOG / LED & NO-knap til \pin{GND} (kort tryk = lokal jog; \textbf{2,0 s hold} = reset stop/slip) / status-LED. \\
+    W5500 SPI-LAN & \textbf{18/19/23/5/4} & VSPI + CS/RST & 3,3 V hardware VSPI klargjort til 3.\ sem.\ Ethernet / Modbus TCP (0 pin-konflikter). \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Komplet og konfliktfri Rev L1 pinout jf.\ \texttt{06\_firmware/esp32/aams\_conveyor\_esp32\_firmware.ino}.}
+\end{table}
+
+\begin{formel}[OBLIGATORISK TO-TRINS MULTIMETERKONTROL (TRIN A: UDEN ESP32 $\cdot$ TRIN B: MED ESP32 TÆNDT)]
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{} >{\bfseries}l c c X @{}}
+    \textbf{Målepunkt (sort prøvepind på WAGO GND)} & \textbf{Forventet værdi} & \textbf{Grænse} & \textbf{Handling ved afvigelse} \\ \hline
+    A1.\ \texttt{LM2596S \#1 OUT+} (\emph{før} ESP32 isættes!) & \textbf{5,00 V DC} & $4{,}95\text{--}5{,}05\text{ V}$ & Drej messing-trimmer på \texttt{LM2596S \#1} \\
+    A2.\ \texttt{Buck \#2 OUT+} (\emph{før} MG996R tilsluttes!) & \textbf{6,00 V DC} & $5{,}90\text{--}6{,}10\text{ V}$ & Drej trimmer på separat 3 A servo-buck \\
+    B3.\ \pin{GPIO 35} u.\ metal / m.\ stål-puck (\emph{ESP32 tændt}) & \textbf{3,30 V} / \textbf{$\approx$ 0,45 V} & $< 3{,}60\text{ V}$ / $< 0{,}70\text{ V}$ & Tjek \texttt{BAT85}-retning og $10\text{ k}\Omega$ til \pin{3V3} \\
+    B4.\ \pin{GPIO 33} \texttt{SAFE\_01} lukket / åben (\emph{ESP32 tændt}) & \textbf{0,00 V} / \textbf{3,30 V} & NC til \pin{GND} & Tjek NC-kontakt el.\ bænk-jumper til \pin{GND} \\
+  \end{tabularx}
+\end{formel}
+
+% =============================================================================
+% SIDE 18: IDRIFTSÆTTELSE, FIRMWARE-KONFIGURATION & PYTHON --HEAVY-DUTY TEST
+% =============================================================================
+\clearpage
+\section{Idriftsættelse, Firmware-Upload \& Kinematisk Verifikation}
+\label{sec:firmware}
+
+\subsection{Konfiguration af ESP32-firmware (\texttt{aams\_conveyor\_esp32\_firmware.ino})}
+
+Firmwaren anvender \textbf{0 eksterne biblioteker} og skalerer automatisk alle hastigheder, accelerationsramper og slip-kontroller, når \texttt{CONVEYOR\_HEAVY\_DUTY\_3TO1} sættes til \texttt{1}:
+
+\begin{formel}[FIRMWARE-KONFIGURATION ØVERST I \texttt{aams\_conveyor\_esp32\_firmware.ino}]
+\small\ttfamily
+\#define CONVEYOR\_LENGTH\_MM\ \ \ \ \ \ \ 300\ \ \ // 300, 450 eller 600 (mm vangelængde)\\
+\#define CONVEYOR\_HEAVY\_DUTY\_3TO1 1\ \ \ \ \ // 1 = Lukket 3:1 gearkasse (17T:51T = 3,000:1)\\
+\#define GEAR\_RATIO\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (CONVEYOR\_HEAVY\_DUTY\_3TO1 ? 3.0f : 1.0f)\\
+\#define USE\_MG996R\_DIVERTER\ \ \ \ \ \ 1\ \ \ \ \ // 1 = Aktiv MG996R diverter på GPIO 13 (0 hvis udeladt)\\
+\#define TMC2209\_UART\_NATIVE\ \ \ \ \ \ 1\ \ \ \ \ // 1 = UART2 StealthChop2 + StallGuard4 på GPIO 14
+\end{formel}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2.5pt]
+  \item \textbf{Eksakt kinematik ved 3:1 \& 16$\times$ microstepping:} Med $12\text{T}$ kædehjul ($p = 15{,}0\text{ mm} \Rightarrow 180{,}0\text{ mm/omdr.}$) og $51/17 = 3{,}000:1$ gearudveksling beregner firmwaren eksakt:
+  \[
+    \texttt{STEPS\_PER\_MM} = \frac{200 \times 16}{180{,}0\text{ mm}} \times \frac{51}{17} = 17{,}7778 \times 3{,}000 = \mathbf{53{,}3333\text{ microsteps/mm}}
+  \]
+  \item \textbf{Uændret 1:1 encoder-sandhed på medløberakslen:} Da \partid{CONV\_08} sidder direkte på den bagerste medløberaksel, måler \texttt{FC-03} fortsat båndets sande fysiske vandring med $\texttt{MM\_PER\_ENC\_SLOT} = 180{,}0 / 20 = \mathbf{9{,}00\text{ mm/spalte}}$. Hvis du ved en fejl glemmer \texttt{CONVEYOR\_HEAVY\_DUTY\_3TO1 1}, vil båndet kun køre $1/3$ af den kommanderede distance, og lukket-sløjfe vagthunden vil fange fejlen og udløse sikker \texttt{ERR\_BELT\_SLIP} efter $27{,}0\text{ mm}$!
+  \item \textbf{Upload-sikkerhed:} Sluk altid \textbf{12--24 V hovedafbryderen}, før du tilslutter USB-C til PC og uploader fra Arduino IDE / PlatformIO (\texttt{ESP32 Dev Module}, \texttt{921600 baud}).
+\end{itemize}
+
+\subsection{Seriel JSON-diagnostik \& Python \texttt{-{}-heavy-duty} verifikationssuite}
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=2.5pt]
+  \item \textbf{Tjek status i Serial Monitor (\texttt{921600 baud}):} Slut NC-stopkredsen (\pin{GPIO 33} til \pin{GND}), tænd 12--24 V, åbn Serial Monitor og tast \texttt{?} efterfulgt af Enter. Bekræft at JSON-linjen viser \texttt{tmc\_uart:true} og \texttt{"state":"IDLE"} (hvis NC-kredsen var åben under opstart, står den i \texttt{ESTOP\_LATCHED} med slukket servo-PWM --- luk NC og send \texttt{R} for at frigive til \texttt{STATE\_IDLE}).
+  \item \textbf{Test retning ved lav hastighed:} Send \texttt{A} (lokal jog ved $60\text{ mm/s}$). Kører kædens overpart fremad mod $+X$ (fra gearkassen mod \partid{CONV\_10})? Hvis den kører baglæns pga.\ 1-trins stirnhjulsvendingen, send \texttt{E}, sluk 12--24 V helt, og byt de to ledere i \textbf{Spole A (\pin{1A} $\leftrightarrow$ \pin{1B})} på \texttt{TMC2209}.
+  \item \textbf{Kør PC-selvtest \& live 200 Hz hardware-FAT:} Kør først offline protokol-/kinematikselvtest (\texttt{-{}-test}), og afvikl derefter den fysiske 200 Hz serielle hardware-FAT mod den tilsluttede ESP32 (\texttt{-{}-port ... -{}-fat-check}):
+\end{enumerate}
+
+\begin{formel}[KOMMANDOLINJE --- OFFLINE SELVTEST \& LIVE 200 HZ ESP32 HARDWARE-FAT]
+  \small
+  \texttt{python3 06\_firmware/python/conveyor\_serial\_master.py -{}-heavy-duty -{}-test}\\[2pt]
+  \texttt{python3 06\_firmware/python/conveyor\_serial\_master.py -{}-heavy-duty -{}-port /dev/ttyUSB0 -{}-fat-check}
+\end{formel}
+
+% =============================================================================
+% SIDE 19: STALLGUARD4 (3-5 KG), DIVERTER-KALIBRERING & FEJLFINDINGSTABEL
+% =============================================================================
+\clearpage
+\section{Kalibrering af StallGuard4 (3--5 kg), Diverter \& Fejlfinding}
+
+\subsection{Finjustering af \texttt{TMC2209} StallGuard4 (\texttt{SGTHRS}) til 3,0--5,0 kg nyttelast}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Aflæs live motorbelastning (\texttt{SG\_RESULT}):} Under kørsel udlæser firmwaren hvert sekund \texttt{SG\_RESULT} $[0..510]$ over 1-tråds UART2 (høj værdi = lav belastning; værdien falder mod $0$ ved stigende moment). Send \texttt{?} mens båndet trækker din nominelle last (\textbf{3,0 kg} på tør PETG eller \textbf{5,0 kg} på PTFE-glidebund).
+  \item \textbf{Sæt tærsklen \texttt{g\_tmc\_sgthrs} (standard \texttt{45}):} Når $\texttt{SG\_RESULT} < 2 \times \texttt{SGTHRS}$, trækker \texttt{TMC2209} straks \pin{DIAG} (\pin{GPIO 14}) høj og låser driveren (\pin{EN=HIGH}). Hvis \texttt{StallGuard4} udløser falsk stop ved tung 5 kg acceleration efter de første $250\text{ ms}$ start-blanking, sænkes \texttt{g\_tmc\_sgthrs} til f.eks.\ \texttt{25--35} (og \texttt{IRUN} øges evt.\ fra \texttt{16} [$\sim 750\text{ mA}$] til \texttt{19} [$\sim 900\text{ mA}$], aldrig over $1{,}0\text{ A RMS}$ af hensyn til PETG).
+\end{itemize}
+
+\subsection{Kalibrering af \texttt{MG996R} Diverter ($0^\circ$ hvile vs.\ $65^\circ$ skrå afvisningsport ved $X = 175\text{ mm}$)}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Hvileposition ($0^\circ = 1000\,\mu\text{s}$):} De to modstående M3-huller i \texttt{25T}-skivehornet står langs $\pm X$ ($X = 168 / 182\text{ mm}$), og armen \partid{CONV\_OPT\_05b} peger bagud mod $+X$, parallelt langs $-Y$-vangen ($Y = -62{,}5\text{ mm}$), så ikke-metalliske farve-pucks passerer uhindret til \partid{CONV\_10}.
+  \item \textbf{Lukket skrå port ($65^\circ = 1722\,\mu\text{s}$) via encoder-tracking:} Når en metal-puck udløser M12 ved $X = 135{,}0\text{ mm}$, svinger firmwaren armen til $65^\circ$ efter $5\text{ mm}$ båndvandring --- \emph{før} pucken når armens svingfelt ($X \geq 175\text{ mm}$) --- og holder porten lukket i $320\text{ mm}$ båndvandring ($\texttt{DIVERTER\_OPEN\_AFTER\_M12\_MM} = 320{,}0\text{ mm}$). Armen står da skråt \emph{nedstrøms} mod $+Y$ (spids ved $X \approx 216{,}4$, $Y \approx +26{,}3\text{ mm}$), så båndets træk transporterer pucken langs armen ($u = v_\parallel / v_{\text{bånd}} = \cos 65^\circ - \mu_w \sin 65^\circ$; efter $\approx 46\text{ mm}$ frem til armkontakt og $\Delta s \approx 38{,}7\text{ mm}$ langs armen fås $46 + 38{,}7/0{,}151 \approx 303\text{ mm} < 320\text{ mm}$ ved tør glat PLA/PETG $\mu_w \le 0{,}30$, og $46 + 38{,}7/0{,}287 \approx 181\text{ mm}$ med PTFE-strimmel $\mu_w \le 0{,}15$) og slipper den ved armspidsen ($X \approx 200{,}6$, $Y \approx +33{,}7\text{ mm}$) ned i \partid{CONV\_OPT\_05c}-slisken ($X = 162$--$225\text{ mm}$). Armen er \textbf{ikke} en tværgående bom: ved $90^\circ$ ville den spærre båndet. \textbf{Hold mindst $320\text{ mm}$ afstand mellem pucks}, og afgrat armens forkant glat ($\mu_w \le 0{,}30$; påklæb evt.\ PTFE-glidestrimmel).
+\end{itemize}
+
+\subsection{Fejlfindingstabel (Troubleshooting --- Heavy-Duty 3:1 \& Diverter)}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.8pt}
+  \renewcommand{\arraystretch}{1.20}
+  \begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X X @{}}
+    \toprule
+    \rowcolor{aamsnavy}
+    \textcolor{white}{\textbf{Symptom / Fejlkode}} &
+    \textcolor{white}{\textbf{Sandsynlig rodårsag}} &
+    \textcolor{white}{\textbf{Konkret løsning på værkstedsbordet}} \\
+    \midrule
+    Båndet kører baglæns ($-X$) & 1-trins stirnhjulspar ($17\text{T}:51\text{T}$) vender omløbsretning ift.\ 1:1. & Sluk 12--24 V helt! Vend de to ledninger på \textbf{Spole A (\pin{1A} $\leftrightarrow$ \pin{1B})} ved \texttt{TMC2209}. \\
+    \rowcolor{aamsgray}
+    ESP32 genstarter når servoen svinger & \texttt{MG996R} er tilsluttet ESP32's 5,00 V \texttt{LM2596S \#1} el.\ mangler fælles GND. & Flyt servo \pin{V+} til \textbf{separat 6,0 V / 3 A Buck \#2} og forbind Buck \#2 \pin{GND} til WAGO GND. \\
+    \texttt{ERR\_BELT\_SLIP} efter $\sim 27\text{ mm}$ & \texttt{CONVEYOR\_HEAVY\_DUTY\_3TO1} står på \texttt{0}, eller pinol/encoder glider. & Sæt \texttt{CONVEYOR\_HEAVY\_DUTY\_3TO1 1} (\texttt{53,33 steps/mm}), tjek \texttt{FC-03} blink og spænd pinoler mod D-flade. \\
+    \rowcolor{aamsgray}
+    Rytmisk klik i gearkasse & Elefantfod i tandbund på \partid{HD\_02}/\partid{HD\_03} fra 1.\ printlag. & Åbn $4\times$ M3$\times$16, skrab forsigtigt 1.\ lags grat mellem tænderne, og tjek med $0{,}10\text{ mm}$ papirstrimmel. \\
+    $\varnothing 8\times 125$ aksel går stramt i leje & Lille stålgrat langs kanten af den filede $0{,}50\text{ mm}$ D-flade. & Tag akslen ud og polér overgangen ved $22{,}5\text{--}34{,}5\text{ mm}$ med korn 400 smergellærred. \\
+    \rowcolor{aamsgray}
+    M12 ser ikke puck på HD-kæde & M12 står for højt over $Z=133{,}6\text{ mm}$ puck, el.\ rustfri A2/A4 skive brugt. & Justér M12 \texttt{NV17}-møtrikker til \textbf{1,5--2,0 mm} luft over pucktop, og brug kun kulstofstål-skiver! \\
+    Låst i \texttt{STATE\_ESTOP} fra start & Åben NC-sløjfe på \pin{GPIO 33} under opstart (\texttt{duty = 0}). & Luk \texttt{SAFE\_01} NC til \pin{GND}, send \texttt{R} (el.\ hold \pin{GPIO 32} i $2{,}0\text{ s}$) og bekræft \texttt{"state":"IDLE"} med \texttt{?}. \\
+    \rowcolor{aamsgray}
+    Diverter-arm rammer sidevange & \texttt{25T} alu-horn monteret uden $0^\circ$-nulstilling el.\ vendt $90^\circ$. & Løsn $2\times$ M3$\times$20 + centerskrue, bekræft \texttt{STATE\_IDLE} ($1000\,\mu\text{s}$), sæt hornet med M3 langs $\pm X$ og arm mod $+X$! \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+% SIDE 20: KOMPLET HD + DIVERTER FAT-GODKENDELSESTJEKLISTE & UNDERSKRIFT
+% =============================================================================
+\clearpage
+\section{Factory Acceptance Test (FAT) --- Heavy-Duty 3:1 \& Diverter}
+\label{sec:fat}
+
+\begin{resultat}[SLUT-TJEKLISTE (12 PUNKTER) --- UDFØRES FØR LÅGET (\partid{CONV\_13}) SKRUES FAST]
+  \begin{itemize}[leftmargin=0em, label={}, itemsep=3.2pt, topsep=2pt]
+    \item \chk \textbf{1.\ Lukket gearkasse \& dobbelt-lejring:} \partid{CONV\_HD\_06} er spændt fast med alle \textbf{4$\times$ \texttt{M3$\times$16}}, $\varnothing 8\times 125\text{ mm}$ akslen bæres i både \partid{CONV\_01} og det 5.\ \texttt{608ZZ} i \partid{HD\_06} (nul udhæng), og intet tandhjul rager op over $Z = 115{,}60\text{ mm}$.
+    \item \chk \textbf{2.\ Positivt D-flade indgreb \& papirstrimmel-test:} \partid{CONV\_HD\_02} ($17\text{T}$) er spændt midt på NEMA 17's $15\text{ mm}$ D-flade ($Y=-64{,}0$), \partid{CONV\_HD\_03} ($51\text{T}$) er spændt mod den filede $0{,}50\text{ mm}$ D-flade ($Y=-50{,}5$), og tandsløret består papirstrimmel-tjekket gennem $3{,}8\times 10\text{ mm}$ vinduet.
+    \item \chk \textbf{3.\ Glidebund \& $\varnothing 3\text{ mm}$ kæde:} Alle $4\times$ \texttt{M4$\times$20} i \partid{CONV\_HD\_05} ligger forsænket under glidefladen, og alle $\varnothing 3{,}0\times 45{,}0\text{ mm}$ stifter bundstopper mod $+Y$ med $1\text{--}2\text{ mm}$ kædeløft / returslæk.
+    \item \chk \textbf{4.\ Dual-Buck spændingskontrol:} \texttt{LM2596S \#1} er verificeret til \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} (kun ESP32) og separat \textbf{Buck \#2} til \textbf{6,00 V DC ($\pm 0{,}10\text{ V}$)} (kun \texttt{MG996R}) med fælles stjerne-\pin{GND}.
+    \item \chk \textbf{5.\ \pin{GPIO 35} Schottky-beskyttelse \& HD sensorhøjde:} M12 står ved $Z_{\text{spids}} \approx 135{,}6\text{ mm}$ ($1{,}5\text{--}2{,}0\text{ mm}$ over en HD-puck); multimeter på \pin{GPIO 35} viser $\approx 3{,}30\text{ V}$ uden metal og $< 0{,}70\text{ V}$ med kulstofstål-puck.
+    \item \chk \textbf{6.\ Firmwarebaseret NC-nødstop \& genstartslås (\pin{GPIO 33}):} Afbrydelse af \texttt{SAFE\_01} stopper straks motor (\pin{EN=HIGH} på \pin{GPIO 27}) og afbryder diverterens 50 Hz styrepulser (\texttt{STATE\_ESTOP}). Lukning + reset (\texttt{R} / 2\,s hold) starter \textbf{ikke} båndet uden ny startkommando.
+    \item \chk \textbf{7.\ Kinematik \& 20-slids encoder (\texttt{53,3333 steps/mm}):} Ved $180{,}0\text{ mm}$ kommanderet fremdrift roterer NEMA 17 præcis $3{,}00$ omgange, \texttt{FC-03} tæller eksakt \textbf{20 pulser}, og $1\text{ m}$ kørsel giver \textbf{0 \texttt{ERR\_BELT\_SLIP}}.
+    \item \chk \textbf{8.\ Fuldlasttest (3,0--5,0 kg) \& StallGuard4:} Båndet transporterer og accelererer nominel nyttelast (3,0 kg tør PETG / 5,0 kg m.\ PTFE-glidetape) stabilt uden trintab, mens bevidst blokering udløser øjeblikkeligt \pin{DIAG}-stop (\pin{GPIO 14}).
+    \item \chk \textbf{9.\ 25 mm + 40 mm sorterings-pipeline:} Armens forkant er glat afgratet / påklæbet PTFE ($\mu_w \le 0{,}30$); farve-pucks uden stål passerer frit til \partid{CONV\_10}, mens kulstofstål-pucks korreleres fra RGB ($X=110$) til M12 ($X=135$) og ledes af den lukkede $65^\circ$ port ($X=175\text{ mm}$, holdt lukket i $320\text{ mm}$ båndvandring; $\geq 320\text{ mm}$ afstand mellem pucks) ned ad \partid{CONV\_OPT\_05c} uden at blive stående mod armen og uden ESP32 brownout!
+    \item \chk \textbf{10.\ Live 200 Hz Seriel Hardware-FAT (\texttt{921600 baud}):} Offline selvtest (\texttt{-{}-heavy-duty -{}-test}) er bestået, og live seriel test mod den fysiske ESP32 (\texttt{-{}-heavy-duty -{}-port /dev/ttyUSB0 -{}-fat-check}) passerer med \textbf{100\,\% ACK, 0 CRC-16 fejl} og målt \textbf{$< 50\,\mu\text{s}$ loop-jitter}.
+    \item \chk \textbf{11.\ Termisk kontrol (30 min):} NEMA 17 flange og \partid{CONV\_HD\_06} holdes $< 55\,^\circ\text{C}$.
+    \item \chk \textbf{12.\ Endelig lukning af \partid{CONV\_13}-låget:} Alle 15 kabelstrips er klippet rent; de $4\times$ \texttt{M4$\times$10} bundskruer på \partid{CONV\_09} er løsnet nedefra, \partid{CONV\_13}-låget er skruet fast oppefra i de 4 indstøbte M3-lommer med \textbf{4$\times$ \texttt{M3$\times$8}}, og \partid{CONV\_09} er spændt op under bundsporet igen.
+  \end{itemize}
+\end{resultat}
+
+\begin{tip}[HURTIG OPSLAGSTABEL TIL RELEVANTE A3-ARBEJDSTEGNINGER (42 ARK TOTALT)]
+  \footnotesize
+  \texttt{AAMS-CONV-ASM-02} (Komplet HD + Diverter samling) $\cdot$
+  \texttt{HD-01} (Inderskal) $\cdot$
+  \texttt{HD-02} ($17\text{T}$ pinion) $\cdot$
+  \texttt{HD-03} ($51\text{T}$ hjul) $\cdot$
+  \texttt{HD-04} ($\varnothing 3$ kædeled) $\cdot$
+  \texttt{HD-05} (Glidebund) $\cdot$
+  \texttt{HD-06} (Yderskal \& 5.\ \texttt{608ZZ}) $\cdot$
+  \texttt{COTS-04} ($\varnothing 8\times 125\text{ mm}$ D-flade aksel) $\cdot$
+  \texttt{OPT-05A/B/C} (\texttt{MG996R} Diverter).
+\end{tip}
+
+\vspace{3mm}
+\begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X >{\bfseries\color{aamsnavy}}l X @{}}
+  \toprule
+  Dato: & \underline{\hspace{3.6cm}} & Hold / Bordnr.: & \underline{\hspace{3.6cm}} \\[7pt]
+  Samlet af (studerende): & \underline{\hspace{3.6cm}} & Nyttelast testet (kg): & \underline{\hspace{3.6cm}} \\[7pt]
+  Målt \texttt{LM2596S \#1} / \texttt{Buck \#2}: & \underline{\hspace{1.5cm}} V / \underline{\hspace{1.5cm}} V & Godkendt (underviser): & \underline{\hspace{3.6cm}} \\
+  \bottomrule
+\end{tabularx}
+
+\end{document}

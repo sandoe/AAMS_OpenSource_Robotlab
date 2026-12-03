@@ -6,7 +6,7 @@ OpenCASCADE B-Rep Solid CAD Generator (build123d) -> .STEP, binary .STL & .3MF
 ==============================================================================
 Generates 4 single-solid (Solids=1), watertight, zero-support, 3D-printable
 Heavy Duty drop-in replacement parts with 100% exact coordinate compatibility
-with the Standard SCARA (X_T8 = +26 mm, X_J1 = +62 mm, L1 = 150 mm, L2 = 130 mm):
+with the Standard SCARA (X_T8 = +32 mm, X_J1 = +62 mm, L1 = 150 mm, L2 = 130 mm):
 
   1. SCARA_HD_03_Z_Carriage_MGN12H   (PETG) — Z = 0..64 mm, MGN12H + DS3218
   2. SCARA_HD_04_Upper_Arm_L1_Heavy  (PETG) — Z = 0..42 mm, W=44 mm, truss + DS3218
@@ -63,7 +63,7 @@ TOL = PARAMS["tolerances"]
 # Key SSOT dimensions (mm) — 100% synchronized with Standard SCARA
 L1 = float(KIN["l1_upper_arm_mm"])            # 150.0
 L2 = float(KIN["l2_forearm_mm"])              # 130.0
-LS_X = float(KIN["leadscrew_offset_x_mm"])    # 26.0
+LS_X = float(KIN["leadscrew_offset_x_mm"])    # 32.0
 J1_X = float(KIN["j1_pivot_offset_x_mm"])     # 62.0
 
 B608_OD = float(TOL["bearing_608zz_od_mm"])   # 22.15
@@ -125,7 +125,7 @@ def build_scara_hd_03_z_carriage_mgn12h():
       flat 8 mm rear mounting plate & 4x M3 counterbored bolt holes on 20x20 mm pattern
       (Y = ±10.0 mm, Z = 22.0 & 42.0 mm).
     - Thick 10 mm structural side walls & tapered gussets bridging forward to:
-      - T8x8 flanged brass leadscrew nut seat at (X=+26.0, Y=0.0)
+      - T8x8 flanged brass leadscrew nut seat at (X=+32.0, Y=0.0)
       - J1 Shoulder Pivot at (X=+62.0, Y=0.0) with 2x 608ZZ bearings (Ø22.15 mm)
     - DS3218 (20 kg, 40.7x20.4 mm) side-mounted servo pocket at (X=+50.0, Y=+32.0).
     """
@@ -172,7 +172,7 @@ def build_scara_hd_03_z_carriage_mgn12h():
                 _cyl_x(-32.0, my, mz, M3_CLR / 2.0, 12.0, mode=Mode.SUBTRACT)
                 _cyl_x(-32.0, my, mz, 6.2 / 2.0, 4.5, mode=Mode.SUBTRACT)
 
-        # 7. T8x8 flanged brass leadscrew nut seat at (X=+26, Y=0)
+        # 7. T8x8 flanged brass leadscrew nut seat at (X=+32, Y=0)
         _cyl_z(LS_X, 0.0, -1.0, 10.4 / 2.0, h + 2.0, mode=Mode.SUBTRACT)
         # Top recess Ø22.4 x 6.0 mm for T8 brass flange nut (Z = 58..64)
         _cyl_z(LS_X, 0.0, h - 6.0, 22.4 / 2.0, 7.0, mode=Mode.SUBTRACT)
@@ -221,12 +221,12 @@ def build_scara_hd_04_upper_arm_l1_heavy():
         _cyl_z(L1, 0.0, 0.0, w / 2.0, h)
 
         # --- SUBTRACTIONS ---
-        # 2. J1 Pivot at (0, 0): Ø8.1 mm through-bore + Ø21.0 x 4.5 mm 25T horn recess
+        # 2. J1 Pivot at (0, 0): Ø8.1 mm through-bore + Ø25.4 x 3.2 mm 25T horn recess
         _cyl_z(0.0, 0.0, -1.0, 8.1 / 2.0, h + 2.0, mode=Mode.SUBTRACT)
-        _cyl_z(0.0, 0.0, -0.5, 21.0 / 2.0, 5.0, mode=Mode.SUBTRACT)
+        _cyl_z(0.0, 0.0, -0.5, 25.4 / 2.0, 3.7, mode=Mode.SUBTRACT)
         for deg in (0.0, 90.0, 180.0, 270.0):
             rad = math.radians(deg)
-            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 16.0, mode=Mode.SUBTRACT)
+            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 70.0, mode=Mode.SUBTRACT)
 
         # 3. Structural Warren triangular truss pockets (cut from top down to Z=6.0 mm solid floor)
         # Leaves 6.5 mm outer walls and ~7 mm thick diagonal truss ribs!
@@ -282,12 +282,12 @@ def build_scara_hd_05_forearm_l2_heavy():
         _cyl_z(L2, 0.0, 0.0, w / 2.0, h)
 
         # --- SUBTRACTIONS ---
-        # 2. J2 Pivot at (0, 0): Ø8.1 mm through-bore + Ø21.0 x 4.5 mm 25T horn recess
+        # 2. J2 Pivot at (0, 0): Ø8.1 mm through-bore + Ø25.4 x 3.2 mm 25T horn recess
         _cyl_z(0.0, 0.0, -1.0, 8.1 / 2.0, h + 2.0, mode=Mode.SUBTRACT)
-        _cyl_z(0.0, 0.0, -0.5, 21.0 / 2.0, 5.0, mode=Mode.SUBTRACT)
+        _cyl_z(0.0, 0.0, -0.5, 25.4 / 2.0, 3.7, mode=Mode.SUBTRACT)
         for deg in (0.0, 90.0, 180.0, 270.0):
             rad = math.radians(deg)
-            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 14.0, mode=Mode.SUBTRACT)
+            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 70.0, mode=Mode.SUBTRACT)
 
         # 3. Reinforced triangular truss pockets (cut from top down to Z=5.5 mm solid floor)
         # Leaves 6.5 mm outer walls and ~6.5 mm thick diagonal truss rib!
@@ -408,55 +408,12 @@ def _check_no_overlap(placed_items: list[tuple[str, trimesh.Trimesh, tuple[float
         boxes.append((name, x0, y0, x1, y1))
 
 
-def _write_3mf(
-    out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]
-) -> tuple[float, float]:
-    """Writes a standard-compliant 3MF (ZIP with 3D/3dmodel.model) and returns (X_span, Y_span)."""
-    _check_no_overlap(placed_items)
-
-    ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
-    ET.register_namespace("", ns)
-    model = ET.Element(f"{{{ns}}}model", {"unit": "millimeter", "xml:lang": "en-US"})
-    resources = ET.SubElement(model, f"{{{ns}}}resources")
-    build = ET.SubElement(model, f"{{{ns}}}build")
-
-    all_min = np.array([1e9, 1e9, 1e9])
-    all_max = np.array([-1e9, -1e9, -1e9])
-
-    for obj_id, (name, mesh, (tx, ty)) in enumerate(placed_items, start=1):
-        obj = ET.SubElement(resources, f"{{{ns}}}object", {"id": str(obj_id), "type": "model", "name": name})
-        m_el = ET.SubElement(obj, f"{{{ns}}}mesh")
-        verts_el = ET.SubElement(m_el, f"{{{ns}}}vertices")
-        for v in mesh.vertices:
-            ET.SubElement(verts_el, f"{{{ns}}}vertex", {"x": f"{v[0]:.4f}", "y": f"{v[1]:.4f}", "z": f"{v[2]:.4f}"})
-        tris_el = ET.SubElement(m_el, f"{{{ns}}}triangles")
-        for f in mesh.faces:
-            ET.SubElement(tris_el, f"{{{ns}}}triangle", {"v1": str(int(f[0])), "v2": str(int(f[1])), "v3": str(int(f[2]))})
-
-        tf = f"1 0 0 0 1 0 0 0 1 {tx:.3f} {ty:.3f} 0.000"
-        ET.SubElement(build, f"{{{ns}}}item", {"objectid": str(obj_id), "transform": tf})
-
-        b = mesh.bounds
-        pmin = b[0] + np.array([tx, ty, 0.0])
-        pmax = b[1] + np.array([tx, ty, 0.0])
-        all_min = np.minimum(all_min, pmin)
-        all_max = np.maximum(all_max, pmax)
-
-    xml_bytes = b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(model, encoding="utf-8")
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
-        zf.writestr("_rels/.rels", RELS_XML)
-        zf.writestr("3D/3dmodel.model", xml_bytes)
-
-    span = all_max - all_min
-    return float(span[0]), float(span[1])
+from generate_scara_3mf_plates import _write_3mf
 
 
 def main() -> None:
     HD_STEP_DIR.mkdir(parents=True, exist_ok=True)
     HD_STL_DIR.mkdir(parents=True, exist_ok=True)
-    WEB_STL_DIR.mkdir(parents=True, exist_ok=True)
 
     print("=" * 102)
     print("AAMS Pakke 5: SCARA Robot — Heavy Duty (1,5–2,0 kg) OpenCASCADE B-Rep CAD Generator")
@@ -485,7 +442,6 @@ def main() -> None:
 
         export_step(part, str(step_path))
         export_stl(part, str(stl_path), tolerance=0.05, angular_tolerance=0.1, ascii_format=False)
-        shutil.copy2(stl_path, web_stl_path)
 
         mesh = trimesh.load(str(stl_path), force="mesh")
         assert mesh.is_watertight, f"{part_id} mesh is NOT watertight!"
@@ -498,7 +454,7 @@ def main() -> None:
     print("-" * 102)
     print(f"Total estimated Heavy Duty PETG mass (4 parts, 40% gyroid + 5 walls): {total_mass_g:.1f} g")
     print(f"Exported 4 .step -> {HD_STEP_DIR}")
-    print(f"Exported 4 binary .stl -> {HD_STL_DIR} & {WEB_STL_DIR}")
+    print(f"Exported 4 binary .stl -> {HD_STL_DIR}")
 
     # Generate Ready-to-Print .3mf Upgrade Plate across all 3 printer folders
     plate_name = "Pakke5_HeavyDuty_2kg_MGN12H_Opgradering_PETG.3mf"

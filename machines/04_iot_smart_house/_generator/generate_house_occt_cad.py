@@ -180,9 +180,32 @@ def build_all_house_parts() -> dict[str, bd.Part]:
                 with Locations((125.0, D - T / 2.0, 20.0)):
                     Box(17.0, T + 3.0, 15.0, mode=Mode.SUBTRACT)
             # Front-montageører til HOUSE_02L/R (placeret bag Y=T=4 mm så 0 overlap!)
+            # Issue #11: Hvert øre er nu fuset massivt ind i den nærmeste sidevæg (ydergavl hhv.
+            # X=0 samleflange) via en vandret 10 mm høj flange + en lodret 4 mm gusset ned i bundpladen.
+            # Alt ligger i Y = 4,2..12,2 mm (bag frontpladen HOUSE_02 ved Y = 0..4) -> 0,000 mm³ overlap.
+            ear_y0, ear_y1 = T + 0.2, T + 8.2          # 4,2 .. 12,2 mm
+            ear_z0, ear_z1 = 19.0, 29.0
             for dx in (-W_HALF / 2.0 + 14.0, W_HALF / 2.0 - 14.0):
-                with Locations((x0 + dx, T + 4.2, 24.0)):
-                    Box(10.0, 8.0, 10.0)
+                ex = x0 + dx
+                with Locations((ex, (ear_y0 + ear_y1) / 2.0, (ear_z0 + ear_z1) / 2.0)):
+                    Box(10.0, ear_y1 - ear_y0, ear_z1 - ear_z0)
+                # Nærmeste væg: ydergavl (x_outer) eller indvendig samleflange (x_inner)
+                wall_x = x_outer if abs(ex - x_outer) < abs(ex - x_inner) else x_inner
+                wall_face = wall_x + (T / 2.0 if ex > wall_x else -T / 2.0)
+                ear_edge = ex - 5.0 if ex > wall_x else ex + 5.0
+                x_a = wall_face - (1.0 if ex > wall_x else -1.0)   # 1 mm ind i væggen (fuldt fuset)
+                x_b = ear_edge + (1.0 if ex > wall_x else -1.0)    # 1 mm ind i øret
+                fl_cx, fl_w = (x_a + x_b) / 2.0, abs(x_b - x_a)
+                # Vandret flange væg -> øre (fuld ørehøjde)
+                with Locations((fl_cx, (ear_y0 + ear_y1) / 2.0, (ear_z0 + ear_z1) / 2.0)):
+                    Box(fl_w, ear_y1 - ear_y0, ear_z1 - ear_z0)
+                # Lodret gusset fra bundplade (Z = T - 1) op under flangen, langs væggen
+                g_w = 4.0
+                g_cx = wall_face + (g_w / 2.0 - 1.0 if ex > wall_x else -(g_w / 2.0 - 1.0))
+                with Locations((g_cx, (ear_y0 + ear_y1) / 2.0, ((T - 1.0) + ear_z0 + 1.0) / 2.0)):
+                    Box(g_w, ear_y1 - ear_y0, (ear_z0 + 1.0) - (T - 1.0))
+                # M3 skruehul (Y-akse) gennem øret — bevaret uændret
+                with Locations((ex, (ear_y0 + ear_y1) / 2.0, 24.0)):
                     Cylinder(radius=1.65, height=10.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
         solid = pb.part
         if side == "L":
@@ -249,10 +272,12 @@ def build_all_house_parts() -> dict[str, bd.Part]:
                 with Locations((-118.0, 86.0, Z1 + T / 2.0)):
                     Cylinder(radius=3.0, height=T + 2.0, mode=Mode.SUBTRACT)
             else:
-                # Toilet: forsænket 30x26 mm vandlækage-brønd + Ø6 mm gulvhul (+44, 52)
+                # Toilet: forsænket 30x26 mm vandlækage-brønd (+44, 52) + Ø6 mm gulvhul bag brønden.
+                # Issue #12: hullet lå før ved Y=68 (Y=65..71) og tangerede brøndens bagkant (Y=65)
+                # -> 1 non-manifold kant. Flyttet til Y=70 (Y=67..73) = 2,0 mm massiv kant -> 100 % manifold.
                 with Locations((44.0, 52.0, Z1 + T - 0.6)):
                     Box(30.0, 26.0, 1.4, mode=Mode.SUBTRACT)
-                with Locations((44.0, 68.0, Z1 + T / 2.0)):
+                with Locations((44.0, 70.0, Z1 + T / 2.0)):
                     Cylinder(radius=3.0, height=T + 2.0, mode=Mode.SUBTRACT)
         parts[f"HOUSE_03{side}_Ground_Floor_{side}"] = p03.part
 
@@ -278,13 +303,19 @@ def build_all_house_parts() -> dict[str, bd.Part]:
                 for lx, lw in [(-116.0, 86.0), (-33.0, 50.0)]:
                     with Locations((lx, 26.0, Z2 - 3.5)):
                         Box(lw, 13.0, 7.0)
-                        Box(lw - 2.0, 10.4, 5.0, mode=Mode.SUBTRACT)
+                    # Issue #12: LED-kanalen var et lukket hulrum (negativ skal). Nu åben nedad (U-profil),
+                    # så WS2812B-strippen klikkes ind nedefra og lyser ned i rummet; 1 mm loft mod dækket.
+                    with Locations((lx, 26.0, Z2 - 3.5 - 1.0)):
+                        Box(lw - 2.0, 10.4, 7.0, mode=Mode.SUBTRACT)
             else:
                 # Loft-LED skinner i Toilet (+45) & Gang (+128)
                 for lx, lw in [(45.0, 72.0), (128.0, 62.0)]:
                     with Locations((lx, 26.0, Z2 - 3.5)):
                         Box(lw, 13.0, 7.0)
-                        Box(lw - 2.0, 10.4, 5.0, mode=Mode.SUBTRACT)
+                    # Issue #12: LED-kanalen var et lukket hulrum (negativ skal). Nu åben nedad (U-profil),
+                    # så WS2812B-strippen klikkes ind nedefra og lyser ned i rummet; 1 mm loft mod dækket.
+                    with Locations((lx, 26.0, Z2 - 3.5 - 1.0)):
+                        Box(lw - 2.0, 10.4, 7.0, mode=Mode.SUBTRACT)
             # Finger-tap slidser til skillevægge (08a/08b/08c nedefra + 08d oppefra)
             div_x = DIV1_X if side == "L" else DIV3_X
             for sy in (44.0, 130.0):
@@ -320,13 +351,23 @@ def build_all_house_parts() -> dict[str, bd.Part]:
                 # DHT22 snap-in holder i Stue (-88, Z=95) + AM312 PIR hul (-126, Z=96)
                 with Locations((-88.0, D - T - 5.0, 95.0)):
                     Box(20.0, 10.0, 24.0)
-                    Box(15.6, 8.2, 20.6, mode=Mode.SUBTRACT)
+                # Issue #12: lommen var lukket (negativ skal). Nu åben i toppen (DHT22 skydes ned i
+                # lommen) + 11x16 mm luftvindue i fronten mod Stuen + 8x4 mm kabel-slids i bunden.
+                with Locations((-88.0, D - T - 5.0, 95.0 + 2.0)):
+                    Box(15.6, 8.2, 24.6, mode=Mode.SUBTRACT)
+                with Locations((-88.0, D - T - 9.5, 95.0)):
+                    Box(11.0, 2.0, 16.0, mode=Mode.SUBTRACT)
+                with Locations((-88.0, D - T - 5.0, 95.0 - 11.25)):
+                    Box(8.0, 4.0, 3.0, mode=Mode.SUBTRACT)
                 with Locations((-126.0, D - T / 2.0, 96.0)):
                     Cylinder(radius=6.25, height=T + 2.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
             # 1. sals LED-skinne i Værelse 1 (L) og Værelse 2 (R)
             with Locations((x0, D - T - 5.5, 148.0)):
                 Box(110.0, 11.0, 7.0)
-                Box(108.0, 8.5, 5.0, mode=Mode.SUBTRACT)
+            # Issue #12: LED-kanalen var lukket (negativ skal). Nu åben mod rummet (-Y) som U-profil,
+            # så strippen trykkes ind forfra og lyser ind i Værelse 1/2.
+            with Locations((x0, D - T - 5.5 - 1.5, 148.0)):
+                Box(108.0, 11.0, 5.0, mode=Mode.SUBTRACT)
             # 2 lodrette 6x2 mm kabelriller + strip-øjer pr. bagvægshalvdel
             ch_pair = CHASES_X[:2] if side == "L" else CHASES_X[2:]
             for cx_ch in ch_pair:
@@ -541,14 +582,109 @@ def _export_flat_for_print(part: bd.Part, name: str) -> bd.Part:
     return p.moved(Pos(-0.5 * (bb.min.X + bb.max.X), -0.5 * (bb.min.Y + bb.max.Y), -bb.min.Z))
 
 
-def _write_3mf(out_path: Path, placed_parts: list[tuple[str, bd.Part]]) -> None:
+# ------------------------------------------------------------------------------------------
+# Issue #12a: Indlejrede Prusa MK4 PrusaSlicer-profiler (Metadata/Slic3r_PE.config) pr. materiale
+# ------------------------------------------------------------------------------------------
+SLICER_BEDS = {  # (bed-centrum X, Y) — pladerne centreres på hver printers byggeplade
+    "prusa": (125.0, 105.0),            # Prusa MK4: 250 x 210 mm
+    "bambu_orca": (128.0, 128.0),       # Bambu A1/P1S/X1C: 256 x 256 mm
+    "creality_generic": (110.0, 110.0), # Creality K1 / Ender-3 V3: 220 x 220 mm
+}
+MK4_BED_X, MK4_BED_Y, MK4_MAX_Z = 250.0, 210.0, 220.0
+
+_MK4_PRINTER = {
+    "printer_technology": "FFF",
+    "printer_model": "MK4",
+    "printer_variant": "0.4",
+    "printer_vendor": "PrusaResearch",
+    "printer_settings_id": "Original Prusa MK4 0.4 nozzle",
+    "print_settings_id": "0.20mm QUALITY @MK4 0.4",
+    "gcode_flavor": "marlin2",
+    "bed_shape": "0x0,250x0,250x210,0x210",
+    "max_print_height": "220",
+    "nozzle_diameter": "0.4",
+    "filament_diameter": "1.75",
+    "layer_height": "0.2",
+    "first_layer_height": "0.2",
+    "top_solid_layers": "5",
+    "bottom_solid_layers": "4",
+    "fill_density": "25%",
+    "fill_pattern": "gyroid",
+    "top_fill_pattern": "monotoniclines",
+    "seam_position": "aligned",
+    "skirts": "1",
+    "skirt_distance": "2",
+    "brim_width": "0",
+    "support_material": "0",
+    "support_material_auto": "0",
+    "support_material_buildplate_only": "1",
+    "complete_objects": "0",
+}
+_FILAMENT_PROFILES = {
+    "PLA": {
+        "filament_settings_id": "Prusament PLA",
+        "filament_type": "PLA",
+        "filament_vendor": "Prusament",
+        "filament_density": "1.24",
+        "filament_max_volumetric_speed": "15",
+        "temperature": "215",
+        "first_layer_temperature": "215",
+        "bed_temperature": "60",
+        "first_layer_bed_temperature": "60",
+        "cooling": "1",
+        "fan_always_on": "1",
+        "min_fan_speed": "100",
+        "max_fan_speed": "100",
+        "disable_fan_first_layers": "1",
+        "perimeters": "3",
+    },
+    "PETG": {
+        "filament_settings_id": "Prusament PETG",
+        "filament_type": "PETG",
+        "filament_vendor": "Prusament",
+        "filament_density": "1.27",
+        "filament_max_volumetric_speed": "8",
+        "temperature": "240",
+        "first_layer_temperature": "240",
+        "bed_temperature": "80",
+        "first_layer_bed_temperature": "80",
+        "cooling": "1",
+        "fan_always_on": "1",
+        "min_fan_speed": "30",
+        "max_fan_speed": "50",
+        "disable_fan_first_layers": "3",
+        "perimeters": "4",
+    },
+}
+
+
+def _slic3r_pe_config(material: str, plate_name: str) -> str:
+    """Bygger en PrusaSlicer-kompatibel Metadata/Slic3r_PE.config ('; key = value' linjer)."""
+    cfg = dict(_MK4_PRINTER)
+    cfg.update(_FILAMENT_PROFILES[material])
+    lines = [f"; generated by AAMS Pakke 4 generator for {plate_name} ({material}, Prusa MK4 0.4)"]
+    lines += [f"; {k} = {v}" for k, v in sorted(cfg.items())]
+    return "\n".join(lines) + "\n"
+
+
+def _plate_material(plate_name: str) -> str:
+    """Plate_00 (tolerance-/varmetest inkl. HOUSE_12a) printes i PETG; ellers styrer filnavnet."""
+    return "PETG" if ("_PETG_" in plate_name or plate_name.startswith("Plate_00")) else "PLA"
+
+
+def _write_3mf(
+    out_path: Path,
+    placed_parts: list[tuple[str, bd.Part]],
+    bed_center: tuple[float, float] = (0.0, 0.0),
+    slic3r_config: str | None = None,
+) -> None:
     ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
     ET.register_namespace("", ns)
     model = ET.Element(f"{{{ns}}}model", {"unit": "millimeter", "xml_lang": "en-US"})
     resources = ET.SubElement(model, f"{{{ns}}}resources")
     build = ET.SubElement(model, f"{{{ns}}}build")
     for obj_id, (name, part) in enumerate(placed_parts, start=1):
-        verts, tris = part.tessellate(0.18)
+        verts, tris = part.moved(Pos(bed_center[0], bed_center[1], 0.0)).tessellate(0.18)
         obj = ET.SubElement(resources, f"{{{ns}}}object", {"id": str(obj_id), "name": name, "type": "model"})
         mesh = ET.SubElement(obj, f"{{{ns}}}mesh")
         v_el = ET.SubElement(mesh, f"{{{ns}}}vertices")
@@ -577,6 +713,8 @@ def _write_3mf(out_path: Path, placed_parts: list[tuple[str, bd.Part]]) -> None:
         zf.writestr("[Content_Types].xml", content_types)
         zf.writestr("_rels/.rels", rels)
         zf.writestr("3D/3dmodel.model", ET.tostring(model, encoding="utf-8", xml_declaration=True))
+        if slic3r_config is not None:
+            zf.writestr("Metadata/Slic3r_PE.config", slic3r_config)
 
 
 def _cam_basis(cam, tgt, up=(0.0, 0.0, 1.0)):
@@ -1158,10 +1296,10 @@ def main() -> None:
         "Plate_06_PLA_Upper_Floor_R.3mf": [
             ("HOUSE_04R_Upper_Floor_R", flat_parts["HOUSE_04R_Upper_Floor_R"]),
         ],
-        "Plate_07_PLA_BackWall_L_and_Fronts.3mf": [
-            ("HOUSE_05L_Wall_Back_L", flat_parts["HOUSE_05L_Wall_Back_L"].moved(Pos(0, -45, 0))),
-            ("HOUSE_02L_CTS_Front_L", flat_parts["HOUSE_02L_CTS_Front_L"].moved(Pos(0, 38, 0))),
-            ("HOUSE_02R_CTS_Front_R", flat_parts["HOUSE_02R_CTS_Front_R"].moved(Pos(0, 84, 0))),
+        # Issue #12a: den tidligere blandede Plate_07_PLA_BackWall_L_and_Fronts er splittet, så de
+        # varmebelastede PETG-frontplader HOUSE_02L/02R ikke længere printes i PLA+.
+        "Plate_07_PLA_BackWall_L.3mf": [
+            ("HOUSE_05L_Wall_Back_L", flat_parts["HOUSE_05L_Wall_Back_L"]),
         ],
         "Plate_08_PLA_BackWall_R.3mf": [
             ("HOUSE_05R_Wall_Back_R", flat_parts["HOUSE_05R_Wall_Back_R"]),
@@ -1192,14 +1330,30 @@ def main() -> None:
             ("HOUSE_08c_Divider_Toilet_Gang", flat_parts["HOUSE_08c_Divider_Toilet_Gang"].moved(Pos(-50, 0, 0))),
             ("HOUSE_08d_Divider_Upper_Rooms", flat_parts["HOUSE_08d_Divider_Upper_Rooms"].moved(Pos(50, 0, 0))),
         ],
+        "Plate_17_PETG_CTS_Fronts.3mf": [
+            ("HOUSE_02L_CTS_Front_L", flat_parts["HOUSE_02L_CTS_Front_L"].moved(Pos(0, -24, 0))),
+            ("HOUSE_02R_CTS_Front_R", flat_parts["HOUSE_02R_CTS_Front_R"].moved(Pos(0, 24, 0))),
+        ],
     }
     for slicer in ("prusa", "bambu_orca", "creality_generic"):
         sdir = ROOT_DIR / "02_print_files" / slicer
         for old3 in sdir.glob("*.3mf"):
             old3.unlink()
         for fname, plist in plates.items():
-            _write_3mf(sdir / fname, plist)
-    print(f"  [OK] Genereret 3x{len(plates)} .3mf printplader (Rev C — alle <= 210x210 mm)")
+            cfg = _slic3r_pe_config(_plate_material(fname), fname) if slicer == "prusa" else None
+            _write_3mf(sdir / fname, plist, bed_center=SLICER_BEDS[slicer], slic3r_config=cfg)
+    # Sikkerhedstjek: ingen PETG-krævet del på en PLA-plade, og alle plader passer Prusa MK4 250x210 mm
+    for fname, plist in plates.items():
+        mat = _plate_material(fname)
+        for pname, prt in plist:
+            assert not (mat == "PLA" and pname.startswith(PETG_PREFIXES)), f"{pname} kræver PETG men ligger på {fname}"
+        bbs = [prt.bounding_box() for _, prt in plist]
+        sx = max(b.max.X for b in bbs) - min(b.min.X for b in bbs)
+        sy = max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs)
+        assert sx <= MK4_BED_X and sy <= MK4_BED_Y, f"{fname} ({sx:.1f} x {sy:.1f}) passer ikke Prusa MK4"
+    n_petg = sum(_plate_material(f) == "PETG" for f in plates)
+    print(f"  [OK] Genereret 3x{len(plates)} .3mf printplader ({n_petg} PETG + {len(plates) - n_petg} PLA+, "
+          f"Prusa-plader m. indlejret MK4 Slic3r_PE.config)")
 
     render_all_visuals(parts, flat_parts)
     print("  [OK] Genereret Rev C 6-Rums Hero-render & 25-siders ISO A3 Tegningssæt PDF")

@@ -1069,39 +1069,44 @@ export function buildBomLines(
 
   if (machineId === "conveyor") {
     const c = config.conveyor;
-    const lenFactor = c.length === "300" ? 0 : c.length === "450" ? (s ? 32 : 45) : (s ? 64 : 90);
+    const isHD = c.variant === "heavy_duty";
+    const vslotMm = c.length === "300" ? 188 : c.length === "450" ? 338 : 488;
+    const chainLinks = c.length === "300" ? 44 : c.length === "450" ? 64 : 84;
+    // Eksakt 1:1 prisparitet med bom_priser_dkk.csv (170,00 / 412,00 kr. inkl. moms ved 300 mm basis-kit,
+    // +32,50 kr. pr. +150 mm modul = +26,00 kr. ekskl. moms jf. machines.ts & docs/index.html):
+    const lenMechAdd = c.length === "300" ? 0 : c.length === "450" ? 16.5 : 33;
+    const lenFilAdd = c.length === "300" ? 0 : c.length === "450" ? 16 : 32;
     const lines: BomLine[] = [
       {
         id: "c-nema",
-        name: "NEMA 17 Steppermotor (17HS4401, 1,7 A / 40 mm)",
-        spec: "Ny standard NEMA 17 med Ø5 mm aksel (85 kr. i 10-pak / 169 kr. løssalg)",
+        name: "NEMA 17 Steppermotor (17HS4401, 1,7 A / 40 mm, Ø5×24 mm D-aksel)",
+        spec: "Pos 1 i bom_priser_dkk.csv · 85 kr. i AAMS klassesæt / 15 kr. genbrugsandel",
         qty: "1 stk.",
         supplier: "3deksperten",
         searchQuery: "NEMA 17",
-        priceIncVat: s ? 85 : 169,
+        priceIncVat: s ? 15 : 85,
       },
-      {
-        id: "c-tmc",
-        name: "BTT TMC2209 V1.3 Stepperdriver (UART / StallGuard4)",
-        spec: "Lydløs StealthChop2 + blokeringssikring (DK-lager)",
-        qty: "1 stk.",
-        supplier: "3deksperten",
-        searchQuery: "TMC2209",
-        priceIncVat: s ? 45 : 79,
-      },
-      {
-        id: "c-coupler",
-        name: "5×8 mm Fleksibel Aluminium Akselkobling",
-        spec: "Kobler Ø5 mm NEMA 17 til Ø8 mm drivaksel",
-        qty: "1 stk.",
-        supplier: "3deksperten",
-        searchQuery: "coupler",
-        priceIncVat: s ? 18 : 29,
-      },
+      ...(!isHD
+        ? [
+            {
+              id: "c-coupler",
+              name: "5×8 mm Fleksibel Aluminium Akselkobling (Ø19×25 mm)",
+              spec: "Pos 2 · kobler Ø5 mm NEMA 17 til Ø8×95 mm drivaksel (udgår ved Heavy-Duty 3:1)",
+              qty: "1 stk.",
+              supplier: "3deksperten" as const,
+              searchQuery: "coupler",
+              priceIncVat: s ? 10 : 18,
+            },
+          ]
+        : []),
       {
         id: "c-mech",
-        name: `2× 2020 V-Slot (${c.length} mm) + 4× 608ZZ + Ø8 mm Aksler + Skruer`,
-        spec: "2020-profiler + 4× 608ZZ + kædestifter, fjedre & M3/M4 T-nuts",
+        name: isHD
+          ? `2× 2020 V-Slot (${vslotMm} mm) + 4× Basis-608ZZ + DIN 705 A8 + 1× Ø8×95 Medløberaksel & Basis-Skruer/T-nuts`
+          : `2× 2020 V-Slot (${vslotMm} mm) + 4× 608ZZ + DIN 705 A8 + 2× Ø8×95 Aksler, Ø2×45 Stifter & 59 Skruer/T-nuts`,
+        spec: isHD
+          ? `Pos 3+4+5+8 (genbrugt i HD) · 1× Ø8×95 mm bagaksel, M3×16 trækstrammere, Ø12/Ø20 skiver, 15× strips & ISO 4762/DIN 916 skruer (foraksel & Ø2-stifter erstattes af HD-sættet herunder!)`
+          : `Pos 3+4+5+8 · 2× ${vslotMm} mm 2020-profiler, M3×16 trækstrammere, Ø12/Ø20 skiver, Ø2×45 kædestifter, 15× strips & ISO 4762/DIN 916 skruesæt`,
         qty: "1 sæt",
         supplier: "3deksperten",
         searchQuery: "2020",
@@ -1110,58 +1115,67 @@ export function buildBomLines(
           { label: "608ZZ", query: "608ZZ" },
           { label: "M3 skruer", query: "M3" },
         ],
-        priceIncVat: (s ? 93 : 165) + lenFactor,
-      },
-      {
-        id: "c-fil",
-        name: `PETG / PLA+ Filament (~${c.length === "300" ? "0,65" : c.length === "450" ? "0,8" : "0,95"} kg — kædeled & vanger)`,
-        spec: `Skaleret til ${c.length} mm længde (${c.length === "300" ? "44" : c.length === "450" ? "64" : "84"} kædeled)`,
-        qty: c.length === "300" ? "0,65 kg" : c.length === "450" ? "0,8 kg" : "0,95 kg",
-        supplier: "3deksperten",
-        searchQuery: "PETG",
-        priceIncVat:
-          c.length === "300"
-            ? s ? 72 : 119
-            : c.length === "450"
-            ? s ? 90 : 145
-            : s ? 108 : 172,
+        priceIncVat: (s ? 37.5 : 107) + lenMechAdd,
       },
       {
         id: "c-ctrl",
-        name: "ESP32 DevKit + Optisk Gaffelsensor + LM2596S 5 V Buck + WAGO 221",
-        spec: "Basis-styring (WiFi/USB) + hastighedsmåling · klar til 12–24 V lab-PSU",
+        name: "ESP32 DevKit V1 + BTT TMC2209 (UART2/StallGuard4) + LM2596S 5,00 V Buck + WAGO 221-415 & Sikring/Stop",
+        spec: "Pos 6 · StealthChop2, StallGuard4 jam-stop, 100 µF kond., 3A/5A rørsikring, hovedafbryder, NC-stop/NO-jog knap, 10 kΩ/1 kΩ & BAT85 Schottky",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "ESP32",
         links: [
           { label: "ESP32", query: "ESP32" },
-          { label: "Optocoupler", query: "optocoupler" },
+          { label: "TMC2209", query: "TMC2209" },
           { label: "LM2596", query: "LM2596" },
         ],
-        priceIncVat: s ? 55 : 109,
+        priceIncVat: s ? 45 : 80,
+      },
+      {
+        id: "c-base-sensors",
+        name: "Basis-Sensorpakke: LJ12A3-4-Z/BX M12 + TCS34725 RGB (I²C) + FC-03 Encoder + 5× M6 Stålskiver",
+        spec: `Pos 7 · indgår i 300 mm basis-kittet (${c.sensors.inductiveM12 || c.sensors.colorTcs ? "inkl. valgfri OPT_01/02 beslag til 0 kr." : "monteres direkte i CONV_07 sensorportal"})`,
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "LJ12A3",
+        links: [
+          { label: "LJ12A3 M12", query: "LJ12A3" },
+          { label: "TCS34725", query: "TCS34725" },
+          { label: "FC-03", query: "optocoupler" },
+        ],
+        priceIncVat: s ? 30 : 62,
+      },
+      {
+        id: "c-fil",
+        name: `PETG & Mat PLA Filament (~${c.length === "300" ? "0,54" : c.length === "450" ? "0,68" : "0,82"} kg — struktur, ${chainLinks} kædeled & 5× pucks)`,
+        spec: `Pos 9 · skaleret til ${c.length} mm længde (${chainLinks} kædeled + 5× CONV_12 M601 pucks)`,
+        qty: c.length === "300" ? "0,54 kg" : c.length === "450" ? "0,68 kg" : "0,82 kg",
+        supplier: "3deksperten",
+        searchQuery: "PETG",
+        priceIncVat: (s ? 32.5 : 60) + lenFilAdd,
       },
     ];
-    if (c.variant === "heavy_duty") {
+    if (isHD) {
       lines.push(
         {
           id: "c-hd-mech",
-          name: "Ø8×125 mm Drivaksel + Ekstra 608ZZ Modleje + Ø3 mm Kædestifter + M3/M4 Møtrik-hardware",
-          spec: "Forlænget Ø8×125 mm drivaksel til 54T nav, outboard 608ZZ-leje, Ø3 mm hængselstifter & M3/M4 møtriklommer (erstatter 5×8 kobling)",
+          name: "Ø8×125 mm Drivaksel (m. 0,5 mm D-flade) + 5. 608ZZ Leje + Ø3×45 mm Stifter + HD Skruesæt",
+          spec: "Dobbelt-lejret Ø8×125 mm AISI 304 drivaksel (0,5 mm D-flade), 5× 608ZZ totalt, 44/64/84× Ø3×45 mm stifter, 6× M4×20, 4× M3×16 & møtrikker (erstatter Pos 2 kobling, 1× Ø8×95 foraksel & Ø2×45 stifter)",
           qty: "1 sæt",
           supplier: "3deksperten",
           searchQuery: "608ZZ",
           links: [
             { label: "608ZZ", query: "608ZZ" },
             { label: "M3", query: "M3" },
-            { label: "M5", query: "M5" },
+            { label: "M4", query: "M4" },
           ],
-          priceIncVat: s ? 45 : 65,
+          priceIncVat: s ? 55 : 83,
           isAddon: true,
         },
         {
           id: "c-hd-fil",
-          name: "Ekstra PETG til 3:1 Gear (18T:54T), HD-Kædeled, Fuld Glidebund & Tværstivere (~0,45 kg)",
-          spec: "Modul 1,5 18T:54T tandhjulsdrev, forstærkede Ø3 mm kædeled, CONV_HD_05 glidebund & tværforbindelser",
+          name: "Ekstra PETG til 17T:51T Lukket 3:1 Gearkasse (CONV_HD_01 + HD_06), HD-Kædeled & Fuld Glidebund (~0,45 kg)",
+          spec: "Modul 1,25 17T:51T tandhjulsdrev, CONV_HD_06_Gearbox_Cover yderskal, forstærkede Ø3 mm kædeled, CONV_HD_05 glidebund & CONV_15 tværstivere",
           qty: "0,45 kg",
           supplier: "3deksperten",
           searchQuery: "PETG",
@@ -1175,52 +1189,38 @@ export function buildBomLines(
         {
           id: "c-diverter-servo",
           name: "1× MG996R Metal-Gear Servo (~10 kg·cm, til CONV_OPT_05 Sorterings-Diverter)",
-          spec: "Aktiv metalgear-sorteringsarm der fysisk skubber metal- eller farvesorterede emner af båndet (anb. 470–1000 µF kondensator på 5 V-linjen)",
+          spec: "Aktiv metalgear-sorteringsarm på GPIO 13 (50 Hz PWM) ved X = 175 mm",
           qty: "1 stk.",
           supplier: "bitbyg",
           searchQuery: "MG996R",
-          priceIncVat: s ? 62 : 79,
+          priceIncVat: s ? 45 : 59,
+          isAddon: true,
+        },
+        {
+          id: "c-diverter-buck",
+          name: "Separat 6,0 V / 3 A DC-DC Buck Converter (LM2596S HV / XL4015) + 2× Ekstra WAGO 221-415",
+          spec: "Obligatorisk dedikeret 6,0 V servo-forsyning m. fælles GND + ekstra WAGO-laskeklemmer (isolerer 2,5 A spidsstrøm fra ESP32 5,00 V)",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "LM2596",
+          priceIncVat: s ? 17 : 20,
           isAddon: true,
         },
         {
           id: "c-diverter-hw",
-          name: "1× 608ZZ Modleje + M4 T-nuts + PETG (CONV_OPT_05 Diverter-bro & Sidesliske)",
-          spec: "Modleje til sorteringsarm + 2020 T-nuts & PETG til CONV_OPT_05 beslag og sidesliske",
+          name: "25T Alu-Skivehorn (Ø25×3 mm) + M4×8 / M4×10 / M3×12 / M3×20 + 4× T-nuts & PETG (CONV_OPT_05a/b/c)",
+          spec: "CNC 25T aluminium-skivehorn (BCD r = 7,0 mm) på CONV_OPT_05b arm, 2020 M4 T-nuts & PETG til base og 22° sidesliske",
           qty: "1 sæt",
           supplier: "3deksperten",
-          searchQuery: "608ZZ",
+          searchQuery: "PETG",
           links: [
-            { label: "608ZZ", query: "608ZZ" },
+            { label: "M3 skruer", query: "M3" },
             { label: "PETG", query: "PETG" },
           ],
           priceIncVat: s ? 23 : 30,
           isAddon: true,
         }
       );
-    }
-    if (c.sensors.inductiveM12) {
-      lines.push({
-        id: "c-m12",
-        name: "LJ12A3-4-Z/BX M12 Induktiv Metalsensor (6–36 V) + BAT85",
-        spec: "Monteres lodret i CONV_07's Ø12,2 mm hul · sikker 3,3 V ESP32-tilslutning",
-        qty: "1 stk.",
-        supplier: "bitbyg",
-        searchQuery: "LJ12A3",
-        priceIncVat: s ? 35 : 49,
-        isAddon: true,
-      });
-    }
-    if (c.sensors.colorTcs) {
-      lines.push({
-        id: "c-tcs",
-        name: "TCS34725 RGB Farvesensor-modul (I2C)",
-        spec: "Monteres planforsænket direkte på toppen af CONV_07",
-        qty: "1 stk.",
-        supplier: "bitbyg",
-        searchQuery: "TCS34725",
-        priceIncVat: s ? 22 : 55,
-        isAddon: true,
-      });
     }
     if (c.sensors.tofVl53) {
       lines.push({

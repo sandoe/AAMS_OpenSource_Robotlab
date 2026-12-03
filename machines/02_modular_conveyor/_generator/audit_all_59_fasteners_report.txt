@@ -9,23 +9,23 @@ AAMS REV K: FULL 3D OCCT FASTENER AUDIT (17 GROUPS / 58 INSTALLED SCREWS)
   [ 2x] M4x12 SHCS — CONV_03 Motor Mount -> CONV_01              : PASS (0.000 mm^3)
   [ 4x] M3x10 SHCS — NEMA 17 Stepper -> CONV_03 (6.5mm flange)   : PASS (0.000 mm^3)
   [ 2x] DIN 916 M3x8 Grub — CONV_04 Drive Sprocket (90-deg)      : PASS (0.000 mm^3)
-  [ 1x] DIN 916 M3x8 Grub — CONV_05 Idler Sprocket               : PASS (0.000 mm^3)
+  [ 2x] DIN 916 M3x8 Grub — CONV_05 Idler Sprocket (90-deg)      : PASS (0.000 mm^3)
   [ 1x] DIN 916 M3x6 Grub — CONV_08 Encoder (>=2.12mm walls)     : PASS (0.000 mm^3)
   [ 1x] M3x8 SHCS — FC-03 Fork Sensor -> CONV_02B Bracket        : PASS (0.000 mm^3)
   [ 1x] M3x6 + Ø12mm Washer — Drive R Blind Retention Bore       : PASS (clash=0.000 mm^3, skin=True)
-  [ 1x] M3x6 + Ø12mm Washer — Idler L Blind Retention Bore       : PASS (clash=0.000 mm^3, skin=True)
-  [ 1x] M3x6 + Ø12mm Washer — Idler R Blind Retention Bore       : PASS (clash=0.000 mm^3, skin=True)
-  [ 3x] Total Outer Bearing/Slider Retention M3x6 + Ø12 Washers         : PASS
+  [ 1x] M3x6 + Ø20mm Fender Washer — Idler L Blind Retention Bore : PASS (clash=0.000 mm^3, skin=True)
+  [ 1x] M3x6 + Ø20mm Fender Washer — Idler R Blind Retention Bore : PASS (clash=0.000 mm^3, skin=True)
+  [ 3x] Total Outer Bearing/Slider Retention M3x6 + Ø12/Ø20 Washers     : PASS
   [ 2x] M4x12 SHCS — CONV_10 Sorting Chute -> End Rails          : PASS (0.000 mm^3)
   [ 4x] M4x10 SHCS — CONV_07 Sensor Gantry -> 2020 V-Slot        : PASS (0.000 mm^3)
   [ 2x] M2.5x6 SHCS — TCS34725 RGB -> CONV_07 (Real Ø2.5 Holes)  : PASS (0.000 mm^3)
   [ 4x] M4x10 SHCS — CONV_09 Riser Towers -> 2020 V-Slot         : PASS (0.000 mm^3)
   [10x] M3x6 SHCS — CONV_09 10x COTS PCB Blind Bores (+0.6mm)    : PASS (clash=0.000 mm^3, skin=True)
   [ 4x] M3x8 SHCS — CONV_13 Lid -> CONV_09 Captive M3 Nuts       : PASS (0.000 mm^3)
-  [19x] Captive Hex Nuts (8x M4 + 11x M3) Zero-Spin & Clear            : PASS (0.000 mm^3)
+  [20x] Captive Hex Nuts (8x M4 + 12x M3) Zero-Spin & Clear            : PASS (0.000 mm^3)
   [20x] 2020 M4 T-Nuts Modeled in Slot (engage=4.95mm, floor_gap=0.70mm): PASS (0.000 mm^3)
-  [Sync] BOM CSV + README.md Rev K Fastener Reconciliation             : PASS (58 screws + DIN 916 + COTS synced)
+  [Sync] BOM CSV + README.md Rev L1 Fastener Reconciliation          : PASS (59 screws + DIN 916 + COTS synced)
 ================================================================================
-TOTAL SCREWS VERIFIED IN 3D B-REP: 58 (across 17 groups) | Failures: 0
-ALL 17 FASTENER GROUPS & ALL 58 INSTALLED SCREWS PASSED WITH ZERO INTERFERENCE, ZERO BOTTOM-OUT & BOM/README SYNC!
+TOTAL SCREWS VERIFIED IN 3D B-REP: 59 (across 17 groups) | Failures: 0
+ALL 17 FASTENER GROUPS & ALL 59 INSTALLED SCREWS PASSED WITH ZERO INTERFERENCE, ZERO BOTTOM-OUT & BOM/README SYNC!
 ================================================================================

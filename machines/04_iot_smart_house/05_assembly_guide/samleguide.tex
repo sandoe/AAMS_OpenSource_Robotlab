@@ -74,7 +74,7 @@
   \toprule
   \textbf{Forventet tidsforbrug} & Ca.\ 3--4 timer (2-modul samling ved $X=0$, 6 rum, 4 kabelskakter, firmware og 7-punkts FAT). \\
   \textbf{Tegningssæt (25 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_IoT\_Smart\_House\_Tegningssaet\_Komplet.pdf} \\
-  \textbf{3D-Print \& Materiale} & 24 unikke dele ($\le 185 \times \qty{185}{mm}$, inkl.\ \texttt{HOUSE\_12a/12b} \& \texttt{Plate\_00}): \textbf{PETG} til kælder/spjæld/varmer, \textbf{PLA+} til 6 rum. \\
+  \textbf{3D-Print \& Materiale} & 24 unikke dele ($\le 185 \times \qty{185}{mm}$) på \textbf{18 byggeplader} (\texttt{Plate\_00}--\texttt{Plate\_17}): \textbf{4 PETG-plader} (\texttt{00}, \texttt{01}, \texttt{02}, \texttt{17}) til kælder/fronter/spjæld/varmer, \textbf{14 PLA+-plader} (\texttt{03}--\texttt{16}) til 6 rum. Se Afsnit~\ref{sec:printplader}. \\
   \textbf{Effekt- \& Termisk nøgle} & \qty{12}{V} DC SELV (maks.\ \qty{1{,}32}{A} / \qty{15{,}8}{W} peak), varme \qty{5{,}33}{W}, blæser \qty{1{,}20}{W}, stue \qty{1{,}35}{L} ($\tau \approx \qty{105}{s}$), 6 LED-zoner. \\
   \textbf{Økonomi (BOM-overslag)} & Klassesæt (10+ stk.): \textbf{396,00 kr.}\ ekskl.\ moms (\textbf{495,00 kr.}\ inkl.\ moms) $|$ Enkeltstk.: \textbf{672,00 / 840,00 kr.} \\
   \bottomrule
@@ -235,6 +235,50 @@
     $\bullet$ \textbf{3$\times$ WAGO} + \textbf{\qty{330}{\Omega}} + \textbf{\qty{470}{\mu F}} + \textbf{30$\times$ strips}
   };
 \end{tikzpicture}
+
+% =============================================================================
+% PRINTPLADER & MATERIALER (ISSUE #12a — 18 PLADER, INGEN MATERIALEBLANDING)
+% =============================================================================
+\clearpage
+\section{3D-Printplader \& Materialer (18 Plader, Prusa MK4-profiler indlejret)}
+\label{sec:printplader}
+
+\begin{sikkerhed}[PETG OG PLA+ MÅ ALDRIG BLANDES PÅ SAMME PLADE]
+  \small
+  De varmebelastede dele \partid{HOUSE\_01L/01R} (kælder), \partid{HOUSE\_02L/02R} (frontplader) og \partid{HOUSE\_12a/12b} (varmeholder + spjæld) ligger udelukkende på de \textbf{4 PETG-plader} \texttt{Plate\_00}, \texttt{Plate\_01}, \texttt{Plate\_02} og \texttt{Plate\_17}. Alle \texttt{.3mf}-filer i \texttt{02\_print\_files/prusa/} indeholder en indlejret \textbf{Prusa MK4}-profil (\texttt{Metadata/Slic3r\_PE.config}) med korrekt filament: \textbf{PETG} $240\,^\circ\text{C}$\,/\,$80\,^\circ\text{C}$ eller \textbf{PLA+} $215\,^\circ\text{C}$\,/\,$60\,^\circ\text{C}$.
+\end{sikkerhed}
+
+\vspace{1mm}
+{\small
+\begin{tabularx}{\textwidth}{@{} l c X r @{}}
+  \toprule
+  \textbf{Plade (\texttt{.3mf})} & \textbf{Materiale} & \textbf{Dele} & \textbf{Areal [mm]} \\
+  \midrule
+  \texttt{Plate\_00\_Tolerance\_Test} & \textbf{\color{red!70!black}PETG} & \texttt{HOUSE\_11}, \texttt{HOUSE\_13}, \texttt{HOUSE\_12a}, \texttt{HOUSE\_12b} & $159 \times 78$ \\
+  \texttt{Plate\_01\_PETG\_Basement\_Power\_L} & \textbf{\color{red!70!black}PETG} & \texttt{HOUSE\_01L\_Basement\_Power} & $170 \times 180$ \\
+  \texttt{Plate\_02\_PETG\_Basement\_Logic\_R} & \textbf{\color{red!70!black}PETG} & \texttt{HOUSE\_01R\_Basement\_Logic} & $170 \times 180$ \\
+  \texttt{Plate\_03\_PLA\_Floors\_Left} & PLA+ & \texttt{HOUSE\_03L\_Ground\_Floor\_L} & $173 \times 184$ \\
+  \texttt{Plate\_04\_PLA\_Floors\_Right} & PLA+ & \texttt{HOUSE\_03R\_Ground\_Floor\_R} & $173 \times 184$ \\
+  \texttt{Plate\_05\_PLA\_Upper\_Floor\_L} & PLA+ & \texttt{HOUSE\_04L\_Upper\_Floor\_L} & $166 \times 176$ \\
+  \texttt{Plate\_06\_PLA\_Upper\_Floor\_R} & PLA+ & \texttt{HOUSE\_04R\_Upper\_Floor\_R} & $166 \times 176$ \\
+  \texttt{Plate\_07\_PLA\_BackWall\_L} & PLA+ & \texttt{HOUSE\_05L\_Wall\_Back\_L} & $170 \times 115$ \\
+  \texttt{Plate\_08\_PLA\_BackWall\_R} & PLA+ & \texttt{HOUSE\_05R\_Wall\_Back\_R} & $170 \times 115$ \\
+  \texttt{Plate\_09\_PLA\_Dividers\_Ground} & PLA+ & \texttt{HOUSE\_08a}, \texttt{HOUSE\_08b} & $167 \times 174$ \\
+  \texttt{Plate\_10\_PLA\_Gable\_Left} & PLA+ & \texttt{HOUSE\_06\_Wall\_Left} & $183 \times 176$ \\
+  \texttt{Plate\_11\_PLA\_Gable\_Right} & PLA+ & \texttt{HOUSE\_07\_Wall\_Right} & $183 \times 176$ \\
+  \texttt{Plate\_12\_PLA\_Roof\_Front\_L} & PLA+ & \texttt{HOUSE\_09L\_Roof\_Front\_L} & $180 \times 127$ \\
+  \texttt{Plate\_13\_PLA\_Roof\_Back\_L} & PLA+ & \texttt{HOUSE\_10L\_Roof\_Back\_L} & $180 \times 127$ \\
+  \texttt{Plate\_14\_PLA\_Roof\_Front\_R} & PLA+ & \texttt{HOUSE\_09R\_Roof\_Front\_R} & $180 \times 127$ \\
+  \texttt{Plate\_15\_PLA\_Roof\_Back\_R} & PLA+ & \texttt{HOUSE\_10R\_Roof\_Back\_R} & $180 \times 127$ \\
+  \texttt{Plate\_16\_PLA\_Dividers\_Gang\_and\_Upper} & PLA+ & \texttt{HOUSE\_08c}, \texttt{HOUSE\_08d} & $192 \times 174$ \\
+  \texttt{Plate\_17\_PETG\_CTS\_Fronts} & \textbf{\color{red!70!black}PETG} & \texttt{HOUSE\_02L\_CTS\_Front\_L}, \texttt{HOUSE\_02R\_CTS\_Front\_R} & $161 \times 88$ \\
+  \bottomrule
+\end{tabularx}}
+
+\vspace{2mm}
+\begin{tip}[PRINTRÆKKEFØLGE]
+  \textbf{1)} \texttt{Plate\_00} (PETG Go/No-Go tolerance-test) \textbf{$\rightarrow$ 2)} \texttt{Plate\_01}, \texttt{Plate\_02}, \texttt{Plate\_17} (PETG-serie, kun ét filamentskift) \textbf{$\rightarrow$ 3)} \texttt{Plate\_03}--\texttt{Plate\_16} (PLA+). Alle 18 plader passer Prusa MK4 ($250 \times \qty{210}{mm}$), Bambu ($256 \times \qty{256}{mm}$) og Creality ($220 \times \qty{220}{mm}$) med 0 parvise mesh-kollisioner. Den tidligere blandede \texttt{Plate\_07\_PLA\_BackWall\_L\_and\_Fronts} er udgået.
+\end{tip}
 
 % =============================================================================
 % SIDE 3-7: 10 KRONOLOGISKE IKEA SAMLETRIN (2 PR. SIDE M. KOMPONENT-NÆRBILLEDE)
@@ -533,7 +577,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 \komponentkort{8}{Analog Vandlækagesensor (\pin{GPIO 34 / ADC1} --- Toilet)}{%
   Lægges plant i den forsænkede $30\times 26\text{ mm}$ vandbrønd på gulvet \partid{HOUSE\_03R} i \textbf{Toilettet} ($X = +44\text{ mm}$, $Y = 52\text{ mm}$) med de forgyldte målespor opad.
 }{%
-  3-leder DuPont (\qty{15}{cm}) føres \textbf{direkte ned gennem $\varnothing 6\text{ mm}$ gulvhullet} lige bag brønden ($X = +44\text{ mm}$, $Y = 68\text{ mm}$) --- lige ned over \texttt{ESP32} i \partid{HOUSE\_01R}!
+  3-leder DuPont (\qty{15}{cm}) føres \textbf{direkte ned gennem $\varnothing 6\text{ mm}$ gulvhullet} lige bag brønden ($X = +44\text{ mm}$, $Y = 70\text{ mm}$) --- lige ned over \texttt{ESP32} i \partid{HOUSE\_01R}!
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{Sensor-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline

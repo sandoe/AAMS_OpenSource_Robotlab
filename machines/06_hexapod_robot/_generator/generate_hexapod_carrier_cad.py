@@ -2,14 +2,16 @@
 """
 ==============================================================================
 AAMS Pakke 6: Carrier 3:1 v2 Geared Heavy Hexapod (18x MG996R + 3:1 PETG Gears)
-100% Ren OpenCASCADE B-Rep (build123d) CAD-Generator — 8+1 Vandtaette Dele
+100% Ren OpenCASCADE B-Rep (build123d) CAD-Generator — 11+1 Vandtaette Dele
 ==============================================================================
 Genererer single-solid (Solids=1), vandtaette (trimesh.is_watertight=True),
-zero-support 3D-printbare .step og binaere .stl filer + 5x .3mf byggeplader
-(i 3 printermapper = 15 .3mf filer, alle strengt inden for 220 x 220 mm):
+zero-support 3D-printbare .step og binaere .stl filer + 7x .3mf byggeplader
+(i 3 printermapper = 21 .3mf filer, alle inden for Prusa MK4 250 x 210 mm gate X[5,245] Y[5,205]):
 
   1. HEX_CARRIER_01_Chassis_Arc_120deg_x3       (PETG, print x3 -> Ø344 mm aaben centerring)
   2. HEX_CARRIER_02_Belly_Adapter_Delta_6DOF    (PETG, Ø212 mm Stewart R=98.5 M5 + 6-DOF MB2/MB3 M3)
+  2a/2b. HEX_CARRIER_02a/02b_Belly_Adapter_Half_A/B (PETG, 212 x 106 mm halvskiver delt langs 105°/285° — MK4 #17)
+  2c. HEX_CARRIER_02c_Belly_Splice_Strap_x4     (PETG, 26 x 10 x 4 mm, 2x M4 splejsning over sømmen, print x4)
   3. HEX_CARRIER_03_Geared_Coxa_Box_x6          (PETG, L_COXA=52 mm, 2x 608ZZ, C=42 mm)
   4. HEX_CARRIER_04_Gear_14T_Pinion_x6          (PETG, m=1.5, Z1=14T, pitch Ø21 mm)
   5. HEX_CARRIER_05_Geared_Femur_42T_x6         (PETG, L_FEMUR=115 mm, 42T 140° sector)
@@ -22,7 +24,7 @@ Eksportstier:
   - machines/06_hexapod_robot/03_cad_and_drawings/carrier_3to1/step/
   - machines/06_hexapod_robot/03_cad_and_drawings/carrier_3to1/stl/
   - web/public/models/hexapod/
-  - machines/06_hexapod_robot/02_print_files/{bambu_orca,prusa,creality_generic}/ (15 .3mf)
+  - machines/06_hexapod_robot/02_print_files/{bambu_orca,prusa,creality_generic}/ (21 .3mf)
 
 LOKALE KOORDINATKONVENTIONER (synkroniseret med Blender & Three.js):
   - 01_Chassis_Arc_120deg_x3 : Ringcentrum i (0,0,0), Z = 0..14.0 mm, vinkel 0..120 deg.
@@ -52,12 +54,9 @@ from __future__ import annotations
 
 import math
 import shutil
-import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
 import build123d as bd
-import numpy as np
 import trimesh
 
 GEN_DIR = Path(__file__).resolve().parent
@@ -431,9 +430,95 @@ def build_belly_adapter() -> bd.Part:
                 ar = math.radians(ang)
                 with bd.Locations((R_STEWART_M5 * math.cos(ar), R_STEWART_M5 * math.sin(ar))):
                     bd.Circle(5.4 * 0.5)
+            # 8x M4 splice holes across the 105°/285° MK4 print seam (2 rim + 2 hub straps)
+            for hx, hy in belly_splice_hole_xy():
+                with bd.Locations((hx, hy)):
+                    bd.Circle(SPLICE_HOLE_D * 0.5)
         bd.extrude(amount=-(base_t + rib_h + 2.0), mode=bd.Mode.SUBTRACT)
 
     return bp.part
+
+
+# ==============================================================================
+# PART 2a/2b/2c: MK4 250 x 210 mm SPLIT OF THE Ø212 mm BELLY ADAPTER
+# ==============================================================================
+# The Ø212 mm adapter cannot fit the Prusa MK4 safe envelope (240 x 200 mm incl. 5 mm
+# brim margin) in ANY rotation, so it is printed as 2 half-discs (212 x 106 mm) split
+# along the 105°/285° diameter. The seam is clear of every functional hole:
+#   - nearest M5 Stewart hole (91° / 269°) : 14-16° = 24-27 mm arc distance
+#   - nearest M5 Chassis-Arc hole (300°)   : 15° = 25.5 mm arc distance
+#   - nearest M3 6-DOF boss (-19.5, 33)    : 10.3 mm from seam line
+#   - nearest M4 universal hole (-24, 24)  : 17.0 mm from seam line
+# 4x identical PETG splice straps (26 x 10 x 4 mm, 2x M4 each) bridge the seam on the
+# top face (Z = 8..12 mm, flush with the stiffening ribs) at the rim (R = 99 mm) and
+# at the hub (R = 26 mm), on both seam ends. Fasteners: 8x M4x16 + 8x M4 nyloc.
+BELLY_SEAM_DEG = 105.0
+SPLICE_L = 26.0
+SPLICE_W = 10.0
+SPLICE_T = 4.0
+SPLICE_HOLE_D = 4.4
+SPLICE_HOLE_T = 7.5  # tangential offset of each M4 hole from the seam line
+SPLICE_RADII = (99.0, 26.0)  # rim strap centre radius, hub strap centre radius
+
+
+def belly_splice_hole_xy() -> list[tuple[float, float]]:
+    """8x M4 splice hole centres (XY) in the Belly Adapter frame."""
+    pts: list[tuple[float, float]] = []
+    for seam_deg in (BELLY_SEAM_DEG, BELLY_SEAM_DEG + 180.0):
+        a = math.radians(seam_deg)
+        ux, uy = math.cos(a), math.sin(a)
+        nx, ny = -uy, ux
+        for r in SPLICE_RADII:
+            for t in (-SPLICE_HOLE_T, SPLICE_HOLE_T):
+                pts.append((r * ux + t * nx, r * uy + t * ny))
+    return pts
+
+
+def _belly_half(side: float) -> bd.Part:
+    """Intersects the full Belly Adapter with the half-space on `side` (+1 / -1) of the seam."""
+    full = build_belly_adapter()
+    a = math.radians(BELLY_SEAM_DEG)
+    nx, ny = -math.sin(a), math.cos(a)  # seam normal (+1 side = CCW side = 105°..285°)
+    half_w = 150.0
+    box = bd.Box(300.0, half_w, 40.0)
+    box = bd.Rot(0, 0, BELLY_SEAM_DEG) * box
+    box = bd.Pos(side * nx * half_w * 0.5, side * ny * half_w * 0.5, 6.0) * box
+    part = full & box
+    return part if isinstance(part, bd.Part) else bd.Part(part)
+
+
+def build_belly_adapter_half_a() -> bd.Part:
+    """HEX_CARRIER_02a: Belly Adapter half A (105°..285°: M5 Stewart 149/211/269°, Arc tab 180°)."""
+    return _belly_half(+1.0)
+
+
+def build_belly_adapter_half_b() -> bd.Part:
+    """HEX_CARRIER_02b: Belly Adapter half B (285°..105°: M5 Stewart -29/29/91°, Arc tabs 300/60°)."""
+    return _belly_half(-1.0)
+
+
+def build_belly_splice_strap() -> bd.Part:
+    """HEX_CARRIER_02c: 26 x 10 x 4 mm PETG seam splice strap, 2x Ø4.4 mm M4 holes at ±7.5 mm (print x4)."""
+    with bd.BuildPart() as bp:
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.RectangleRounded(SPLICE_L, SPLICE_W, 2.0)
+            with bd.Locations((-SPLICE_HOLE_T, 0.0), (SPLICE_HOLE_T, 0.0)):
+                bd.Circle(SPLICE_HOLE_D * 0.5, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=SPLICE_T)
+    return bp.part
+
+
+def export_belly_split_parts(copy_to_web: bool = False) -> list[dict[str, object]]:
+    """Exports the full (re-drilled) adapter + 2 halves + splice strap to STEP/STL and verifies them."""
+    out = []
+    for name, fn in (
+        ("HEX_CARRIER_02_Belly_Adapter_Delta_6DOF", build_belly_adapter),
+        ("HEX_CARRIER_02a_Belly_Adapter_Half_A", build_belly_adapter_half_a),
+        ("HEX_CARRIER_02b_Belly_Adapter_Half_B", build_belly_adapter_half_b),
+        ("HEX_CARRIER_02c_Belly_Splice_Strap_x4", build_belly_splice_strap),
+    ):
+        out.append(export_and_verify(name, fn(), copy_to_web=copy_to_web))
+    return out
 
 
 # ==============================================================================
@@ -658,7 +743,7 @@ def build_tibia_upper() -> bd.Part:
     """
     HEX_CARRIER_06a_Tibia_Upper_x6: Upper half of 275 mm Tall Tibia (Z = +8.0 .. -145.0 mm, H = 153.0 mm).
     In the 20 mm lap-joint (Z = -125..-145 mm), retains Y = -7.0 .. 0.0 mm with 2x M4 bolt holes.
-    Completely flat on Y = -7.0 face for zero-support printing on 220x220 mm bed!
+    Completely flat on Y = -7.0 face for zero-support printing on the Prusa MK4 250x210 mm bed!
     """
     base = build_tall_tibia_275_assembled()
     with bd.BuildPart() as cut:
@@ -676,7 +761,7 @@ def build_tibia_lower() -> bd.Part:
     """
     HEX_CARRIER_06b_Tibia_Lower_x6: Lower half of 275 mm Tall Tibia (Z = -125.0 .. -275.0 mm, H = 150.0 mm).
     In the 20 mm lap-joint (Z = -125..-145 mm), retains Y = 0.0 .. +7.0 mm with 2x M4 bolt holes.
-    Completely flat on Y = +7.0 face for zero-support printing on 220x220 mm bed!
+    Completely flat on Y = +7.0 face for zero-support printing on the Prusa MK4 250x210 mm bed!
     """
     base = build_tall_tibia_275_assembled()
     with bd.BuildPart() as cut:
@@ -775,213 +860,14 @@ def export_and_verify(name: str, part: bd.Part, copy_to_web: bool = True) -> dic
 
 
 # ==============================================================================
-# .3MF BUILD PLATE GENERATOR (5 PLATES x 3 PRINTER FOLDERS = 15 FILES)
+# .3MF BUILD PLATES -> delegated to the single MK4 250 x 210 mm gate (issue #17)
 # ==============================================================================
-CONTENT_TYPES_XML = """<?xml version="1.0" encoding="UTF-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
-</Types>
-"""
-
-RELS_XML = """<?xml version="1.0" encoding="UTF-8"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
-</Relationships>
-"""
-
-
-def _load_mesh(stl_name: str, rot_xyz_deg: tuple[float, float, float]) -> trimesh.Trimesh:
-    m = trimesh.load(str(STL_DIR / stl_name), force="mesh")
-    rx, ry, rz = (math.radians(a) for a in rot_xyz_deg)
-    if rx:
-        m.apply_transform(trimesh.transformations.rotation_matrix(rx, [1, 0, 0]))
-    if ry:
-        m.apply_transform(trimesh.transformations.rotation_matrix(ry, [0, 1, 0]))
-    if rz:
-        m.apply_transform(trimesh.transformations.rotation_matrix(rz, [0, 0, 1]))
-    bounds = m.bounds
-    cx = 0.5 * (bounds[0][0] + bounds[1][0])
-    cy = 0.5 * (bounds[0][1] + bounds[1][1])
-    zmin = bounds[0][2]
-    m.apply_translation([-cx, -cy, -zmin])
-    return m
-
-
-def _verify_plate_bounds_and_no_collision(
-    plate_name: str,
-    placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]],
-    allow_nested_aabb: bool = False,
-) -> None:
-    boxes = []
-    res = 0.5
-    grid_n = int(220.0 / res) + 2
-    occ = np.zeros((grid_n, grid_n), dtype=np.int16)
-
-    for idx, (name, mesh, (tx, ty)) in enumerate(placed_items, start=1):
-        b = mesh.bounds
-        x0, y0 = b[0][0] + tx, b[0][1] + ty
-        x1, y1 = b[1][0] + tx, b[1][1] + ty
-        assert x0 >= 0.0 and y0 >= 0.0 and x1 <= 220.0 and y1 <= 220.0, (
-            f"{plate_name} / {name} exceeds 220x220 bed: X=[{x0:.2f},{x1:.2f}], Y=[{y0:.2f},{y1:.2f}]"
-        )
-        if not allow_nested_aabb:
-            for oname, ox0, oy0, ox1, oy1 in boxes:
-                ox = min(x1, ox1) - max(x0, ox0)
-                oy = min(y1, oy1) - max(y0, oy0)
-                assert not (ox > 0 and oy > 0), (
-                    f"{plate_name}: AABB overlap between {name} and {oname}: dx={ox:.2f}, dy={oy:.2f}"
-                )
-        else:
-            verts = mesh.vertices[:, :2] + np.array([tx, ty])
-            tris = verts[mesh.faces]
-            pts = np.vstack([
-                verts,
-                tris.mean(axis=1),
-                0.5 * (tris[:, 0] + tris[:, 1]),
-                0.5 * (tris[:, 1] + tris[:, 2]),
-                0.5 * (tris[:, 2] + tris[:, 0]),
-            ])
-            ix = np.clip((pts[:, 0] / res).astype(int), 0, grid_n - 1)
-            iy = np.clip((pts[:, 1] / res).astype(int), 0, grid_n - 1)
-            mask = np.zeros((grid_n, grid_n), dtype=bool)
-            mask[ix, iy] = True
-            hit = occ[mask]
-            hit_other = hit[(hit > 0) & (hit != idx)]
-            assert len(hit_other) == 0, (
-                f"{plate_name}: 2D mesh overlap detected on {name} (collides with item #{int(hit_other[0])})!"
-            )
-            occ[mask] = idx
-
-        boxes.append((name, x0, y0, x1, y1))
-
-
-def _write_3mf(
-    out_path: Path,
-    placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]],
-    allow_nested_aabb: bool = False,
-) -> tuple[float, float]:
-    _verify_plate_bounds_and_no_collision(out_path.name, placed_items, allow_nested_aabb=allow_nested_aabb)
-
-    ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
-    ET.register_namespace("", ns)
-    model = ET.Element(f"{{{ns}}}model", {"unit": "millimeter", "xml:lang": "en-US"})
-    resources = ET.SubElement(model, f"{{{ns}}}resources")
-    build = ET.SubElement(model, f"{{{ns}}}build")
-
-    all_min = np.array([1e9, 1e9, 1e9])
-    all_max = np.array([-1e9, -1e9, -1e9])
-
-    for obj_id, (name, mesh, (tx, ty)) in enumerate(placed_items, start=1):
-        obj = ET.SubElement(resources, f"{{{ns}}}object", {"id": str(obj_id), "type": "model", "name": name})
-        m_el = ET.SubElement(obj, f"{{{ns}}}mesh")
-        verts_el = ET.SubElement(m_el, f"{{{ns}}}vertices")
-        for v in mesh.vertices:
-            ET.SubElement(verts_el, f"{{{ns}}}vertex", {"x": f"{v[0]:.4f}", "y": f"{v[1]:.4f}", "z": f"{v[2]:.4f}"})
-        tris_el = ET.SubElement(m_el, f"{{{ns}}}triangles")
-        for f in mesh.faces:
-            ET.SubElement(tris_el, f"{{{ns}}}triangle", {"v1": str(int(f[0])), "v2": str(int(f[1])), "v3": str(int(f[2]))})
-
-        tf = f"1 0 0 0 1 0 0 0 1 {tx:.3f} {ty:.3f} 0.000"
-        ET.SubElement(build, f"{{{ns}}}item", {"objectid": str(obj_id), "transform": tf})
-
-        b = mesh.bounds
-        pmin = b[0] + np.array([tx, ty, 0.0])
-        pmax = b[1] + np.array([tx, ty, 0.0])
-        all_min = np.minimum(all_min, pmin)
-        all_max = np.maximum(all_max, pmax)
-
-    xml_bytes = b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(model, encoding="utf-8")
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
-        zf.writestr("_rels/.rels", RELS_XML)
-        zf.writestr("3D/3dmodel.model", xml_bytes)
-
-    span = all_max - all_min
-    return float(span[0]), float(span[1])
-
-
 def generate_3mf_plates() -> list[tuple[str, float, float, int]]:
-    """Generates 5 cleanly packed Carrier .3mf plates x 3 printer folders (= 15 files, <= 220x220 mm)."""
-    plates: dict[str, tuple[bool, list[tuple[str, tuple[float, float, float], tuple[float, float]]]]] = {
-        "Pakke6_Carrier_Plade1_Chassis_og_Adapter_PETG.3mf": (
-            True,  # Ø212 mm Belly Adapter centered + 3x Ø22 mm Delta Drop-Standoffs in 3 open corners (>15 mm gap!)
-            [
-                ("HEX_CARRIER_02_Belly_Adapter_Delta_6DOF.stl", (0, 0, 0), (110.0, 110.0)),
-                ("HEX_CARRIER_07_Delta_Drop_Standoff_x3.stl", (0, 0, 0), (18.0, 18.0)),
-                ("HEX_CARRIER_07_Delta_Drop_Standoff_x3.stl", (0, 0, 0), (202.0, 18.0)),
-                ("HEX_CARRIER_07_Delta_Drop_Standoff_x3.stl", (0, 0, 0), (18.0, 202.0)),
-            ],
-        ),
-        "Pakke6_Carrier_Plade1b_Chassis_Arc_x3_PETG.3mf": (
-            False,  # Strict AABB 0-overlap (216.5 x 216.5 mm 120° Open-Center Chassis Arc — print x3)
-            [
-                ("HEX_CARRIER_01_Chassis_Arc_120deg_x3.stl", (0, 0, -15), (110.0, 110.0)),
-            ],
-        ),
-        "Pakke6_Carrier_Plade2_6x_Coxa_og_14T_Tandhjul_PETG.3mf": (
-            False,  # Strict AABB 0-overlap
-            [
-                ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (43.0, 36.0)),
-                ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (128.0, 36.0)),
-                ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (43.0, 108.0)),
-                ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (128.0, 108.0)),
-                ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (43.0, 180.0)),
-                ("HEX_CARRIER_03_Geared_Coxa_Box_x6.stl", (90, 0, 0), (128.0, 180.0)),
-                ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 25.0)),
-                ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 59.0)),
-                ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 93.0)),
-                ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 127.0)),
-                ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 161.0)),
-                ("HEX_CARRIER_04_Gear_14T_Pinion_x6.stl", (0, 0, 0), (198.0, 195.0)),
-            ],
-        ),
-        "Pakke6_Carrier_Plade3_6x_Gearet_Femur_42T_PETG.3mf": (
-            True,  # Interlocked head-to-tail pairs (0.5 mm 2D footprint collision verified)
-            [
-                ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 0), (82.0, 25.0)),
-                ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 180), (138.0, 46.0)),
-                ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 0), (82.0, 96.0)),
-                ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 180), (138.0, 117.0)),
-                ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 0), (82.0, 167.0)),
-                ("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 180), (138.0, 188.0)),
-            ],
-        ),
-        "Pakke6_Carrier_Plade4_6x_Lang_Tibia_PETG.3mf": (
-            False,  # Strict AABB 0-overlap: 3x Upper (06a) + 3x Lower (06b) = 3 complete 275 mm tibias (print x2!)
-            [
-                # 06a: flat -Y face down via (-90, 0, 0) -> 31.0 x 153.0 mm
-                ("HEX_CARRIER_06a_Tibia_Upper_x6.stl", (-90, 0, 0), (20.0, 110.0)),
-                ("HEX_CARRIER_06a_Tibia_Upper_x6.stl", (-90, 0, 0), (56.0, 110.0)),
-                ("HEX_CARRIER_06a_Tibia_Upper_x6.stl", (-90, 0, 0), (92.0, 110.0)),
-                # 06b: flat +Y face down via (90, 0, 0) -> 28.0 x 150.0 mm
-                ("HEX_CARRIER_06b_Tibia_Lower_x6.stl", (90, 0, 0), (128.0, 110.0)),
-                ("HEX_CARRIER_06b_Tibia_Lower_x6.stl", (90, 0, 0), (164.0, 110.0)),
-                ("HEX_CARRIER_06b_Tibia_Lower_x6.stl", (90, 0, 0), (200.0, 110.0)),
-            ],
-        ),
-    }
+    """Generates all Carrier plates via generate_hexapod_3mf_plates.py (Prusa MK4 gate:
+    X[5,245] Y[5,205] mm, pairwise 3D boolean overlap 0.000 mm^3, Slic3r_PE.config in prusa/)."""
+    import generate_hexapod_3mf_plates as plates
 
-    summary = []
-    for plate_name, (nested, specs) in plates.items():
-        counts: dict[str, int] = {}
-        items = []
-        for stl, rot, xy in specs:
-            base = stl[:-4]
-            counts[base] = counts.get(base, 0) + 1
-            label = f"{base}_{counts[base]}" if counts[base] > 1 else base
-            items.append((label, _load_mesh(stl, rot), xy))
-
-        for folder in ("bambu_orca", "prusa", "creality_generic"):
-            out_path = PRINT_DIR / folder / plate_name
-            if folder == "bambu_orca":
-                sx, sy = _write_3mf(out_path, items, allow_nested_aabb=nested)
-            else:
-                out_path.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(PRINT_DIR / "bambu_orca" / plate_name, out_path)
-        summary.append((plate_name, sx, sy, len(items)))
-    return summary
+    return plates.generate_family_summary("carrier")
 
 
 def main() -> None:
@@ -996,6 +882,9 @@ def main() -> None:
     builders = [
         ("HEX_CARRIER_01_Chassis_Arc_120deg_x3", build_chassis_arc_120deg, True),
         ("HEX_CARRIER_02_Belly_Adapter_Delta_6DOF", build_belly_adapter, True),
+        ("HEX_CARRIER_02a_Belly_Adapter_Half_A", build_belly_adapter_half_a, False),
+        ("HEX_CARRIER_02b_Belly_Adapter_Half_B", build_belly_adapter_half_b, False),
+        ("HEX_CARRIER_02c_Belly_Splice_Strap_x4", build_belly_splice_strap, False),
         ("HEX_CARRIER_03_Geared_Coxa_Box_x6", build_geared_coxa_box, True),
         ("HEX_CARRIER_04_Gear_14T_Pinion_x6", build_gear_14t_pinion, True),
         ("HEX_CARRIER_05_Geared_Femur_42T_x6", build_geared_femur_42t, True),
@@ -1018,7 +907,7 @@ def main() -> None:
         print(f"       BBox min={mn}  max={mx}")
 
     print("-" * 106)
-    print("Generating 5x Carrier .3mf build plates x 3 printer folders (= 15 .3mf files, 220x220 mm verified)...")
+    print("Generating 7x Carrier .3mf build plates x 3 printer folders (= 21 .3mf files, Prusa MK4 250x210 gate)...")
     plate_summary = generate_3mf_plates()
     for pname, sx, sy, n_items in plate_summary:
         print(f"  [3MF] {pname:56s} | {sx:5.1f} x {sy:5.1f} mm ({n_items:2d} dele)")

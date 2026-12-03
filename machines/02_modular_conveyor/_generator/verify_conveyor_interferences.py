@@ -78,15 +78,27 @@ def solve_closed_chain_pins(
     p_top_override: float | None = None,
     p_ret_override: float | None = None,
     phase_deg: float = 0.0,
+    eye_radius_mm: float = 3.03,
 ) -> tuple[list[tuple[float, float]], float]:
-    """Exact shared-hinge closed-loop polygonal chain solver for Z = 12 sprockets (p = 15.0 mm)."""
+    """Exact shared-hinge closed-loop polygonal chain solver for Z = 12 sprockets (p = 15.0 mm).
+
+    - Symmetric tooth-handoff wrapping (ph_mod in (-15, +15] deg) gives exact 30 deg periodicity
+      between phase=0 and phase=30 deg and transfers the top span onto the approaching tooth beyond 15 deg.
+    - Upper-span pins over glide rail (x in [32, c_act - 32]) are clamped to Z >= 107.15 + eye_radius_mm
+      (eyelet bottom >= rail top) with lift <= 1.0 mm.
+    """
     m_span = (n_links - Z_TEETH) // 2
     r_poly = PITCH_MM / (2.0 * math.sin(math.pi / Z_TEETH))
     c_act = c_nom + dc_mm
     p_top = p_top_override if p_top_override is not None else (PITCH_MM if dc_mm <= 0.0 else (PITCH_MM + dc_mm / m_span))
     target_top_len = m_span * p_top
 
-    ph_rad = math.radians(phase_deg)
+    # Symmetric 30 deg sprocket pitch periodicity (handoff to next tooth beyond +15 deg)
+    step_deg = 360.0 / Z_TEETH
+    k_tooth = int(math.floor((phase_deg + 0.5 * step_deg - 1e-9) / step_deg))
+    ph_mod = phase_deg - k_tooth * step_deg
+
+    ph_rad = math.radians(ph_mod)
     ang_drv_top = 0.5 * math.pi - ph_rad
     p6 = (r_poly * math.cos(ang_drv_top), DECK_Z + r_poly * math.sin(ang_drv_top))
 
@@ -110,17 +122,24 @@ def solve_closed_chain_pins(
 
     pins: list[tuple[float, float]] = []
     for k in range(7):
-        ang = math.radians(-90.0 - phase_deg - 30.0 * k)
+        ang = math.radians(-90.0 - ph_mod - step_deg * k)
         pins.append((r_poly * math.cos(ang), DECK_Z + r_poly * math.sin(ang)))
 
     ang_idl_top = ang_drv_top - d_rad
     p_top_end = (c_act + r_poly * math.cos(ang_idl_top), DECK_Z + r_poly * math.sin(ang_idl_top))
+    z_rail_pin_min = 107.15 + eye_radius_mm
     for j in range(1, m_span):
         t = j / m_span
-        pins.append((p6[0] + t * (p_top_end[0] - p6[0]), p6[1] + t * (p_top_end[1] - p6[1])))
+        px = p6[0] + t * (p_top_end[0] - p6[0])
+        pz = p6[1] + t * (p_top_end[1] - p6[1])
+        if 32.0 <= px <= c_act - 32.0 and pz < z_rail_pin_min:
+            lift = z_rail_pin_min - pz
+            assert lift <= 1.0, f"Upper glide-rail clamp lift {lift:.3f} mm > 1.0 mm at x={px:.1f}"
+            pz = z_rail_pin_min
+        pins.append((px, pz))
 
     for k in range(7):
-        ang = ang_idl_top - math.radians(30.0 * k)
+        ang = ang_idl_top - math.radians(step_deg * k)
         pins.append((c_act + r_poly * math.cos(ang), DECK_Z + r_poly * math.sin(ang)))
 
     p_bot_start = pins[-1]
@@ -161,6 +180,9 @@ def solve_closed_chain_pins(
             th = th0 + j * step_th
             pins.append((cx_arc + r_arc * math.cos(th), cz_arc + r_arc * math.sin(th)))
 
+    if k_tooth != 0:
+        s = (-k_tooth) % len(pins)
+        pins = pins[s:] + pins[:s]
     return pins, math.degrees(d_rad)
 
 
@@ -178,7 +200,7 @@ def place_chain_links_from_pins(link_proto, pins: list[tuple[float, float]]) -> 
         seg_len = math.hypot(dx, dz)
         ux, uz = dx / seg_len, dz / seg_len
         nx, nz = -uz, ux
-        # Seat the tight Ø2.06 mm outer fork bore (X_local = +7.5) coaxially on pins[(i + 1) % n],
+        # Seat the tight Ø1.95 mm outer fork press-fit bore (X_local = +7.5) coaxially on pins[(i + 1) % n],
         # placing any pitch stretch/slack inside the loose Ø2.36 mm inner tongue bore (X_local = -7.5, clearance 0.180 mm).
         shift_fwd = 0.5 * (seg_len - PITCH_MM)
         mx = 0.5 * (x0 + x1) + shift_fwd * ux + 1.2 * nx
@@ -192,9 +214,9 @@ def place_chain_links_from_pins(link_proto, pins: list[tuple[float, float]]) -> 
         max_loose_play = max(max_loose_play, math.hypot(rb[0] - x0, rb[1] - z0))
         max_tight_play = max(max_tight_play, math.hypot(fb[0] - x1, fb[1] - z1))
 
-    # Tight outer bore Ø2.06 around Ø2.00 pin permits <= 0.030 mm radial clearance;
-    # loose inner bore Ø2.36 around Ø2.00 pin permits <= 0.180 mm radial clearance.
-    max_pin_exceed = max(0.0, max_tight_play - 0.029, max_loose_play - 0.179)
+    # Tight outer press-fit bore Ø1.95 must stay coaxially locked within <= 0.004 mm;
+    # loose inner bore Ø2.36 around Ø2.00 pin permits <= 0.179 mm radial clearance.
+    max_pin_exceed = max(0.0, max_tight_play - 0.004, max_loose_play - 0.179)
     return solids, max_pin_exceed, max_loose_play
 
 
@@ -506,7 +528,24 @@ def main():
         ("Box_M3_Screws", m3_heads_s),
     ]
 
-    # 3C. Closed-loop chain tests across Taut, 3.0mm sag, 4.7mm sag, FULL -0.50mm assembly slack (9.49mm sag!), and +1.50mm tensioner, PLUS 0..30° phase glide test!
+    # 3C. Closed-loop chain tests across Taut, Phases 7.5/15/22.5 (with 0==30 deg periodicity self-test),
+    #     OpSag, MaxSag, Slack -0.50mm, and Tens +2.50mm.
+    #     Note: dc = -1.0 mm is assembly/chain-loading position only (chain off sprocket), tested in the slider/washer block below.
+    pins_0, _ = solve_closed_chain_pins(N_LINKS, CENTER_DIST, dc_mm=0.0, phase_deg=0.0)
+    pins_30, _ = solve_closed_chain_pins(N_LINKS, CENTER_DIST, dc_mm=0.0, phase_deg=30.0)
+    sp0 = sorted((round(x, 6), round(z, 6)) for x, z in pins_0)
+    sp30 = sorted((round(x, 6), round(z, 6)) for x, z in pins_30)
+    per_err = max(math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(sp0, sp30))
+    assert per_err < 1e-6, f"Chain solver periodicity 0 vs 30 deg failed: max diff = {per_err:.6e} mm"
+
+    # Axial pin span check: Ø2x45.0 mm pin centered at y=-0.4 spans [-22.9, +22.1] inside [-23.3, +22.5] (>= 0.3 mm margin both ends)
+    pin_len = 45.0
+    pin_cy = -0.4
+    pin_y_min, pin_y_max = pin_cy - 0.5 * pin_len, pin_cy + 0.5 * pin_len
+    assert (pin_y_min - (-23.3)) >= 0.3 and (22.5 - pin_y_max) >= 0.3, (
+        f"Pin axial span [{pin_y_min:.1f}, {pin_y_max:.1f}] lacks >=0.3mm margin inside [-23.3, +22.5]"
+    )
+
     chain_clash_vol = 0.0
     max_mismatch_all = 0.0
     taut_z_min = 999.0
@@ -515,10 +554,11 @@ def main():
         ("Taut-0.00mm",   0.00, 0.0),
         ("Phase-7.5deg",  0.00, 7.5),
         ("Phase-15deg",   0.00, 15.0),
+        ("Phase-22.5deg", 0.00, 22.5),
         ("OpSag-3.0mm",  -0.05, 0.0),
         ("MaxSag-4.7mm", -0.1223366, 0.0),
         ("Slack-0.50mm", -0.50, 0.0),
-        ("Tens+1.50mm",   1.50, 0.0),
+        ("Tens+2.50mm",   2.50, 0.0),
     ]:
         pins, idl_deg = solve_closed_chain_pins(N_LINKS, CENTER_DIST, dc_mm=dc_test, phase_deg=phase_d)
         link_solids, mm_err, _ = place_chain_links_from_pins(link_proto, pins)
@@ -533,14 +573,15 @@ def main():
 
         with BuildPart() as all_pins_bp:
             pin_solids_list = []
+            # r=0.97 radial probe represents intentional Ø1.95 mm press-fit in outer eyes with 45.0 mm pin @ y=-0.4 mm
             for px, pz in pins:
                 with BuildPart() as one_pin_bp:
-                    with Locations(Pos(px, 0.0, pz) * Rot(90, 0, 0)):
-                        Cylinder(radius=1.0, height=47.6)
+                    with Locations(Pos(px, pin_cy, pz) * Rot(90, 0, 0)):
+                        Cylinder(radius=0.97, height=pin_len)
                 pin_solids_list.append(one_pin_bp.part)
             for px, pz in pins:
-                with Locations(Pos(px, 0.0, pz) * Rot(90, 0, 0)):
-                    Cylinder(radius=1.0, height=47.6)
+                with Locations(Pos(px, pin_cy, pz) * Rot(90, 0, 0)):
+                    Cylinder(radius=0.97, height=pin_len)
         pins_solid = all_pins_bp.part
 
         targets = [
@@ -582,7 +623,7 @@ def main():
                     failures += 1
 
     ok_loop300 = (chain_clash_vol < 0.001) and (max_mismatch_all < 1e-5)
-    print(f"  [Closed-Loop]  44 Pins+Links (Z_taut={taut_z_min:.2f}, Z_slack={slack_z_min:.2f} mm, +1.5mm): {'PASS (0.000 mm³, err=' + f'{max_mismatch_all:.6f} mm)' if ok_loop300 else f'FAIL ({chain_clash_vol:.3f} mm³, err={max_mismatch_all:.4f})'}")
+    print(f"  [Closed-Loop]  44 Pins+Links (Z_taut={taut_z_min:.2f}, Z_slack={slack_z_min:.2f} mm, +2.5mm): {'PASS (0.000 mm³, err=' + f'{max_mismatch_all:.6f} mm)' if ok_loop300 else f'FAIL ({chain_clash_vol:.3f} mm³, err={max_mismatch_all:.4f})'}")
     if not ok_loop300:
         failures += 1
 
@@ -725,16 +766,15 @@ def main():
     m3_nut_proto = build_iso4032_m3_hex_nut()
     m3_nut_clash = 0.0
 
-    # Sprocket CONV_04 90-deg opposed M3 nuts (+15 deg indexed between teeth!) & CONV_05
-    nut_d1 = m3_nut_proto.moved(Pos(0.0, -12.8, 7.5)).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z))
-    nut_d2 = m3_nut_proto.moved(Rot(0, 90.0, 0)).moved(Pos(7.5, 12.8, 0.0)).moved(Rot(0, -15.0, 0)).moved(Pos(0.0, 0.0, DECK_Z))
-    nut_i  = m3_nut_proto.moved(Pos(0.0, 12.8, 7.5)).moved(Rot(0, -15.0, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z))
+    # Dual 90-deg coaxial M3 nuts in BOTH CONV_04 & CONV_05 (Rot(0,0,90) matches 5.65 mm X-slot width!)
+    m3_sp_rot = m3_nut_proto.moved(Rot(0, 0, 90.0))
+    for y_pos, ang_deg in ((-13.5, -15.0), (13.5, -105.0)):
+        nut_d = m3_sp_rot.moved(Pos(0.0, y_pos, 7.6)).moved(Rot(0, ang_deg, 0)).moved(Pos(0.0, 0.0, DECK_Z))
+        nut_i = m3_sp_rot.moved(Pos(0.0, y_pos, 7.6)).moved(Rot(0, ang_deg, 0)).moved(Pos(CENTER_DIST, 0.0, DECK_Z))
+        m3_nut_clash += _intersection_volume(nut_d, asm["Sprocket_D"]) + _intersection_volume(nut_i, asm["Sprocket_I"])
     nut_enc = m3_nut_proto.moved(Pos(CENTER_DIST, 52.5 - 13.0, DECK_Z + 6.9))
     m3_nut_clash += (
-        _intersection_volume(nut_d1, asm["Sprocket_D"])
-        + _intersection_volume(nut_d2, asm["Sprocket_D"])
-        + _intersection_volume(nut_i, asm["Sprocket_I"])
-        + _intersection_volume(nut_enc, asm["Encoder_W"])
+        _intersection_volume(nut_enc, asm["Encoder_W"])
         + _intersection_volume(nut_enc, asm["Rail_R"])
     )
 
@@ -760,9 +800,14 @@ def main():
             Cylinder(radius=4.0, height=2.0, mode=Mode.SUBTRACT)
     with BuildPart() as ret_washer_bp:
         with Locations(Pos(0.0, 0.4, 0.0) * Rot(90, 0, 0)):
-            Cylinder(radius=6.0, height=0.8)  # Ø12 x 0.8 mm DIN 9021 M4 washer
+            Cylinder(radius=6.0, height=0.8)  # Ø12 x 0.8 mm Drive R washer
         with Locations(Pos(0.0, 1.8, 0.0) * Rot(90, 0, 0)):
             Cylinder(radius=2.75, height=2.0) # M3 button/low SHCS head
+    with BuildPart() as ret_fender_bp:
+        with Locations(Pos(0.0, 0.625, 0.0) * Rot(90, 0, 0)):
+            Cylinder(radius=10.0, height=1.25)  # Ø20 x 1.25 mm M4 fender washer (Idler L/R @ z=+18.0)
+        with Locations(Pos(0.0, 2.25, 0.0) * Rot(90, 0, 0)):
+            Cylinder(radius=2.75, height=2.0)   # M3 SHCS head
 
     # FC-03 shifted +5.5 mm outward for Y = +52.5 mm encoder!
     with BuildPart() as opt_bp:
@@ -802,15 +847,18 @@ def main():
 
     m3_nut_slider_proto = m3_nut_proto.moved(Rot(0, 90.0, 0)).moved(Rot(90.0, 0.0, 0.0))
 
-    for dc in (-0.5, 0.0, 0.75, 1.5):
+    for dc in (-1.0, 0.0, 1.5, 2.5):
         sl_l = raw_parts["CONV_14_Tensioner_Slider_x2"].moved(Rot(180.0, 0.0, 0.0)).moved(Pos(CENTER_DIST + dc, -RAIL_Y, DECK_Z))
         sl_r = raw_parts["CONV_14_Tensioner_Slider_x2"].moved(Pos(CENTER_DIST + dc,  RAIL_Y, DECK_Z))
         b_idl_l = b608_bp.part.moved(Pos(CENTER_DIST + dc, -RAIL_Y, DECK_Z))
         b_idl_r = b608_bp.part.moved(Pos(CENTER_DIST + dc,  RAIL_Y, DECK_Z))
         sh_idl_l = shim_bp.part.moved(Pos(CENTER_DIST + dc, -33.25, DECK_Z))
         col_idl_l = collar_bp.part.moved(Pos(CENTER_DIST + dc, -38.0, DECK_Z))
-        ret_idl_l = ret_washer_bp.part.moved(Rot(0, 0, 180)).moved(Pos(CENTER_DIST + 0.5, -32.5, DECK_Z + 16.2))
-        ret_idl_r = ret_washer_bp.part.moved(Pos(CENTER_DIST + 0.5, 32.5, DECK_Z + 16.2))
+        # M4 fender washers Ø20x1.25 centered at (CENTER_DIST+0.5, ±33.125, DECK_Z+18.0) -> outside face |Y|=32.5
+        ret_idl_l = ret_fender_bp.part.moved(Rot(0, 0, 180)).moved(Pos(CENTER_DIST + 0.5, -32.5, DECK_Z + 18.0))
+        ret_idl_r = ret_fender_bp.part.moved(Pos(CENTER_DIST + 0.5, 32.5, DECK_Z + 18.0))
+        overlap_608 = 21.0 - math.hypot(0.5 - dc, 18.0)
+        assert overlap_608 >= 1.0, f"Ø20 fender washer radial overlap with 608ZZ {overlap_608:.2f} mm < 1.0 at dc={dc}"
 
         nut_sl_l = m3_nut_slider_proto.moved(Pos(CENTER_DIST + dc + 16.35, -RAIL_Y, DECK_Z))
         nut_sl_r = m3_nut_slider_proto.moved(Pos(CENTER_DIST + dc + 16.35,  RAIL_Y, DECK_Z))
@@ -961,7 +1009,7 @@ def main():
 
     print("\n======================================================================")
     if failures == 0:
-        print("RESULTAT: ALLE 5 GATES (REV K — Rigtig COTS-elektronik, 4x608ZZ, 25mm Sensorportal & -0.5..+1.5mm) BESTÅET MED 0 FEJL!")
+        print("RESULTAT: ALLE 5 GATES (REV L1 — Rigtig COTS-elektronik, 4x608ZZ, Ø20 Idler-Skiver, 45mm Stifter & -1.0..+2.5mm) BESTÅET MED 0 FEJL!")
     else:
         print(f"RESULTAT: {failures} FEJL FUNDET!")
     print("======================================================================")

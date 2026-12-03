@@ -20,6 +20,7 @@ from datetime import date
 from pathlib import Path
 
 import build123d as bd
+from generate_stewart_occt_cad import DELTA_Z, LOWER_PIVOT_Z, TOP_UNDERSIDE_Z
 
 GEN_DIR = Path(__file__).resolve().parent
 ROOT_DIR = GEN_DIR.parent
@@ -75,7 +76,7 @@ SHEETS: list[SheetSpec] = [
             "AAMS PAKKE 7 — 6-DOF STEWART PLATFORM (REV A) — KINEMATIK & KONFIGURATIONER:",
             "1. BASE ANKRE (R_BASE = 92,0 mm): 3 klynger (0°, 120°, 240°) ± 11,0° -> [-11°, +11°, 109°, 131°, 229°, 251°]",
             "2. PLATFORM ANKRE (R_PLAT = 72,0 mm): 3 klynger (60°, 180°, 300°) ± 14,0° -> [46°, 74°, 166°, 194°, 286°, 314°]",
-            "3. ARBEJDSOMRÅDE: Neutral højde H = 155,0 mm · ±32 mm XY · ±30 mm Z · ±20° Roll/Pitch · ±28° Yaw · Ø50 mm centerhul",
+            "3. NEUTRAL 6-UPS: delta_Z = 155,0 mm mellem pivotplaner; L_neutral = 163,77 mm; topunderside Z = 202,0 mm; basepivot Z = 34,0 mm",
             "4. TO VARIANTER: 6-RUS (6x MG996R, L_crank=30 mm, L_rod=148 mm C-C) & 6-UPS (teleskopisk 130..195 mm + 12x kardanled)",
             "5. STYRING: ESP32-WROOM-32 + PCA9685 + MPU6050 6-DOF IMU (maritim bølgekompensering) + W5500 Modbus TCP",
         ],
@@ -115,13 +116,13 @@ SHEETS: list[SheetSpec] = [
         code="AAMS-STW-UNIT-03",
         filename_stem="AAMS-STW-UNIT-03_Servo_Crank_Arm",
         title="STEW_03: 6-RUS SERVO CRANK ARM (x6)",
-        sub_title="Servo-Krumtaparm (L_CRANK = 30,0 mm C-C) med 25T Nav & M3 Kugleledsøre",
+        sub_title="Servo-Krumtaparm (L_CRANK = 30,0 mm C-C) med boltet 25T aluminiumhorn & M3 Kugleledsøre",
         step_name="STEW_03_Servo_Crank_Arm_x6",
         material="PETG (40% Gyroid, 4 vægge, 0% support, print x6)",
         cad_notes=[
             "STEW_03 — 6-RUS SERVO CRANK ARM (PRINT x6):",
-            "1. Lokalt koordinatsystem: 25T servo-nav i (0, 0, 0), M3 kugleledsøre i (+30,0, 0, 0) langs +X (L_CRANK = 30,0 mm C-C)",
-            "2. Ø5,8 mm 25T spline-boring med Ø7,4 mm M3 skrueforsænkning (Z = 4,5..8,0 mm) og Ø3,2 mm boring til POS3 kugleled",
+            "1. Lokalt koordinatsystem: Metalhornets rotationsakse i (0, 0, 0), M3 kugleledsøre i (+30,0, 0, 0) langs +X (L_CRANK = 30,0 mm C-C)",
+            "2. Fladt Ø25 mm sæde; 4x Ø3,2 mm M3 på Ø16 mm BCD ved 45/135/225/315°; Ø7,4 mm centerfrigang; separat 25T aluminiumhorn",
             "3. Printer helt fladt på Z = 0 med 0% support for maksimal bøjningsstivhed under dynamisk bølgekompensering",
         ],
     ),
@@ -216,7 +217,7 @@ def build_posed_stewart_assembly() -> bd.Compound:
     pist = _load_step("STEW_06_UPS_Actuator_Piston_x6")
     clev = _load_step("STEW_07_Universal_Joint_Clevis_x12")
 
-    h_neutral = 155.0  # Platform bottom face Z
+    h_neutral = TOP_UNDERSIDE_Z  # 202 mm; pivot delta_Z = 155 mm from YAML
     r_base = 92.0
     r_plat = 72.0
     base_angles = [-11.0, 11.0, 109.0, 131.0, 229.0, 251.0]
@@ -242,7 +243,7 @@ def build_posed_stewart_assembly() -> bd.Compound:
         shapes.append(bd.Location((px, py, h_neutral), (180, 0, pa)) * clev)
 
         # Telescopic actuator vector between clevis pivot pins (Z = 34 mm -> Z = h_neutral - 13 mm)
-        p_bot = bd.Vector(bx, by, 34.0)
+        p_bot = bd.Vector(bx, by, LOWER_PIVOT_Z)
         p_top = bd.Vector(px, py, h_neutral - 13.0)
         vec = p_top - p_bot
         dist = vec.length

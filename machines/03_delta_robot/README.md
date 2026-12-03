@@ -28,6 +28,19 @@
 | **Styring & Netværk** | `ESP32 DevKit V1` + `PCA9685` + `W5500` RJ45 + `LM2596S` | Lukket 4-zone styreboks (`DELTA_10/11`) bag Søjle 1 (`< 24 V SELV`); `W5500` er SPI hardware-reserveret til 3. sem. Ethernet / Modbus TCP (ikke aktiv i v1.0 firmware) |
 | **Komponentpris (BOM)** | **`419,20 kr.` ekskl. moms (`524,00 kr.` inkl. moms)** | Klassesæt-/MG996R-servoandel (DK/EU-løssalg `3× DS3218` +ca. `210 kr.`); Studenter-genbrug m. printede søjler: `174,40 / 218,00 kr.` |
 
+## Printplader og splitfuger
+
+**10 plader pr. printermappe (30 3MF-filer):** 8 produktionsplader
+(1A, 1B, 2A, 2B, 3, 4, 5, 7), testplade 0 og valgfri søjleplade 6.
+Kalibreringsjiggen har egen plade 7. Alle filer indeholder MK4-slicerprofil.
+1B måler **244,5182 × 151,5470 mm**, 2B **244,9772 × 151,5470 mm**.
+Maksimalt X/Y-spænd på tværs af sættet er **244,9772 / 203,9000 mm**;
+alle leverede plader ligger inden for MK4 **250 × 210 mm**.
+1B/2B passer ikke på 220 × 220 mm i leveret orientering.
+Se [printguiden](02_print_files/README.md) og
+[splitfugens 2D-detalje](03_cad_and_drawings/2d_vector/DLT-SPLIT-01.pdf):
+01A/01B og 02A/02B samles ved Y = −22 mm med låsetapper ved X = ±45 mm.
+
 ## Licens & Udviklerfiler
 - **Open-Source Licens:** Se [LICENSE](LICENSE) (MIT for firmware/kode · CERN-OHL-S v2 / CC BY-SA 4.0 for hardware og tegninger).
 - **For udviklere:** Parametrisk CAD-kildekode (`delta_params.yaml`, OpenCASCADE/build123d-generator, 2D-tegningsmotor og 5-Gate verifikationsscripts) ligger samlet i [`_generator/`](_generator/).

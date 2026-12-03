@@ -62,7 +62,7 @@ TOL = PARAMS["tolerances"]
 # Key SSOT dimensions (mm)
 L1 = float(KIN["l1_upper_arm_mm"])            # 150.0
 L2 = float(KIN["l2_forearm_mm"])              # 130.0
-LS_X = float(KIN["leadscrew_offset_x_mm"])    # 26.0
+LS_X = float(KIN["leadscrew_offset_x_mm"])    # 32.0
 J1_X = float(KIN["j1_pivot_offset_x_mm"])     # 62.0
 
 B608_OD = float(TOL["bearing_608zz_od_mm"])   # 22.15
@@ -120,7 +120,7 @@ def build_scara_01_base_pedestal():
     Base rests on Z = 0..46 mm.
     - 2020 V-Slot through-socket (20.4x20.4 mm) at (0, 0), clamped by 4x M5 side bolts.
     - Flanged footprint 156x130 mm (X in [-68, +88], Y in [-65, +65]) with 4x Ø5.5 mm corner ears.
-    - Integrated NEMA 17 bottom motor pocket at (X=+26, Y=0): 42.4x42.4 pocket (Z=0..40),
+    - Integrated NEMA 17 bottom motor pocket at (X=+32, Y=0): 42.4x42.4 pocket (Z=0..40),
       top deck Z=40..46 with 31x31 mm M3 pattern and Ø23 mm pilot bore.
     - Rear clip bosses at X = -68 mm (Y = ±28 mm) for SCARA_09 electronics box.
     """
@@ -158,7 +158,7 @@ def build_scara_01_base_pedestal():
         for cz in (20.0, 36.0):
             _cyl_y(0.0, -32.0, cz, M5_CLR / 2.0, 64.0, mode=Mode.SUBTRACT)
 
-        # 7. NEMA 17 bottom motor pocket at (X=+26, Y=0): 42.4x42.4 mm, Z=0..40 mm
+        # 7. NEMA 17 bottom motor pocket at (X=+32, Y=0): 42.4x42.4 mm, Z=0..40 mm
         _rbox(LS_X, 0.0, -1.0, 42.4, 42.4, 41.0, r=1.5, mode=Mode.SUBTRACT)
         # NEMA 17 Ø23.0 mm pilot bore through top deck (Z=39..47)
         _cyl_z(LS_X, 0.0, 38.0, 23.0 / 2.0, 10.0, mode=Mode.SUBTRACT)
@@ -188,12 +188,12 @@ def build_scara_02_column_top_cap():
     """
     Local Z = 0..22 mm.
     - 2020 V-Slot socket (20.4x20.4 mm, Z=0..16) at (0, 0) + M5 top & side bolts.
-    - Top 608ZZ leadscrew bearing seat (Ø22.15x7.2 mm) at (X=+26, Y=0) with Ø10 mm shaft clearance.
+    - Top 608ZZ leadscrew bearing seat (Ø22.15x7.2 mm) at (X=+32, Y=0) with Ø10 mm shaft clearance.
     - Sleek rounded industrial outline with top chamfer.
     """
     with BuildPart() as p:
         # Sleek rounded body: X in [-16, +44] (60 mm), Y in [-18, +18] (36 mm), Z = 0..22 mm
-        _rbox(14.0, 0.0, 0.0, 60.0, 36.0, 22.0, r=14.0)
+        _rbox(17.0, 0.0, 0.0, 66.0, 36.0, 22.0, r=14.0)
 
         # Top edge chamfer for industrial finish
         top_edges = p.edges().filter_by(lambda e: abs(e.center().Z - 22.0) < 0.1)
@@ -206,7 +206,7 @@ def build_scara_02_column_top_cap():
         # 2x M5 side clamp bolts along Y at Z = 8 mm
         _cyl_y(0.0, -20.0, 8.0, M5_CLR / 2.0, 40.0, mode=Mode.SUBTRACT)
 
-        # 608ZZ bearing seat at (X=+26, Y=0): Ø22.15 x 7.2 mm from top (Z=14.8..22.0)
+        # 608ZZ bearing seat at (X=+32, Y=0): Ø22.15 x 7.2 mm from top (Z=14.8..22.0)
         _cyl_z(LS_X, 0.0, 14.8, B608_OD / 2.0, 8.2, mode=Mode.SUBTRACT)
         # Ø10.0 mm through shaft clearance bore
         _cyl_z(LS_X, 0.0, -1.0, 10.0 / 2.0, 24.0, mode=Mode.SUBTRACT)
@@ -221,7 +221,7 @@ def build_scara_03_z_carriage_shoulder():
     """
     Local Z = 0..54 mm.
     - Wrap-around 2020 V-Slot linear carriage sleeve at (0, 0) (20.45 mm + 4x M4 tension slots).
-    - Flanged T8 brass leadscrew nut seat at (X=+26, Y=0) (Ø10.4 bore + 4x M3 on Ø16 circle).
+    - Flanged T8 brass leadscrew nut seat at (X=+32, Y=0) (Ø10.4 bore + 4x M3 on Ø16 circle).
     - J1 Shoulder Pivot at (X=+62, Y=0) with 2x 608ZZ bearing seats (Ø22.15 top & bottom).
     - MG996R servo pocket (40.7x20.4 mm) offset cleanly beside J1 shaft at (X=+50, Y=+29).
     """
@@ -246,7 +246,7 @@ def build_scara_03_z_carriage_shoulder():
         # Vertical flexure/tension slot on -X wall (2.0 mm wide)
         _rbox(-14.0, 0.0, 8.0, 10.0, 2.0, 38.0, r=0.5, mode=Mode.SUBTRACT)
 
-        # 5. T8 flanged brass leadscrew nut seat at (X=+26, Y=0)
+        # 5. T8 flanged brass leadscrew nut seat at (X=+32, Y=0)
         # Center bore Ø10.4 mm all the way through
         _cyl_z(LS_X, 0.0, -1.0, 10.4 / 2.0, 56.0, mode=Mode.SUBTRACT)
         # Top recess Ø22.4 x 6.0 mm for T8 brass flange nut (Z=48..54)
@@ -294,13 +294,13 @@ def build_scara_04_upper_arm_l1():
         _cyl_z(L1, 0.0, 0.0, 18.0, 32.0)
 
         # --- SUBTRACTIONS ---
-        # 2. J1 Pivot at (0, 0): Ø8.1 mm through-bore + Ø21.0 x 4.5 mm 25T horn recess on underside
+        # 2. J1 Pivot at (0, 0): Ø8.1 mm through-bore + Ø25.4 x 3.2 mm 25T horn recess on underside
         _cyl_z(0.0, 0.0, -1.0, 8.1 / 2.0, 34.0, mode=Mode.SUBTRACT)
-        _cyl_z(0.0, 0.0, -0.5, 21.0 / 2.0, 5.0, mode=Mode.SUBTRACT)
+        _cyl_z(0.0, 0.0, -0.5, 25.4 / 2.0, 3.7, mode=Mode.SUBTRACT)
         # 4x M3 horn retention holes on Ø14.0 mm bolt circle
         for deg in (0.0, 90.0, 180.0, 270.0):
             rad = math.radians(deg)
-            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 14.0, mode=Mode.SUBTRACT)
+            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 70.0, mode=Mode.SUBTRACT)
 
         # 3. Lightening pockets (cut from top down to Z=5.0 mm solid floor -> zero-support!)
         # 2 pockets between X=22 and X=78 (separated by 6 mm structural cross-rib at X=50)
@@ -347,12 +347,12 @@ def build_scara_05_forearm_l2():
         _cyl_z(L2, 0.0, 0.0, 15.0, 28.0)
 
         # --- SUBTRACTIONS ---
-        # 2. J2 Pivot at (0, 0): Ø8.1 mm through-bore + Ø21.0 x 4.5 mm 25T horn recess on underside
+        # 2. J2 Pivot at (0, 0): Ø8.1 mm through-bore + Ø25.4 x 3.2 mm 25T horn recess on underside
         _cyl_z(0.0, 0.0, -1.0, 8.1 / 2.0, 30.0, mode=Mode.SUBTRACT)
-        _cyl_z(0.0, 0.0, -0.5, 21.0 / 2.0, 5.0, mode=Mode.SUBTRACT)
+        _cyl_z(0.0, 0.0, -0.5, 25.4 / 2.0, 3.7, mode=Mode.SUBTRACT)
         for deg in (0.0, 90.0, 180.0, 270.0):
             rad = math.radians(deg)
-            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 12.0, mode=Mode.SUBTRACT)
+            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 70.0, mode=Mode.SUBTRACT)
 
         # 3. Two lightening pockets + cable channel (solid 4.5 mm bottom floor -> zero-support!)
         _rbox(34.0, 0.0, 4.5, 26.0, 20.0, 24.5, r=4.0, mode=Mode.SUBTRACT)
@@ -390,12 +390,17 @@ def build_scara_06_wrist_tool_flange():
         # Transition collar Z = 6..11 mm (bearing inner race seat)
         _cyl_z(0.0, 0.0, 6.0, 7.5, 5.0)
         # Upper Ø8 mm shaft hub Z = 11..22 mm (7.95 mm for smooth 608ZZ ID=8.00 fit)
-        _cyl_z(0.0, 0.0, 11.0, 7.95 / 2.0, 11.0)
+        _cyl_z(0.0, 0.0, 11.0, 7.95 / 2.0, 28.0)
 
         # 4x M3 tool flange holes on 32 x 18 mm pattern
         for sx in (-16.0, 16.0):
             for sy in (-9.0, 9.0):
                 _cyl_z(sx, sy, -1.0, M3_CLR / 2.0, 8.0, mode=Mode.SUBTRACT)
+        # Bolted metal 25T disc horn: OD25 x3, BCD14, M3 clearance.
+        _cyl_z(0, 0, -0.5, 25.4 / 2, 3.7, mode=Mode.SUBTRACT)
+        for deg in (0, 90, 180, 270):
+            a = math.radians(deg)
+            _cyl_z(7*math.cos(a), 7*math.sin(a), -1, M3_CLR/2, 12, mode=Mode.SUBTRACT)
         # Central M3 axial retention bolt hole all the way through
         _cyl_z(0.0, 0.0, -1.0, M3_CLR / 2.0, 24.0, mode=Mode.SUBTRACT)
 
@@ -646,7 +651,6 @@ BUILDERS = [
 def main() -> None:
     STEP_DIR.mkdir(parents=True, exist_ok=True)
     STL_DIR.mkdir(parents=True, exist_ok=True)
-    WEB_STL_DIR.mkdir(parents=True, exist_ok=True)
 
     print("=" * 98)
     print("AAMS Pakke 5: 4-Akset SCARA Robot (RRPR, Rev A) — OpenCASCADE B-Rep CAD Generator")
@@ -675,7 +679,6 @@ def main() -> None:
 
         export_step(part, str(step_path))
         export_stl(part, str(stl_path), tolerance=0.05, angular_tolerance=0.1, ascii_format=False)
-        shutil.copy2(stl_path, web_stl_path)
 
         # Quick watertightness verification via trimesh
         mesh = trimesh.load(str(stl_path), force="mesh")
@@ -688,7 +691,7 @@ def main() -> None:
     print("-" * 98)
     print(f"Total estimated printed filament mass (12 parts incl. 2x SCARA_08): {total_mass_g:.1f} g")
     print(f"Exported 11 .step -> {STEP_DIR}")
-    print(f"Exported 11 binary .stl -> {STL_DIR} & {WEB_STL_DIR}")
+    print(f"Exported 11 binary .stl -> {STL_DIR}")
 
 
 if __name__ == "__main__":

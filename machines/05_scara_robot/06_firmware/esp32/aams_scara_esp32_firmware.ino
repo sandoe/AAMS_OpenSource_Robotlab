@@ -42,7 +42,7 @@
 constexpr float L1_MM              = 150.0f;  // Overarm (J1 -> J2)
 constexpr float L2_MM              = 130.0f;  // Underarm (J2 -> TCP)
 constexpr float J1_OFFSET_X_MM     = 62.0f;   // X-offset fra søjlecenter til J1-akse
-constexpr float MIN_REACH_MM       = 45.0f;   // Indre sikkerhedsradius om J1
+constexpr float MIN_REACH_MM       = 108.7f;   // Indre sikkerhedsradius om J1
 constexpr float MAX_REACH_MM       = 280.0f;  // Ydre rækkevidde (L1 + L2)
 
 constexpr float Z_MIN_MM           = 15.0f;   // Laveste TCP Z (når bord-pucks ved 17 mm)

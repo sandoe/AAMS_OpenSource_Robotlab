@@ -324,7 +324,7 @@
 
     const state = {
       dof6: { mimic: true, plc24v: false },
-      conv: { length: "300", plc24v: false },
+      conv: { length: "300", heavyDuty: false, diverter: false, plc24v: false },
       delta: { mount: "alu2020", tool: "gripper", vacuumSrc: "ejector24v", plc24v: false },
       house: { w5500: true }
     };
@@ -429,43 +429,98 @@
     }
 
     function renderConveyor(printer) {
-      const baseEx = priceMode === "student" ? 136.0 : 329.6;
-      const lenAdd = state.conv.length === "300" ? 0 : (state.conv.length === "450" ? 32.0 : 64.0);
-      const plcEx  = state.conv.plc24v ? 44.0 : 0;
-      const totalEx = baseEx + lenAdd + plcEx;
+      const sMode   = priceMode === "student";
+      const isHD    = state.conv.heavyDuty;
+      const baseEx  = sMode ? 136.0 : 329.6;
+      const lenAdd  = state.conv.length === "300" ? 0 : (state.conv.length === "450" ? 26.0 : 52.0);
+      const hdEx    = isHD ? (sMode ? 99 / 1.25 : 145 / 1.25) : 0;
+      const divEx   = state.conv.diverter ? (sMode ? 85 / 1.25 : 109 / 1.25) : 0;
+      const plcEx   = state.conv.plc24v ? (sMode ? 35 / 1.25 : 49 / 1.25) : 0;
+      const totalEx = baseEx + lenAdd + hdEx + divEx + plcEx;
 
       const files = [
-        { label: "Plade 1 (Ramme V & Strammer)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade1_Ramme_Venstre_Ben_og_Strammere_250x210.3mf` },
-        { label: "Plade 2 (Ramme H & Drivlinje)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade2_Ramme_Hoejre_Drivlinje_og_Sliske.3mf` },
-        { label: "Plade 3 (Gantry & CONV_09)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade3_Gantry_og_ElBoks.3mf` },
-        { label: "Plade 4A/4B (Kædeled)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf` }
+        { label: "Testplade 0 (Tolerance & Akselpasning)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf` },
+        { label: "Plade 1A (Ramme V & Strammere)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade1A_Ramme_Venstre_og_Strammere.3mf` },
+        { label: "Plade 1B (Støtteben 2× PETG)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade1B_Stoetteben_2x_PETG.3mf` },
+        { label: "Plade 2 (Ramme H, Drivlinje & Sliske)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade2_Ramme_Hoejre_Drivlinje_og_Sliske.3mf` },
+        { label: "Plade 3A (Gantry & Tværstivere)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade3A_Gantry_og_Tvaerstivere_PETG.3mf` },
+        { label: "Plade 3B (Elektronikboks & Låg)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade3B_Elektronikboks_og_Laag_PETG.3mf` },
+        ...(!isHD ? [
+          { label: "Plade 4A (26× Kædeled Batch 1)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf` },
+          { label: "Plade 4B (20× Kædeled Batch 2)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade4B_20x_Kaedeled_Batch2.3mf` }
+        ] : []),
+        { label: "Plade 5 (5× Pucks PLA · M601 Z=17,2 mm)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade5_5x_Pucks_M601_Z17_2mm.3mf` }
       ];
+      if (isHD) {
+        files.push(
+          { label: "HD Plade 1 (17T:51T Lukket 3:1 Gearkasse, CONV_HD_06 Dæksel & Hus PETG)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade1_3to1_Gear_og_Hus_PETG.3mf`, addon: true },
+          { label: "HD Plade 2 (Glidebund & Tværstivere PETG)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade2_Glidebund_og_Tvaerstivere_PETG.3mf`, addon: true },
+          { label: "HD Plade 3A (24× HD Ø3 mm Kædeled PETG)", path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade3A_24x_HD_Kaedeled_PETG.3mf`, addon: true },
+          {
+            label: state.conv.length === "300"
+              ? "HD Plade 3B (22× HD Ø3 mm Kædeled PETG)"
+              : (state.conv.length === "450"
+                ? "HD Plade 3B (22× HD Ø3 mm Kædeled · print 2× i alt til 450 mm = 68 led)"
+                : "HD Plade 3B (22× HD Ø3 mm Kædeled · print 3× i alt til 600 mm = 90 led)"),
+            path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade3B_22x_HD_Kaedeled_PETG.3mf`,
+            addon: true
+          }
+        );
+      }
+      if (state.conv.diverter) {
+        files.push({
+          label: "Opt Plade (CONV_OPT_05 MG996R Diverter PETG)",
+          path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Opt_Plade_MG996R_Diverter_PETG.3mf`,
+          addon: true
+        });
+      }
       if (state.conv.length !== "300") {
         files.push({
-          label: `Midtersektion 150 mm (${state.conv.length === "450" ? "×1" : "×2"})`,
-          path: `machines/02_modular_conveyor/02_print_files/stl/CONV_01M_Frame_Side_L_Mid_150mm.stl`,
+          label: isHD
+            ? `Plade 6 · Forlængermoduler 150 mm (${state.conv.length === "450" ? "×1 + 1× ekstra HD Plade 3B" : "×2 + 2× ekstra HD Plade 3B"})`
+            : `Plade 6 · Forlængermoduler 150 mm (${state.conv.length === "450" ? "×1 + 1× ekstra Plade 4B" : "×2 + 2× ekstra Plade 4B"})`,
+          path: `machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade6_450_600mm_Forlaengermoduler_PETG.3mf`,
           addon: true
         });
       }
 
       const fw = [
-        `// 02_modular_conveyor (Rev K2 — TMC2209 1-Wire UART + W5500)`,
-        `#define CONVEYOR_LENGTH_MM  ${state.conv.length}`,
-        `#define ENABLE_W5500_MODBUS 1  // Netværksstyring til alle 3 fag`,
-        `#define ENABLE_24V_PLC_IO   ${state.conv.plc24v ? 1 : 0}  // ${state.conv.plc24v ? "PC817 24V optokobler på CONV_09 side-interface" : "Kører uden PLC over Ethernet/USB"}`
+        `// AAMS Pakke 2: Modulært Transportbånd ${isHD ? "Heavy Duty 3:1" : "Rev L1"} (USB-C 921600 baud + TMC2209 UART)`,
+        `#define CONVEYOR_LENGTH_MM       ${state.conv.length}`,
+        `#define CONVEYOR_HEAVY_DUTY_3TO1 ${isHD ? 1 : 0}     // ${isHD ? "17T:51T lukket 3:1 gearkasse (m=1.25 PETG, 5x 608ZZ, 3-5 kg)" : "Direkte 1:1 drev (1 kg)"}`,
+        `#define GEAR_RATIO               (CONVEYOR_HEAVY_DUTY_3TO1 ? 3.0f : 1.0f)  // Aktuel: ${isHD ? "3.0f (53.33 steps/mm)" : "1.0f (17.78 steps/mm)"}`,
+        `#define USE_MG996R_DIVERTER      ${state.conv.diverter ? 1 : 0}     // CONV_OPT_05 aktiv sorteringsarm (GPIO 13, 6V BEC)`,
+        `#define TMC2209_UART_NATIVE      1`,
+        ...(state.conv.plc24v ? [`// 24 V PLC Tilvalg: PC817 optokobler på GPIO 32 (Jog) & GPIO 33 (NC-Stop)`] : [])
       ].join("\n");
+
+      const convHeroImg = isHD
+        ? (state.conv.diverter ? "conveyor_hd_hero.png" : "conveyor_hd_base.png")
+        : (state.conv.diverter ? "conveyor_diverter.png" : "conveyor_assembled_hero.png");
+      const primaryGuideHref  = isHD
+        ? `${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide_heavy_duty.pdf`
+        : `${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide.pdf`;
+      const primaryGuideLabel = isHD
+        ? "📘 Samleguide Heavy-Duty 3:1 PDF"
+        : "📘 Samleguide Standard 1:1 PDF";
+      const secondaryGuideHref  = isHD
+        ? `${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide.pdf`
+        : `${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide_heavy_duty.pdf`;
+      const secondaryGuideLabel = isHD
+        ? "📘 Samleguide Standard 1:1 PDF"
+        : "📘 Samleguide Heavy-Duty 3:1 PDF";
 
       return `
       <article class="card">
         <div class="card-hero">
-          <img src="${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/conveyor_assembled_hero.png" alt="Modular Conveyor" />
-          <span class="card-tag">Pakke 2 · Transportbånd Rev K2</span>
+          <img src="${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/${convHeroImg}" alt="Modular Conveyor" />
+          <span class="card-tag">Pakke 2 · Transportbånd ${isHD ? "Heavy Duty 3:1" : "Rev L1"}</span>
           <span class="price-pill">${fmtDkk(totalEx)}</span>
         </div>
         <div class="card-body">
           <div>
-            <div class="card-title">Modulært Transportbånd (TMC2209 StallGuard4 + W5500)</div>
-            <p class="card-desc">360° split-clamp drivhjul, fjederbelastet strammer, 0-dep TMC2209 UART og fuld Modbus TCP via W5500 Ethernet.</p>
+            <div class="card-title">Modulært Transportbånd (TMC2209 StallGuard4 + USB-C 200 Hz)</div>
+            <p class="card-desc">90° pinol-nav med indstøbt M3-møtrik, M3×16 positiv skruestrammer, lukket 17T:51T 3:1 gearkasse (tilvalg), 0-dep TMC2209 UART og 921600 baud USB-C.</p>
           </div>
           <div>
             <div class="section-label">Længde &amp; Tilvalg</div>
@@ -476,17 +531,31 @@
                   ${["300", "450", "600"].map(len => `
                     <label class="radio-card ${state.conv.length === len ? "selected" : ""}">
                       <input type="radio" name="convLen" ${state.conv.length === len ? "checked" : ""} onchange="state.conv.length='${len}'; renderAll()" />
-                      <span><strong>${len} mm</strong><span class="opt-sub">${len === "300" ? "Standard" : (len === "450" ? "+1 midter" : "+2 midter")}</span></span>
+                      <span><strong>${len} mm</strong><span class="opt-sub">${len === "300" ? "Basis" : (len === "450" ? "+1 midter (+32,50 kr.)" : "+2 midter (+65 kr.)")}</span></span>
                     </label>
                   `).join("")}
                 </div>
               </div>
               <div class="opt-row">
                 <label>
+                  <input type="checkbox" ${isHD ? "checked" : ""} onchange="state.conv.heavyDuty=this.checked; renderAll()" />
+                  <span><strong>Heavy-Duty 3:1 Gear (3–5 kg)</strong><span class="opt-sub">17T:51T lukket 3:1 gearkasse (CONV_HD_06 + 5× 608ZZ + Ø8×125 mm D-aksel + 4× M3×16), Ø3 mm kædeled &amp; fuld CONV_HD_05 glidebund</span></span>
+                </label>
+                <span class="opt-delta">+${sMode ? 99 : 145} kr. inkl.</span>
+              </div>
+              <div class="opt-row">
+                <label>
+                  <input type="checkbox" ${state.conv.diverter ? "checked" : ""} onchange="state.conv.diverter=this.checked; renderAll()" />
+                  <span><strong>MG996R Sorterings-Diverter (CONV_OPT_05)</strong><span class="opt-sub">Aktiv metalgear-sorteringsarm på 25T alu-skivehorn (Ø25×3 mm) &amp; 22° sidesliske</span></span>
+                </label>
+                <span class="opt-delta">+${sMode ? 85 : 109} kr. inkl.</span>
+              </div>
+              <div class="opt-row">
+                <label>
                   <input type="checkbox" ${state.conv.plc24v ? "checked" : ""} onchange="state.conv.plc24v=this.checked; renderAll()" />
                   <span><strong>24 V PLC Side-udvidelse (PC817)</strong><span class="opt-sub">Boltes på CONV_09's 2× M3 (40 mm C-C) interface til 24 V Start/Stop &amp; Sensor-out</span></span>
                 </label>
-                <span class="opt-delta">+55 kr. inkl.</span>
+                <span class="opt-delta">+${sMode ? 35 : 49} kr. inkl.</span>
               </div>
             </div>
           </div>
@@ -494,8 +563,9 @@
             <div class="section-label">Dine filer &amp; dokumentation (${printer})</div>
             <div class="downloads">
               ${files.map(f => `<a class="dl-link ${f.addon ? "addon" : ""}" href="${RAW}/${f.path}" download>⬇ ${f.label}</a>`).join("")}
-              <a class="dl-link doc" href="${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide.pdf" target="_blank">📘 Samleguide PDF</a>
-              <a class="dl-link doc" href="${BLOB}/machines/02_modular_conveyor/03_cad_and_drawings/2d_pdf/AAMS_Conveyor_300mm_Tegningssaet_Komplet.pdf" target="_blank">📐 2D A3 Tegninger (31 ark)</a>
+              <a class="dl-link doc" href="${primaryGuideHref}" target="_blank">${primaryGuideLabel}</a>
+              <a class="dl-link doc" href="${secondaryGuideHref}" target="_blank">${secondaryGuideLabel}</a>
+              <a class="dl-link doc" href="${BLOB}/machines/02_modular_conveyor/03_cad_and_drawings/2d_pdf/AAMS_Conveyor_300mm_Tegningssaet_Komplet.pdf" target="_blank">📐 2D A3 Tegninger (42 ark)</a>
             </div>
           </div>
           <div>

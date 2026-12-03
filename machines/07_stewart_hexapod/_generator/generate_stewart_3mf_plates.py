@@ -3,7 +3,7 @@
 Genererer 5 gyldige, vandtætte .3mf-byggeplader til Bambu/Orca, Prusa og Creality
 (15 .3mf-filer i alt) for AAMS Pakke 7: 6-DOF Stewart Platform (6-RUS & 6-UPS)
 direkte fra OpenCASCADE STL-filerne.
-Alle plader passer på 220 x 220 mm byggeplade med 0 overlap (AABB-verificeret)!
+Alle plader passer på 250 x 210 mm byggeplade med 0 overlap (3D boolean-verificeret)!
 """
 
 from __future__ import annotations
@@ -55,27 +55,31 @@ def _load_mesh(stl_name: str, rot_xyz_deg: tuple[float, float, float] = (0.0, 0.
 
 
 def _check_no_overlap(placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]) -> None:
-    boxes = []
+    meshes = []
     for name, mesh, (tx, ty) in placed_items:
-        b = mesh.bounds
-        x0, y0 = b[0][0] + tx, b[0][1] + ty
-        x1, y1 = b[1][0] + tx, b[1][1] + ty
-        assert x0 >= 0.0 and y0 >= 0.0 and x1 <= 220.0 and y1 <= 220.0, (
-            f"{name} exceeds 220x220 bed: X=[{x0:.1f},{x1:.1f}], Y=[{y0:.1f},{y1:.1f}]"
-        )
-        for oname, ox0, oy0, ox1, oy1 in boxes:
-            overlap_x = min(x1, ox1) - max(x0, ox0)
-            overlap_y = min(y1, oy1) - max(y0, oy0)
-            assert not (overlap_x > 0 and overlap_y > 0), (
-                f"Overlap between {name} and {oname}: dx={overlap_x:.1f}, dy={overlap_y:.1f}"
-            )
-        boxes.append((name, x0, y0, x1, y1))
+        m = mesh.copy()
+        m.apply_translation([tx, ty, 0])
+        assert (m.bounds[0][:2] >= 0).all() and (m.bounds[1][:2] <= [250, 210]).all(), (name, m.bounds)
+        for other in meshes:
+            overlap = trimesh.boolean.intersection([m, other], engine="manifold")
+            assert abs(overlap.volume) < 0.0005, (name, overlap.volume)
+        meshes.append(m)
 
 
 def _write_3mf(
     out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]
 ) -> tuple[float, float]:
     """Skriver en 100 % standardkonform 3MF (ZIP med 3D/3dmodel.model) og returnerer (X_span, Y_span)."""
+    # Rotate the large base by 90 degrees, then center every plate on MK4.
+    if len(placed_items) == 1 and "Base_Plate" in placed_items[0][0]:
+        name, mesh, pos = placed_items[0]
+        mesh = mesh.copy()
+        mesh.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 0, 1]))
+        placed_items = [(name, mesh, pos)]
+    lo = np.min([m.bounds[0][:2] + t for _, m, t in placed_items], axis=0)
+    hi = np.max([m.bounds[1][:2] + t for _, m, t in placed_items], axis=0)
+    shift = np.array([125, 105]) - (lo + hi) / 2
+    placed_items = [(n, m, tuple(np.array(t) + shift)) for n, m, t in placed_items]
     _check_no_overlap(placed_items)
 
     ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
@@ -112,6 +116,28 @@ def _write_3mf(
         zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
         zf.writestr("_rels/.rels", RELS_XML)
         zf.writestr("3D/3dmodel.model", xml_bytes)
+        zf.writestr("Metadata/Slic3r_PE.config", """# Prusa MK4 PETG package profile
+printer_settings_id = Original Prusa MK4 0.4 nozzle
+printer_model = MK4
+printer_technology = FFF
+bed_shape = 0x0,250x0,250x210,0x210
+max_print_height = 220
+nozzle_diameter = 0.4
+filament_settings_id = Generic PETG
+filament_type = PETG
+filament_diameter = 1.75
+temperature = 240
+first_layer_temperature = 240
+bed_temperature = 85
+first_layer_bed_temperature = 85
+print_settings_id = 0.20mm STRUCTURAL MK4 PETG
+layer_height = 0.2
+first_layer_height = 0.2
+perimeters = 5
+fill_density = 30%
+fill_pattern = gyroid
+brim_width = 3
+""")
 
     span = all_max - all_min
     return float(span[0]), float(span[1])
@@ -119,7 +145,7 @@ def _write_3mf(
 
 def main() -> None:
     print("=" * 92)
-    print("AAMS Pakke 7: 6-DOF Stewart Platform — .3mf Byggeplade-Generator (220 x 220 mm)")
+    print("AAMS Pakke 7: 6-DOF Stewart Platform — .3mf Byggeplade-Generator (250 x 210 mm)")
     print("=" * 92)
 
     m_base = _load_mesh("STEW_01_Base_Plate.stl")
@@ -187,7 +213,7 @@ def main() -> None:
         sx, sy = _write_3mf(primary, items)
         for other in printers[1:]:
             shutil.copy2(primary, PRINT_DIR / other / fname)
-        print(f"  [OK] {fname:52s} | Dele={len(items):2d} | Span={sx:6.1f} x {sy:6.1f} mm (<= 220x220)")
+        print(f"  [OK] {fname:52s} | Dele={len(items):2d} | Span={sx:6.1f} x {sy:6.1f} mm (<= 250x210)")
 
     print("-" * 92)
     print(f"Færdig! {len(plates)} plader x {len(printers)} printerprofiler = {len(plates) * len(printers)} .3mf-filer gemt i {PRINT_DIR}")

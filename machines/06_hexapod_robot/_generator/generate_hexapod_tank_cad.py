@@ -6,7 +6,7 @@ AAMS Pakke 6: Tank T8x2 Leadscrew Carrier (10-15 kg Self-Locking Hexapod!)
 ==============================================================================
 Genererer 4 single-solid (Solids=1), vandtaette (trimesh.is_watertight=True),
 zero-support 3D-printbare .step og binaere .stl filer + 2x .3mf byggeplader
-(i 3 printermapper = 6 .3mf filer, alle strengt inden for 220 x 220 mm) til
+(i 3 printermapper = 6 .3mf filer, alle inden for Prusa MK4 250 x 210 mm gate X[5,245] Y[5,205]) til
 Tank T8x2 drivlinjen: **6x horisontale swing-servoer (1 pr. ben, 1x PCA9685 @ 0x40)**
 + **6x NEMA 17 + T8x2 vertikale Z-ben (TMC2209 @ 24 V)**:
 
@@ -38,12 +38,9 @@ from __future__ import annotations
 
 import math
 import shutil
-import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
 import build123d as bd
-import numpy as np
 import trimesh
 
 GEN_DIR = Path(__file__).resolve().parent
@@ -397,163 +394,14 @@ def export_and_verify(name: str, part: bd.Part) -> dict[str, object]:
 
 
 # ==============================================================================
-# .3MF BUILD PLATE GENERATOR (2 PLATES x 3 PRINTER FOLDERS = 6 FILES)
+# .3MF BUILD PLATES -> delegated to the single MK4 250 x 210 mm gate (issue #17)
 # ==============================================================================
-CONTENT_TYPES_XML = """<?xml version="1.0" encoding="UTF-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
-</Types>
-"""
-
-RELS_XML = """<?xml version="1.0" encoding="UTF-8"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
-</Relationships>
-"""
-
-
-def _load_mesh(stl_name: str, rot_xyz_deg: tuple[float, float, float]) -> trimesh.Trimesh:
-    m = trimesh.load(str(STL_DIR / stl_name), force="mesh")
-    rx, ry, rz = (math.radians(a) for a in rot_xyz_deg)
-    if rx:
-        m.apply_transform(trimesh.transformations.rotation_matrix(rx, [1, 0, 0]))
-    if ry:
-        m.apply_transform(trimesh.transformations.rotation_matrix(ry, [0, 1, 0]))
-    if rz:
-        m.apply_transform(trimesh.transformations.rotation_matrix(rz, [0, 0, 1]))
-    bounds = m.bounds
-    cx = 0.5 * (bounds[0][0] + bounds[1][0])
-    cy = 0.5 * (bounds[0][1] + bounds[1][1])
-    zmin = bounds[0][2]
-    m.apply_translation([-cx, -cy, -zmin])
-    return m
-
-
-def _verify_plate_bounds_and_no_collision(
-    plate_name: str,
-    placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]],
-) -> None:
-    boxes = []
-    for name, mesh, (tx, ty) in placed_items:
-        b = mesh.bounds
-        x0, y0 = b[0][0] + tx, b[0][1] + ty
-        x1, y1 = b[1][0] + tx, b[1][1] + ty
-        assert x0 >= 0.0 and y0 >= 0.0 and x1 <= 220.0 and y1 <= 220.0, (
-            f"{plate_name} / {name} exceeds 220x220 bed: X=[{x0:.2f},{x1:.2f}], Y=[{y0:.2f},{y1:.2f}]"
-        )
-        for oname, ox0, oy0, ox1, oy1 in boxes:
-            ox = min(x1, ox1) - max(x0, ox0)
-            oy = min(y1, oy1) - max(y0, oy0)
-            assert not (ox > 0 and oy > 0), (
-                f"{plate_name}: AABB overlap between {name} and {oname}: dx={ox:.2f}, dy={oy:.2f}"
-            )
-        boxes.append((name, x0, y0, x1, y1))
-
-
-def _write_3mf(
-    out_path: Path,
-    placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]],
-) -> tuple[float, float]:
-    _verify_plate_bounds_and_no_collision(out_path.name, placed_items)
-
-    ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
-    ET.register_namespace("", ns)
-    model = ET.Element(f"{{{ns}}}model", {"unit": "millimeter", "xml:lang": "en-US"})
-    resources = ET.SubElement(model, f"{{{ns}}}resources")
-    build = ET.SubElement(model, f"{{{ns}}}build")
-
-    all_min = np.array([1e9, 1e9, 1e9])
-    all_max = np.array([-1e9, -1e9, -1e9])
-
-    for obj_id, (name, mesh, (tx, ty)) in enumerate(placed_items, start=1):
-        obj = ET.SubElement(resources, f"{{{ns}}}object", {"id": str(obj_id), "type": "model", "name": name})
-        m_el = ET.SubElement(obj, f"{{{ns}}}mesh")
-        verts_el = ET.SubElement(m_el, f"{{{ns}}}vertices")
-        for v in mesh.vertices:
-            ET.SubElement(verts_el, f"{{{ns}}}vertex", {"x": f"{v[0]:.4f}", "y": f"{v[1]:.4f}", "z": f"{v[2]:.4f}"})
-        tris_el = ET.SubElement(m_el, f"{{{ns}}}triangles")
-        for f in mesh.faces:
-            ET.SubElement(tris_el, f"{{{ns}}}triangle", {"v1": str(int(f[0])), "v2": str(int(f[1])), "v3": str(int(f[2]))})
-
-        tf = f"1 0 0 0 1 0 0 0 1 {tx:.3f} {ty:.3f} 0.000"
-        ET.SubElement(build, f"{{{ns}}}item", {"objectid": str(obj_id), "transform": tf})
-
-        b = mesh.bounds
-        pmin = b[0] + np.array([tx, ty, 0.0])
-        pmax = b[1] + np.array([tx, ty, 0.0])
-        all_min = np.minimum(all_min, pmin)
-        all_max = np.maximum(all_max, pmax)
-
-    xml_bytes = b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(model, encoding="utf-8")
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
-        zf.writestr("_rels/.rels", RELS_XML)
-        zf.writestr("3D/3dmodel.model", xml_bytes)
-
-    span = all_max - all_min
-    return float(span[0]), float(span[1])
-
-
 def generate_3mf_plates() -> list[tuple[str, float, float, int]]:
-    """Generates 2 Tank T8x2 .3mf plates x 3 printer folders (= 6 files, strict AABB 0-overlap, <=220x220 mm)."""
-    plates: dict[str, list[tuple[str, tuple[float, float, float], tuple[float, float]]]] = {
-        "Pakke6_Tank_Plade1_6x_ZTower_og_Sliders_PETG.3mf": [
-            # 6x Z-Tower (62 x 44 mm, upside-down 180° X on flat NEMA 17 deck) in 3 cols x 2 rows (Y = 4..96)
-            ("HEX_TANK_01_Vertical_Z_Tower_x6.stl", (180, 0, 0), (38.0, 26.0)),
-            ("HEX_TANK_01_Vertical_Z_Tower_x6.stl", (180, 0, 0), (110.0, 26.0)),
-            ("HEX_TANK_01_Vertical_Z_Tower_x6.stl", (180, 0, 0), (182.0, 26.0)),
-            ("HEX_TANK_01_Vertical_Z_Tower_x6.stl", (180, 0, 0), (38.0, 74.0)),
-            ("HEX_TANK_01_Vertical_Z_Tower_x6.stl", (180, 0, 0), (110.0, 74.0)),
-            ("HEX_TANK_01_Vertical_Z_Tower_x6.stl", (180, 0, 0), (182.0, 74.0)),
-            # 6x Foot Slider (58 x 38 mm, upside-down 180° X on flat top nut-deck) in 3 cols x 2 rows (Y = 100..182)
-            ("HEX_TANK_02_Leadscrew_Foot_Slider_x6.stl", (180, 0, 0), (38.0, 120.0)),
-            ("HEX_TANK_02_Leadscrew_Foot_Slider_x6.stl", (180, 0, 0), (110.0, 120.0)),
-            ("HEX_TANK_02_Leadscrew_Foot_Slider_x6.stl", (180, 0, 0), (182.0, 120.0)),
-            ("HEX_TANK_02_Leadscrew_Foot_Slider_x6.stl", (180, 0, 0), (38.0, 162.0)),
-            ("HEX_TANK_02_Leadscrew_Foot_Slider_x6.stl", (180, 0, 0), (110.0, 162.0)),
-            ("HEX_TANK_02_Leadscrew_Foot_Slider_x6.stl", (180, 0, 0), (182.0, 162.0)),
-            # 3x Lower 608ZZ End-Cap (54 x 28 mm) along top row (Y = 188..216)
-            ("HEX_TANK_01b_Lower_608ZZ_EndCap_x6.stl", (0, 0, 0), (38.0, 202.0)),
-            ("HEX_TANK_01b_Lower_608ZZ_EndCap_x6.stl", (0, 0, 0), (110.0, 202.0)),
-            ("HEX_TANK_01b_Lower_608ZZ_EndCap_x6.stl", (0, 0, 0), (182.0, 202.0)),
-        ],
-        "Pakke6_Tank_Plade2_6x_SwingArme_PETG.3mf": [
-            # 4x Horizontal Swing Arm (120.5 x 42 mm) stacked on left (X = 2..123, Y = 4..184)
-            ("HEX_TANK_03_Horizontal_Swing_Arm_x6.stl", (0, 0, 0), (63.0, 25.0)),
-            ("HEX_TANK_03_Horizontal_Swing_Arm_x6.stl", (0, 0, 0), (63.0, 71.0)),
-            ("HEX_TANK_03_Horizontal_Swing_Arm_x6.stl", (0, 0, 0), (63.0, 117.0)),
-            ("HEX_TANK_03_Horizontal_Swing_Arm_x6.stl", (0, 0, 0), (63.0, 163.0)),
-            # 2x Vertical Swing Arm (42 x 120.5 mm) on right (X = 128..218, Y = 50..171)
-            ("HEX_TANK_03_Horizontal_Swing_Arm_x6.stl", (0, 0, 90), (150.0, 110.0)),
-            ("HEX_TANK_03_Horizontal_Swing_Arm_x6.stl", (0, 0, 90), (196.0, 110.0)),
-            # Remaining 3x Lower 608ZZ End-Cap (54 x 28 mm) in open bottom-right & top strips
-            ("HEX_TANK_01b_Lower_608ZZ_EndCap_x6.stl", (0, 0, 0), (173.0, 24.0)),
-            ("HEX_TANK_01b_Lower_608ZZ_EndCap_x6.stl", (0, 0, 0), (173.0, 198.0)),
-            ("HEX_TANK_01b_Lower_608ZZ_EndCap_x6.stl", (0, 0, 0), (63.0, 202.0)),
-        ],
-    }
+    """Generates all Tank plates via generate_hexapod_3mf_plates.py (Prusa MK4 gate:
+    X[5,245] Y[5,205] mm, pairwise 3D boolean overlap 0.000 mm^3, Slic3r_PE.config in prusa/)."""
+    import generate_hexapod_3mf_plates as plates
 
-    summary = []
-    for plate_name, specs in plates.items():
-        counts: dict[str, int] = {}
-        items = []
-        for stl, rot, xy in specs:
-            base = stl[:-4]
-            counts[base] = counts.get(base, 0) + 1
-            label = f"{base}_{counts[base]}" if counts[base] > 1 else base
-            items.append((label, _load_mesh(stl, rot), xy))
-
-        for folder in ("bambu_orca", "prusa", "creality_generic"):
-            out_path = PRINT_DIR / folder / plate_name
-            if folder == "bambu_orca":
-                sx, sy = _write_3mf(out_path, items)
-            else:
-                out_path.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(PRINT_DIR / "bambu_orca" / plate_name, out_path)
-        summary.append((plate_name, sx, sy, len(items)))
-    return summary
+    return plates.generate_family_summary("tank")
 
 
 def main() -> None:
@@ -585,7 +433,7 @@ def main() -> None:
         print(f"       BBox min={mn}  max={mx}")
 
     print("-" * 106)
-    print("Generating 2x Tank .3mf build plates x 3 printer folders (= 6 .3mf files, 220x220 mm verified)...")
+    print("Generating 2x Tank .3mf build plates x 3 printer folders (= 6 .3mf files, Prusa MK4 250x210 gate)...")
     plate_summary = generate_3mf_plates()
     for pname, sx, sy, n_items in plate_summary:
         print(f"  [3MF] {pname:56s} | {sx:5.1f} x {sy:5.1f} mm ({n_items:2d} dele)")

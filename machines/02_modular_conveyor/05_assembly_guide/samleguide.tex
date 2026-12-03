@@ -9,8 +9,8 @@
 % --- Dokument-metadata ---
 \aamsmachine{Pakke 2: Modulært Kæde-Transportbånd}
 \aamsdoctype{Samle- og Idriftsættelsesguide}
-\aamsrev{Rev K1}
-\aamsdate{2026-11-24}
+\aamsrev{Rev L1}
+\aamsdate{2026-11-30}
 \aamsauthor{AAMS Open-Source Robotlab}
 
 % --- Hjælpemakroer til ensartet typografi ---
@@ -33,10 +33,10 @@
   \fcolorbox{aamsborder}{white}{%
     \includegraphics[width=0.92\textwidth, height=68mm, keepaspectratio]{images/conveyor_assembled_hero.png}%
   }
-  \caption{Færdigsamlet AAMS Pakke 2 Modulært Kæde-Transportbånd (300 mm basis-kit, Rev K1) med sensorportal (\partid{CONV\_07}), 20-slids optisk encoder (\partid{CONV\_08}), 4-zone styreboks (\partid{CONV\_09}) og 22$^\circ$ udløbssliske (\partid{CONV\_10}).}
+  \caption{Færdigsamlet AAMS Pakke 2 Modulært Kæde-Transportbånd (300 mm basis-kit, Rev L1) med sensorportal (\partid{CONV\_07}), 20-slids optisk encoder (\partid{CONV\_08}), 4-zone styreboks (\partid{CONV\_09}) og 22$^\circ$ udløbssliske (\partid{CONV\_10}).}
 \end{figure}
 
-\begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE REV K1-KRAV --- LÆS FØR MONTERING!]
+\begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE REV L1-KRAV --- LÆS FØR MONTERING!]
   \begin{itemize}[leftmargin=1.4em, itemsep=1.2pt, topsep=1pt]
     \item \textbf{Kun lavspænding ($< 24\text{ V DC SELV}$):} Anlægget må udelukkende forsynes fra en kortslutningssikret laboratorie- eller SELV-strømforsyning på \textbf{12--24 V DC (min. 2 A)}. Tilslut aldrig 230 V AC til styreboksen.
     \item \textbf{OBLIGATORISK \texttt{LM2596S}-kalibrering til 5,00 V DC:} Indstil \emph{altid} step-down modulet (\texttt{LM2596S}) til eksakt \textbf{5,00 V DC ($\pm 0{,}05\text{ V}$)} målt med multimeter \textbf{FØR} \texttt{ESP32 DevKit V1} og \texttt{W5500} monteres. En ujusteret regulator på 12--24 V ødelægger øjeblikkeligt ESP32!
@@ -51,7 +51,7 @@
 \begin{tabularx}{\textwidth}{@{} >{\bfseries\color{aamsnavy}}l X @{}}
   \toprule
   \textbf{Forventet tidsforbrug} & Ca.\ 2,5--3,0 timer (inkl.\ mekanisk samling, ledningsføring, spændingskontrol og FAT-test). \\
-  \textbf{Tegningssæt (31 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_Conveyor\_300mm\_Tegningssaet\_Komplet.pdf} \\
+  \textbf{Tegningssæt (42 A3-ark)} & \texttt{03\_cad\_and\_drawings/2d\_pdf/AAMS\_Conveyor\_300mm\_Tegningssaet\_Komplet.pdf} \\
   \textbf{Styrkeberegning} & \texttt{04\_calculations/styrkeberegning.pdf} \quad$|$\quad \textbf{Firmware:} \texttt{06\_firmware/esp32/} \& \texttt{python/} \\
   \textbf{Kinematisk nøgle} & 12T kædehjul ($p = 15{,}0\text{ mm}$) $\Rightarrow$ $180{,}0\text{ mm/omdr.}$ $|$ 16$\times$ microstep: $17{,}78\text{ step/mm}$ $|$ Encoder: $9{,}00\text{ mm/spalte}$. \\
   \bottomrule
@@ -75,7 +75,7 @@
 
   % Titelbjælke i rammen
   \fill[aamsnavy] (0,196) rectangle (174,205);
-  \node[white, font=\bfseries\small, anchor=west] at (4,200.5) {1:1 HARDWARE-IDENTIFIKATION --- AAMS CONVEYOR REV K1 (300 mm BASIS-KIT)};
+  \node[white, font=\bfseries\small, anchor=west] at (4,200.5) {1:1 HARDWARE-IDENTIFIKATION --- AAMS CONVEYOR REV L1 (300 mm BASIS-KIT)};
   \node[aamslight, font=\scriptsize, anchor=east] at (170,200.5) {Skala 1:1 (mm)};
 
   % ---------------------------------------------------------------------------
@@ -123,7 +123,7 @@
   \drawshcs{131}{5.5}{3.0}{3.0}{10.0}{ISO 4762 M3 $\times$ 10 (4 stk.)}{NEMA 17 på CONV\_03 (3,5 mm indgreb)}
   \drawshcs{115}{5.5}{3.0}{3.0}{8.0}{ISO 4762 M3 $\times$ 8 (5 stk.)}{FC-03 gaffelføler (1) + CONV\_13 låg (4)}
   \drawshcs{99}{5.5}{3.0}{3.0}{6.0}{ISO 4762 M3 $\times$ 6 (13 stk.)}{PCB-montering (10) + 608ZZ lejeholdere (3)}
-  \drawsetscrew{83}{3.0}{8.0}{DIN 916 M3 $\times$ 8 Pinol (3 stk.)}{CONV\_04 drivhjul (2) + CONV\_05 (1)}
+  \drawsetscrew{83}{3.0}{8.0}{DIN 916 M3 $\times$ 8 Pinol (4 stk.)}{CONV\_04 drivhjul (2) + CONV\_05 (2)}
   \drawsetscrew{67}{3.0}{6.0}{DIN 916 M3 $\times$ 6 Pinol (1 stk.)}{CONV\_08 20-slids encoderhjul}
   \drawshcs{51}{4.5}{2.5}{2.5}{6.0}{ISO 4762 M2,5 $\times$ 6 (2 stk.)}{TCS34725 RGB-sensor i CONV\_07}
 
@@ -136,15 +136,15 @@
   \node[aamsblue, font=\bfseries\small, anchor=west] at (101,190) {B. Kædestift, Leje, Ring \& Skiver (1:1)};
   \draw[aamsborder, line width=0.4pt] (101,187.5) -- (169,187.5);
 
-  % 1) Kædestift Ø2,0 x 47,6 mm (sand længde 47.6 mm!)
-  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (101,181) {Kædestift AISI 304: $\varnothing$2,0 $\times$ 47,6 mm};
+  % 1) Kædestift Ø2,0 x 45,0 mm (sand længde 45.0 mm!)
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (101,181) {Kædestift AISI 304: $\varnothing$2,0 $\times$ 45,0 mm};
   \node[anchor=west, font=\scriptsize, color=gray!80!black] at (101,176.8) {44 stk.\ (+2 res.) v.\ 300 mm $|$ +20 pr.\ +150 mm};
-  \fill[gray!25] (104, 169.5) rectangle (104 + 47.6, 171.5);
-  \draw[aamsnavy, line width=0.7pt] (104, 169.5) rectangle (104 + 47.6, 171.5);
+  \fill[gray!25] (104, 169.5) rectangle (104 + 45.0, 171.5);
+  \draw[aamsnavy, line width=0.7pt] (104, 169.5) rectangle (104 + 45.0, 171.5);
   \draw[aamsorange, line width=0.45pt] (104, 168.5) -- (104, 165.5);
-  \draw[aamsorange, line width=0.45pt] (104 + 47.6, 168.5) -- (104 + 47.6, 165.5);
-  \draw[aamsorange, line width=0.45pt, <->, >=stealth] (104, 166.8) -- (104 + 47.6, 166.8)
-    node[midway, below=0.5mm, font=\scriptsize\bfseries, color=aamsorange] {47,6 mm};
+  \draw[aamsorange, line width=0.45pt] (104 + 45.0, 168.5) -- (104 + 45.0, 165.5);
+  \draw[aamsorange, line width=0.45pt, <->, >=stealth] (104, 166.8) -- (104 + 45.0, 166.8)
+    node[midway, below=0.5mm, font=\scriptsize\bfseries, color=aamsorange] {45,0 mm};
 
   % 2) 608ZZ Kugleleje (Ø22 ydre / Ø8 indre, bredde 7 mm) ved (120, 141)
   \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (101,156) {608ZZ Kugleleje (4 stk.)};
@@ -164,7 +164,7 @@
   \draw[aamsnavy, line width=0.8pt] (117,108) circle (4.0);
   \node[anchor=west, font=\scriptsize, align=left] at (131,108) {$\varnothing 16{,}0 / \varnothing 8{,}0\text{ mm}$\\Bredde: $8{,}0\text{ mm}$\\Ved $Y = \pm 38{,}0\text{ mm}$};
 
-  % 4) Afstandsshim Ø8x11x1,5 mm (2 stk.) & M3 lejeholder-skive Ø12x0,8 mm (3 stk.)
+  % 4) Afstandsshim Ø8x11x1,5 mm (2 stk.) & lejeskiver (1x Ø12 + 2x Ø20 M4)
   \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (101,94) {Shims \& Lejeholder-skiver};
   % Shim Ø11/Ø8 ved (112, 83)
   \fill[aamsgreenbg] (112,83) circle (5.5);
@@ -172,12 +172,12 @@
   \draw[aamsgreen, line width=0.7pt] (112,83) circle (5.5);
   \draw[aamsgreen, line width=0.7pt] (112,83) circle (4.0);
   \node[anchor=west, font=\scriptsize, align=left] at (121,83) {2$\times$ Shim $\varnothing 8\!\times\!11\!\times\!1{,}5$ (indre)};
-  % Skive Ø12/Ø3,2 ved (112, 69)
+  % Skive Ø12/Ø3,2 (1x Drive R) + M4 fender Ø20 (2x Idler L/R) ved (112, 69)
   \fill[aamslight] (112,69) circle (6.0);
   \fill[white] (112,69) circle (1.6);
   \draw[aamsblue, line width=0.7pt] (112,69) circle (6.0);
   \draw[aamsblue, line width=0.7pt] (112,69) circle (1.6);
-  \node[anchor=west, font=\scriptsize, align=left] at (121,69) {3$\times$ Skive $\varnothing 12\!\times\!0{,}8$ (ydre M3)};
+  \node[anchor=west, font=\scriptsize, align=left] at (121,69) {1$\times$ $\varnothing 12$ + 2$\times$ $\varnothing 20$ M4 (Idler)};
 
   % 5) DIN 9021 M6 Puck-skive (Ø18 / Ø6,4 mm) ved (115, 49)
   \node[anchor=west, font=\bfseries\footnotesize, color=aamswarnbd] at (101,59.5) {DIN 9021 M6 Puck-skive (5 stk.)};
@@ -213,8 +213,8 @@
   \node[anchor=west, font=\scriptsize, align=left] at (112,14) {%
     $\bullet$ \textbf{20$\times$} Series-20 M4 T-møtrikker\\
     $\bullet$ \textbf{8$\times$} ISO 4032 M4 møtrikker\\
-    $\bullet$ \textbf{11$\times$} ISO 4032 M3 møtrikker\\
-    $\bullet$ \textbf{58 skruer} + 19 møtr.\ + 20 T-møtr.
+    $\bullet$ \textbf{12$\times$} ISO 4032 M3 møtrikker\\
+    $\bullet$ \textbf{59 skruer} + 20 møtr.\ + 20 T-møtr.
   };
 \end{tikzpicture}
 
@@ -231,7 +231,7 @@
   \begin{minipage}[t]{0.485\textwidth}
     \centering
     \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=56mm, keepaspectratio]{images/conveyor_all_stls_knolling.png}}
-    \caption{\textbf{Kun 3D-printede dele:} Samtlige unikke printdele (\partid{CONV\_01}--\partid{CONV\_14}) til 300/450/600 mm kittet.}
+    \caption{\textbf{Kun 3D-printede dele:} Samtlige unikke printdele (\partid{CONV\_01}--\partid{CONV\_15}) til 300/450/600 mm kittet.}
   \end{minipage}
   \hfill
   \begin{minipage}[t]{0.485\textwidth}
@@ -263,13 +263,13 @@
     \textcolor{white}{\textbf{2020 V-Slot}} &
     \textcolor{white}{\textbf{Skruer / Møtr.\ / T-møtr.}} \\
     \midrule
-    Ver.\ S (300 mm) & 300,0 (348,7 mm) & 240,0 mm & 0 sæt & 44 (660 mm) & 2$\times$ 188 mm & \textbf{58 / 19 / 20} \\
+    Ver.\ S (300 mm) & 300,0 (348,7 mm) & 240,0 mm & 0 sæt & 44 (660 mm) & 2$\times$ 188 mm & \textbf{59 / 20 / 20} \\
     \rowcolor{aamsgray}
-    Ver.\ M (450 mm) & 450,0 (498,7 mm) & 390,0 mm & 1 sæt (\texttt{01M+02M}) & 64 (960 mm) & 2$\times$ 338 mm & \textbf{66 / 23 / 24} \\
-    Ver.\ L (600 mm) & 600,0 (648,7 mm) & 540,0 mm & 2 sæt (\texttt{01M+02M}) & 84 (1260 mm) & 2$\times$ 488 mm & \textbf{74 / 27 / 28} \\
+    Ver.\ M (450 mm) & 450,0 (498,7 mm) & 390,0 mm & 1 sæt (\texttt{01M+02M}) & 64 (960 mm) & 2$\times$ 338 mm & \textbf{67 / 24 / 24} \\
+    Ver.\ L (600 mm) & 600,0 (648,7 mm) & 540,0 mm & 2 sæt (\texttt{01M+02M}) & 84 (1260 mm) & 2$\times$ 488 mm & \textbf{75 / 28 / 28} \\
     \bottomrule
   \end{tabularx}
-  \caption{Præcis komponent- og skrueoversigt for de tre modulære længdevarianter (Rev K1). Pr.\ ekstra +150 mm modulpar tillægges +4$\times$ M4$\times$12, +4$\times$ M4 møtrik, +4$\times$ M4$\times$10, +4$\times$ M4 T-møtrik samt +20 kædeled og +20 stifter. \textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{AAMS-CONV-ASM-01}.}}
+  \caption{Præcis komponent- og skrueoversigt for de tre modulære længdevarianter (Rev L1). Pr.\ ekstra +150 mm modulpar tillægges +4$\times$ M4$\times$12, +4$\times$ M4 møtrik, +4$\times$ M4$\times$10, +4$\times$ M4 T-møtrik samt +20 kædeled og +20 stifter. \textcolor{aamsblue}{\textbf{Tegningsref.:} \texttt{AAMS-CONV-ASM-01}.}}
 \end{table}
 
 \subsection{Hovedstykliste (300 mm basis-kit) \& påkrævet værktøj}
@@ -283,21 +283,21 @@
     \rowcolor{aamsblue}
     \textcolor{white}{\textbf{Pos}} &
     \textcolor{white}{\textbf{Kategori}} &
-    \textcolor{white}{\textbf{Komponenter \& nøglespecifikation (Rev K1)}} &
+    \textcolor{white}{\textbf{Komponenter \& nøglespecifikation (Rev L1)}} &
     \textcolor{white}{\textbf{Antal}} &
     \textcolor{white}{\textbf{Kit-andel*}} \\
     \midrule
     1 & Drivlinje & NEMA 17 stepper (\texttt{17HS4401}, 1,7 A, 40 mm hus, 24 mm $\varnothing$5 aksel) & 1 & 85,00 kr. \\
     2 & Kobling & 5$\times$8 mm fleksibel aluminiums-akselkobling ($\varnothing 19 \times 25\text{ mm}$) & 1 & 18,00 kr. \\
-    3 & Aksler/Stifter & 2$\times$ runde $\varnothing 8{,}0\times 95{,}0\text{ mm}$ AISI 304 aksler + 44 (+2 res.) $\varnothing 2{,}0\times 47{,}6\text{ mm}$ stifter & 1 sæt & 32,00 kr. \\
-    4 & Lejer/Kraver & 4$\times$ \texttt{608ZZ} + 2$\times$ \texttt{DIN 705 A8} ($\varnothing 8\times 16\times 8$) + 2$\times$ $\varnothing 8\times 11\times 1{,}5$ shims + 3$\times$ $\varnothing 12\times 0{,}8$ skiver & 1 sæt & 40,00 kr. \\
-    5 & Alu-ramme & 2$\times$ \texttt{2020 V-Slot} ($L = 188\text{ mm}$) + 20$\times$ Series-20 M4 T-møtrikker & 2+20 & 38,00 kr. \\
-    6 & Styring & \texttt{ESP32 DevKit V1} + \texttt{W5500} + \texttt{TMC2209} (m.\ sokkel/køler) + \texttt{LM2596S} + 2$\times$ WAGO 221-415 + \texttt{BAT85}/\texttt{1N5819} + 10\,k$\Omega$ & 1 sæt & 120,00 kr. \\
+    3 & Aksler/Stifter & 2$\times$ runde $\varnothing 8{,}0\times 95{,}0\text{ mm}$ AISI 304 aksler + 44 (+2 res.) $\varnothing 2{,}0\times 45{,}0\text{ mm}$ stifter & 1 sæt & 20,00 kr. \\
+    4 & Lejer/Kraver & 4$\times$ \texttt{608ZZ} + 2$\times$ \texttt{DIN 705 A8} + 2$\times$ $\varnothing 8\times 11\times 1{,}5$ shims + 1$\times$ $\varnothing 12$ + 2$\times$ $\varnothing 20$ M4 skiver & 1 sæt & 34,00 kr. \\
+    5 & Alu-ramme & 2$\times$ \texttt{2020 V-Slot} ($L = 188\text{ mm}$) (20$\times$ M4 T-møtrikker i Pos 8) & 2 stk. & 28,00 kr. \\
+    6 & Styring & \texttt{ESP32 DevKit V1} + \texttt{TMC2209} (UART2/StallGuard4) + \texttt{LM2596S} + 2$\times$ WAGO + \texttt{BAT85} + modstande & 1 sæt & 80,00 kr. \\
     7 & Sensorik & \texttt{LJ12A3-4-Z/BX} M12 + \texttt{TCS34725} RGB + \texttt{FC-03} gaffel + 5$\times$ \texttt{DIN 9021 M6} kulstofstål-skiver & 1 sæt & 62,00 kr. \\
-    8 & Befæstelse & 58 skruer (54$\times$ ISO 4762 + 4$\times$ DIN 916) + 19 møtrikker + 15 strips & 1 sæt & 23,00 kr. \\
-    9 & 3D-Print & 24 modeller (\partid{CONV\_01}--\partid{14}): PLA+ til struktur, \textbf{PETG} til \partid{03/04/05/09}, mat PLA til pucks & 1 sæt & 72,00 kr. \\
+    8 & Befæstelse & 59 skruer (54$\times$ ISO 4762 + 5$\times$ DIN 916) + 20 møtrikker + 20 T-møtrikker + 15 strips & 1 sæt & 25,00 kr. \\
+    9 & 3D-Print & 25 modeller (\partid{CONV\_01}--\partid{15}): \textbf{PETG} til struktur/kæde, mat PLA til \partid{CONV\_12} pucks & 1 sæt & 60,00 kr. \\
     \midrule
-    \multicolumn{4}{r}{\textbf{Total 300 mm klassesæt-andel inkl.\ moms} (ekskl.\ moms: \textbf{392,00 kr.} $|$ genbrug: 197,50 kr.\ inkl.\ moms):} & \textbf{490,00 kr.} \\
+    \multicolumn{4}{r}{\textbf{Total 300 mm klassesæt-andel inkl.\ moms} (ekskl.\ moms: \textbf{329,60 kr.} $|$ genbrug: 170,00 kr.\ inkl.\ moms):} & \textbf{412,00 kr.} \\
     \bottomrule
   \end{tabularx}
   \vspace{-2mm}
@@ -360,14 +360,14 @@
   \ikeapanel[0.58\linewidth]{ikea_step_01.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1pt, topsep=0.5pt]
     \item \chk \textbf{Saml modulære sidevanger:} Ved split-vanger samles \partid{CONV\_01A+01B} og \partid{CONV\_02A+02B} (samt evt.\ 1--2 sæt \partid{01M+02M} ved 450/600 mm) med \texttt{ISO 4762 M4$\times$12} + \texttt{M4} møtrik. Ilæg samtidig alle indvendige M4-møtrikker til \partid{CONV\_03} ($X=\pm 25\text{ mm}$) og \partid{CONV\_10}.
-    \item \chk \textbf{Pres 4$\times$ \texttt{608ZZ} lejer udefra:} Pres 2$\times$ \texttt{608ZZ} mod $\varnothing 17{,}6\text{ mm}$ stopskulderen i forvangerne og 2$\times$ \texttt{608ZZ} i de to \partid{CONV\_14\_Tensioner\_Slider} slæder. Sikr de 3 frie ydre lejesider med \textbf{3$\times$ $\varnothing 12\times 0{,}8\text{ mm}$ skiver + \texttt{M3$\times$6}} (4.\ side låses af \partid{CONV\_03} i Trin 4).
-    \item \chk \textbf{Montér træk-strammere:} Ilæg 2$\times$ \texttt{M3} møtrikker i \partid{CONV\_14}-slæderne (PETG), skub slæderne helt frem (løs stilling) og indsæt \textbf{2$\times$ \texttt{ISO 4762 M3$\times$16}} fra bagenden ($X = C + 30\text{ mm}$).
+    \item \chk \textbf{Pres 4$\times$ \texttt{608ZZ} lejer udefra:} Pres 2$\times$ \texttt{608ZZ} mod $\varnothing 17{,}6\text{ mm}$ stopskulderen i forvangerne og 2$\times$ \texttt{608ZZ} i de to \partid{CONV\_14\_Tensioner\_Slider} slæder. Sikr Drive R med \textbf{1$\times$ $\varnothing 12\times 0{,}8\text{ mm}$ skive + \texttt{M3$\times$6}}, og Idler L/R (ved $z = +18{,}0\text{ mm}$) med \textbf{2$\times$ $\varnothing 20\times 1{,}25\text{ mm}$ M4 fender-skiver + \texttt{M3$\times$6}} (Drive L låses af \partid{CONV\_03} i Trin 4).
+    \item \chk \textbf{Montér træk-strammere:} Ilæg 2$\times$ \texttt{M3} møtrikker i \partid{CONV\_14}-slæderne (PETG), skub slæderne helt frem (løs stilling) og indsæt \textbf{2$\times$ \texttt{ISO 4762 M3$\times$16}} fra bagenden (vandring $[-1{,}0,\,+2{,}5]\text{ mm}$).
   \end{itemize}
   \begin{center}
     \vspace{1mm}
     \begin{tikzpicture}[x=1mm, y=0.85mm, every node/.style={font=\sffamily}]
       \draw[aamsborder, fill=aamsgray!35, rounded corners=2pt] (0,0) rectangle (158,34);
-      \node[font=\bfseries\scriptsize, color=aamsnavy, anchor=west] at (3,30.5) {Tværsnit: Sådan låses alle 4 \texttt{608ZZ} kuglelejer (sandwich mellem stopskulder og $\varnothing 12$ skive):};
+      \node[font=\bfseries\scriptsize, color=aamsnavy, anchor=west] at (3,30.5) {Tværsnit: Sådan låses alle 4 \texttt{608ZZ} lejer (stopskulder + $\varnothing 12$ [Driv H] / $2\times \varnothing 20$ M4 [Idler V/H]):};
       % Sidevange + stopskulder (venstre)
       \fill[aamsnavy!18] (12,4) rectangle (38,26);
       \draw[aamsnavy, line width=0.8pt] (12,4) -- (38,4) -- (38,9) -- (28,9) -- (28,21) -- (38,21) -- (38,26) -- (12,26) -- cycle;
@@ -384,17 +384,17 @@
       \fill[aamsblue!25] (6,12.5) rectangle (86,17.5);
       \draw[aamsblue, line width=0.7pt] (6,12.5) rectangle (86,17.5);
       \node[font=\tiny\bfseries, color=aamsnavy] at (52,15) {$\varnothing 8$ aksel};
-      % M3x6 + Ø12 skive (højre top)
+      % M3x6 + Ø12 / Ø20 M4 skive (højre top)
       \fill[aamsorange!75] (66,19.2) rectangle (68.5,27);
       \draw[aamsnavy, line width=0.7pt] (66,19.2) rectangle (68.5,27);
       \fill[aamsnavy!60] (68.5,22) rectangle (74,26.5);
       \draw[aamsnavy, line width=0.7pt] (68.5,22) rectangle (74,26.5);
       % Forklaring til højre
       \draw[->, >=stealth, aamsorange, line width=0.8pt] (89,24.5) -- (75,24.5);
-      \node[font=\tiny\bfseries, color=aamsorange, anchor=west] at (90,24.5) {\texttt{M3$\times$6} + $\varnothing 12$ skive (overlapper KUN yderring!)};
+      \node[font=\tiny\bfseries, color=aamsorange, anchor=west] at (90,24.5) {\texttt{M3$\times$6} + $\varnothing 12$ (Driv H) / $2\times \varnothing 20$ M4 (Idler V/H)};
       \draw[->, >=stealth, aamsblue, line width=0.8pt] (89,15) -- (86.5,15);
       \node[font=\tiny\bfseries, color=aamsblue, anchor=west] at (90,15) {$\varnothing 8$ aksel roterer frit i inderring};
-      \node[font=\tiny, color=aamsnavy, anchor=west, align=left] at (90,7.5) {Indad: stoppet af $\varnothing 17{,}6$ skulder.\\Udad: låst af $\varnothing 12$ skive (eller \partid{CONV\_03} v.\ motor).};
+      \node[font=\tiny, color=aamsnavy, anchor=west, align=left] at (90,7.5) {Indad: $\varnothing 17{,}6$ skulder. Udad: $\varnothing 12$ (Driv H),\\$2\times \varnothing 20$ M4 (Idler V/H) el.\ \partid{CONV\_03} (Driv V).};
     \end{tikzpicture}
     \vspace{0.5mm}
   \end{center}
@@ -402,13 +402,13 @@
 \end{samletrin}
 
 % --- TRIN 2 ---
-\begin{samletrin}{2}{2020 V-Slot ramme, for-indføring af 20$\times$ T-møtrikker \& 2$\times$ støtteben (\partid{CONV\_11})}{15 min}
+\begin{samletrin}{2}{2020 V-Slot ramme, 20$\times$ T-møtrikker, 2$\times$ \partid{CONV\_15} \& 2$\times$ \partid{CONV\_11}}{15 min}
   \ikeapanel[0.58\linewidth]{ikea_step_02.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1pt, topsep=0.5pt]
-    \item \chk \textbf{For-indfør ALLE 20$\times$ Series-20 M4 T-møtrikker (10 pr.\ 2020-profil)} \emph{før} rammen spændes: \textbf{4$\times$ Topspor} ($X = 64/96/144/176\text{ mm}$), \textbf{4$\times$ Yderspor} ($X = 35/205\text{ mm}$ til ben + 2$\times$ ved $X = 120\text{ mm}$ til \partid{CONV\_07}) og \textbf{2$\times$ Bundspor} ($X = 55/185\text{ mm}$ til \partid{CONV\_09}).
-    \item \chk \textbf{Fastgør sidevanger \& støtteben:} Spænd sidevangerne ned i topsporene med \textbf{8$\times$ \texttt{M4$\times$10}} (+4$\times$ pr.\ +150 mm modul) og montér \textbf{2$\times$ \partid{CONV\_11}} ved $X = 35 / 205\text{ mm}$ med \textbf{4$\times$ \texttt{M4$\times$10}}. Kontrollér på plan bordplade at rammen ikke vipper (\texttt{VSLOT\_Z = 56,0 mm}, \texttt{DECK\_Z = 82,0 mm}).
+    \item \chk \textbf{For-indfør ALLE 20$\times$ Series-20 M4 T-møtrikker (10 pr.\ 2020-profil)} \emph{før} rammen spændes: \textbf{4$\times$ Topspor} ($X = 64/96/144/176\text{ mm}$), \textbf{4$\times$ Yderspor} (2$\times$ v.\ $X = 35/205\text{ mm}$ til ben + 2$\times$ v.\ $X = 120\text{ mm}$ gemt til \partid{CONV\_07} i Trin 8) og \textbf{2$\times$ Bundspor} ($X = 55/185\text{ mm}$ gemt til \partid{CONV\_09} i Trin 10 $\Rightarrow$ \textbf{20$\times$ \texttt{M4$\times$10}} totalt).
+    \item \chk \textbf{Indsæt 2$\times$ \partid{CONV\_15} tværstivere \& bolt rammen sammen:} Stik \textbf{2$\times$ \partid{CONV\_15}} ($14{,}0\times 63{,}6\times 9{,}8\text{ mm}$, sekskant-tapper $r = 6{,}75\text{ mm}$) ind i sidevangernes sekskantvinduer ved $X = 65$ og $176\text{ mm}$ ($Z = 82{,}0\text{ mm}$, \textbf{0 skruer} i standardkit) \emph{før/mens} vangerne spændes i topsporene med \textbf{8$\times$ \texttt{M4$\times$10}} (+4$\times$ pr.\ +150 mm modul). Montér \textbf{2$\times$ \partid{CONV\_11}} v.\ $X = 35 / 205\text{ mm}$ med \textbf{4$\times$ \texttt{M4$\times$10}} (\texttt{VSLOT\_Z = 56,0}, \texttt{DECK\_Z = 82,0 mm}).
   \end{itemize}
-  \dwg{AAMS-CONV-COTS-02, AAMS-CONV-11}
+  \dwg{AAMS-CONV-COTS-02, AAMS-CONV-11, AAMS-CONV-15}
 \end{samletrin}
 
 \clearpage
@@ -418,7 +418,7 @@
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
     \item \chk \textbf{Forbered 90$^\circ$ pinol-lås i \partid{CONV\_04} (PETG):} Skub \textbf{2$\times$ \texttt{ISO 4032 M3}} møtrikker ind i de to $90^\circ$-forskudte navlommer og skru \textbf{2$\times$ \texttt{DIN 916 M3$\times$8}} pinolskruer halvt i.
     \item \chk \textbf{Saml drivaksel ($\varnothing 8{,}0\times 95{,}0\text{ mm}$ rundaksel):} Stik akslen gennem venstre \texttt{608ZZ}, centrér \partid{CONV\_04} ved $Y=0$ og før akslen videre gennem højre \texttt{608ZZ}, så enden stikker ud til $Y = -46{,}5\text{ mm}$ (kobling) og $Y = +48{,}5\text{ mm}$.
-    \item \chk \textbf{Aksialsikring:} Påfør \textbf{1$\times$ $\varnothing 8\times 11\times 1{,}5\text{ mm}$ afstandsshim} ved $Y = +33{,}25\text{ mm}$ (mod lejets inderring) og spænd \textbf{1$\times$ \texttt{DIN 705 A8}} stopring ved $Y = +38{,}0\text{ mm}$. Spænd nu begge $90^\circ$ \texttt{DIN 916 M3$\times$8} pinolskruer på \partid{CONV\_04}!
+    \item \chk \textbf{Aksialsikring:} Påfør \textbf{1$\times$ $\varnothing 8\times 11\times 1{,}5\text{ mm}$ afstandsshim} ved $Y = +33{,}25\text{ mm}$ (mod lejets inderring) og spænd \textbf{1$\times$ \texttt{DIN 705 A8}} stopring ved $Y = +38{,}0\text{ mm}$. Pinolskruerne monteres og spændes udefra gennem $\varnothing 4\text{ mm}$ adgangshullet i kædehjulets fælg med en $1{,}5\text{ mm}$ unbrakonøgle!
   \end{itemize}
   \dwg{AAMS-CONV-COTS-03, AAMS-CONV-COTS-04, AAMS-CONV-04}
 \end{samletrin}
@@ -439,7 +439,7 @@
 \begin{samletrin}{5}{Medløberstation ved $X=C$: \partid{CONV\_05}, \texttt{DIN 705 A8}, \texttt{FC-03} \& \partid{CONV\_08} encoder}{15 min}
   \ikeapanel{ikea_step_05.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
-    \item \chk \textbf{Medløberhjul (\partid{CONV\_05}, PETG) \& aksel:} Ilæg \texttt{M3} møtrik + \textbf{1$\times$ \texttt{DIN 916 M3$\times$8}} i \partid{CONV\_05}. Før den 2.\ $\varnothing 8\times 95\text{ mm}$ rundaksel ($Y \in [-42{,}0, +53{,}0]\text{ mm}$) gennem begge \partid{CONV\_14} \texttt{608ZZ}-lejer med \partid{CONV\_05} i midten, og spænd pinolskruen hårdt (akslen \emph{skal} rotere med!).
+    \item \chk \textbf{Medløberhjul (\partid{CONV\_05}, PETG) \& aksel:} Ilæg \textbf{2$\times$ \texttt{ISO 4032 M3}} møtrikker + \textbf{2$\times$ \texttt{DIN 916 M3$\times$8}} (90$^\circ$ forskudt) i \partid{CONV\_05}. Før den 2.\ $\varnothing 8\times 95\text{ mm}$ rundaksel ($Y \in [-42{,}0, +53{,}0]\text{ mm}$) gennem begge \partid{CONV\_14} \texttt{608ZZ}-lejer med \partid{CONV\_05} i midten, og spænd pinolskruerne udefra gennem $\varnothing 4\text{ mm}$ fælghullerne med en $1{,}5\text{ mm}$ unbrakonøgle (akslen \emph{skal} rotere med!).
     \item \chk \textbf{Aksialsikring på venstre side:} Påfør \textbf{1$\times$ $\varnothing 8\times 11\times 1{,}5\text{ mm}$ shim} ved $Y = -33{,}25\text{ mm}$ og spænd \textbf{1$\times$ \texttt{DIN 705 A8}} stopring ved $Y = -38{,}0\text{ mm}$.
     \item \chk \textbf{20-slids encoder (\partid{CONV\_08}) \& \texttt{FC-03}:} Skub \partid{CONV\_08} på højre akselende ($Y = +52{,}5\text{ mm}$) og lås med \textbf{1$\times$ \texttt{DIN 916 M3$\times$6}} + \texttt{M3} møtrik. Fastgør \texttt{FC-03} på \partid{CONV\_02}-hylden med \textbf{1$\times$ \texttt{M3$\times$8}} + \texttt{M3} møtrik og tjek frit løb midt i gaflen.
   \end{itemize}
@@ -450,8 +450,8 @@
 \begin{samletrin}{6}{Samling af 44 / 64 / 84 kædeled (\partid{CONV\_06}) \& synkron M3-kædestramning}{20 min}
   \ikeapanel{ikea_step_06.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
-    \item \chk \textbf{Byg kædestrengen:} Forbind \textbf{44 stk.\ \partid{CONV\_06}} (64 v.\ 450 mm / 84 v.\ 600 mm) med \textbf{$\varnothing 2{,}0\times 47{,}6\text{ mm}$ rustfri stifter}. De 5 indre øjer ($\varnothing 2{,}36\text{ mm}$) roterer frit, mens de 2 yderøjer ($\varnothing 2{,}06\text{ mm}$ FDM-undermål) holder stiften ved let håndpres (evt.\ 1 dråbe CA-lim; udtræk $\ge 15\text{ N}$). Stiften skal ligge $0{,}2\text{ mm}$ forsænket!
-    \item \chk \textbf{Luk kæden \& justér spænding:} Dobbelttjek indvendige M4-møtrikker, før kæden over \partid{CONV\_04/05} (med \partid{CONV\_14} i løs stilling) og luk med sidste stift. Drej begge \texttt{M3$\times$16} strammerskruer ligeligt til ca.\ \textbf{2--3 mm} finger-nedbøjning midt på bundløbet.
+    \item \chk \textbf{Byg kædestrengen:} Forbind \textbf{44 stk.\ \partid{CONV\_06}} (64 v.\ 450 mm / 84 v.\ 600 mm) med \textbf{$\varnothing 2{,}0\times 45{,}0\text{ mm}$ rustfri stifter} (indsættes fra $-Y$-siden mod $+Y$ blindstop). De 3 indre øjer ($\varnothing 2{,}36\text{ mm}$) roterer helt frit, mens de 4 yderøjer ($\varnothing 1{,}95\text{ mm}$ rund prespasning) holder stiften med fast greb mod den \textbf{0,80 mm blinde endestop-læbe} på $+Y$-øjet (nul stiftvandring!).
+    \item \chk \textbf{Luk kæden \& justér spænding:} Dobbelttjek indvendige M4-møtrikker, før kæden over \partid{CONV\_04/05} (med \partid{CONV\_14} i løs stilling) og luk med sidste stift. Drej begge \texttt{M3$\times$16} træk-strammerskruer ligeligt (vandring $[-1{,}0,\,+2{,}5]\text{ mm}$) til ca.\ \textbf{2--3 mm} finger-nedbøjning midt på bundløbet.
   \end{itemize}
   \dwg{AAMS-CONV-06, AAMS-CONV-ASM-00}
 \end{samletrin}
@@ -496,7 +496,7 @@
   \begin{itemize}[leftmargin=0em, label={}, itemsep=2pt, topsep=1pt]
     \item \chk \textbf{Fastgør under 2020-bundsporene:} Løft den kablede \partid{CONV\_09} styreboks op under 2020-profilerne og spænd den fast nedefra ved $X = 55 / 185\text{ mm}$ ($Z = 46{,}0\text{ mm}$) med \textbf{4$\times$ \texttt{ISO 4762 M4$\times$10}} i de forud-ilagte bundspor-T-møtrikker.
     \item \chk \textbf{Aflastning med kabelstrips:} Fastgør motor-, sensor- og encoderkabler med \textbf{15$\times$ kabelstrips} gennem øjerne på \partid{CONV\_07} og langs V-Slot profilerne, så ingen ledninger kan ramme returkæden eller \partid{CONV\_08}.
-    \item \chk \textbf{Skruelåg efter FAT-test:} Når alle punkter i FAT-tjeklisten (Afsnit~\ref{sec:fat}) er bestået, skrues \partid{CONV\_13} fast med \textbf{4$\times$ \texttt{M3$\times$8}}. Rev K1 (\texttt{DECK\_Z = 82,0 mm}) giver fri frigang over låget ($Z = 32{,}75\text{ mm}$) selv ved fuldt samleslæk!
+    \item \chk \textbf{Skruelåg efter FAT-test:} Når alle punkter i FAT-tjeklisten (Afsnit~\ref{sec:fat}) er bestået, skrues \partid{CONV\_13} fast med \textbf{4$\times$ \texttt{M3$\times$8}}. Rev L1 (\texttt{DECK\_Z = 82,0 mm}) giver fri frigang over låget ($Z = 32{,}75\text{ mm}$) selv ved fuldt samleslæk!
   \end{itemize}
   \dwg{AAMS-CONV-ASM-00, AAMS-CONV-09, AAMS-CONV-13}
 \end{samletrin}
@@ -552,7 +552,7 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
     \draw[->, >=stealth, aamsorange, line width=0.9pt, dashed] (161,62) -- (161,42);
     \draw[->, >=stealth, aamsorange, line width=0.9pt, dashed] (274,96) -- (295,96) -- (295,46) -- (252,32);
   \end{tikzpicture}
-  \caption{Samlet placerings- og kabelføringskort for Pakke 2 transportbånd (Rev K1). Alle sensor-, motor- og encoderkabler stripses langs 2020 V-Slot profilerne og føres ned i \partid{CONV\_09} 4-zone styreboksen uden at kunne ramme returkæden.}
+  \caption{Samlet placerings- og kabelføringskort for Pakke 2 transportbånd (Rev L1). Alle sensor-, motor- og encoderkabler stripses langs 2020 V-Slot profilerne og føres ned i \partid{CONV\_09} 4-zone styreboksen uden at kunne ramme returkæden.}
 \end{figure}
 
 \komponentkort{1}{12--24 V DC Lab-PSU, 3 A Hovedsikring, Afbryder \& 2$\times$ Separate WAGO 221-415 (Zone 3)}{%
@@ -584,7 +584,7 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
 }
 
 \komponentkort{3}{ESP32-WROOM-32D DevKit V1 (Hovedcontroller --- Zone 1)}{%
-  Skrues i Zone 1 i \partid{CONV\_09} med 4$\times$ \texttt{M3$\times$6} med \textbf{USB-C stikket vendt ud mod front-udskæringen}, så du kan flashe og læse 921600 baud telemetri uden at åbne låget.
+  Klikkes/skubbes i Zone 1's støbte styreriller i \partid{CONV\_09} (0 skruer; de $10\times$ \texttt{M3$\times$6} i boksen er til \texttt{LM2596S} [2], \texttt{TMC2209} [4] og valgfri \texttt{W5500} [4]) med \textbf{USB-stikket vendt ud mod front-udskæringen}, så du kan flashe og læse 921600 baud telemetri uden at åbne låget.
 }{%
   Får \qty{5{,}00}{V} (\pin{VIN}) fra \texttt{LM2596S} (Zone 3). Styrer \texttt{TMC2209} (Zone 4), \texttt{W5500} (Zone 2) og læser \texttt{TCS34725}, \texttt{LJ12A3}, \texttt{FC-03}, \texttt{SAFE\_01} og Jog-knap.
 }{%
@@ -669,7 +669,7 @@ Dette afsnit uddyber Trin 4, 5, 8 og 9 med \textbf{ét dedikeret installationsko
 }
 
 \komponentkort{9}{FC-03 Optisk Gaffel-Encoder (\pin{GPIO 34}) \& \partid{CONV\_08} 20-Slids Hjul (Bagende)}{%
-  \partid{CONV\_08} spændes på højre medløberaksel ($Y = +52{,}5\text{ mm}$) med \texttt{DIN 916 M3$\times$6}. \texttt{FC-03} modulet skrues på \partid{CONV\_02}-hylden med 1$\times$ \texttt{M3$\times$8} + møtrik så skiven løber midt i gaflen uden at skrabe.
+  \partid{CONV\_08} spændes på højre medløberaksel ($Y = +52{,}5\text{ mm}$) med \texttt{DIN 916 M3$\times$6} + indstøbt \texttt{ISO 4032 M3} møtrik. \texttt{FC-03} modulet skrues på \partid{CONV\_02}-hylden med 1$\times$ \texttt{M3$\times$8} + møtrik så skiven løber midt i gaflen uden at skrabe.
 }{%
   3-leder kabel (26 AWG, \qty{35}{cm}) stripses frem langs højre 2020 V-Slot profil og ind i \partid{CONV\_09} Zone 1 til \texttt{ESP32}.
 }{%
@@ -822,7 +822,7 @@ Den induktive sensor \texttt{LJ12A3-4-Z/BX} forsynes med 12--24 V DC og har en \
     W5500 SPI-LAN (res.) & \textbf{18/19/23/5/4} & SCLK/MISO/MOSI/CS/RST & Hardware VSPI reserveret til 3.\ sem.\ Ethernet / Modbus TCP-udvidelse. \\
     \bottomrule
   \end{tabularx}
-  \caption{Endelig Rev K1 ESP32 pinout som defineret i \texttt{06\_firmware/esp32/aams\_conveyor\_esp32\_firmware.ino}.}
+  \caption{Endelig Rev L1 ESP32 pinout som defineret i \texttt{06\_firmware/esp32/aams\_conveyor\_esp32\_firmware.ino}.}
 \end{table}
 
 % =============================================================================
@@ -883,28 +883,31 @@ Den induktive sensor \texttt{LJ12A3-4-Z/BX} forsynes med 12--24 V DC og har en \
 % NY SIDE: REV L FORSTÆRKNINGER, HEAVY-DUTY 3:1 & MG996R DIVERTER
 % =============================================================================
 \clearpage
-\section{Rev L Forstærkninger, Heavy-Duty 3:1 Gear \& \texttt{MG996R} Diverter}
+\section{Rev L1 Forstærkninger, Heavy-Duty 3:1 Gear \& \texttt{MG996R} Diverter}
 
-\textbf{Standard Rev L (0 kr.\ merpris --- bevarer klassesættet på \textasciitilde 368 kr.):}
+\textbf{Standard Rev L1 (329,60 kr.\ ekskl.\ moms / 412,00 kr.\ inkl.\ moms --- klassesæt-andel):}
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Forstærkede kædeled (\partid{CONV\_06}):} Øjevæg øget fra $1{,}32\text{ mm} \rightarrow \mathbf{1{,}85\text{ mm}}$ ($\varnothing 6{,}06\text{ mm}$) + integreret \textbf{0,8 mm blind-stop} i det ene ydre øje så $\varnothing 2\text{ mm}$ stiften aldrig kan vandre ud.
-  \item \textbf{Metal-gevind i kædehjul (\partid{CONV\_04/05}):} Dobbelt $90^\circ$-forskudte \texttt{M3} pinolskruer med \textbf{indstøbte ISO 4032 M3 sekskantmøtriklommer} på både driv- og medløberhjul.
-  \item \textbf{Strammer, ben \& tværforbindelser:} \partid{CONV\_14} øget til \textbf{3,43 mm} vægge omkring \texttt{608ZZ}; \partid{CONV\_11} har nu 4$\times$ \texttt{M4} bordfastspændingshuller + gummiføddesæder; ny \partid{CONV\_15\_Cross\_Brace} (×2) eliminerer rammevridning.
+  \item \textbf{Forstærkede kædeled (\partid{CONV\_06}):} Øjevæg øget til $\mathbf{1{,}85\text{ mm}}$ ($\varnothing 6{,}06\text{ mm}$ yderøje, $\varnothing 1{,}95 / \varnothing 2{,}36\text{ mm}$ rund boring uden teardrop) + integreret \textbf{0,80 mm blind-stop} i $+Y$ yderøje så $\varnothing 2{,}0\times 45{,}0\text{ mm}$ stiften aldrig kan vandre ud.
+  \item \textbf{Metal-gevind i nav (\partid{CONV\_04/05/08}):} Dobbelt $90^\circ$-forskudte \texttt{DIN 916 M3$\times$8} i \partid{04/05} samt radial \texttt{DIN 916 M3$\times$6} i \partid{08}, alle med \textbf{koaksiale indstøbte ISO 4032 M3 sekskantmøtrikker} + \textbf{2$\times$ M4 fender-skiver ($\varnothing 20\times 1{,}25\text{ mm}$)} ved Idler L/R.
+  \item \textbf{Strammer, ben, gantry \& tværstivere:} \partid{CONV\_14} øget til \textbf{3,425 mm} vægge om \texttt{608ZZ} (vandring $[-1{,}0,\,+2{,}5]\text{ mm}$); \partid{CONV\_07} samlet krop m.\ sænkede side-ribber ($Z \in [-22{,}5,+57{,}0]$); \partid{CONV\_11} m.\ 4$\times$ \texttt{M4} bordhuller + gummiføddesæder; \textbf{2$\times$ \partid{CONV\_15}} sekskant-låsende tværstivere (0 skruer i standardkit) eliminerer rammevridning.
 \end{itemize}
 
 \textbf{Valgfri Heavy-Duty 3:1 Udgave (3--5 kg) \& Aktiv \texttt{MG996R} Sorterings-Diverter:}
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{3:1 PETG-tandhjulsgear (\partid{CONV\_HD\_01/02/03}):} Modul 1,5 \partid{18T:54T} ($C = 54{,}0\text{ mm}$) med \texttt{608ZZ} modleje og forlænget $\varnothing 8\times 125\text{ mm}$ drivaksel $\Rightarrow$ 3$\times$ trækkraft ($18{,}6\text{ N}$ ved drift): \textbf{3,0 kg} ved $\mu = 0{,}25$ ($\text{SF} = 1{,}72$) og \textbf{5,0 kg} ved $\mu = 0{,}15$ ($\text{SF} = 1{,}57$).
-  \item \textbf{Heavy kædeled (\partid{CONV\_HD\_04}) \& fuld glidebund (\partid{CONV\_HD\_05}):} $\varnothing 3{,}0\text{ mm}$ rustfri stifter ($\varnothing 6{,}8\text{ mm}$ øjer) og central $170\times 50\text{ mm}$ glidebund mellem 2020-skinnerne.
-  \item \textbf{Aktiv \texttt{MG996R} Sorterings-Diverter (\partid{CONV\_OPT\_05a/b/c}):} Metalgear-servo ($\sim 10\text{ kg}\cdot\text{cm}$) med top-\texttt{608ZZ} lejebro + $22^\circ$ sidesliske der fysisk skubber metal- eller farvesorterede emner af båndet.
+\begin{tip}[DEDIKERET SELVSTÆNDIG SAMLEGUIDE TIL HEAVY-DUTY 3:1 \& DIVERTER]
+  \footnotesize Bygger du Heavy-Duty 3:1 udgaven og/eller \texttt{MG996R} sorterings-diverteren? Brug den komplette, selvstændige 12-trins samle- og idriftsættelsesguide \textbf{\texttt{05\_assembly\_guide/samleguide\_heavy\_duty.pdf}} (med egen 1:1 skrue-/D-fladeskabelon, eksploderede HD IKEA-trin, gearkasse-tværsnit og 6\,V servo el-skema), så du samler direkte fra side 1 uden at afmontere standarddele!
+\end{tip}
+\begin{itemize}[leftmargin=1.5em, itemsep=1.5pt, topsep=1pt]
+  \item \textbf{Lukket 2-delt 3:1 PETG-gearkasse ved $X=0$ (\partid{CONV\_HD\_01/02/03/06}):} Modul $1{,}25$ \partid{17T:51T} ($C = 42{,}50\text{ mm}$, Bull $\text{OD} = 66{,}25\text{ mm}$ under båndhøjde!) med \textbf{5$\times$ \texttt{608ZZ}} totalt (dobbelt-lejret $\varnothing 8{,}0\times 125{,}0\text{ mm}$ drivaksel m.\ $0{,}50\text{ mm}$ filet D-flade over $Y\in[-56,-44]\text{ mm}$ mellem \partid{CONV\_01} og \partid{CONV\_HD\_06} = nul udhæng!). \partid{HD\_01} boltes i vange med $2\times \texttt{M4}\times 20$; NEMA 17 monteres på \partid{HD\_06} ($6{,}0\text{ mm}$ flange) med \textbf{4$\times$ \texttt{M3$\times$10}} og indadvendt $+Y$-aksel; gearkassen lukkes med \textbf{4$\times$ \texttt{M3$\times$16} + 4$\times$ \texttt{M3} møtr.}; \partid{HD\_02} låses med $1\times \texttt{DIN 916 M3}\times 6 + \texttt{M3}$ og \partid{HD\_03} med $2\times \texttt{DIN 916 M3}\times 8 + 2\times \texttt{M3}$ $\Rightarrow$ $18{,}6\text{ N}$ træk (\textbf{3,0 kg} v.\ $\mu=0{,}25$, \textbf{5,0 kg} v.\ $\mu=0{,}15$, $53{,}3333\text{ steps/mm}$).
+  \item \textbf{Heavy kædeled (\partid{CONV\_HD\_04}) \& intern glidebund (\partid{CONV\_HD\_05}):} $44\,(+2)$ led og $\varnothing 3{,}0\times 45{,}0\text{ mm}$ rustfri stifter v.\ 300 mm ($64/84$ led \& stifter v.\ 450/600 mm, $\varnothing 6{,}8\text{ mm}$ øjer) samt $170\times 42\text{ mm}$ glidebund boltet i \textbf{4$\times$ \texttt{ISO 4032 M4} møtrikker} i \partid{CONV\_15} med \textbf{4$\times$ \texttt{M4$\times$20}}.
+  \item \textbf{Aktiv \texttt{MG996R} Diverter (\partid{CONV\_OPT\_05a/b/c}, separat 6,0\,V / 3\,A buck på \pin{GPIO 13}):} Fastgør først \partid{05a} på \texttt{2020 V-Slot} med \textbf{2$\times$ \texttt{M4$\times$8}} (forsænket bag servo) og \partid{05c} ($22^\circ$ sidesliske) med \textbf{2$\times$ \texttt{M4$\times$10}} (\textbf{+ 4$\times$ \texttt{M4} T-møtrikker}); spænd servoen i \partid{05a} med \textbf{4$\times$ \texttt{M3$\times$12} + 4$\times$ \texttt{M3} møtrikker} (undersiden holdes m.\ $5{,}5\text{ mm}$ nøgle), bekræft \texttt{STATE\_IDLE} ($0^\circ = 1000\,\mu\text{s}$) og montér \textbf{25T alu skivehorn ($\varnothing 25\times 3\text{ mm}$, BCD $r = 7{,}0\text{ mm}$, M3-huller langs $\pm X$)} gennem \partid{05b} (pegende mod $+X$ langs $-Y$-vangen) med $2\times \texttt{M3}\times 20$.
 \end{itemize}
 
 \begin{figure}[H]
   \centering
   \fcolorbox{aamsborder}{white}{%
-    \includegraphics[width=0.84\textwidth, height=66mm, keepaspectratio]{images/conveyor_hd_hero.png}%
+    \includegraphics[width=0.80\textwidth, height=55mm, keepaspectratio]{images/conveyor_hd_hero.png}%
   }
-  \caption{AAMS Pakke 2 \textbf{Heavy-Duty 3:1} ($18\text{T}:54\text{T}$ gearhus m.\ \texttt{608ZZ} modleje, \partid{CONV\_15} tværforbindelser og \partid{CONV\_HD\_05} fuld glidebund) udstyret med valgfri \textbf{\texttt{MG996R} aktiv sorterings-diverter} og sidesliske.}
+  \caption{AAMS Pakke 2 \textbf{Heavy-Duty 3:1} (100\,\% lukket $17\text{T}:51\text{T}$ gearkasse \partid{CONV\_HD\_01/06} m.\ dobbelt \texttt{608ZZ}-lejring, \partid{CONV\_15} og \partid{CONV\_HD\_05} glidebund) + valgfri \textbf{\texttt{MG996R} aktiv sorterings-diverter} (vist som lukket $65^\circ$ skrå afvisningsport). Se komplet samleguide i \texttt{samleguide\_heavy\_duty.pdf}.}
 \end{figure}
 
 \end{document}

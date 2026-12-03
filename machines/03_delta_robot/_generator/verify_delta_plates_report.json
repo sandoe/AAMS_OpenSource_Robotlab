@@ -1,0 +1,752 @@
+[
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade1A_Topplade_PartA.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      203.2928,
+      116.54700000000001,
+      30.0
+    ],
+    "min_mm": [
+      23.3536,
+      46.7265,
+      0.0
+    ],
+    "max_mm": [
+      226.6464,
+      163.2735,
+      30.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade1B_Topplade_PartB.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      244.51819999999998,
+      151.54700000000003,
+      30.0
+    ],
+    "min_mm": [
+      2.7408999999999963,
+      29.2265,
+      0.0
+    ],
+    "max_mm": [
+      247.2591,
+      180.7735,
+      30.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade2A_Bundbakke_PartA.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      203.2928,
+      116.54700000000001,
+      21.0
+    ],
+    "min_mm": [
+      23.3536,
+      46.7265,
+      0.0
+    ],
+    "max_mm": [
+      226.6464,
+      163.2735,
+      21.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade2B_Bundbakke_PartB.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      244.97720000000004,
+      151.54700000000003,
+      21.0
+    ],
+    "min_mm": [
+      2.5113999999999947,
+      29.2265,
+      0.0
+    ],
+    "max_mm": [
+      247.48860000000002,
+      180.7735,
+      21.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade3_Biceps_og_Underarme_PETG.3mf",
+    "objects": 9,
+    "pairs": 36,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      199.2477,
+      193.0,
+      26.9916
+    ],
+    "min_mm": [
+      7.2509000000000015,
+      8.5,
+      0.0
+    ],
+    "max_mm": [
+      206.4986,
+      201.5,
+      26.9916
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf",
+    "objects": 4,
+    "pairs": 6,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      194.0641,
+      183.1073,
+      25.5
+    ],
+    "min_mm": [
+      5.935899999999997,
+      2.892699999999998,
+      0.0
+    ],
+    "max_mm": [
+      200.0,
+      186.0,
+      25.5
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf",
+    "objects": 2,
+    "pairs": 1,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      148.0,
+      203.9,
+      36.0
+    ],
+    "min_mm": [
+      51.0,
+      2.1000000000000014,
+      0.0
+    ],
+    "max_mm": [
+      199.0,
+      206.0,
+      36.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade6_Valgfri_3x_Printede_Soejler.3mf",
+    "objects": 6,
+    "pairs": 15,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      175.0,
+      160.0,
+      20.0
+    ],
+    "min_mm": [
+      37.5,
+      25.0,
+      0.0
+    ],
+    "max_mm": [
+      212.5,
+      185.0,
+      20.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Plade7_Kalibreringsjig.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      196.5614,
+      170.22720000000004,
+      23.0
+    ],
+    "min_mm": [
+      26.719300000000004,
+      19.886399999999995,
+      0.0
+    ],
+    "max_mm": [
+      223.2807,
+      190.11360000000002,
+      23.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/bambu_orca/Pakke3_Testplade0_Tolerance_Indsats_og_Leje.3mf",
+    "objects": 4,
+    "pairs": 6,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      193.0,
+      97.8986,
+      26.9916
+    ],
+    "min_mm": [
+      13.5,
+      51.501400000000004,
+      0.0
+    ],
+    "max_mm": [
+      206.5,
+      149.4,
+      26.9916
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade1A_Topplade_PartA.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      203.2928,
+      116.54700000000001,
+      30.0
+    ],
+    "min_mm": [
+      23.3536,
+      46.7265,
+      0.0
+    ],
+    "max_mm": [
+      226.6464,
+      163.2735,
+      30.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade1B_Topplade_PartB.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      244.51819999999998,
+      151.54700000000003,
+      30.0
+    ],
+    "min_mm": [
+      2.7408999999999963,
+      29.2265,
+      0.0
+    ],
+    "max_mm": [
+      247.2591,
+      180.7735,
+      30.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade2A_Bundbakke_PartA.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      203.2928,
+      116.54700000000001,
+      21.0
+    ],
+    "min_mm": [
+      23.3536,
+      46.7265,
+      0.0
+    ],
+    "max_mm": [
+      226.6464,
+      163.2735,
+      21.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade2B_Bundbakke_PartB.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      244.97720000000004,
+      151.54700000000003,
+      21.0
+    ],
+    "min_mm": [
+      2.5113999999999947,
+      29.2265,
+      0.0
+    ],
+    "max_mm": [
+      247.48860000000002,
+      180.7735,
+      21.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade3_Biceps_og_Underarme_PETG.3mf",
+    "objects": 9,
+    "pairs": 36,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      199.2477,
+      193.0,
+      26.9916
+    ],
+    "min_mm": [
+      7.2509000000000015,
+      8.5,
+      0.0
+    ],
+    "max_mm": [
+      206.4986,
+      201.5,
+      26.9916
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf",
+    "objects": 4,
+    "pairs": 6,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      194.0641,
+      183.1073,
+      25.5
+    ],
+    "min_mm": [
+      5.935899999999997,
+      2.892699999999998,
+      0.0
+    ],
+    "max_mm": [
+      200.0,
+      186.0,
+      25.5
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf",
+    "objects": 2,
+    "pairs": 1,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      148.0,
+      203.9,
+      36.0
+    ],
+    "min_mm": [
+      51.0,
+      2.1000000000000014,
+      0.0
+    ],
+    "max_mm": [
+      199.0,
+      206.0,
+      36.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade6_Valgfri_3x_Printede_Soejler.3mf",
+    "objects": 6,
+    "pairs": 15,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      175.0,
+      160.0,
+      20.0
+    ],
+    "min_mm": [
+      37.5,
+      25.0,
+      0.0
+    ],
+    "max_mm": [
+      212.5,
+      185.0,
+      20.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Plade7_Kalibreringsjig.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      196.5614,
+      170.22720000000004,
+      23.0
+    ],
+    "min_mm": [
+      26.719300000000004,
+      19.886399999999995,
+      0.0
+    ],
+    "max_mm": [
+      223.2807,
+      190.11360000000002,
+      23.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/creality_generic/Pakke3_Testplade0_Tolerance_Indsats_og_Leje.3mf",
+    "objects": 4,
+    "pairs": 6,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      193.0,
+      97.8986,
+      26.9916
+    ],
+    "min_mm": [
+      13.5,
+      51.501400000000004,
+      0.0
+    ],
+    "max_mm": [
+      206.5,
+      149.4,
+      26.9916
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade1A_Topplade_PartA.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      203.2928,
+      116.54700000000001,
+      30.0
+    ],
+    "min_mm": [
+      23.3536,
+      46.7265,
+      0.0
+    ],
+    "max_mm": [
+      226.6464,
+      163.2735,
+      30.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade1B_Topplade_PartB.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      244.51819999999998,
+      151.54700000000003,
+      30.0
+    ],
+    "min_mm": [
+      2.7408999999999963,
+      29.2265,
+      0.0
+    ],
+    "max_mm": [
+      247.2591,
+      180.7735,
+      30.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade2A_Bundbakke_PartA.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      203.2928,
+      116.54700000000001,
+      21.0
+    ],
+    "min_mm": [
+      23.3536,
+      46.7265,
+      0.0
+    ],
+    "max_mm": [
+      226.6464,
+      163.2735,
+      21.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade2B_Bundbakke_PartB.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      244.97720000000004,
+      151.54700000000003,
+      21.0
+    ],
+    "min_mm": [
+      2.5113999999999947,
+      29.2265,
+      0.0
+    ],
+    "max_mm": [
+      247.48860000000002,
+      180.7735,
+      21.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade3_Biceps_og_Underarme_PETG.3mf",
+    "objects": 9,
+    "pairs": 36,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      199.2477,
+      193.0,
+      26.9916
+    ],
+    "min_mm": [
+      7.2509000000000015,
+      8.5,
+      0.0
+    ],
+    "max_mm": [
+      206.4986,
+      201.5,
+      26.9916
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf",
+    "objects": 4,
+    "pairs": 6,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      194.0641,
+      183.1073,
+      25.5
+    ],
+    "min_mm": [
+      5.935899999999997,
+      2.892699999999998,
+      0.0
+    ],
+    "max_mm": [
+      200.0,
+      186.0,
+      25.5
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf",
+    "objects": 2,
+    "pairs": 1,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      148.0,
+      203.9,
+      36.0
+    ],
+    "min_mm": [
+      51.0,
+      2.1000000000000014,
+      0.0
+    ],
+    "max_mm": [
+      199.0,
+      206.0,
+      36.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade6_Valgfri_3x_Printede_Soejler.3mf",
+    "objects": 6,
+    "pairs": 15,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      175.0,
+      160.0,
+      20.0
+    ],
+    "min_mm": [
+      37.5,
+      25.0,
+      0.0
+    ],
+    "max_mm": [
+      212.5,
+      185.0,
+      20.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Plade7_Kalibreringsjig.3mf",
+    "objects": 1,
+    "pairs": 0,
+    "max_overlap_mm3": 0,
+    "total_overlap_mm3": 0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      196.5614,
+      170.22720000000004,
+      23.0
+    ],
+    "min_mm": [
+      26.719300000000004,
+      19.886399999999995,
+      0.0
+    ],
+    "max_mm": [
+      223.2807,
+      190.11360000000002,
+      23.0
+    ],
+    "profile": "MK4"
+  },
+  {
+    "plate": "02_print_files/prusa/Pakke3_Testplade0_Tolerance_Indsats_og_Leje.3mf",
+    "objects": 4,
+    "pairs": 6,
+    "max_overlap_mm3": 0.0,
+    "total_overlap_mm3": 0.0,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "span_mm": [
+      193.0,
+      97.8986,
+      26.9916
+    ],
+    "min_mm": [
+      13.5,
+      51.501400000000004,
+      0.0
+    ],
+    "max_mm": [
+      206.5,
+      149.4,
+      26.9916
+    ],
+    "profile": "MK4"
+  }
+]

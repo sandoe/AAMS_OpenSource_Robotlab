@@ -1,0 +1,122 @@
+{
+  "Pakke1_Plade1_Base_og_Daeksler_PLA.3mf": {
+    "objects": 4,
+    "triangles": 111518,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "bounds_mm": [
+      [
+        4.0,
+        4.0001999999999995,
+        0.0
+      ],
+      [
+        212.3336,
+        180.0,
+        79.0
+      ]
+    ],
+    "size_mm": [
+      208.3336,
+      175.9998,
+      79.0
+    ],
+    "embedded_config": true
+  },
+  "Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf": {
+    "objects": 9,
+    "triangles": 242520,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "bounds_mm": [
+      [
+        4.0,
+        4.0,
+        0.0
+      ],
+      [
+        209.5,
+        187.4997,
+        46.0
+      ]
+    ],
+    "size_mm": [
+      205.5,
+      183.4997,
+      46.0
+    ],
+    "embedded_config": true
+  },
+  "Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf": {
+    "objects": 9,
+    "triangles": 177092,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "bounds_mm": [
+      [
+        3.9998000000000005,
+        4.0,
+        0.0
+      ],
+      [
+        209.7025,
+        125.99889999999999,
+        41.0
+      ]
+    ],
+    "size_mm": [
+      205.7027,
+      121.99889999999999,
+      41.0
+    ],
+    "embedded_config": true
+  },
+  "Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf": {
+    "objects": 5,
+    "triangles": 41710,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "bounds_mm": [
+      [
+        4.000000000000002,
+        3.999600000000001,
+        0.0
+      ],
+      [
+        129.1997,
+        78.4264,
+        64.3294
+      ]
+    ],
+    "size_mm": [
+      125.1997,
+      74.4268,
+      64.3294
+    ],
+    "embedded_config": true
+  },
+  "Pakke1_Testplade0_Tolerance_Lejer_og_Bajonet.3mf": {
+    "objects": 4,
+    "triangles": 54776,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "bounds_mm": [
+      [
+        4.0,
+        4.0,
+        0.0
+      ],
+      [
+        118.65,
+        34.0,
+        41.0
+      ]
+    ],
+    "size_mm": [
+      114.65,
+      30.0,
+      41.0
+    ],
+    "embedded_config": true
+  }
+}

@@ -7,16 +7,20 @@ Verificerer maskinelt den aktive arbejdsmappe for alle 4 maskiner
 (01_6dof_robot, 02_modular_conveyor, 03_delta_robot, 04_iot_smart_house):
   1. At alle 4 bom_priser_dkk.csv summerer eksakt til TOTAL-rækkerne (inkl. & ekskl. moms)
   2. 100 % AAMS Eget Design på alle aktive YAML/README/2D-TeX filer
-  3. At samtlige 86 unikke STEP-parter (27 + 24 + 11 + 24) + 90 STL-parter (inkl. 4 MK4 split)
-     eksisterer, og at YAML SSOT-parametre & BBoxes matcher
-  4. At samtlige 81 aktive A3 2D-tegninger (7 + 31 + 18 individuelle PDF+PNG + 4 kanoniske
-     `*_Tegningssaet_Komplet.pdf` inkl. 25 A3-ark i IoT Smart House) er til stede
+  3. At samtlige 87 unikke basis-STEP-parter (27 + 25 + 11 + 24, plus 9 unikke HD/Diverter
+     STEP/STL i Pakke 2) + 91 basis-STL-parter (inkl. 4 MK4 split) eksisterer, og at YAML
+     SSOT-parametre & BBoxes matcher
+  4. At samtlige 92 aktive A3 2D-tegninger på tværs af de 4 kernemaskiner (7 + 42 + 18
+     individuelle PDF+PNG + 4 kanoniske `*_Tegningssaet_Komplet.pdf` inkl. 25 A3-ark i IoT
+     Smart House; 123 A3-ark på tværs af alle 7 maskiner: + 12 + 10 + 9) er til stede
      uden dubletkopier i rod- eller pakkemapperne
-  5. At alle 4 maskiners styrkeberegning.pdf, samleguide.pdf, hero-renders og
-     3x(5 + 7 + 9 + 17) `.3mf` printplader er til stede
+  5. At alle 4 maskiners styrkeberegning.pdf, samleguide.pdf (inkl. Pakke 2's selvstændige
+     samleguide_heavy_duty.pdf >= 19 sider), hero-renders og 3x(5 + 16 + 9 + 17) `.3mf`
+     printplader er til stede
   6. Forbudt-streng & LaTeX `--test` regressionstest på tværs af alle 4 maskiners
-     brugervendte dokumentation (samleguide.tex, styrkeberegning.tex, stykliste.md,
-     06_firmware/README.md, README.md)
+     brugervendte dokumentation (samleguide.tex, samleguide_heavy_duty.tex,
+     styrkeberegning.tex, stykliste.md, 06_firmware/README.md, README.md) samt anti-stale
+     kontrol mod udgåede `18T`/`54T`/`topB608`/`Bearing_Diverter_Top` i Pakke 2 & Web
   7. At legacy-mapper og BenchTwin-artefakter er fjernet fra roden.
 ==============================================================================
 """
@@ -26,10 +30,29 @@ from __future__ import annotations
 import csv
 import re
 import struct
+import subprocess
 from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent
+
+
+def pdf_page_count(pdf_path: Path) -> int:
+    """Returnerer sideantal for en PDF via pdfinfo (med ren-Python fallback)."""
+    try:
+        res = subprocess.run(
+            ["pdfinfo", str(pdf_path)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        for line in res.stdout.splitlines():
+            if line.startswith("Pages:"):
+                return int(line.split(":", 1)[1].strip())
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    raw = pdf_path.read_bytes()
+    return len(re.findall(rb"/Type\s*/Page\b(?!s)", raw))
 
 
 def parse_dk_float(val: str) -> float:
@@ -134,6 +157,10 @@ def verify_docs_regression() -> None:
             assert p.is_file(), f"Missing user-facing documentation file: {p.relative_to(ROOT)}"
             doc_paths.append(p)
 
+    hd_guide_tex = ROOT / "machines/02_modular_conveyor/05_assembly_guide/samleguide_heavy_duty.tex"
+    assert hd_guide_tex.is_file(), f"Missing Heavy-Duty assembly guide TeX: {hd_guide_tex.relative_to(ROOT)}"
+    doc_paths.append(hd_guide_tex)
+
     # Forbudte strenge: tillades KUN på eksplicitte advarselslinjer med "IKKE " / "Undgå " / "for få pladser"
     warning_markers = ("IKKE ", "Undgå ", "for få pladser")
     forbidden_patterns: list[tuple[str, re.Pattern[str]]] = [
@@ -163,9 +190,47 @@ def verify_docs_regression() -> None:
                     )
 
     assert not violations, "Dokumentations-regressionstest fejlede:\n  - " + "\n  - ".join(violations)
+
+    # Pakke 2 Heavy-Duty 3:1 (17T:51T) & Diverter anti-stale gate på tværs af docs, scripts & web
+    p2_stale_patterns: list[tuple[str, re.Pattern[str]]] = [
+        ("udgået 18T tandhjul", re.compile(r"\b18T\b|Pinion_18T", re.IGNORECASE)),
+        ("udgået 54T tandhjul", re.compile(r"\b54T\b|Bull_Gear_54T", re.IGNORECASE)),
+        ("udgået topB608 diverter-leje", re.compile(r"\btopB608\b")),
+        ("udgået Bearing_Diverter_Top", re.compile(r"\bBearing_Diverter_Top\b")),
+        # Rev L1 diverter: 65° skrå afvisningsport (98 mm arm) — den gamle 90° tværgående "fej"-bom spærrede båndet
+        ("udgået 90° diverter-fej/bom", re.compile(r"Sweep90|Feje-Arm|feje-arm|92 ?mm (paddle|feje)|90\^\\circ\$?\s*(fej|udskub|sorterings-fej)|90° (aktiv )?fej", re.IGNORECASE)),
+        ("udgået 2000 µs diverter-fejepuls", re.compile(r"2000\s*(µs|us|\\,\\mu\\text\{s\})\s*\)?\s*\(?(aktivt )?fej|90\^\\circ = 2000", re.IGNORECASE)),
+    ]
+    p2_scan_files: list[Path] = [
+        ROOT / "README.md",
+        ROOT / "docs/index.html",
+        ROOT / "web/src/three/buildMachines.ts",
+        ROOT / "web/src/data/machines.ts",
+        ROOT / "web/src/data/bom.ts",
+        ROOT / "web/src/App.tsx",
+    ]
+    for ext in ("*.md", "*.tex", "*.yaml", "*.py", "*.ino", "*.h"):
+        p2_scan_files.extend(sorted((ROOT / "machines/02_modular_conveyor").rglob(ext)))
+
+    stale_hits: list[str] = []
+    anti_stale_guard_markers = ("obsolete", "stale", "forældet", "for pat in")
+    for sf in dict.fromkeys(p2_scan_files):
+        if not sf.is_file():
+            stale_hits.append(f"Mangler forventet kildefil i anti-stale scan: {sf.relative_to(ROOT)}")
+            continue
+        sf_rel = sf.relative_to(ROOT)
+        for lineno, line in enumerate(sf.read_text(encoding="utf-8").splitlines(), start=1):
+            low = line.lower()
+            if any(m in low for m in anti_stale_guard_markers):
+                continue
+            for lbl, pat in p2_stale_patterns:
+                if pat.search(line):
+                    stale_hits.append(f"{sf_rel}:{lineno}: [{lbl}] -> {line.strip()[:120]}")
+
+    assert not stale_hits, "Pakke 2 anti-stale regressionstest fejlede:\n  - " + "\n  - ".join(stale_hits)
     print(
-        f"  [PASS] Forbudt-streng & LaTeX `--test` regressionstest bestået "
-        f"({len(doc_paths)} brugervendte dokumentationsfiler på tværs af alle 4 maskiner)"
+        f"  [PASS] Forbudt-streng, LaTeX `--test` & Pakke 2 anti-stale (0x 18T/54T/topB608) bestået "
+        f"({len(doc_paths)} docs + {len(dict.fromkeys(p2_scan_files))} Pakke 2/Web kildefiler)"
     )
 
 
@@ -268,7 +333,7 @@ def main() -> None:
     assert abs(float(p4_bom["single_unit_inc_vat_dkk"]) - 840.00) < 1e-2
     print("  [PASS] YAML SSOT files (alle 4 maskiner) & 62 STL geometric BBoxes verified")
 
-    # 4. Check STEP/STL counts (86 unikke STEP + 90 STL inkl. 4 MK4 split)
+    # 4. Check STEP/STL counts (87 unikke STEP + 91 STL inkl. 4 MK4 split)
     p1_step = list((ROOT / "machines/01_6dof_robot/03_cad_and_drawings/step").glob("*.step"))
     p1_stl = list((ROOT / "machines/01_6dof_robot/02_print_files/stl").glob("*.stl"))
     p2_step = list((ROOT / "machines/02_modular_conveyor/03_cad_and_drawings/step").glob("*.step"))
@@ -277,13 +342,19 @@ def main() -> None:
     p3_stl = list((ROOT / "machines/03_delta_robot/02_print_files/stl").glob("*.stl"))
     p4_step = list((ROOT / "machines/04_iot_smart_house/03_cad_and_drawings/step").glob("*.step"))
     p4_stl = list((ROOT / "machines/04_iot_smart_house/02_print_files/stl").glob("*.stl"))
+    p2_hd_step = list((ROOT / "machines/02_modular_conveyor/03_cad_and_drawings/heavy_duty/step").glob("*.step"))
+    p2_hd_stl = list((ROOT / "machines/02_modular_conveyor/03_cad_and_drawings/heavy_duty/stl").glob("*.stl"))
     assert len(p1_step) == 27 and len(p1_stl) == 27, f"Pakke 1 STEP/STL count mismatch: {len(p1_step)}/{len(p1_stl)}"
-    assert len(p2_step) == 24 and len(p2_stl) == 24, f"Pakke 2 STEP/STL count mismatch: {len(p2_step)}/{len(p2_stl)}"
+    assert len(p2_step) == 25 and len(p2_stl) == 25, f"Pakke 2 STEP/STL count mismatch: {len(p2_step)}/{len(p2_stl)}"
+    assert len(p2_hd_step) == 10 and len(p2_hd_stl) == 10, (
+        f"Pakke 2 Heavy-Duty STEP/STL count mismatch (forventet 10 inkl. CONV_15 + 9 unikke HD/OPT05): "
+        f"{len(p2_hd_step)}/{len(p2_hd_stl)}"
+    )
     assert len(p3_step) == 11 and len(p3_stl) == 15, f"Pakke 3 STEP/STL count mismatch: {len(p3_step)}/{len(p3_stl)}"
     assert len(p4_step) == 24 and len(p4_stl) == 24, f"Pakke 4 STEP/STL count mismatch: {len(p4_step)}/{len(p4_stl)}"
-    print("  [PASS] All 86 unique STEP (27 + 24 + 11 + 24) & 90 STL files (inkl. 4 MK4 split STLs) present")
+    print("  [PASS] All 87 base STEP (27 + 25 + 11 + 24) + 9 unique Pakke 2 HD STEP/STL & 91 base STL files present")
 
-    # 5. Check all 2D drawing sheets + 1 canonical compendium PDF per machine (4 maskiner, 81 A3-ark)
+    # 5. Check all 2D drawing sheets + 1 canonical compendium PDF per machine (4 kernemaskiner: 92 A3-ark; alle 7: 123 A3-ark)
     p1_pdfs = list((ROOT / "machines/01_6dof_robot/03_cad_and_drawings/2d_pdf").glob("AAMS-BSS-*.pdf"))
     p1_pngs = list((ROOT / "machines/01_6dof_robot/03_cad_and_drawings/2d_pdf").glob("AAMS-BSS-*.png"))
     p2_pdfs = list((ROOT / "machines/02_modular_conveyor/03_cad_and_drawings/2d_pdf").glob("AAMS-CONV-*.pdf"))
@@ -291,13 +362,29 @@ def main() -> None:
     p3_pdfs = list((ROOT / "machines/03_delta_robot/03_cad_and_drawings/2d_pdf").glob("AAMS-DLT-*.pdf"))
     p3_pngs = list((ROOT / "machines/03_delta_robot/03_cad_and_drawings/2d_pdf").glob("AAMS-DLT-*.png"))
     assert len(p1_pdfs) == 7 and len(p1_pngs) == 7, f"Expected 7 Pakke 1 PDFs/PNGs, found {len(p1_pdfs)}/{len(p1_pngs)}"
-    assert len(p2_pdfs) == 31 and len(p2_pngs) == 31, f"Expected 31 Pakke 2 PDFs/PNGs, found {len(p2_pdfs)}/{len(p2_pngs)}"
+    assert len(p2_pdfs) == 42 and len(p2_pngs) == 42, f"Expected 42 Pakke 2 PDFs/PNGs, found {len(p2_pdfs)}/{len(p2_pngs)}"
     assert len(p3_pdfs) == 18 and len(p3_pngs) == 18, f"Expected 18 Pakke 3 PDFs/PNGs, found {len(p3_pdfs)}/{len(p3_pngs)}"
 
+    p2_compendium = ROOT / "machines/02_modular_conveyor/03_cad_and_drawings/2d_pdf/AAMS_Conveyor_300mm_Tegningssaet_Komplet.pdf"
+    assert pdf_page_count(p2_compendium) == 42, f"Expected 42 pages in {p2_compendium.name}, got {pdf_page_count(p2_compendium)}"
     p4_compendium = ROOT / "machines/04_iot_smart_house/03_cad_and_drawings/2d_pdf/AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf"
     assert p4_compendium.is_file() and p4_compendium.stat().st_size > 100000, (
         f"Missing/empty Pakke 4 compendium: {p4_compendium.relative_to(ROOT)}"
     )
+    assert pdf_page_count(p4_compendium) == 25, f"Expected 25 pages in {p4_compendium.name}"
+
+    extra_compendia = (
+        ("machines/05_scara_robot/03_cad_and_drawings/2d_pdf/AAMS_SCARA_Robot_Tegningssaet_Komplet.pdf", 12),
+        ("machines/06_hexapod_robot/03_cad_and_drawings/2d_pdf/AAMS_Hexapod_18DOF_Tegningssaet_Komplet.pdf", 16),
+        ("machines/07_stewart_hexapod/03_cad_and_drawings/2d_pdf/AAMS_Stewart_Hexapod_6DOF_Tegningssaet_Komplet.pdf", 9),
+    )
+    extra_sheet_sum = 0
+    for rel_comp, exp_pages in extra_compendia:
+        cp = ROOT / rel_comp
+        assert cp.is_file() and pdf_page_count(cp) == exp_pages, f"Expected {exp_pages} pages in {rel_comp}"
+        extra_sheet_sum += exp_pages
+    core_sheet_sum = len(p1_pdfs) + len(p2_pdfs) + len(p3_pdfs) + 25
+    assert core_sheet_sum == 92 and core_sheet_sum + extra_sheet_sum == 129
 
     for _pkg_dir, _draw_sub in (
         ("machines/01_6dof_robot", "03_cad_and_drawings/2d_pdf"),
@@ -310,7 +397,7 @@ def main() -> None:
         _name = _draw_pdfs[0].name
         assert not (ROOT / _name).exists(), f"Duplicate compendium left in root: {_name}"
         assert not (ROOT / _pkg_dir / _name).exists(), f"Duplicate compendium left in {_pkg_dir}: {_name}"
-    print("  [PASS] All 81 ISO 2D A3-ark (7 + 31 + 18 + 25) & 4 canonical Compendia verified")
+    print("  [PASS] All 92 core ISO 2D A3-ark (7 + 42 + 18 + 25) & 129 total across all 7 machines verified")
 
     # 6. Check Core 3D Renders, All 4 Machines LaTeX Guides, Strength Calcs & Print Files
     required_media = [
@@ -320,8 +407,12 @@ def main() -> None:
         "machines/01_6dof_robot/05_assembly_guide/images/aams_pakke1_all_27_stls_knolling.png",
         "machines/02_modular_conveyor/04_calculations/styrkeberegning.pdf",
         "machines/02_modular_conveyor/05_assembly_guide/samleguide.pdf",
+        "machines/02_modular_conveyor/05_assembly_guide/samleguide_heavy_duty.pdf",
         "machines/02_modular_conveyor/05_assembly_guide/images/conveyor_assembled_hero.png",
         "machines/02_modular_conveyor/05_assembly_guide/images/conveyor_all_stls_knolling.png",
+        "machines/02_modular_conveyor/05_assembly_guide/images/conveyor_hd_hero.png",
+        "machines/02_modular_conveyor/05_assembly_guide/images/conveyor_hd_exploded_overview.png",
+        "machines/02_modular_conveyor/05_assembly_guide/images/conveyor_hd_all_stls_knolling.png",
         "machines/03_delta_robot/04_calculations/styrkeberegning.pdf",
         "machines/03_delta_robot/05_assembly_guide/samleguide.pdf",
         "machines/03_delta_robot/05_assembly_guide/images/delta_assembled_hero.png",
@@ -333,19 +424,48 @@ def main() -> None:
     for rel in required_media:
         p = ROOT / rel
         assert p.is_file() and p.stat().st_size > 50000, f"Missing/empty required deliverable: {rel}"
+    hd_guide_pdf = ROOT / "machines/02_modular_conveyor/05_assembly_guide/samleguide_heavy_duty.pdf"
+    hd_pages = pdf_page_count(hd_guide_pdf)
+    assert hd_pages >= 19, f"Expected samleguide_heavy_duty.pdf >= 19 pages, got {hd_pages}"
     for _psub in ("prusa", "bambu_orca", "creality_generic"):
         p1_3mfs = list((ROOT / "machines/01_6dof_robot/02_print_files" / _psub).glob("*.3mf"))
         assert len(p1_3mfs) == 5, f"Expected 5 Pakke 1 .3mf print plates in {_psub}, found {len(p1_3mfs)}"
         p2_3mfs = list((ROOT / "machines/02_modular_conveyor/02_print_files" / _psub).glob("*.3mf"))
-        assert len(p2_3mfs) == 7, f"Expected 7 Pakke 2 .3mf print plates in {_psub}, found {len(p2_3mfs)}"
+        assert len(p2_3mfs) == 16, f"Expected 16 Pakke 2 .3mf print plates in {_psub}, found {len(p2_3mfs)}"
         p3_3mfs = list((ROOT / "machines/03_delta_robot/02_print_files" / _psub).glob("*.3mf"))
-        assert len(p3_3mfs) == 9, f"Expected 9 Pakke 3 .3mf print plates in {_psub}, found {len(p3_3mfs)}"
+        assert len(p3_3mfs) == 10, f"Expected 10 Pakke 3 .3mf print plates in {_psub}, found {len(p3_3mfs)}"
         p4_3mfs = list((ROOT / "machines/04_iot_smart_house/02_print_files" / _psub).glob("*.3mf"))
-        assert len(p4_3mfs) == 17, f"Expected 17 Pakke 4 .3mf print plates in {_psub}, found {len(p4_3mfs)}"
-    print("  [PASS] All 4 Machines LaTeX Guides, Strength Calcs & 3x(5+7+9+17) .3mf plates verified")
+        assert len(p4_3mfs) == 18, f"Expected 18 Pakke 4 .3mf print plates in {_psub}, found {len(p4_3mfs)}"
+    print("  [PASS] All 4 Machines LaTeX Guides, Strength Calcs & 3x(5+16+10+18) .3mf plates verified")
 
     # 7. Forbudt-streng & LaTeX `--test` regressionstest på tværs af alle 4 maskiner
     verify_docs_regression()
+
+    # 7b. Pakke 2 BOM-vs-Web/Docs prisparitet (inkl. ADDON_450, ADDON_600, ADDON_HD, ADDON_DIV, ADDON_W5500 m.fl.)
+    conv_csv = ROOT / "machines/02_modular_conveyor/01_bom/bom_priser_dkk.csv"
+    with conv_csv.open("r", encoding="utf-8") as f_c:
+        c_rows = list(csv.DictReader([ln for ln in f_c if ln.strip() and not ln.lstrip().startswith("#")], delimiter=";"))
+    addons = {
+        r["Pos"].strip(): (parse_dk_float(r["Total_Genbrugs_Kit_DKK"]), parse_dk_float(r["Total_Komplet_Kit_DKK"]))
+        for r in c_rows
+        if r["Pos"].strip().startswith("ADDON_")
+    }
+    expected_addons = {
+        "ADDON_450": (32.5, 32.5),
+        "ADDON_600": (65.0, 65.0),
+        "ADDON_HD": (99.0, 145.0),
+        "ADDON_DIV": (85.0, 109.0),
+        "ADDON_TOF": (39.0, 69.0),
+        "ADDON_US": (19.0, 29.0),
+        "ADDON_W5500": (35.0, 49.0),
+        "ADDON_PLC24V": (35.0, 49.0),
+        "ADDON_PSU12V": (79.0, 119.0),
+    }
+    assert addons == expected_addons, f"Pakke 2 ADDON_* mismatch in bom_priser_dkk.csv: {addons} != {expected_addons}"
+    styk_txt = (ROOT / "machines/02_modular_conveyor/01_bom/stykliste.md").read_text(encoding="utf-8")
+    assert "+40 kr" not in styk_txt, "Stale '+40 kr' W5500 price still in stykliste.md"
+    assert "+49,00 kr." in styk_txt and "+35,00 kr." in styk_txt, "Missing synced W5500 +49/+35 kr. in stykliste.md"
+    print("  [PASS] Pakke 2 BOM ADDON_* priser (HD, Diverter, W5500, 450/600 mm, sensorer) 100 % synkron med Web/Docs")
 
     # 8. Check that legacy/obsolete directories & BenchTwin artifacts are cleanly removed
     for obsolete in (

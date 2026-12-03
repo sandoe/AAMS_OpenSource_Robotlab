@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Genererer 7 gyldige, vandtætte .3mf-byggeplader til Prusa, Bambu/Orca og Creality
+Genererer 10 gyldige, vandtætte .3mf-byggeplader til Prusa, Bambu/Orca og Creality
 for AAMS Pakke 3: Clavel Delta Pick & Place Robot (Rev H) direkte fra STL-filerne.
 """
 
@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+import manifold3d
 
 GEN_DIR = Path(__file__).resolve().parent
 ROOT_DIR = GEN_DIR.parent
@@ -22,6 +23,7 @@ PRINT_DIR = ROOT_DIR / "02_print_files"
 
 CONTENT_TYPES_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="config" ContentType="text/x.gcode"/>
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
 </Types>
@@ -89,13 +91,21 @@ def _write_3mf(out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tu
         zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
         zf.writestr("_rels/.rels", RELS_XML)
         zf.writestr("3D/3dmodel.model", xml_bytes)
+        profile = (PRINT_DIR / "prusa" / "prusa_mk4_020mm_nosupport.ini").read_text()
+        settings = dict(line.split(" = ", 1) for line in profile.splitlines() if " = " in line and not line.startswith("#"))
+        settings.update(perimeters="4", top_solid_layers="5", bottom_solid_layers="5")
+        if "PETG" in out_path.name or "Plade6" in out_path.name or "Testplade" in out_path.name:
+            settings.update(filament_type="PETG", filament_density="1.27", temperature="240", first_layer_temperature="240", bed_temperature="80", first_layer_bed_temperature="80")
+        if "Plade3" in out_path.name or "Testplade" in out_path.name:
+            settings.update(support_material="1", support_material_auto="1", support_material_style="organic", support_material_buildplate_only="1")
+        zf.writestr("Metadata/Slic3r_PE.config", "".join(f"; {k} = {v}\n" for k, v in settings.items()))
 
     span = all_max - all_min
     return float(span[0]), float(span[1])
 
 
 def main() -> None:
-    # Alle 7 produktionsplader — alle passer på Prusa (250x210), Bambu (256x256) og Creality (220x220)!
+    # 8 produktionsplader + testplade + valgfri søjleplade, MK4 250x210 mm.
     plates: dict[str, list[tuple[str, tuple[float, float, float], tuple[float, float]]]] = {
         "Pakke3_Testplade0_Tolerance_Indsats_og_Leje.3mf": [
             ("DELTA_04_Bicep_Arm_x3.stl", (0, 0, 0), (80.0, 125.0)),
@@ -127,11 +137,14 @@ def main() -> None:
             ("DELTA_05_Forearm_Rod_x6.stl", (0, 90, 90), (202.0, 105.0)),
         ],
         "Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf": [
-            ("DELTA_09_Calibration_Jig.stl", (0, 0, 30), (108.0, 105.0)),
+
             ("DELTA_06_End_Effector_Platform.stl", (0, 0, 0), (45.0, 48.0)),
             ("DELTA_07_Mini_Parallel_Gripper_Body.stl", (0, 0, 0), (178.0, 48.0)),
             ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (162.0, 178.0)),
             ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (186.0, 178.0)),
+        ],
+        "Pakke3_Plade7_Kalibreringsjig.3mf": [
+            ("DELTA_09_Calibration_Jig.stl", (0, 0, 30), (125.0, 105.0)),
         ],
         "Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf": [
             ("DELTA_10_Control_Box_Base.stl", (0, 0, 0), (125.0, 56.0)),
@@ -150,7 +163,15 @@ def main() -> None:
     # Plade 6: 6x 175 mm halv-søjler (samles til 3x 350 mm demo-søjler — passer på MK4 250x210, Bambu 256x256 & Creality 220x220;
     # OBS: 350 mm 2020 V-Slot alu-profiler er obligatoriske til produktion, SF_stiv = 24,9 vs. 0,89 for printet PETG!)
     full_pillar = trimesh.load(str(STL_DIR / "DELTA_03_Frame_Pillar_x3.stl"), force="mesh")
-    half_pillar = full_pillar.slice_plane(plane_origin=[0, 0, 175.0], plane_normal=[0, 0, -1], cap=True)
+    # Manifold solid clipping retriangulates the cap without slice_plane's T-junctions.
+    solid = manifold3d.Manifold(manifold3d.Mesh(
+        np.asarray(full_pillar.vertices, dtype=np.float32),
+        np.asarray(full_pillar.faces, dtype=np.uint32)))
+    assert solid.status() == manifold3d.Error.NoError
+    clipped = solid.trim_by_plane([0, 0, -1], -175.0)
+    cap = clipped.to_mesh()
+    half_pillar = trimesh.Trimesh(cap.vert_properties[:, :3], cap.tri_verts, process=True)
+    assert half_pillar.is_watertight and half_pillar.is_volume
     half_pillar.apply_transform(trimesh.transformations.rotation_matrix(math.radians(90), [0, 1, 0]))
     b = half_pillar.bounds
     half_pillar.apply_translation([-0.5 * (b[0][0] + b[1][0]), -0.5 * (b[0][1] + b[1][1]), -b[0][2]])

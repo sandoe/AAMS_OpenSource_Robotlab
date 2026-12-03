@@ -1,0 +1,138 @@
+{
+  "dpi": 100,
+  "dark_threshold": 128,
+  "dark_pixels": {
+    "AAMS-BSS-ASM-00_Assembly.pdf": [
+      160970
+    ],
+    "AAMS-BSS-PART-01_Base.pdf": [
+      68540
+    ],
+    "AAMS-BSS-PART-02_Shoulder_Tower.pdf": [
+      61515
+    ],
+    "AAMS-BSS-PART-03_Upper_Arm.pdf": [
+      81494
+    ],
+    "AAMS-BSS-PART-04_Forearm_Link.pdf": [
+      81671
+    ],
+    "AAMS-BSS-PART-05_Rinnegan_Joints.pdf": [
+      81213
+    ],
+    "AAMS-BSS-PART-06_Gripper.pdf": [
+      96970
+    ],
+    "AAMS_6DOF_Robot_Tegningssaet_Komplet.pdf": [
+      160970,
+      68540,
+      61515,
+      81494,
+      81671,
+      81213,
+      96970
+    ]
+  },
+  "media_box_points": {
+    "AAMS_6DOF_Robot_Tegningssaet_Komplet.pdf": [
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ],
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ],
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ],
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ],
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ],
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ],
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ]
+    ],
+    "AAMS-BSS-PART-04_Forearm_Link.pdf": [
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ]
+    ],
+    "AAMS-BSS-PART-06_Gripper.pdf": [
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ]
+    ],
+    "AAMS-BSS-PART-05_Rinnegan_Joints.pdf": [
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ]
+    ],
+    "AAMS-BSS-PART-01_Base.pdf": [
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ]
+    ],
+    "AAMS-BSS-PART-03_Upper_Arm.pdf": [
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ]
+    ],
+    "AAMS-BSS-ASM-00_Assembly.pdf": [
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ]
+    ],
+    "AAMS-BSS-PART-02_Shoulder_Tower.pdf": [
+      [
+        0.0,
+        0.0,
+        841.89,
+        595.276
+      ]
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ==============================================================================
-AAMS Pakke 2: Modulært Kæde-Transportbånd (Rev K1)
+AAMS Pakke 2: Modulært Kæde-Transportbånd (Rev L1)
 SSOT-forankret Styrke- og Dimensioneringsberegning (calc_strength.py)
 ==============================================================================
 Indlæser samtlige geometriske og kinematiske nøgleparametre direkte fra:
@@ -113,12 +113,12 @@ def main() -> None:
     n_rpm = 60.0                  # Nominel akselhastighed (o/min)
     v_belt_ms = (feed_per_rev_mm / 1000.0) * (n_rpm / 60.0)  # 0,18 m/s
 
-    # Masse pr. kædeled (CONV_06 PLA+ ~2,42 g + Ø2,0x47,6 mm AISI 304 stift ~1,18 g)
+    # Masse pr. kædeled (CONV_06 PETG ~2,42 g + Ø2,0x45,0 mm AISI 304 stift ~1,12 g)
     pin_d_mm = 2.0
-    pin_len_mm = 47.6
-    m_pin_kg = (math.pi * (0.5 * pin_d_mm) ** 2 * pin_len_mm) * 7.9e-6  # ~0,00118 kg
+    pin_len_mm = 45.0
+    m_pin_kg = (math.pi * (0.5 * pin_d_mm) ** 2 * pin_len_mm) * 7.9e-6  # ~0,00112 kg
     m_link_plastic_kg = 0.00242
-    m_link_total_kg = m_pin_kg + m_link_plastic_kg                       # ~0,00360 kg
+    m_link_total_kg = m_pin_kg + m_link_plastic_kg                       # ~0,00354 kg
 
     # Blokerings-trækkraft ved drivhjulets polygonradius
     f_stall_n = t_hold_nm / r_poly_m  # 13,80 N
@@ -184,20 +184,20 @@ def main() -> None:
     a_bearing_link_mm2 = n_eyelets_gov * b_eyelet_mm * pin_d_mm  # 37,20 mm^2
     p_bear_op_mpa = f_op_max_n / a_bearing_link_mm2
     p_bear_stall_mpa = f_stall_n / a_bearing_link_mm2
-    sf_link_bear_op = mat["pla_xy_mpa"] / p_bear_op_mpa
-    sf_link_bear_stall = mat["pla_xy_mpa"] / p_bear_stall_mpa
+    sf_link_bear_op = mat["petg_xy_mpa"] / p_bear_op_mpa
+    sf_link_bear_stall = mat["petg_xy_mpa"] / p_bear_stall_mpa
 
     # (2b) Træk i øjevæg (nettotværsnit = n * b * (D_outer - d_bore))
-    t_wall_eyelet_mm = 0.5 * (d_eyelet_outer_mm - d_eyelet_bore_mm)  # 1,32 mm pr. side
-    a_net_link_mm2 = n_eyelets_gov * b_eyelet_mm * (d_eyelet_outer_mm - d_eyelet_bore_mm)  # 49,10 mm^2
+    t_wall_eyelet_mm = 0.5 * (d_eyelet_outer_mm - d_eyelet_bore_mm)  # 1,85 mm pr. side (yderøje Ø1,95: 2,055 mm)
+    a_net_link_mm2 = n_eyelets_gov * b_eyelet_mm * (d_eyelet_outer_mm - d_eyelet_bore_mm)  # 68,82 mm^2
     # Spændingskoncentrationsfaktor K_t = 2,2 for bolt/stift i øje (konservativt for plast)
     kt_eyelet = 2.2
     sigma_link_nom_stall = f_stall_n / a_net_link_mm2
     sigma_link_peak_stall = kt_eyelet * sigma_link_nom_stall
     sigma_link_peak_op = kt_eyelet * (f_op_max_n / a_net_link_mm2)
-    # Kædeled printes liggende på byggepladen -> træk i X ligger i XY-planet (35 MPa)
-    sf_link_tens_op = mat["pla_xy_mpa"] / sigma_link_peak_op
-    sf_link_tens_stall = mat["pla_xy_mpa"] / sigma_link_peak_stall
+    # Kædeled printes liggende på byggepladen i PETG -> træk i X ligger i XY-planet (32 MPa)
+    sf_link_tens_op = mat["petg_xy_mpa"] / sigma_link_peak_op
+    sf_link_tens_stall = mat["petg_xy_mpa"] / sigma_link_peak_stall
 
     # (2c) Forskydning i Ø2,0 mm AISI 304 stift
     # 3 indre øjer mellem 4 ydre øjer giver 6 forskydningssnit (dobbelt-forskydning x 3).
@@ -323,11 +323,11 @@ def main() -> None:
     kt_slider = 1.8
     sigma_slider_op = kt_slider * (p_bearing_op_n / a_slider_walls_mm2)
     sigma_slider_stall = kt_slider * (p_bearing_stall_n / a_slider_walls_mm2)
-    # CONV_14 printes liggende på siden (Y-akse op) -> træk i X er i XY-planet (PLA+ 35 MPa)
-    sf_slider_xy_op = mat["pla_xy_mpa"] / sigma_slider_op
-    sf_slider_xy_stall = mat["pla_xy_mpa"] / sigma_slider_stall
+    # CONV_14 printes liggende på siden (Y-akse op) i PETG -> træk i X er i XY-planet (PETG 32 MPa)
+    sf_slider_xy_op = mat["petg_xy_mpa"] / sigma_slider_op
+    sf_slider_xy_stall = mat["petg_xy_mpa"] / sigma_slider_stall
     # Konservativt tjek mod Z-lagstyrke (hvis printet stående)
-    sf_slider_z_stall = mat["pla_z_mpa"] / sigma_slider_stall
+    sf_slider_z_stall = mat["petg_z_mpa"] / sigma_slider_stall
 
     # (5b) Motorhus CONV_03 (PETG):
     # - 2x M4-ører ved X = +-25,0 mm (indbyrdes afstand L_ears = 50,0 mm)
@@ -410,8 +410,18 @@ def main() -> None:
     # =========================================================================
     # LASTTILFÆLDE 7 (rev_l_and_heavy_duty): REV L, HEAVY-DUTY 3:1 (3-5 kg) & MG996R DIVERTER
     # =========================================================================
-    # (7a) Heavy-Duty 3:1 Geared Edition (m = 1,5 mm, 18T:54T, C = 54,0 mm, b = 12,0 mm PETG)
-    hd_ratio = 54.0 / 18.0                                  # 3,00:1
+    # (7a) Heavy-Duty 3:1 Enclosed Geared Edition (SSOT: m = 1,25 mm, 17T:51T = 3,00:1, C = 42,50 mm, b = 12,0 mm PETG,
+    #      dobbelt-lejret Ø8,0x125,0 mm drivaksel med 0,50 mm filet D-flade i CONV_01 + CONV_HD_06 608ZZ)
+    hd_ssot = ssot.get("heavy_duty_3to1_edition", {})
+    hd_module_mm = float(hd_ssot.get("gear_module_mm", 1.25))
+    hd_z_pinion = int(hd_ssot.get("pinion_teeth", 17))
+    hd_z_bull = int(hd_ssot.get("bull_gear_teeth", 51))
+    hd_center_dist_mm = float(hd_ssot.get("center_distance_mm", 42.5))
+    hd_face_width_mm = float(hd_ssot.get("face_width_mm", 12.0))
+    hd_shaft_len_mm = float(hd_ssot.get("drive_shaft_dims_mm", [8.0, 125.0])[1])
+    hd_d_flat_mm = float(hd_ssot.get("drive_shaft_d_flat_depth_mm", 0.50))
+
+    hd_ratio = float(hd_z_bull) / float(hd_z_pinion)        # 51 / 17 = 3,000:1 eksakt
     hd_eta_gear = 0.90                                      # Stirnhjul PETG-gear virkningsgrad
     hd_t_motor_run_nm = 0.20                                # Konservativt NEMA 17 driftmoment @ 180 RPM
     hd_t_run_nm = hd_ratio * hd_t_motor_run_nm * hd_eta_gear  # 0,54 Nm på drivaksel
@@ -419,7 +429,14 @@ def main() -> None:
     hd_f_pull_run_n = hd_t_run_nm / r_poly_m                # ~18,63 N båndtræk (kontinuerlig drift)
     hd_f_pull_hold_n = hd_t_hold_nm / r_poly_m              # ~41,41 N blokerings-båndtræk
 
-    # HD kædemasse (Ø3,0x47,6 mm AISI 304 stift ~2,66 g + forstærket PETG led ~3,10 g = 5,76 g/led, 44 led = 0,253 kg)
+    # Lewis tandbøjningsspænding på 17T PETG-pinion (m = 1,25 mm, b = 12,0 mm, alpha = 20° -> Y_Lewis = 0,302):
+    hd_rp_pinion_m = 0.5 * hd_module_mm * hd_z_pinion / 1000.0  # 10,625 mm = 0,010625 m
+    hd_ft_gear_hold_n = t_hold_nm / hd_rp_pinion_m              # 37,65 N tangentiel tandkraft ved blokering
+    hd_y_lewis_17t = 0.302
+    hd_sigma_gear_hold_mpa = hd_ft_gear_hold_n / (hd_face_width_mm * hd_module_mm * hd_y_lewis_17t)  # 8,31 MPa
+    hd_sf_gear_hold = mat["petg_xy_mpa"] / hd_sigma_gear_hold_mpa  # 3,85 mod 32 MPa PETG XY!
+
+    # HD kædemasse (Ø3,0x45,0 mm AISI 304 stift ~2,51 g + forstærket PETG led ~3,10 g = 5,61 g/led, 44 led = 0,247 kg)
     hd_pin_d_mm = 3.0
     hd_m_chain_300_kg = 44 * ((math.pi * (0.5 * hd_pin_d_mm) ** 2 * pin_len_mm) * 7.9e-6 + 0.00310)
     hd_m_chain_upper_300_kg = hd_m_chain_300_kg * (240.0 / 660.0)
@@ -449,12 +466,15 @@ def main() -> None:
     hd_sigma_link_hold_mpa = kt_eyelet * (hd_f_pull_hold_n / hd_a_net_link_mm2)
     hd_sf_link_hold = mat["petg_xy_mpa"] / hd_sigma_link_hold_mpa
 
-    # (7b) Valgfri MG996R Aktiv Sorterings-Diverter (6 V, T_stall = 1,08 Nm, 50 mm arm)
-    div_t_stall_nm = 1.08                                   # MG996R @ 6 V (~11 kg*cm)
-    div_arm_m = 0.050                                       # 50,0 mm effektiv skubbepunkt
-    div_f_stall_n = div_t_stall_nm / div_arm_m              # 21,60 N maksimal skubbekraft
-    div_f_op_n = 6.50                                       # Nominel drifts-skubbekraft (~30 % duty)
-    div_sf_servo = div_f_stall_n / div_f_op_n               # 3,32
+    # (7b) Valgfri MG996R Skrå 65° Afvisningsport (6 V, T_stall = 1,08 Nm, 98,0 mm arm CONV_OPT_05b)
+    # Armen lukkes til 65° FØR pucken ankommer (s_kontakt = 60,8 mm -> s_spids = 98,0 mm).
+    # Worst-case holdekraft ved yderste armspids r_tip = 98,0 mm: F_stall,tip = 1,08 / 0,098 = 11,02 N.
+    # Konservativ normal båndreaktion + anslag fra tung test-puck (op til 0,5 kg v. mu_b = 0,30 + dynamisk tillæg): F_op = 2,50 N -> SF = 4,41.
+    div_t_stall_nm = float(ssot["optional_diverter_mg996r"]["stall_torque_nm"])  # 1,08 Nm @ 6 V
+    div_arm_m = float(ssot["optional_diverter_mg996r"]["arm_length_mm"]) / 1000.0  # 0,098 m (98,0 mm port-arm)
+    div_f_stall_n = div_t_stall_nm / div_arm_m              # 11,02 N holdekraft ved yderste 98 mm spids
+    div_f_op_n = 2.50                                       # Konservativ nominel port-reaktionskraft (< 23 % af T_stall)
+    div_sf_servo = div_f_stall_n / div_f_op_n               # 4,41
 
     rev_l_and_heavy_duty = {
         "std_rev_l_eyelet_wall_mm": t_wall_eyelet_mm,
@@ -652,6 +672,14 @@ def main() -> None:
         ("valSFVslotDeflFourFive", dk(lc6["450"]["sf_defl"], 0)),
         ("valSFVslotDeflSix", dk(lc6["600"]["sf_defl"], 0)),
         # Lasttilfælde 7: Rev L & Heavy-Duty 3:1 (3-5 kg) + MG996R Diverter
+        ("valHDModuleMM", dk(hd_module_mm, 2)),
+        ("valHDPinionTeeth", str(hd_z_pinion)),
+        ("valHDBullTeeth", str(hd_z_bull)),
+        ("valHDCenterDistMM", dk(hd_center_dist_mm, 2)),
+        ("valHDShaftLenMM", dk(hd_shaft_len_mm, 1)),
+        ("valHDDflatMM", dk(hd_d_flat_mm, 2)),
+        ("valHDGearSigmaHold", dk(hd_sigma_gear_hold_mpa, 2)),
+        ("valHDGearSFHold", dk(hd_sf_gear_hold, 2)),
         ("valHDTrunNM", dk(rev_l_and_heavy_duty["hd_t_run_nm"], 2)),
         ("valHDTholdNM", dk(rev_l_and_heavy_duty["hd_t_hold_nm"], 2)),
         ("valHDFpullRunN", dk(rev_l_and_heavy_duty["hd_f_pull_run_n"], 1)),
@@ -720,13 +748,13 @@ def main() -> None:
         f"slider_wall={t_slider_wall_mm:.3f} mm (SF_XY_stall={sf_slider_xy_stall:.1f})"
     )
     print(
-        f"LC7b (Heavy-Duty 3:1, 18T:54T): T_run={hd_t_run_nm:.2f} Nm, T_hold={hd_t_hold_nm:.2f} Nm, "
-        f"F_pull={hd_f_pull_run_n:.1f} N | 3.0 kg @ mu=0.25: SF={hd_sf_3kg:.2f} | "
+        f"LC7b (Heavy-Duty 3:1, {hd_z_pinion}T:{hd_z_bull}T m={hd_module_mm}): T_run={hd_t_run_nm:.2f} Nm, T_hold={hd_t_hold_nm:.2f} Nm, "
+        f"F_pull={hd_f_pull_run_n:.1f} N | 17T Lewis SF_hold={hd_sf_gear_hold:.2f} | 3.0 kg @ mu=0.25: SF={hd_sf_3kg:.2f} | "
         f"5.0 kg @ mu=0.15: SF={hd_sf_5kg:.2f} | HD_link_SF_hold={hd_sf_link_hold:.1f}"
     )
     print(
-        f"LC7c (MG996R Diverter @ 6V): T_stall={div_t_stall_nm:.2f} Nm, "
-        f"F_op={div_f_op_n:.1f} N @ 50 mm arm (F_stall={div_f_stall_n:.1f} N, SF={div_sf_servo:.2f})"
+        f"LC7c (MG996R 65° Diverter-Port @ 6V): T_stall={div_t_stall_nm:.2f} Nm, "
+        f"F_op={div_f_op_n:.1f} N @ 98 mm arm tip (F_stall={div_f_stall_n:.1f} N, SF={div_sf_servo:.2f})"
     )
     print("=" * 74)
     print(f"[OK] Skrev {len(macros)} makroer til {VALUES_TEX_PATH}")

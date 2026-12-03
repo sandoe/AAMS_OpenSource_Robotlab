@@ -7,7 +7,6 @@ for AAMS Pakke 1: 6-DOF Rinnegan Robotarm & 4-DOF Mimic Master (Rev I) fra alle 
 from __future__ import annotations
 
 import math
-import shutil
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -23,6 +22,8 @@ PRINT_DIR = ROOT_DIR / "02_print_files"
 CONTENT_TYPES_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="ini" ContentType="text/plain"/>
+  <Default Extension="config" ContentType="text/plain"/>
   <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
 </Types>
 """
@@ -116,6 +117,11 @@ def _write_3mf(out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tu
         zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
         zf.writestr("_rels/.rels", RELS_XML)
         zf.writestr("3D/3dmodel.model", xml_bytes)
+        if out_path.parent.name == "prusa":
+            config = (PRINT_DIR / "prusa/prusa_mk4_020mm_petg_support.ini").read_text()
+            zf.writestr("Metadata/PrusaSlicer_config.ini", config)
+            zf.writestr("Metadata/Slic3r_PE.config", "".join(
+                "; " + line + "\n" for line in config.splitlines()))
 
     span = all_max - all_min
     return float(span[0]), float(span[1])
@@ -171,8 +177,8 @@ def main() -> None:
         placed = _pack_shelf(loaded, max_w=218.0, gap=4.0)
         prusa_path = PRINT_DIR / "prusa" / plate_name
         sx, sy = _write_3mf(prusa_path, placed)
-        shutil.copy2(prusa_path, PRINT_DIR / "bambu_orca" / plate_name)
-        shutil.copy2(prusa_path, PRINT_DIR / "creality_generic" / plate_name)
+        for target in ("bambu_orca", "creality_generic"):
+            _write_3mf(PRINT_DIR / target / plate_name, placed)
         print(f"  [OK] {plate_name:54s} | footprint = {sx:5.1f} x {sy:5.1f} mm ({len(placed)} dele)")
 
 
