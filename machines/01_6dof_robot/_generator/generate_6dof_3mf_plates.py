@@ -130,13 +130,13 @@ def _write_3mf(out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tu
 def main() -> None:
     plates: dict[str, list[tuple[str, tuple[float, float, float]]]] = {
         "Pakke1_Testplade0_Tolerance_Lejer_og_Bajonet.3mf": [
-            ("J6_QUICK_CHANGE.stl", (0, 0, 0)),
+            ("J6_QUICK_CHANGE.stl", (0, -90, 0)),
             ("G1.stl", (0, 0, 0)),
-            ("G3.stl", (0, 0, 0)),
-            ("NS1.stl", (0, 0, 0)),
+            ("G3.stl", (180, 0, 0)),
+            ("NS1.stl", (90, 0, 0)),
         ],
         "Pakke1_Plade1_Base_og_Daeksler_PLA.3mf": [
-            ("MB1.stl", (90, 0, 0)),
+            ("MB1.stl", (270, 0, 0)),
             ("MB1R.stl", (90, 0, 0)),
             ("MB3.stl", (90, 0, 0)),
             ("MB4.stl", (0, 0, 0)),
@@ -144,7 +144,7 @@ def main() -> None:
         "Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf": [
             ("MB2.stl", (90, 0, 0)),
             ("B1.stl", (0, 0, 0)),
-            ("B2.stl", (0, 0, 0)),
+            ("B2.stl", (180, 0, 0)),
             ("M1.stl", (0, 0, 90)),
             ("M2.stl", (0, 0, 90)),
             ("S1.stl", (90, 0, 0)),
@@ -154,21 +154,21 @@ def main() -> None:
         ],
         "Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf": [
             ("F1.stl", (0, 0, 0)),
-            ("F2.stl", (0, 0, 0)),
+            ("F2.stl", (180, 0, 0)),
             ("J4_RINNEGAN_ROLL.stl", (0, 0, 0)),
             ("J5_RINNEGAN_WRIST.stl", (0, 0, 0)),
-            ("J6_QUICK_CHANGE.stl", (0, 0, 0)),
+            ("J6_QUICK_CHANGE.stl", (0, -90, 0)),
             ("G1.stl", (0, 0, 0)),
-            ("G2.stl", (0, 0, 0)),
-            ("G3.stl", (0, 0, 0)),
+            ("G2.stl", (0, 90, 0)),
+            ("G3.stl", (180, 0, 0)),
             ("G4.stl", (0, 0, 0)),
         ],
         "Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf": [
-            ("POT_B.stl", (90, 0, 0)),
+            ("POT_B.stl", (-90, 0, 0)),
             ("POT_RB.stl", (0, 0, 0)),
-            ("POT_MA_2.stl", (0, 0, 0)),
+            ("POT_MA_2.stl", (0, 90, 0)),
             ("POT_FA.stl", (0, 0, 0)),
-            ("POT_G.stl", (0, 0, 0)),
+            ("POT_G.stl", (-90, 0, 0)),
         ],
     }
 

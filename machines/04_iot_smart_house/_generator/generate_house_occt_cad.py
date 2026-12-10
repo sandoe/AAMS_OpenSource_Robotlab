@@ -582,6 +582,13 @@ def _export_flat_for_print(part: bd.Part, name: str) -> bd.Part:
     return p.moved(Pos(-0.5 * (bb.min.X + bb.max.X), -0.5 * (bb.min.Y + bb.max.Y), -bb.min.Z))
 
 
+def _flip_x180(part: bd.Part) -> bd.Part:
+    """Phase 1 zero-support: vend delen 180 deg om X og læg den fladt på Z=0 (kun på .3mf-pladen; STL/STEP urørt)."""
+    p = part.moved(Rot(180, 0, 0))
+    bb = p.bounding_box()
+    return p.moved(Pos(-0.5 * (bb.min.X + bb.max.X), -0.5 * (bb.min.Y + bb.max.Y), -bb.min.Z))
+
+
 # ------------------------------------------------------------------------------------------
 # Issue #12a: Indlejrede Prusa MK4 PrusaSlicer-profiler (Metadata/Slic3r_PE.config) pr. materiale
 # ------------------------------------------------------------------------------------------
@@ -1253,19 +1260,22 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
 
 def main() -> None:
     print("Bygger alle 24 OpenCASCADE 8.0 B-Rep emner til AAMS 6-Rums IoT Smart House (Rev C)...")
-    STEP_DIR.mkdir(parents=True, exist_ok=True)
-    STL_DIR.mkdir(parents=True, exist_ok=True)
-    # Ryd gamle Rev B STEP/STL så mappen kun indeholder aktuelle Rev C dele
-    for old in list(STEP_DIR.glob("HOUSE_*.step")) + list(STL_DIR.glob("HOUSE_*.stl")):
-        old.unlink()
+    plates_only = "--plates-only" in sys.argv  # regenerér kun .3mf-plader (rør ikke STEP/STL/render/PDF)
+    if not plates_only:
+        STEP_DIR.mkdir(parents=True, exist_ok=True)
+        STL_DIR.mkdir(parents=True, exist_ok=True)
+        # Ryd gamle Rev B STEP/STL så mappen kun indeholder aktuelle Rev C dele
+        for old in list(STEP_DIR.glob("HOUSE_*.step")) + list(STL_DIR.glob("HOUSE_*.stl")):
+            old.unlink()
 
     parts = build_all_house_parts()
     flat_parts: dict[str, bd.Part] = {}
     for name, part in parts.items():
         fp = _export_flat_for_print(part, name)
         flat_parts[name] = fp
-        bd.export_step(fp, str(STEP_DIR / f"{name}.step"))
-        bd.export_stl(fp, str(STL_DIR / f"{name}.stl"))
+        if not plates_only:
+            bd.export_step(fp, str(STEP_DIR / f"{name}.step"))
+            bd.export_stl(fp, str(STL_DIR / f"{name}.stl"))
         bb = fp.bounding_box()
         print(f"  [OK] {name:38s} | Print BBox = {bb.size.X:5.1f} x {bb.size.Y:5.1f} x {bb.size.Z:4.1f} mm")
         assert max(bb.size.X, bb.size.Y) <= 190.0, f"Part {name} exceeds 190 mm bed limit: {bb.size}"
@@ -1294,15 +1304,15 @@ def main() -> None:
             ("HOUSE_04L_Upper_Floor_L", flat_parts["HOUSE_04L_Upper_Floor_L"]),
         ],
         "Plate_06_PLA_Upper_Floor_R.3mf": [
-            ("HOUSE_04R_Upper_Floor_R", flat_parts["HOUSE_04R_Upper_Floor_R"]),
+            ("HOUSE_04R_Upper_Floor_R", _flip_x180(flat_parts["HOUSE_04R_Upper_Floor_R"])),
         ],
         # Issue #12a: den tidligere blandede Plate_07_PLA_BackWall_L_and_Fronts er splittet, så de
         # varmebelastede PETG-frontplader HOUSE_02L/02R ikke længere printes i PLA+.
         "Plate_07_PLA_BackWall_L.3mf": [
-            ("HOUSE_05L_Wall_Back_L", flat_parts["HOUSE_05L_Wall_Back_L"]),
+            ("HOUSE_05L_Wall_Back_L", _flip_x180(flat_parts["HOUSE_05L_Wall_Back_L"])),
         ],
         "Plate_08_PLA_BackWall_R.3mf": [
-            ("HOUSE_05R_Wall_Back_R", flat_parts["HOUSE_05R_Wall_Back_R"]),
+            ("HOUSE_05R_Wall_Back_R", _flip_x180(flat_parts["HOUSE_05R_Wall_Back_R"])),
         ],
         "Plate_09_PLA_Dividers_Ground.3mf": [
             ("HOUSE_08a_Divider_Stue_Koekken", flat_parts["HOUSE_08a_Divider_Stue_Koekken"].moved(Pos(-44, 0, 0))),
@@ -1321,10 +1331,10 @@ def main() -> None:
             ("HOUSE_10L_Roof_Back_L", flat_parts["HOUSE_10L_Roof_Back_L"]),
         ],
         "Plate_14_PLA_Roof_Front_R.3mf": [
-            ("HOUSE_09R_Roof_Front_R", flat_parts["HOUSE_09R_Roof_Front_R"]),
+            ("HOUSE_09R_Roof_Front_R", _flip_x180(flat_parts["HOUSE_09R_Roof_Front_R"])),
         ],
         "Plate_15_PLA_Roof_Back_R.3mf": [
-            ("HOUSE_10R_Roof_Back_R", flat_parts["HOUSE_10R_Roof_Back_R"]),
+            ("HOUSE_10R_Roof_Back_R", _flip_x180(flat_parts["HOUSE_10R_Roof_Back_R"])),
         ],
         "Plate_16_PLA_Dividers_Gang_and_Upper.3mf": [
             ("HOUSE_08c_Divider_Toilet_Gang", flat_parts["HOUSE_08c_Divider_Toilet_Gang"].moved(Pos(-50, 0, 0))),
@@ -1355,6 +1365,8 @@ def main() -> None:
     print(f"  [OK] Genereret 3x{len(plates)} .3mf printplader ({n_petg} PETG + {len(plates) - n_petg} PLA+, "
           f"Prusa-plader m. indlejret MK4 Slic3r_PE.config)")
 
+    if plates_only:
+        return
     render_all_visuals(parts, flat_parts)
     print("  [OK] Genereret Rev C 6-Rums Hero-render & 25-siders ISO A3 Tegningssæt PDF")
 

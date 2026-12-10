@@ -20,6 +20,7 @@ pladelisten, slettes automatisk, og 02_print_files/README.md genskrives med den 
 Brug:
     python generate_hexapod_3mf_plates.py                # alle familier
     python generate_hexapod_3mf_plates.py carrier tank   # kun udvalgte familier
+    python generate_hexapod_3mf_plates.py --phase1       # kun orienteringsrettelser
 """
 
 from __future__ import annotations
@@ -139,7 +140,7 @@ def S(stl: str, rot: tuple[float, float, float], cx: float, cy: float) -> Spec:
 # ------------------------------------------------------------------------------
 # Plate definitions. Layout-frame coordinates; each plate is auto-centred on the
 # MK4 bed (125, 105). Print orientations are zero-support flat faces:
-#   Mini/Heavy : chassis/standoffs (0,0,0); coxa/femur/tibia (90,0,0); head (0,-90,90)
+#   Mini/Heavy : chassis/standoffs (0,0,0); coxa/femur/tibia (90,0,0); head (0,90,90)
 #   Carrier    : belly halves rotated so the seam lies on the bed X axis; femur (-90,0,±90)
 #   Tank       : Z-tower & slider upside-down (180,0,0); end-cap/swing arm (0,0,0|90)
 # ------------------------------------------------------------------------------
@@ -147,7 +148,7 @@ def _plates() -> dict[str, dict[str, list[Spec]]]:
     mini = {
         "Pakke6_Mini_Plade1_Chassis_og_Hoved_PETG.3mf": [
             S("HEX_MINI_01_Chassis_Bottom.stl", (0, 0, 0), 110.0, 74.0),
-            S("HEX_MINI_07_Front_Sensor_Head.stl", (0, -90, 90), 62.0, 174.0),
+            S("HEX_MINI_07_Front_Sensor_Head.stl", (0, 90, 90), 62.0, 174.0),
             *[S("HEX_MINI_03_Chassis_Standoff_x6.stl", (0, 0, 0), x, y) for y in (162.0, 182.0) for x in (120.0, 138.0, 156.0)],
         ],
         "Pakke6_Mini_Plade1b_Chassis_Top_PETG.3mf": [
@@ -172,8 +173,8 @@ def _plates() -> dict[str, dict[str, list[Spec]]]:
             S("HEX_HEAVY_02_Chassis_Top.stl", (0, 0, 0), 110.0, 110.0),
         ],
         "Pakke6_Heavy_Plade3a_6x_Coxa_og_Hoved_PETG.3mf": [
-            *[S("HEX_HEAVY_04_Coxa_Bracket_x6.stl", (90, 0, 0), x, y) for y in (38.0, 88.0) for x in (38.0, 110.0, 182.0)],
-            S("HEX_HEAVY_07_Front_Sensor_Head.stl", (0, -90, 90), 110.0, 154.0),
+            *[S("HEX_HEAVY_04_Coxa_Bracket_x6.stl", (90, 0, 0), x, y) for y in (38.0, 88.0) for x in (40.0, 110.0, 180.0)],
+            S("HEX_HEAVY_07_Front_Sensor_Head.stl", (0, 90, 90), 110.0, 154.0),
         ],
         "Pakke6_Heavy_Plade3b_6x_Femur_PETG.3mf": [
             S("HEX_HEAVY_05_Femur_Link_x6.stl", (90, 0, 0), 110.0, 25.0 + 34.0 * i) for i in range(6)
@@ -215,10 +216,11 @@ def _plates() -> dict[str, dict[str, list[Spec]]]:
                 S("HEX_CARRIER_05_Geared_Femur_42T_x6.stl", (-90, 0, 90), 23.06 + femur_dx_pair + femur_pitch * p, 81.2),
             )
         ],
+        # Continuous outer faces on bed: upper -Y, lower +Y; lap recess opens upwards.
         # 3x Upper (06a, 31.0 x 153.0) + 3x Lower (06b, 28.4 x 150.0) = 3 complete 275 mm tibias (print x2)
         "Pakke6_Carrier_Plade4_6x_Lang_Tibia_PETG.3mf": [
-            *[S("HEX_CARRIER_06a_Tibia_Upper_x6.stl", (-90, 0, 0), 15.5 + 35.0 * i, 76.5) for i in range(3)],
-            *[S("HEX_CARRIER_06b_Tibia_Lower_x6.stl", (90, 0, 0), 119.2 + 32.4 * i, 76.5) for i in range(3)],
+            *[S("HEX_CARRIER_06a_Tibia_Upper_x6.stl", (90, 0, 0), 15.5 + 35.0 * i, 76.5) for i in range(3)],
+            *[S("HEX_CARRIER_06b_Tibia_Lower_x6.stl", (-90, 0, 0), 119.2 + 32.4 * i, 76.5) for i in range(3)],
         ],
     }
 
@@ -242,6 +244,12 @@ def _plates() -> dict[str, dict[str, list[Spec]]]:
 
 
 PLATES = _plates()
+
+PHASE1_PLATES = {
+    "Pakke6_Mini_Plade1_Chassis_og_Hoved_PETG.3mf",
+    "Pakke6_Heavy_Plade3a_6x_Coxa_og_Hoved_PETG.3mf",
+    "Pakke6_Carrier_Plade4_6x_Lang_Tibia_PETG.3mf",
+}
 
 
 # ------------------------------------------------------------------------------
@@ -300,7 +308,7 @@ class PlateReport:
         return self.x_max - self.x_min, self.y_max - self.y_min
 
 
-def _place_plate(family: str, specs: list[Spec]) -> list[Placed]:
+def _place_plate(family: str, specs: list[Spec], bed_x: float = BED_X) -> list[Placed]:
     counts: dict[str, int] = {}
     raw: list[tuple[str, trimesh.Trimesh]] = []
     for sp in specs:
@@ -310,10 +318,10 @@ def _place_plate(family: str, specs: list[Spec]) -> list[Placed]:
         m = _load_mesh(family, sp.stl, sp.rot)
         m.apply_translation([sp.center[0], sp.center[1], 0.0])
         raw.append((label, m))
-    # Auto-centre the whole group on the MK4 bed centre (125, 105)
+    # Auto-centre on the requested bed (Phase 1 uses X=110 for 220 mm beds).
     lo = np.min([m.bounds[0] for _, m in raw], axis=0)
     hi = np.max([m.bounds[1] for _, m in raw], axis=0)
-    shift = np.array([0.5 * BED_X - 0.5 * (lo[0] + hi[0]), 0.5 * BED_Y - 0.5 * (lo[1] + hi[1]), 0.0])
+    shift = np.array([0.5 * bed_x - 0.5 * (lo[0] + hi[0]), 0.5 * BED_Y - 0.5 * (lo[1] + hi[1]), 0.0])
     placed = []
     for label, m in raw:
         m.apply_translation(shift)
@@ -489,7 +497,7 @@ def generate(families: list[str] | None = None, write_readme: bool = True) -> li
     reports: list[PlateReport] = []
     for fam in fams:
         for plate, specs in PLATES[fam].items():
-            placed = _place_plate(fam, specs)
+            placed = _place_plate(fam, specs, bed_x=220.0 if plate in PHASE1_PLATES else BED_X)
             rep = verify_plate(fam, plate, placed)
             _write_3mf(plate, placed)
             reports.append(rep)
@@ -498,7 +506,7 @@ def generate(families: list[str] | None = None, write_readme: bool = True) -> li
             for fam in PLATES:
                 if fam not in fams:
                     for plate, specs in PLATES[fam].items():
-                        reports.append(verify_plate(fam, plate, _place_plate(fam, specs)))
+                        reports.append(verify_plate(fam, plate, _place_plate(fam, specs, bed_x=220.0 if plate in PHASE1_PLATES else BED_X)))
         _write_readme(reports)
     return reports
 
@@ -509,6 +517,19 @@ def generate_family_summary(family: str) -> list[tuple[str, float, float, int]]:
 
 
 def main() -> None:
+    # Orientation-only rebuild; larger legacy plates retain their MK4 layout.
+    if "--phase1" in sys.argv:
+        for family, plates in PLATES.items():
+            for plate, specs in plates.items():
+                if plate not in PHASE1_PLATES:
+                    continue
+                placed = _place_plate(family, specs, bed_x=220.0)
+                report = verify_plate(family, plate, placed)
+                assert report.x_min >= 0 and report.x_max <= 220
+                assert report.y_min >= 0 and report.y_max <= 220
+                _write_3mf(plate, placed)
+                print(f"[Phase 1 OK] {plate}: {report.span}, overlap={report.max_overlap_mm3:.6f} mm3")
+        return
     fams = [a for a in sys.argv[1:] if a in PLATES] or None
     print("=" * 118)
     print("AAMS Pakke 6 Hexapod — .3mf generator | Prusa MK4 250x210 gate: X[5,245] Y[5,205], 3D overlap 0.000 mm^3")

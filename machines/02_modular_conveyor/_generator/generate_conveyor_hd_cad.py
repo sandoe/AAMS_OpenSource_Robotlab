@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 import math
 import shutil
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -932,7 +933,7 @@ def _write_3mf(
     return float(span[0]), float(span[1])
 
 
-def generate_3mf_plates() -> None:
+def generate_3mf_plates(plate_names: set[str] | None = None) -> None:
     print("-" * 86)
     print("Generating Heavy-Duty 3:1 & MG996R Diverter .3mf Build Plates (safe X[5,215] Y[5,205])")
     print("-" * 86)
@@ -954,7 +955,8 @@ def generate_3mf_plates() -> None:
     ]
 
     # Plate 3A & 3B: 24 + 22 = 46x Heavy-Duty Chain Links (4 cols x 6 rows rotated 90° -> >= 4.0 mm gap)
-    link_mesh = _load_mesh(HD_STL_DIR / "CONV_HD_04_Heavy_Chain_Link.stl", (0, 0, 90))
+    # Flat slat top on the bed; hinge barrels grow upwards.
+    link_mesh = _load_mesh(HD_STL_DIR / "CONV_HD_04_Heavy_Chain_Link.stl", (180, 0, 90))
     plate3a_items = []
     plate3b_items = []
     for idx in range(1, 25):
@@ -984,6 +986,8 @@ def generate_3mf_plates() -> None:
     }
 
     for plate_name, items in plates.items():
+        if plate_names is not None and plate_name not in plate_names:
+            continue
         bambu_path = PRINT_DIR / "bambu_orca" / plate_name
         sx, sy = _write_3mf(bambu_path, items)
         for folder in ("prusa", "creality_generic"):
@@ -994,6 +998,13 @@ def generate_3mf_plates() -> None:
 
 
 def main() -> None:
+    # Orientation-only rebuild: preserve CAD, assembly transforms and other plates.
+    if "--phase1" in sys.argv:
+        generate_3mf_plates({
+            "Pakke2_HeavyDuty_Plade3A_24x_HD_Kaedeled_PETG.3mf",
+            "Pakke2_HeavyDuty_Plade3B_22x_HD_Kaedeled_PETG.3mf",
+        })
+        return
     print("=" * 86)
     print("AAMS Pakke 2: Heavy-Duty 3:1 Enclosed Gearbox & MG996R Diverter (OCCT 8.0 Rev L1)")
     print("=" * 86)

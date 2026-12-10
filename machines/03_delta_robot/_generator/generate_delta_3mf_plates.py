@@ -111,7 +111,7 @@ def main() -> None:
             ("DELTA_04_Bicep_Arm_x3.stl", (0, 0, 0), (80.0, 125.0)),
             ("DELTA_05_Forearm_Rod_x6.stl", (0, 90, 0), (110.0, 72.0)),
             ("DELTA_05_Forearm_Rod_x6.stl", (0, 90, 0), (110.0, 56.0)),
-            ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (165.0, 125.0)),
+            ("DELTA_08_Gripper_Fingers_L_R.stl", (180, 0, 0), (165.0, 125.0)),
         ],
         "Pakke3_Plade1A_Topplade_PartA.3mf": [
             ("DELTA_01A_Top_Motor_Plate_PartA.stl", (0, 0, 0), (125.0, 105.0)),
@@ -139,16 +139,16 @@ def main() -> None:
         "Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf": [
 
             ("DELTA_06_End_Effector_Platform.stl", (0, 0, 0), (45.0, 48.0)),
-            ("DELTA_07_Mini_Parallel_Gripper_Body.stl", (0, 0, 0), (178.0, 48.0)),
-            ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (162.0, 178.0)),
-            ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (186.0, 178.0)),
+            ("DELTA_07_Mini_Parallel_Gripper_Body.stl", (180, 0, 0), (178.0, 48.0)),
+            ("DELTA_08_Gripper_Fingers_L_R.stl", (180, 0, 0), (162.0, 178.0)),
+            ("DELTA_08_Gripper_Fingers_L_R.stl", (180, 0, 0), (186.0, 178.0)),
         ],
         "Pakke3_Plade7_Kalibreringsjig.3mf": [
-            ("DELTA_09_Calibration_Jig.stl", (0, 0, 30), (125.0, 105.0)),
+            ("DELTA_09_Calibration_Jig.stl", (180, 0, 30), (125.0, 105.0)),
         ],
         "Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf": [
             ("DELTA_10_Control_Box_Base.stl", (0, 0, 0), (125.0, 56.0)),
-            ("DELTA_11_Control_Box_Lid.stl", (0, 0, 0), (125.0, 158.0)),
+            ("DELTA_11_Control_Box_Lid.stl", (180, 0, 0), (125.0, 158.0)),
         ],
     }
 
