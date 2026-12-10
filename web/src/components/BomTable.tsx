@@ -29,16 +29,17 @@ export default function BomTable({ machineTitle, lines }: Props) {
   const totalEx = totalInc / 1.25;
 
   function copyBom() {
-    const header = `Komponent\tAntal\tLeverandør\tCa. pris inkl. moms (DKK)\tLink`;
+    const header = `Komponent\tAntal\tLeverandør\tPris inkl. moms (DKK)\tDirekte Link`;
     const rows = lines.map((l) => {
       const sup = SUPPLIERS[l.supplier];
       const urls = l.links?.length
-        ? l.links.map((lk) => `${lk.label}: ${sup.searchUrl(lk.query)}`).join(" | ")
-        : sup.searchUrl(l.searchQuery);
+        ? l.links.map((lk) => `${lk.label}: ${lk.url ?? sup.searchUrl(lk.query)}`).join(" | ")
+        : l.url ?? sup.searchUrl(l.searchQuery);
       return `${l.name} (${l.spec})\t${l.qty}\t${sup.name}\t${Math.round(l.priceIncVat)} kr.\t${urls}`;
     });
     const text = [
       `# Indkøbsliste — ${machineTitle}`,
+      `# AAMS Fælles Standard-Lager · Direkte produktlinks · Live DK-priser tjekket 10/12-2026`,
       header,
       ...rows,
       `TOTAL\t\t\t${Math.round(totalInc)} kr. inkl. moms (${Math.round(totalEx)} kr. ekskl.)`,
@@ -60,7 +61,7 @@ export default function BomTable({ machineTitle, lines }: Props) {
             Samlet hos kun {grouped.length} danske leverandører
           </h3>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Vi har samlet elektronik og mekanik så få steder som muligt, så du sparer fragt og hurtigt kan bestille hele sættet.
+            AAMS Fælles Standard-Lager · Direkte produktlinks · Live DK-priser tjekket 10/12-2026
           </p>
         </div>
 
@@ -102,7 +103,7 @@ export default function BomTable({ machineTitle, lines }: Props) {
               </div>
               <div className="shrink-0 text-right">
                 <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
-                  ~{Math.round(stats.totalInc)} kr.
+                  {Math.round(stats.totalInc)} kr.
                 </div>
                 <div className="text-[10px] text-slate-400">inkl. moms</div>
               </div>
@@ -119,7 +120,7 @@ export default function BomTable({ machineTitle, lines }: Props) {
               <th className="py-2.5 pr-4">Komponent</th>
               <th className="py-2.5 px-3">Antal</th>
               <th className="py-2.5 px-3">Hvor kan det købes</th>
-              <th className="py-2.5 pl-3 text-right">Ca. pris (inkl. moms)</th>
+              <th className="py-2.5 pl-3 text-right">Pris (inkl. moms)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
@@ -157,10 +158,10 @@ export default function BomTable({ machineTitle, lines }: Props) {
                           {line.links.map((lk) => (
                             <a
                               key={lk.label}
-                              href={sup.searchUrl(lk.query)}
+                              href={lk.url ?? sup.searchUrl(lk.query)}
                               target="_blank"
                               rel="noreferrer"
-                              title={`Søg "${lk.query}" hos ${sup.name}`}
+                              title={lk.url ? `Direkte produktside hos ${sup.name}: ${lk.label}` : `Søg "${lk.query}" hos ${sup.name}`}
                               className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition hover:brightness-110 ${sup.badgeClass}`}
                             >
                               {sup.name.replace(".dk", "")}: {lk.label}
@@ -170,9 +171,10 @@ export default function BomTable({ machineTitle, lines }: Props) {
                         </div>
                       ) : (
                         <a
-                          href={sup.searchUrl(line.searchQuery)}
+                          href={line.url ?? sup.searchUrl(line.searchQuery)}
                           target="_blank"
                           rel="noreferrer"
+                          title={line.url ? `Direkte produktside hos ${sup.name}` : `Søg "${line.searchQuery}" hos ${sup.name}`}
                           className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold transition hover:brightness-110 ${sup.badgeClass}`}
                         >
                           {sup.name}
@@ -181,7 +183,7 @@ export default function BomTable({ machineTitle, lines }: Props) {
                       )}
                     </td>
                     <td className="whitespace-nowrap py-3 pl-3 text-right font-bold tabular-nums">
-                      ~{Math.round(line.priceIncVat)} kr.
+                      {Math.round(line.priceIncVat)} kr.
                     </td>
                   </motion.tr>
                 );
@@ -191,14 +193,14 @@ export default function BomTable({ machineTitle, lines }: Props) {
           <tfoot>
             <tr className="border-t-2 border-slate-200 dark:border-slate-700">
               <td colSpan={3} className="pt-3.5 text-sm font-bold">
-                Samlet estimeret indkøbspris ({lines.length} poster)
+                Samlet komponentpris ({lines.length} poster)
               </td>
               <td className="pt-3.5 text-right">
                 <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  ~{Math.round(totalInc)} kr. inkl. moms
+                  {Math.round(totalInc)} kr. inkl. moms
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                  (~{Math.round(totalEx)} kr. ekskl. moms)
+                  ({Math.round(totalEx)} kr. ekskl. moms)
                 </div>
               </td>
             </tr>

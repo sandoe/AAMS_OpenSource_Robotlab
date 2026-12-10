@@ -30,6 +30,7 @@ import {
   type PrinterId,
 } from "./data/machines";
 import { buildBomLines } from "./data/bom";
+import { cotsPrice } from "./data/cotsCatalog";
 import LiveConfigPreview from "./components/LiveConfigPreview";
 import Interactive3DViewer from "./components/Interactive3DViewer";
 import BomTable from "./components/BomTable";
@@ -65,7 +66,7 @@ function ConfiguratorApp() {
   const [dark, setDark] = useState(true);
   const [activeId, setActiveId] = useState<MachineId>("delta");
   const [printer, setPrinter] = useState<PrinterId>("bambu_orca");
-  const [priceMode, setPriceMode] = useState<PriceMode>("student");
+  const [priceMode, setPriceMode] = useState<PriceMode>("lab");
   const [config, setConfig] = useState<ConfigState>(INITIAL_CONFIG);
   const [mediaIdx, setMediaIdx] = useState<number>(-2); // -2 = Interactive 3D, -1 = Blender Photo, 0+ = media[]
   const [copied, setCopied] = useState(false);
@@ -110,6 +111,12 @@ function ConfiguratorApp() {
     [bomLines]
   );
   const bomTotalEx = bomTotalInc / 1.25;
+
+  const p = (id: Parameters<typeof cotsPrice>[0], qty = 1) => cotsPrice(id, qty, priceMode);
+  const sumBom = (id: MachineId, cfg: ConfigState) =>
+    Math.round(buildBomLines(id, cfg, priceMode).reduce((acc, l) => acc + l.priceIncVat, 0));
+  const fmtKr = (n: number) => `${Math.round(n).toLocaleString("da-DK")} kr.`;
+  const fmtDelta = (n: number) => `${n >= 0 ? "+" : ""}${Math.round(n).toLocaleString("da-DK")} kr.`;
 
   const activeMedia =
     mediaIdx >= 0 ? (activeMachine.media[mediaIdx] ?? activeMachine.media[0]) : null;
@@ -174,7 +181,7 @@ function ConfiguratorApp() {
 
             {/* Price Tier Toggle */}
             <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 text-xs dark:border-slate-800 dark:bg-slate-900/80">
-              {(["student", "lab"] as PriceMode[]).map((mode) => (
+              {(["lab", "student"] as PriceMode[]).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setPriceMode(mode)}
@@ -192,7 +199,7 @@ function ConfiguratorApp() {
                     />
                   )}
                   <span className="relative z-10">
-                    {mode === "student" ? "Klassesæt (10+)" : "Enkeltstk. (DK)"}
+                    {mode === "lab" ? "DK-butikspriser (live 10/12-2026)" : "Bulk / Import-estimat (10+ stk.)"}
                   </span>
                 </button>
               ))}
@@ -227,7 +234,7 @@ function ConfiguratorApp() {
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400 sm:text-base">
               Vælg værktøj, ophæng og sensorer — 3D-billedet af maskinen opdaterer direkte med dine valg,
-              og nedenfor får du den komplette indkøbsliste samlet hos kun 2 danske leverandører.
+              og nedenfor får du den komplette indkøbsliste fra AAMS Fælles Standard-Lager med direkte produktlinks.
             </p>
           </div>
 
@@ -460,7 +467,7 @@ function ConfiguratorApp() {
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3">
                     <div>
                       <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                        Ca. samlet komponentpris ({priceMode === "student" ? "Klassesæt 10+ stk. / bulk" : "Enkeltstk. dansk webshop"})
+                        Samlet komponentpris ({priceMode === "lab" ? "DK-butikspriser · live 10/12-2026" : "Bulk / Import-estimat · 10+ stk."})
                       </div>
                       <div className="flex items-baseline gap-2">
                         <motion.span
@@ -469,10 +476,10 @@ function ConfiguratorApp() {
                           animate={{ opacity: 1, y: 0 }}
                           className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-300"
                         >
-                          ~{Math.round(bomTotalInc)} kr.
+                          {fmtKr(bomTotalInc)}
                         </motion.span>
                         <span className="text-xs text-slate-600 dark:text-slate-400">
-                          inkl. moms (~{Math.round(bomTotalEx)} kr. ekskl.)
+                          inkl. moms ({fmtKr(bomTotalEx)} ekskl.)
                         </span>
                       </div>
                     </div>
@@ -527,9 +534,9 @@ function ConfiguratorApp() {
                               onClick={() =>
                                 updateConfig((c) => ({ ...c, delta: { ...c.delta, tool: "gripper" } }))
                               }
-                              title="SG90 Parallelgriber"
+                              title="MG90S Parallelgriber"
                               subtitle="Standard DELTA_07/08 til Ø35 mm pucks"
-                              badge="Standard"
+                              badge={fmtKr(p("mg90s"))}
                             />
                             <OptionCard
                               selected={config.delta.tool === "suction"}
@@ -546,8 +553,8 @@ function ConfiguratorApp() {
                                 updateConfig((c) => ({ ...c, delta: { ...c.delta, tool: "magnet" } }))
                               }
                               title="Elektromagnet (P20/15)"
-                              subtitle="DELTA_15 · 5 V / 24 V løftemagnet til metal"
-                              badge="~69 kr."
+                              subtitle="DELTA_15 · 12 V DC løftemagnet + IRF520 MOSFET"
+                              badge={fmtKr(p("electromagnet_12v") + p("mosfet_irf520"))}
                             />
                             <OptionCard
                               selected={config.delta.tool === "pen"}
@@ -556,7 +563,7 @@ function ConfiguratorApp() {
                               }
                               title="Pen / Plotter-holder"
                               subtitle="DELTA_16 · Ø10–12 mm tusch til kinematik-lab"
-                              badge="~19 kr."
+                              badge={fmtKr(p("m3_inserts_10"))}
                               badgeGreen
                             />
                           </div>
@@ -585,7 +592,7 @@ function ConfiguratorApp() {
                                     }
                                     title="24 V Lab-ejektor (sugekop + slange)"
                                     subtitle="Til eksist. trykluft-ejektor (ny ejektor +300 kr.)"
-                                    badge="~49 kr."
+                                    badge={fmtKr(p("suction_cup_m5"))}
                                   />
                                   <OptionCard
                                     selected={config.delta.vacuumSrc === "pump5v"}
@@ -596,8 +603,8 @@ function ConfiguratorApp() {
                                       }))
                                     }
                                     title="5 V Mini-vakuumpumpe"
-                                    subtitle="Standalone + 1-ch MOSFET-modul (0 trykluft)"
-                                    badge="~95 kr."
+                                    subtitle="Standalone + IRF520 MOSFET + M5 sugekop"
+                                    badge={fmtKr(p("pump_5v") + p("mosfet_irf520") + p("suction_cup_m5"))}
                                   />
                                 </div>
                               </div>
@@ -610,9 +617,9 @@ function ConfiguratorApp() {
                           onChange={(v) =>
                             updateConfig((c) => ({ ...c, delta: { ...c.delta, plc24v: v } }))
                           }
-                          title="24 V PLC Side-udvidelse (PC817 optokobler)"
+                          title="24 V PLC Side-udvidelse (4× PC817C optokobler)"
                           subtitle="Boltes direkte på DELTA_10 (180°-søjlen) · W5500 Ethernet bevares altid"
-                          delta="+49 kr."
+                          delta={fmtDelta(p("pc817c", 4))}
                         />
                       </div>
                     )}
@@ -630,7 +637,7 @@ function ConfiguratorApp() {
                                 updateConfig((c) => ({ ...c, scara: { ...c.scara, variant: "standard" } }))
                               }
                               title="Standard (250–500 g)"
-                              subtitle="2020 glidevogn · 2× MG996R · SG90 griber"
+                              subtitle="2020 glidevogn · 2× MG996R 180° · MG90S griber"
                               badge="Basis"
                             />
                             <OptionCard
@@ -640,7 +647,10 @@ function ConfiguratorApp() {
                               }
                               title="Heavy Duty (1,5–2,0 kg)"
                               subtitle="MGN12H stålskinne · 2× DS3218 · MG996R griber"
-                              badge={priceMode === "student" ? "+302 kr." : "+425 kr."}
+                              badge={fmtDelta(
+                                sumBom("scara", { ...config, scara: { ...config.scara, variant: "heavy_duty" } }) -
+                                  sumBom("scara", { ...config, scara: { ...config.scara, variant: "standard" } })
+                              )}
                             />
                           </div>
                         </div>
@@ -658,14 +668,14 @@ function ConfiguratorApp() {
                               title={
                                 config.scara.variant === "heavy_duty"
                                   ? "MG996R Heavy Griber"
-                                  : "SG90 Parallelgriber"
+                                  : "MG90S Parallelgriber"
                               }
                               subtitle={
                                 config.scara.variant === "heavy_duty"
                                   ? "Forstærket SCARA_HD_07 til 1,5–2,0 kg emner"
                                   : "Standard SCARA_07/08 til Ø34 mm pucks"
                               }
-                              badge="Standard"
+                              badge={fmtKr(config.scara.variant === "heavy_duty" ? p("mg996r_180") : p("mg90s"))}
                             />
                             <OptionCard
                               selected={config.scara.tool === "suction"}
@@ -674,7 +684,7 @@ function ConfiguratorApp() {
                               }
                               title="Sugekop-adapter"
                               subtitle="DELTA_12 + 5 V pumpe & M5 silikonesugekop"
-                              badge={priceMode === "student" ? "~75 kr." : "~95 kr."}
+                              badge={fmtKr(p("pump_5v") + p("mosfet_irf520") + p("suction_cup_m5"))}
                             />
                             <OptionCard
                               selected={config.scara.tool === "magnet"}
@@ -682,8 +692,8 @@ function ConfiguratorApp() {
                                 updateConfig((c) => ({ ...c, scara: { ...c.scara, tool: "magnet" } }))
                               }
                               title="Elektromagnet (P20/15)"
-                              subtitle="DELTA_15 · 5 V / 24 V løftemagnet til metal"
-                              badge={priceMode === "student" ? "~55 kr." : "~69 kr."}
+                              subtitle="DELTA_15 · 12 V DC løftemagnet + IRF520"
+                              badge={fmtKr(p("electromagnet_12v") + p("mosfet_irf520"))}
                             />
                             <OptionCard
                               selected={config.scara.tool === "pen"}
@@ -692,7 +702,7 @@ function ConfiguratorApp() {
                               }
                               title="Pen / Plotter-holder"
                               subtitle="DELTA_16 · Ø10–12 mm tusch til 2D-kinematik"
-                              badge={priceMode === "student" ? "~15 kr." : "~19 kr."}
+                              badge={fmtKr(p("m3_inserts_10"))}
                               badgeGreen
                             />
                           </div>
@@ -708,9 +718,9 @@ function ConfiguratorApp() {
                               onChange={(v) =>
                                 updateConfig((c) => ({ ...c, scara: { ...c.scara, psu12v: v } }))
                               }
-                              title="12 V / 3 A Strømforsyning (hvis du ikke har lab-PSU)"
+                              title="12 V / 2 A Strømforsyning (hvis du ikke har lab-PSU)"
                               subtitle="Udelades hvis robotten forsynes fra værkstedets 12 V / 24 V strømforsyning"
-                              delta={priceMode === "student" ? "+79 kr." : "+119 kr."}
+                              delta={fmtDelta(p("psu_12v_2a"))}
                             />
                             <ToggleRow
                               checked={config.scara.w5500}
@@ -719,16 +729,16 @@ function ConfiguratorApp() {
                               }
                               title="W5500 Ethernet LAN-modul (kablet Modbus TCP)"
                               subtitle="Udelades hvis ESP32 kører WiFi Teach & Play eller USB Serial"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={fmtDelta(p("w5500"))}
                             />
                             <ToggleRow
                               checked={config.scara.plc24v}
                               onChange={(v) =>
                                 updateConfig((c) => ({ ...c, scara: { ...c.scara, plc24v: v } }))
                               }
-                              title="24 V PLC Side-udvidelse (PC817 optokobler)"
+                              title="24 V PLC Side-udvidelse (4× PC817C optokobler)"
                               subtitle="Boltes direkte på SCARA_09's +Y side-interface (2× M3 @ 40 mm C-C)"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={fmtDelta(p("pc817c", 4))}
                             />
                           </div>
                         </div>
@@ -752,7 +762,7 @@ function ConfiguratorApp() {
                               }
                               title="6-UPS Lineær (PI-type · 3–5 kg)"
                               subtitle="6× teleskopiske lineære aktuatorer + 12× kardan-clevis (selvlåsende)"
-                              badge={priceMode === "student" ? "~1.365 kr." : "~1.790 kr."}
+                              badge={fmtKr(sumBom("stewart", { ...config, stewart: { ...config.stewart, mode: "linear_ups" } }))}
                             />
                             <OptionCard
                               selected={config.stewart.mode === "servo_rus"}
@@ -762,9 +772,9 @@ function ConfiguratorApp() {
                                   stewart: { ...c.stewart, mode: "servo_rus" },
                                 }))
                               }
-                              title="6-RUS Servo (6× MG996R · Hurtig)"
-                              subtitle="Hurtig respons til bølgekompensering · 12× POS3 kugleled"
-                              badge={priceMode === "student" ? "~815 kr." : "~1.085 kr."}
+                              title="6-RUS Servo (6× MG996R 180° · Hurtig)"
+                              subtitle="Hurtig respons til bølgekompensering · 6× MG996R 180°"
+                              badge={fmtKr(sumBom("stewart", { ...config, stewart: { ...config.stewart, mode: "servo_rus" } }))}
                               badgeGreen
                             />
                           </div>
@@ -785,7 +795,7 @@ function ConfiguratorApp() {
                               }
                               title="MPU6050 6-DOF IMU aktiv bølgekompensering"
                               subtitle="50 Hz I2C IMU (0x68) midt i STEW_01 til maritim horisont-stabilisering"
-                              delta={priceMode === "student" ? "+25 kr." : "+35 kr."}
+                              delta={fmtDelta(p("mpu6050"))}
                             />
                             <ToggleRow
                               checked={config.stewart.w5500}
@@ -797,7 +807,7 @@ function ConfiguratorApp() {
                               }
                               title="W5500 Ethernet LAN"
                               subtitle="Kablet Modbus TCP (port 502, Holding Regs 40001–40010) til Siemens/WAGO PLC"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={fmtDelta(p("w5500"))}
                             />
                           </div>
                         </div>
@@ -821,7 +831,7 @@ function ConfiguratorApp() {
                               }
                               title="Kompakt (MG90S)"
                               subtitle="Ø 320 mm · 18× MG90S · 4 PETG-plader · lab-PSU"
-                              badge={`0,3 kg · ${priceMode === "student" ? "~680 kr." : "~945 kr."}`}
+                              badge={`0,3 kg · ${fmtKr(sumBom("hexapod", { ...config, hexapod: { ...config.hexapod, variant: "mini", underPayload: "none" } }))}`}
                               badgeGreen
                             />
                             <OptionCard
@@ -832,9 +842,9 @@ function ConfiguratorApp() {
                                   hexapod: { ...c.hexapod, variant: "heavy", underPayload: "none" },
                                 }))
                               }
-                              title="Heavy (MG996R)"
+                              title="Heavy (MG996R 180°)"
                               subtitle="Ø520 mm fodcirkel (Ø211 chassis) · 18× MG996R · 12× 625ZZ"
-                              badge={`1,2 kg · ${priceMode === "student" ? "~1.375 kr." : "~1.840 kr."}`}
+                              badge={`1,2 kg · ${fmtKr(sumBom("hexapod", { ...config, hexapod: { ...config.hexapod, variant: "heavy", underPayload: "none" } }))}`}
                             />
                             <OptionCard
                               selected={config.hexapod.variant === "carrier"}
@@ -846,7 +856,7 @@ function ConfiguratorApp() {
                               }
                               title="Carrier 3:1 (18× DS3218)"
                               subtitle="Z=330 mm · Ø264 åben ring · 14T:42T gear · 275 mm ben"
-                              badge={`2–3 kg · ${priceMode === "student" ? "~1.740 kr." : "~2.310 kr."}`}
+                              badge={`2–3 kg · ${fmtKr(sumBom("hexapod", { ...config, hexapod: { ...config.hexapod, variant: "carrier", underPayload: "none" } }))}`}
                             />
                             <OptionCard
                               selected={config.hexapod.variant === "tank"}
@@ -858,7 +868,7 @@ function ConfiguratorApp() {
                               }
                               title="Tank T8-Spindel (NEMA 17)"
                               subtitle="6× sving-servoer + 6× NEMA 17 T8×2 (24 V) · 0 W holdevarme"
-                              badge={`10–15 kg · ${priceMode === "student" ? "~2.175 kr." : "~2.915 kr."}`}
+                              badge={`10–15 kg · ${fmtKr(sumBom("hexapod", { ...config, hexapod: { ...config.hexapod, variant: "tank", underPayload: "none" } }))}`}
                             />
                           </div>
                         </div>
@@ -898,7 +908,9 @@ function ConfiguratorApp() {
                                     }
                                     title="Delta (~95–125 mm Z-slag)"
                                     subtitle="Pakke 3 på 3× 48 mm drop-standoffs (Z_DELTA_TOP = 282 mm)"
-                                    badge={priceMode === "student" ? "+385 kr." : "+525 kr."}
+                                    badge={fmtDelta(
+                                      p("mg996r_180", 3) + p("mg90s") + p("esp32") + p("pca9685") + p("bearing_625zz", 3) + p("petg_1kg", 0.35)
+                                    )}
                                     badgeGreen
                                   />
                                   <OptionCard
@@ -911,7 +923,9 @@ function ConfiguratorApp() {
                                     }
                                     title="6-DOF Arm"
                                     subtitle="Inverteret Pakke 1 på HEX_CARRIER_02 (4× M4 @ ±24 mm)"
-                                    badge={priceMode === "student" ? "+495 kr." : "+690 kr."}
+                                    badge={fmtDelta(
+                                      p("ds3218_270") + p("mg996r_180", 2) + p("mg90s", 4) + p("esp32") + p("pca9685")
+                                    )}
                                   />
                                   <OptionCard
                                     selected={config.hexapod.underPayload === "stewart"}
@@ -923,7 +937,9 @@ function ConfiguratorApp() {
                                     }
                                     title="Stewart 6-DOF på Topdæk"
                                     subtitle="Præcisions-6-DOF (6× M5 @ R=98,5 mm · 117 mm frihøjde)"
-                                    badge={priceMode === "student" ? "+595 kr." : "+815 kr."}
+                                    badge={fmtDelta(
+                                      p("mg996r_180", 6) + p("esp32") + p("pca9685") + p("petg_1kg", 0.5) + p("m4_screw_kit")
+                                    )}
                                   />
                                 </div>
                                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
@@ -964,7 +980,7 @@ function ConfiguratorApp() {
                                 }
                                 title="HC-SR04P Ultralyd"
                                 subtitle="Ø16 mm øjne · 3,3 V-kompatibel"
-                                badge={priceMode === "student" ? "+19 kr." : "+29 kr."}
+                                badge={fmtDelta(p("hcsr04p"))}
                               />
                               <OptionCard
                                 selected={config.hexapod.frontSensor === "tof"}
@@ -976,7 +992,7 @@ function ConfiguratorApp() {
                                 }
                                 title="VL53L0X Laser ToF"
                                 subtitle="Præcis I2C 0x29 laser-afstand"
-                                badge={priceMode === "student" ? "+39 kr." : "+69 kr."}
+                                badge={fmtDelta(p("vl53l0x"))}
                               />
                             </div>
 
@@ -990,7 +1006,7 @@ function ConfiguratorApp() {
                               }
                               title="MPU6050 6-DOF IMU (I2C 0x68)"
                               subtitle="Aktiv pitch/roll selv-nivellering på skråt og ujævnt underlag"
-                              delta={priceMode === "student" ? "+25 kr." : "+35 kr."}
+                              delta={fmtDelta(p("mpu6050"))}
                             />
 
                             <ToggleRow
@@ -1003,7 +1019,7 @@ function ConfiguratorApp() {
                               }
                               title="W5500 LAN (Modbus TCP)"
                               subtitle="Kablet industrielt Ethernet (port 502) til Siemens / WAGO / Codesys PLC"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={fmtDelta(p("w5500"))}
                             />
 
                             <ToggleRow
@@ -1014,9 +1030,9 @@ function ConfiguratorApp() {
                                   hexapod: { ...c.hexapod, plc24v: v },
                                 }))
                               }
-                              title="24 V PLC (PC817)"
+                              title="24 V PLC (4× PC817C)"
                               subtitle="4-kanals 24 V→3,3 V galvanisk adskilt PLC-håndtryk (Start/Stop/Klar/Fejl)"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={fmtDelta(p("pc817c", 4))}
                             />
 
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1053,24 +1069,18 @@ function ConfiguratorApp() {
                                 }
                                 title={
                                   config.hexapod.variant === "tank"
-                                    ? "24 V / 5 A PSU + 5 V UBEC"
-                                    : "5 V / 10 A PSU"
+                                    ? "24 V / 10 A PSU + LM2596S"
+                                    : "2× 5 V / 3 A PSU"
                                 }
                                 subtitle={
                                   config.hexapod.variant === "tank"
-                                    ? "120 W motor-PSU + 5 V UBEC til 6× servoer"
-                                    : config.hexapod.variant === "carrier"
-                                    ? "6 V/15–20 A el. dual 5 V/10 A anbefales"
-                                    : "Kablet strømforsyning (50 W)"
+                                    ? "240 W motor-PSU + 5 V step-down til 6× servoer"
+                                    : "Separat 5 V skinne pr. PCA9685 (udelades ved lab-PSU)"
                                 }
                                 badge={
                                   config.hexapod.variant === "tank"
-                                    ? priceMode === "student"
-                                      ? "+195 kr."
-                                      : "+259 kr."
-                                    : priceMode === "student"
-                                    ? "+115 kr."
-                                    : "+150 kr."
+                                    ? fmtDelta(p("psu_24v_10a") + p("lm2596s"))
+                                    : fmtDelta(p("psu_5v_3a", 2))
                                 }
                               />
                               <OptionCard
@@ -1083,23 +1093,15 @@ function ConfiguratorApp() {
                                 }
                                 title={
                                   config.hexapod.variant === "tank"
-                                    ? "6S/3S LiPo + 5 V UBEC"
-                                    : "2S LiPo + Step-Down"
+                                    ? "LiPo Step-Down (2× LM2596S)"
+                                    : "2S LiPo Step-Down (2× LM2596S)"
                                 }
                                 subtitle={
                                   config.hexapod.variant === "tank"
-                                    ? "Trådløs 3S–6S (11–24 V) + 5 V/5 A UBEC"
-                                    : "Trådløs drift (2× 5 V/5 A UBEC)"
+                                    ? "2× LM2596S til eget 3S–6S LiPo-batteri"
+                                    : "2× LM2596S til eget 2S/3S LiPo-batteri"
                                 }
-                                badge={
-                                  config.hexapod.variant === "tank"
-                                    ? priceMode === "student"
-                                      ? "+215 kr."
-                                      : "+289 kr."
-                                    : priceMode === "student"
-                                    ? "+135 kr."
-                                    : "+179 kr."
-                                }
+                                badge={fmtDelta(p("lm2596s", 2))}
                               />
                             </div>
                           </div>
@@ -1129,8 +1131,8 @@ function ConfiguratorApp() {
                                 updateConfig((c) => ({ ...c, dof6: { ...c.dof6, tool: "suction" } }))
                               }
                               title="Sugekop-tool"
-                              subtitle="DOF6_OPT_01 bajonet"
-                              badge="~95 kr."
+                              subtitle="DOF6_OPT_01 bajonet + 5 V pumpe + M5"
+                              badge={fmtDelta(p("pump_5v") + p("mosfet_irf520") + p("suction_cup_m5"))}
                             />
                             <OptionCard
                               selected={config.dof6.tool === "pen"}
@@ -1139,7 +1141,7 @@ function ConfiguratorApp() {
                               }
                               title="Pen / Kalibrator"
                               subtitle="DOF6_OPT_02 TCP-pind"
-                              badge="~19 kr."
+                              badge={fmtDelta(p("m3_inserts_10"))}
                               badgeGreen
                             />
                           </div>
@@ -1150,18 +1152,18 @@ function ConfiguratorApp() {
                           onChange={(v) =>
                             updateConfig((c) => ({ ...c, dof6: { ...c.dof6, mimic: v } }))
                           }
-                          title="4-DOF Mimic Master-arm (Plade 4)"
+                          title="4-DOF Mimic Master-arm (Plade 4 · 4× 10K Potentiometre)"
                           subtitle="1:1 håndstyret master-arm til teach/demonstration"
-                          delta="Inkl."
+                          delta={fmtDelta(p("pot_10k", 4))}
                         />
                         <ToggleRow
                           checked={config.dof6.plc24v}
                           onChange={(v) =>
                             updateConfig((c) => ({ ...c, dof6: { ...c.dof6, plc24v: v } }))
                           }
-                          title="24 V PLC Side-udvidelse (PC817 optokobler)"
+                          title="24 V PLC Side-udvidelse (4× PC817C optokobler)"
                           subtitle="Boltes direkte på MB1's 2× M3 (40 mm C-C) side-interface · 0 løse modstande"
-                          delta="+49 kr."
+                          delta={fmtDelta(p("pc817c", 4))}
                         />
                       </div>
                     )}
@@ -1196,7 +1198,10 @@ function ConfiguratorApp() {
                               }
                               title="Heavy Duty 3:1 Gear (3–5 kg)"
                               subtitle="17T:51T lukket 3:1 gearkasse (CONV_HD_06 + 5× 608ZZ + Ø8×125 D-aksel), Ø3 mm kædeled & fuld glidebund"
-                              badge={priceMode === "student" ? "+99 kr." : "+145 kr."}
+                              badge={fmtDelta(
+                                sumBom("conveyor", { ...config, conveyor: { ...config.conveyor, variant: "heavy_duty" } }) -
+                                  sumBom("conveyor", { ...config, conveyor: { ...config.conveyor, variant: "standard" } })
+                              )}
                             />
                           </div>
                         </div>
@@ -1216,9 +1221,10 @@ function ConfiguratorApp() {
                                 badge={
                                   len === "300"
                                     ? "Basis"
-                                    : len === "450"
-                                    ? "+32,50 kr."
-                                    : "+65 kr."
+                                    : fmtDelta(
+                                        sumBom("conveyor", { ...config, conveyor: { ...config.conveyor, length: len } }) -
+                                          sumBom("conveyor", { ...config, conveyor: { ...config.conveyor, length: "300" } })
+                                      )
                                 }
                               />
                             ))}
@@ -1235,8 +1241,8 @@ function ConfiguratorApp() {
                               updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, diverter: v } }))
                             }
                             title="MG996R Sorterings-Diverter (CONV_OPT_05)"
-                            subtitle="Aktiv metalgear-sorteringsarm (~10 kg·cm) på 25T alu-skivehorn (Ø25×3 mm) & 22° sidesliske"
-                            delta={priceMode === "student" ? "+85 kr." : "+109 kr."}
+                            subtitle="Aktiv metalgear-sorteringsarm (MG996R 180° + LM2596S + 4× T-Nut + PETG)"
+                            delta={fmtDelta(p("mg996r_180") + p("lm2596s") + p("tnut_m4_2020", 4) + p("petg_1kg", 0.15))}
                           />
                         </div>
 
@@ -1254,7 +1260,7 @@ function ConfiguratorApp() {
                                 }))
                               }
                               title="M12 Induktiv Metalsensor — Ekstra 2020-beslag (CONV_OPT_01)"
-                              subtitle="LJ12A3-4-Z/BX M12 indgår allerede i CONV_07 basis-kittet (170 / 412 kr.) · tilføjer separat 2020-beslag (.stl)"
+                              subtitle="LJ12A3-4-Z/BX M12 indgår allerede i CONV_07 basis-kittet · tilføjer separat 2020-beslag (.stl)"
                               delta="Inkl. i basis"
                             />
                             <ToggleRow
@@ -1266,7 +1272,7 @@ function ConfiguratorApp() {
                                 }))
                               }
                               title="TCS34725 RGB Farvesensor — Ekstra 2020-beslag (CONV_OPT_02)"
-                              subtitle="TCS34725 I2C indgår allerede i CONV_07 basis-kittet (170 / 412 kr.) · tilføjer separat 2020-beslag (.stl)"
+                              subtitle="TCS34725 I2C indgår allerede i CONV_07 basis-kittet · tilføjer separat 2020-beslag (.stl)"
                               delta="Inkl. i basis"
                             />
                             <ToggleRow
@@ -1279,7 +1285,7 @@ function ConfiguratorApp() {
                               }
                               title="VL53L0X Laser Time-of-Flight (I2C)"
                               subtitle="CONV_OPT_03 · Præcis laser-afstands- og højdemåling (3,3 V)"
-                              delta={priceMode === "student" ? "+39 kr." : "+69 kr."}
+                              delta={fmtDelta(p("vl53l0x"))}
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.ultrasonic}
@@ -1291,7 +1297,7 @@ function ConfiguratorApp() {
                               }
                               title="HC-SR04P Ultralydssensor (3,3 V–5 V)"
                               subtitle="CONV_OPT_04 · Tilstedeværelses- og niveaudetektion uden løse modstande"
-                              delta={priceMode === "student" ? "+19 kr." : "+29 kr."}
+                              delta={fmtDelta(p("hcsr04p"))}
                             />
                           </div>
                         </div>
@@ -1306,9 +1312,9 @@ function ConfiguratorApp() {
                               onChange={(v) =>
                                 updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, psu12v: v } }))
                               }
-                              title="12 V / 3 A Strømforsyning (hvis du ikke har lab-PSU)"
+                              title="12 V / 2 A Strømforsyning (hvis du ikke har lab-PSU)"
                               subtitle="Udelades hvis båndet forsynes fra værkstedets 12 V / 24 V strømforsyning"
-                              delta={priceMode === "student" ? "+79 kr." : "+119 kr."}
+                              delta={fmtDelta(p("psu_12v_2a"))}
                             />
                             <ToggleRow
                               checked={config.conveyor.w5500}
@@ -1317,16 +1323,16 @@ function ConfiguratorApp() {
                               }
                               title="W5500 SPI-LAN Hardware-udvidelse (v1.1 Ethernet-lab)"
                               subtitle="VSPI klargjort på GPIO 18/19/23/5/4 til 3. sem. netværksøvelser (v1.0 kører USB-C 921600 baud)"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={fmtDelta(p("w5500"))}
                             />
                             <ToggleRow
                               checked={config.conveyor.plc24v}
                               onChange={(v) =>
                                 updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, plc24v: v } }))
                               }
-                              title="24 V PLC Side-udvidelse (PC817 optokobler)"
+                              title="24 V PLC Side-udvidelse (4× PC817C optokobler)"
                               subtitle="Boltes på CONV_09 til direkte 24 V I/O fra Siemens / WAGO PLC"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={fmtDelta(p("pc817c", 4))}
                             />
                           </div>
                         </div>

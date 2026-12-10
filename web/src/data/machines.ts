@@ -1,3 +1,5 @@
+import { buildBomLines } from "./bom";
+
 export type PrinterId = "bambu_orca" | "prusa" | "creality_generic";
 export type PriceMode = "student" | "lab";
 export type MachineId = "dof6" | "conveyor" | "delta" | "scara" | "stewart" | "hexapod" | "house";
@@ -332,25 +334,17 @@ export function computeMachineDetails(
   firmware: string;
 } {
   const tips: string[] = [];
+  const priceIncVat = Math.round(
+    buildBomLines(id, config, priceMode).reduce((sum, l) => sum + l.priceIncVat, 0)
+  );
+  const priceExVat = Math.round(priceIncVat / 1.25);
 
   if (id === "delta") {
     const c = config.delta;
-    const baseEx = priceMode === "student" ? 174.4 : 419.2;
-    const mountDelta = c.mount === "overhead" ? -56.0 : 0;
-    const toolDelta =
-      c.tool === "suction"
-        ? c.vacuumSrc === "ejector24v"
-          ? 20.0
-          : 48.0
-        : c.tool === "magnet"
-        ? 36.0
-        : 0;
-    const plcDelta = c.plc24v ? 44.0 : 0;
-    const priceExVat = Math.max(80, baseEx + mountDelta + toolDelta + plcDelta);
 
     const toolLabel =
       c.tool === "gripper"
-        ? "SG90 Parallelgriber"
+        ? "MG90S Parallelgriber"
         : c.tool === "suction"
         ? `Sugekop (${c.vacuumSrc === "ejector24v" ? "24 V Ejektor" : "5 V Pumpe"})`
         : c.tool === "magnet"
@@ -467,7 +461,7 @@ export function computeMachineDetails(
         ? "27.0f   // DELTA_15 P20/15 Elektromagnet"
         : c.tool === "pen"
         ? "45.0f   // DELTA_16 Pen-spids (kalibrér mod papir)"
-        : "38.0f   // Standard DELTA_07/08 SG90 Parallelgriber";
+        : "38.0f   // Standard DELTA_07/08 MG90S Parallelgriber";
 
     const firmware = [
       `// AAMS Pakke 3: Delta Robot — Autogenereret Konfiguration`,
@@ -478,38 +472,18 @@ export function computeMachineDetails(
       `#define ENABLE_24V_PLC_IO ${c.plc24v ? 1 : 0}`,
     ].join("\n");
 
-    return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };
+    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
   }
 
   if (id === "scara") {
     const c = config.scara;
     const isHD = c.variant === "heavy_duty";
-    const baseEx = priceMode === "student" ? 472.0 : 796.0;
-    const variantDelta = isHD ? (priceMode === "student" ? 241.6 : 340.0) : 0;
-    const toolDelta =
-      c.tool === "suction"
-        ? priceMode === "student"
-          ? 60.0
-          : 76.0
-        : c.tool === "magnet"
-        ? priceMode === "student"
-          ? 44.0
-          : 55.2
-        : c.tool === "pen"
-        ? priceMode === "student"
-          ? 12.0
-          : 15.2
-        : 0;
-    const psuDelta = c.psu12v ? (priceMode === "student" ? 63.2 : 95.2) : 0;
-    const w5500Delta = c.w5500 ? (priceMode === "student" ? 28.0 : 39.2) : 0;
-    const plcDelta = c.plc24v ? (priceMode === "student" ? 28.0 : 39.2) : 0;
-    const priceExVat = baseEx + variantDelta + toolDelta + psuDelta + w5500Delta + plcDelta;
 
     const toolLabel =
       c.tool === "gripper"
         ? isHD
           ? "MG996R Heavy Griber (SCARA_HD_07)"
-          : "SG90 Parallelgriber (SCARA_07/08)"
+          : "MG90S Parallelgriber (SCARA_07/08)"
         : c.tool === "suction"
         ? "DELTA_12 Sugekop (5 V Pumpe)"
         : c.tool === "magnet"
@@ -617,23 +591,12 @@ export function computeMachineDetails(
       `#define ENABLE_24V_PLC_IO    ${c.plc24v ? 1 : 0}`,
     ].join("\n");
 
-    return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };
+    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
   }
 
   if (id === "stewart") {
     const c = config.stewart;
     const isLinear = c.mode === "linear_ups";
-    const baseInc = isLinear
-      ? priceMode === "student"
-        ? 1365
-        : 1790
-      : priceMode === "student"
-      ? 815
-      : 1085;
-    const imuDelta = c.imu ? 0 : priceMode === "student" ? -25 : -35;
-    const w5500Inc = c.w5500 ? (priceMode === "student" ? 35 : 49) : 0;
-    const priceIncVat = baseInc + imuDelta + w5500Inc;
-    const priceExVat = priceIncVat / 1.25;
 
     const summaryTags = [
       isLinear ? "6-UPS Lineær (PI-type · 3–5 kg)" : "6-RUS Servo (6× MG996R · Hurtig)",
@@ -719,71 +682,6 @@ export function computeMachineDetails(
     const isCarrier = c.variant === "carrier";
     const isTank = c.variant === "tank";
     const supportsPayload = isCarrier || isTank;
-
-    const baseInc = isTank
-      ? priceMode === "student"
-        ? 2175
-        : 2915
-      : isCarrier
-      ? priceMode === "student"
-        ? 1740
-        : 2310
-      : isHeavy
-      ? priceMode === "student"
-        ? 1375
-        : 1840
-      : priceMode === "student"
-      ? 680
-      : 945;
-
-    const payloadInc = supportsPayload
-      ? c.underPayload === "delta"
-        ? priceMode === "student"
-          ? 385
-          : 525
-        : c.underPayload === "dof6"
-        ? priceMode === "student"
-          ? 495
-          : 690
-        : c.underPayload === "stewart"
-        ? priceMode === "student"
-          ? 595
-          : 815
-        : 0
-      : 0;
-    const imuInc = c.imu ? (priceMode === "student" ? 25 : 35) : 0;
-    const w5500Inc = c.w5500 ? (priceMode === "student" ? 35 : 49) : 0;
-    const plcInc = c.plc24v ? (priceMode === "student" ? 35 : 49) : 0;
-    const sensorInc =
-      c.frontSensor === "ultrasonic"
-        ? priceMode === "student"
-          ? 19
-          : 29
-        : c.frontSensor === "tof"
-        ? priceMode === "student"
-          ? 39
-          : 69
-        : 0;
-    const powerInc =
-      c.power === "psu5v"
-        ? isTank
-          ? priceMode === "student"
-            ? 195
-            : 259
-          : priceMode === "student"
-          ? 115
-          : 150
-        : c.power === "lipo2s"
-        ? isTank
-          ? priceMode === "student"
-            ? 215
-            : 289
-          : priceMode === "student"
-          ? 135
-          : 179
-        : 0;
-    const priceIncVat = baseInc + payloadInc + imuInc + w5500Inc + plcInc + sensorInc + powerInc;
-    const priceExVat = priceIncVat / 1.25;
 
     const sensorLabel =
       c.frontSensor === "ultrasonic"
@@ -1069,9 +967,6 @@ export function computeMachineDetails(
 
   if (id === "dof6") {
     const c = config.dof6;
-    const baseEx = priceMode === "student" ? 182.4 : 683.2;
-    const toolAdd = c.tool === "suction" ? 36.0 : 0;
-    const priceExVat = baseEx + toolAdd + (c.plc24v ? 44.0 : 0);
 
     const toolName =
       c.tool === "gripper"
@@ -1144,30 +1039,13 @@ export function computeMachineDetails(
       `#define ENABLE_TEACH_PLAY   1`,
       `#define ENABLE_24V_PLC_IO   ${c.plc24v ? 1 : 0}`,
     ].join("\n");
-    return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };
+    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
   }
 
   if (id === "conveyor") {
     const c = config.conveyor;
     const s = c.sensors;
     const isHD = c.variant === "heavy_duty";
-    const sMode = priceMode === "student";
-
-    const baseInc = sMode ? 170 : 412;
-    const lenInc = c.length === "300" ? 0 : c.length === "450" ? 32.5 : 65;
-    const hdInc = isHD ? (sMode ? 99 : 145) : 0;
-    const diverterInc = c.diverter ? (sMode ? 85 : 109) : 0;
-    // LJ12A3-4-Z/BX M12 + TCS34725 RGB + FC-03 indgår allerede i 300 mm basis-kittet (170 / 412 kr. inkl. moms);
-    // kun reelle tilkøbssensorer (VL53L0X ToF & HC-SR04P Ultralyd) lægges til prisen (OPT_01/02 er 0 kr. beslag-downloads):
-    const sensorInc =
-      (s.tofVl53 ? (sMode ? 39 : 69) : 0) +
-      (s.ultrasonic ? (sMode ? 19 : 29) : 0);
-    const elecInc =
-      (c.w5500 ? (sMode ? 35 : 49) : 0) +
-      (c.psu12v ? (sMode ? 79 : 119) : 0) +
-      (c.plc24v ? (sMode ? 35 : 49) : 0);
-    const priceIncVat = baseInc + lenInc + hdInc + diverterInc + sensorInc + elecInc;
-    const priceExVat = priceIncVat / 1.25;
 
     const extraSensorTags: string[] = [];
     if (s.tofVl53) extraSensorTags.push("VL53L0X ToF");
@@ -1387,10 +1265,9 @@ export function computeMachineDetails(
   }
 
   // IoT Smart House
-  const priceExVat = priceMode === "student" ? 396.0 : 672.0;
   return {
     priceExVat,
-    priceIncVat: priceExVat * 1.25,
+    priceIncVat,
     summaryTags: ["W5500 Ethernet", "MQTT & Modbus TCP", "10 s Termisk Fail-Safe"],
     tips: [],
     downloads: [
