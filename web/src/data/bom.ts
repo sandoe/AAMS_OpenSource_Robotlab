@@ -1,5 +1,5 @@
 import type { ConfigState, MachineId, PriceMode } from "./machines";
-import { COTS, cotsLink, cotsPrice, type SupplierKey } from "./cotsCatalog";
+import { COTS, cotsLink, cotsPrice, type CotsId, type SupplierKey } from "./cotsCatalog";
 
 export type { SupplierKey };
 
@@ -53,6 +53,8 @@ export interface BomLine {
   url?: string;
   /** Direct product links for bundled rows from the same supplier */
   links?: BomSearchLink[];
+  /** Exact integer COTS items for 1-click 3DEksperten Shopify cart permalink */
+  cartItems?: { cotsId: CotsId; qty: number }[];
   priceIncVat: number; // Exact live DKK inkl. 25 % moms (or 0.62× bulk estimate)
   isAddon?: boolean;
 }
@@ -113,6 +115,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "625ZZ",
         url: COTS.bearing_625zz.url,
+        cartItems: [{ cotsId: "bearing_625zz", qty: 3 }],
         priceIncVat: p("bearing_625zz", 3),
       },
       {
@@ -126,6 +129,10 @@ export function buildBomLines(
           cotsLink("m3_screw_kit", "M3 Skruesæt"),
           cotsLink("m3_inserts_10", "M3 Indsatse"),
         ],
+        cartItems: [
+          { cotsId: "m3_screw_kit", qty: 1 },
+          { cotsId: "m3_inserts_10", qty: 2 },
+        ],
         priceIncVat: p("m3_screw_kit") + p("m3_inserts_10", 2),
       },
       {
@@ -136,6 +143,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "PETG",
         url: COTS.petg_1kg.url,
+        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
         priceIncVat: p("petg_1kg", 0.5),
       },
     ];
@@ -163,6 +171,10 @@ export function buildBomLines(
             cotsLink("tnut_m4_2020", "T-Nut M4"),
             cotsLink("m4_screw_kit", "M4 Skruesæt"),
           ],
+          cartItems: [
+            { cotsId: "tnut_m4_2020", qty: 12 },
+            { cotsId: "m4_screw_kit", qty: 1 },
+          ],
           priceIncVat: p("tnut_m4_2020", 12) + p("m4_screw_kit"),
         }
       );
@@ -175,6 +187,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "M4",
         url: COTS.m4_screw_kit.url,
+        cartItems: [{ cotsId: "m4_screw_kit", qty: 1 }],
         priceIncVat: p("m4_screw_kit"),
         isAddon: true,
       });
@@ -257,6 +270,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "M3 gevindindsats",
         url: COTS.m3_inserts_10.url,
+        cartItems: [{ cotsId: "m3_inserts_10", qty: 1 }],
         priceIncVat: p("m3_inserts_10"),
         isAddon: true,
       });
@@ -296,6 +310,12 @@ export function buildBomLines(
           cotsLink("tmc2209", "TMC2209 V1.3"),
           cotsLink("coupler_5x8", "Coupler 5×8"),
         ],
+        cartItems: [
+          { cotsId: "nema17", qty: 1 },
+          { cotsId: "nema17_cable", qty: 1 },
+          { cotsId: "tmc2209", qty: 1 },
+          { cotsId: "coupler_5x8", qty: 1 },
+        ],
         priceIncVat: p("nema17") + p("nema17_cable") + p("tmc2209") + p("coupler_5x8"),
       },
       {
@@ -309,6 +329,11 @@ export function buildBomLines(
           cotsLink("t8_screw", "T8 Spindel"),
           cotsLink("t8_nut", "T8 Møtrik"),
           cotsLink("bearing_608zz", "608ZZ Lejer"),
+        ],
+        cartItems: [
+          { cotsId: "t8_screw", qty: 1 },
+          { cotsId: "t8_nut", qty: 1 },
+          { cotsId: "bearing_608zz", qty: 5 },
         ],
         priceIncVat: p("t8_screw") + p("t8_nut") + p("bearing_608zz", 5),
       },
@@ -375,6 +400,11 @@ export function buildBomLines(
           cotsLink("m3_inserts_10", "M3 Indsatse"),
           cotsLink("tnut_m4_2020", "T-Nut M4"),
         ],
+        cartItems: [
+          { cotsId: "m4_screw_kit", qty: 1 },
+          { cotsId: "m3_inserts_10", qty: 1 },
+          { cotsId: "tnut_m4_2020", qty: 6 },
+        ],
         priceIncVat: p("m4_screw_kit") + p("m3_inserts_10") + p("tnut_m4_2020", 6),
       },
       {
@@ -385,6 +415,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "PETG",
         url: COTS.petg_1kg.url,
+        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
         priceIncVat: p("petg_1kg", 0.55),
       },
     ];
@@ -410,6 +441,7 @@ export function buildBomLines(
           supplier: "3deksperten",
           searchQuery: "PETG",
           url: COTS.petg_1kg.url,
+          cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
           priceIncVat: p("petg_1kg", 0.35),
           isAddon: true,
         }
@@ -492,6 +524,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "M3 gevindindsats",
         url: COTS.m3_inserts_10.url,
+        cartItems: [{ cotsId: "m3_inserts_10", qty: 1 }],
         priceIncVat: p("m3_inserts_10"),
         isAddon: true,
       });
@@ -576,6 +609,10 @@ export function buildBomLines(
           cotsLink("m3_screw_kit", "M3 Skruesæt"),
           cotsLink("m3_inserts_10", "M3 Indsatse"),
         ],
+        cartItems: [
+          { cotsId: "m3_screw_kit", qty: 1 },
+          { cotsId: "m3_inserts_10", qty: 2 },
+        ],
         priceIncVat: p("m3_screw_kit") + p("m3_inserts_10", 2),
       },
       {
@@ -613,6 +650,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "PETG",
         url: COTS.petg_1kg.url,
+        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
         priceIncVat: p("petg_1kg", 0.55),
       },
     ];
@@ -670,6 +708,12 @@ export function buildBomLines(
               cotsLink("tmc2209", "TMC2209 V1.3"),
               cotsLink("coupler_5x8", "Coupler 5×8"),
             ],
+            cartItems: [
+              { cotsId: "nema17", qty: 6 },
+              { cotsId: "nema17_cable", qty: 6 },
+              { cotsId: "tmc2209", qty: 6 },
+              { cotsId: "coupler_5x8", qty: 6 },
+            ],
             priceIncVat:
               p("nema17", 6) +
               p("nema17_cable", 6) +
@@ -687,6 +731,11 @@ export function buildBomLines(
               cotsLink("t8_screw", "T8 Spindel"),
               cotsLink("t8_nut", "T8 Møtrik"),
               cotsLink("bearing_608zz", "608ZZ Lejer"),
+            ],
+            cartItems: [
+              { cotsId: "t8_screw", qty: 6 },
+              { cotsId: "t8_nut", qty: 6 },
+              { cotsId: "bearing_608zz", qty: 18 },
             ],
             priceIncVat: p("t8_screw", 6) + p("t8_nut", 6) + p("bearing_608zz", 18),
           },
@@ -736,6 +785,11 @@ export function buildBomLines(
               cotsLink("m3_inserts_10", "M3 Indsatse"),
               cotsLink("tnut_m4_2020", "T-Nut M4"),
             ],
+            cartItems: [
+              { cotsId: "m4_screw_kit", qty: 1 },
+              { cotsId: "m3_inserts_10", qty: 2 },
+              { cotsId: "tnut_m4_2020", qty: 12 },
+            ],
             priceIncVat: p("m4_screw_kit") + p("m3_inserts_10", 2) + p("tnut_m4_2020", 12),
           },
           {
@@ -746,6 +800,7 @@ export function buildBomLines(
             supplier: "3deksperten",
             searchQuery: "PETG",
             url: COTS.petg_1kg.url,
+            cartItems: [{ cotsId: "petg_1kg", qty: 2 }],
             priceIncVat: p("petg_1kg", 1.6),
           },
         ]
@@ -808,6 +863,11 @@ export function buildBomLines(
                   cotsLink("m4_screw_kit", "M4 Skruesæt"),
                   cotsLink("m3_inserts_10", "M3 Indsatse"),
                 ],
+                cartItems: [
+                  { cotsId: "bearing_608zz", qty: 12 },
+                  { cotsId: "m4_screw_kit", qty: 1 },
+                  { cotsId: "m3_inserts_10", qty: 2 },
+                ],
                 priceIncVat: p("bearing_608zz", 12) + p("m4_screw_kit") + p("m3_inserts_10", 2),
               }
             : isHeavy
@@ -823,6 +883,11 @@ export function buildBomLines(
                   cotsLink("m4_screw_kit", "M4 Skruesæt"),
                   cotsLink("m3_inserts_10", "M3 Indsatse"),
                 ],
+                cartItems: [
+                  { cotsId: "bearing_625zz", qty: 12 },
+                  { cotsId: "m4_screw_kit", qty: 1 },
+                  { cotsId: "m3_inserts_10", qty: 2 },
+                ],
                 priceIncVat: p("bearing_625zz", 12) + p("m4_screw_kit") + p("m3_inserts_10", 2),
               }
             : {
@@ -835,6 +900,10 @@ export function buildBomLines(
                 links: [
                   cotsLink("m3_inserts_10", "M3 Indsatse"),
                   cotsLink("m3_screw_kit", "M3 Skruesæt"),
+                ],
+                cartItems: [
+                  { cotsId: "m3_inserts_10", qty: 2 },
+                  { cotsId: "m3_screw_kit", qty: 1 },
                 ],
                 priceIncVat: p("m3_inserts_10", 2) + p("m3_screw_kit", 0.5),
               },
@@ -854,6 +923,7 @@ export function buildBomLines(
             supplier: "3deksperten",
             searchQuery: "PETG",
             url: COTS.petg_1kg.url,
+            cartItems: [{ cotsId: "petg_1kg", qty: isCarrier || isHeavy ? 2 : 1 }],
             priceIncVat: isCarrier
               ? p("petg_1kg", 1.5)
               : isHeavy
@@ -890,6 +960,10 @@ export function buildBomLines(
           links: [
             cotsLink("bearing_625zz", "3× 625ZZ"),
             cotsLink("petg_1kg", "PETG"),
+          ],
+          cartItems: [
+            { cotsId: "bearing_625zz", qty: 3 },
+            { cotsId: "petg_1kg", qty: 1 },
           ],
           priceIncVat: p("bearing_625zz", 3) + p("petg_1kg", 0.35),
           isAddon: true,
@@ -941,6 +1015,10 @@ export function buildBomLines(
           links: [
             cotsLink("petg_1kg", "PETG"),
             cotsLink("m4_screw_kit", "M4 Skruesæt"),
+          ],
+          cartItems: [
+            { cotsId: "petg_1kg", qty: 1 },
+            { cotsId: "m4_screw_kit", qty: 1 },
           ],
           priceIncVat: p("petg_1kg", 0.5) + p("m4_screw_kit"),
           isAddon: true,
@@ -1116,6 +1194,11 @@ export function buildBomLines(
           cotsLink("m3_inserts_10", "M3 Indsatse"),
           cotsLink("m4_screw_kit", "M4 Skruesæt"),
         ],
+        cartItems: [
+          { cotsId: "bearing_625zz", qty: 2 },
+          { cotsId: "m3_inserts_10", qty: 1 },
+          { cotsId: "m4_screw_kit", qty: 1 },
+        ],
         priceIncVat: p("bearing_625zz", 2) + p("m3_inserts_10") + p("m4_screw_kit"),
       },
       {
@@ -1126,6 +1209,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "PETG",
         url: COTS.petg_1kg.url,
+        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
         priceIncVat: p("petg_1kg", 0.4),
       },
     ];
@@ -1179,6 +1263,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "M3 gevindindsats",
         url: COTS.m3_inserts_10.url,
+        cartItems: [{ cotsId: "m3_inserts_10", qty: 1 }],
         priceIncVat: p("m3_inserts_10"),
         isAddon: true,
       });
@@ -1226,6 +1311,12 @@ export function buildBomLines(
           cotsLink("tmc2209", "TMC2209 V1.3"),
           ...(!isHD ? [cotsLink("coupler_5x8", "Coupler 5×8")] : []),
         ],
+        cartItems: [
+          { cotsId: "nema17", qty: 1 },
+          { cotsId: "nema17_cable", qty: 1 },
+          { cotsId: "tmc2209", qty: 1 },
+          ...(!isHD ? [{ cotsId: "coupler_5x8" as const, qty: 1 }] : []),
+        ],
         priceIncVat:
           p("nema17") + p("nema17_cable") + p("tmc2209") + (!isHD ? p("coupler_5x8") : 0),
       },
@@ -1250,6 +1341,11 @@ export function buildBomLines(
           cotsLink("bearing_608zz", `${bearingCount}× 608ZZ`),
           cotsLink("m4_screw_kit", "M4 Skruesæt"),
           cotsLink("tnut_m4_2020", "8× T-Nut M4"),
+        ],
+        cartItems: [
+          { cotsId: "bearing_608zz", qty: bearingCount },
+          { cotsId: "m4_screw_kit", qty: 1 },
+          { cotsId: "tnut_m4_2020", qty: 8 },
         ],
         priceIncVat: p("bearing_608zz", bearingCount) + p("m4_screw_kit") + p("tnut_m4_2020", 8),
       },
@@ -1287,6 +1383,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "PETG",
         url: COTS.petg_1kg.url,
+        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
         priceIncVat: p("petg_1kg", filKg),
       },
     ];
@@ -1300,6 +1397,7 @@ export function buildBomLines(
         supplier: "3deksperten",
         searchQuery: "PETG",
         url: COTS.petg_1kg.url,
+        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
         priceIncVat: p("petg_1kg", 0.45),
         isAddon: true,
       });
@@ -1330,6 +1428,10 @@ export function buildBomLines(
           links: [
             cotsLink("tnut_m4_2020", "4× T-Nut M4"),
             cotsLink("petg_1kg", "PETG"),
+          ],
+          cartItems: [
+            { cotsId: "tnut_m4_2020", qty: 4 },
+            { cotsId: "petg_1kg", qty: 1 },
           ],
           priceIncVat: p("tnut_m4_2020", 4) + p("petg_1kg", 0.15),
           isAddon: true,
@@ -1459,6 +1561,10 @@ export function buildBomLines(
       links: [
         cotsLink("petg_1kg", "PETG 0,9 kg"),
         cotsLink("m3_inserts_10", "M3 Indsatse"),
+      ],
+      cartItems: [
+        { cotsId: "petg_1kg", qty: 1 },
+        { cotsId: "m3_inserts_10", qty: 1 },
       ],
       priceIncVat: p("petg_1kg", 0.9) + p("m3_inserts_10"),
     },

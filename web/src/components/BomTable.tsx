@@ -1,7 +1,16 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Copy, ExternalLink, Package, Store } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Package,
+  ShoppingCart,
+  Store,
+} from "lucide-react";
 import { SUPPLIERS, type BomLine, type SupplierKey } from "../data/bom";
+import { build3dekspertenCartUrl } from "../data/cotsCatalog";
 
 interface Props {
   machineTitle: string;
@@ -28,14 +37,25 @@ export default function BomTable({ machineTitle, lines }: Props) {
   );
   const totalEx = totalInc / 1.25;
 
+  const cartUrl3de = useMemo(() => {
+    const items = lines
+      .filter((l) => l.supplier === "3deksperten" && l.cartItems?.length)
+      .flatMap((l) => l.cartItems!);
+    return build3dekspertenCartUrl(items);
+  }, [lines]);
+
+  function getLineUrls(l: BomLine): string {
+    const sup = SUPPLIERS[l.supplier];
+    return l.links?.length
+      ? l.links.map((lk) => `${lk.label}: ${lk.url ?? sup.searchUrl(lk.query)}`).join(" | ")
+      : l.url ?? sup.searchUrl(l.searchQuery);
+  }
+
   function copyBom() {
     const header = `Komponent\tAntal\tLeverandør\tPris inkl. moms (DKK)\tDirekte Link`;
     const rows = lines.map((l) => {
       const sup = SUPPLIERS[l.supplier];
-      const urls = l.links?.length
-        ? l.links.map((lk) => `${lk.label}: ${lk.url ?? sup.searchUrl(lk.query)}`).join(" | ")
-        : l.url ?? sup.searchUrl(l.searchQuery);
-      return `${l.name} (${l.spec})\t${l.qty}\t${sup.name}\t${Math.round(l.priceIncVat)} kr.\t${urls}`;
+      return `${l.name} (${l.spec})\t${l.qty}\t${sup.name}\t${Math.round(l.priceIncVat)} kr.\t${getLineUrls(l)}`;
     });
     const text = [
       `# Indkøbsliste — ${machineTitle}`,
@@ -47,6 +67,45 @@ export default function BomTable({ machineTitle, lines }: Props) {
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  }
+
+  function downloadCsv() {
+    const esc = (val: string | number) => `"${String(val).replace(/"/g, '""')}"`;
+    const header = [
+      "Komponent",
+      "Spec",
+      "Antal",
+      "Leverandør",
+      "Pris inkl. moms (DKK)",
+      "Direkte Link",
+    ];
+    const rows = lines.map((l) => {
+      const sup = SUPPLIERS[l.supplier];
+      return [
+        l.name,
+        l.spec,
+        l.qty,
+        sup.name,
+        Math.round(l.priceIncVat),
+        getLineUrls(l),
+      ];
+    });
+    const csv =
+      "\uFEFF" +
+      [header, ...rows].map((row) => row.map(esc).join(",")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const slug = machineTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9æøå]+/gi, "-")
+      .replace(/^-|-$/g, "");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `indkoebsliste-${slug || "aams"}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -65,22 +124,44 @@ export default function BomTable({ machineTitle, lines }: Props) {
           </p>
         </div>
 
-        <button
-          onClick={copyBom}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-semibold transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-800 cursor-pointer"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-emerald-500" />
-              Indkøbsliste kopieret!
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" />
-              Kopiér indkøbsliste
-            </>
+        <div className="flex flex-wrap items-center gap-2">
+          {cartUrl3de && (
+            <a
+              href={cartUrl3de}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-[0.99]"
+            >
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Læg alt i 3DEksperten-kurv (1 klik)
+            </a>
           )}
-        </button>
+
+          <button
+            onClick={copyBom}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-semibold transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-800 cursor-pointer"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                Indkøbsliste kopieret!
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                Kopiér indkøbsliste
+              </>
+            )}
+          </button>
+
+          <button
+            onClick={downloadCsv}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-semibold transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-800 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download CSV
+          </button>
+        </div>
       </div>
 
       {/* Consolidated Supplier Summary Cards */}
@@ -90,23 +171,55 @@ export default function BomTable({ machineTitle, lines }: Props) {
           return (
             <div
               key={key}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50"
+              className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50"
             >
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-sm font-bold">
-                  <Store className="h-4 w-4 shrink-0 text-sky-500" />
-                  <span className="truncate">{sup.name}</span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-sm font-bold">
+                    <Store className="h-4 w-4 shrink-0 text-sky-500" />
+                    <span className="truncate">{sup.name}</span>
+                  </div>
+                  <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                    {stats.count} {stats.count === 1 ? "linje" : "linjer"} · {sup.tagline}
+                  </div>
                 </div>
-                <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                  {stats.count} {stats.count === 1 ? "linje" : "linjer"} · {sup.tagline}
+                <div className="shrink-0 text-right">
+                  <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {Math.round(stats.totalInc)} kr.
+                  </div>
+                  <div className="text-[10px] text-slate-400">inkl. moms</div>
                 </div>
               </div>
-              <div className="shrink-0 text-right">
-                <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
-                  {Math.round(stats.totalInc)} kr.
+
+              {key === "3deksperten" && cartUrl3de && (
+                <a
+                  href={cartUrl3de}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-500"
+                >
+                  <ShoppingCart className="h-3.5 w-3.5" />
+                  Læg alt i 3DEksperten-kurv (1 klik)
+                </a>
+              )}
+
+              {key === "bitbyg" && (
+                <div className="space-y-1.5">
+                  <a
+                    href="https://bitbyg.dk/cart/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:text-sky-300"
+                  >
+                    <ShoppingCart className="h-3.5 w-3.5" />
+                    Åbn BitByg-kurv
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                    BitByg blokerer eksterne 1-klik kurv-links — klik på hvert direkte varelink nedenfor og tryk Tilføj til kurv.
+                  </p>
                 </div>
-                <div className="text-[10px] text-slate-400">inkl. moms</div>
-              </div>
+              )}
             </div>
           );
         })}

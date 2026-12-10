@@ -12,6 +12,8 @@ export interface CotsItem {
   unitPriceBulk: number;
   /** Direct product page URL (or specialized industrial catalog link on RS DK) */
   url: string;
+  /** Verified Shopify numeric variant_id for 1-click 3DEksperten cart permalinks */
+  shopifyVariantId?: string;
   note: string;
 }
 
@@ -30,6 +32,7 @@ export const COTS = {
     unitPriceDk: 145.0,
     unitPriceBulk: bulk(145.0),
     url: "https://3deksperten.dk/products/nema17-1-2a-48mm-stepper-motor-mulighed-for-tilvalg",
+    shopifyVariantId: "43305940877532",
     note: "AAMS standard stepper til Pakke 2 (Transportbånd), Pakke 5 (SCARA) & Pakke 6 (Tank T8)",
   },
   nema17_cable: {
@@ -39,6 +42,7 @@ export const COTS = {
     unitPriceDk: 24.95,
     unitPriceBulk: bulk(24.95),
     url: "https://3deksperten.dk/products/nema17-stepper-cable-1m",
+    shopifyVariantId: "43306352640220",
     note: "1 m standard 4-leder JST-PH til DuPont stepperkabel",
   },
   tmc2209: {
@@ -48,6 +52,7 @@ export const COTS = {
     unitPriceDk: 79.0,
     unitPriceBulk: bulk(79.0),
     url: "https://3deksperten.dk/products/bigtreetech-tmc2209-v1-3",
+    shopifyVariantId: "43649603207388",
     note: "Lydløs StealthChop2 + UART + StallGuard4 sensorløs homing",
   },
   bearing_608zz: {
@@ -57,6 +62,7 @@ export const COTS = {
     unitPriceDk: 15.0,
     unitPriceBulk: bulk(15.0),
     url: "https://3deksperten.dk/products/608zz-miniature-ball-bearings-8-x-22-x-7-mm-premium",
+    shopifyVariantId: "43306082861276",
     note: "Standard Ø8 mm akselleje til Transportbånd, SCARA & Hexapod Carrier/Tank",
   },
   bearing_625zz: {
@@ -66,6 +72,7 @@ export const COTS = {
     unitPriceDk: 19.95,
     unitPriceBulk: bulk(19.95),
     url: "https://3deksperten.dk/products/spider-625zz-bearing",
+    shopifyVariantId: "47770314735944",
     note: "Standard Ø5 mm modholdsleje til Delta, 6-DOF & Heavy Hexapod",
   },
   coupler_5x8: {
@@ -75,6 +82,7 @@ export const COTS = {
     unitPriceDk: 9.0,
     unitPriceBulk: bulk(9.0),
     url: "https://3deksperten.dk/products/flexible-coupler-5x8mm-vaelg-en-farve",
+    shopifyVariantId: "43443935674588",
     note: "Kobler Ø5 mm NEMA 17 aksel til Ø8 mm drivaksel / T8 spindel",
   },
   t8_screw: {
@@ -84,6 +92,7 @@ export const COTS = {
     unitPriceDk: 15.0,
     unitPriceBulk: bulk(15.0),
     url: "https://3deksperten.dk/products/spider-t8-lead-screw-8mm-2mm-200mm",
+    shopifyVariantId: "51627864162632",
     note: "T8 trapezspindel til SCARA Z-akse & Hexapod Tank T8 ben",
   },
   t8_nut: {
@@ -93,6 +102,7 @@ export const COTS = {
     unitPriceDk: 20.7,
     unitPriceBulk: bulk(20.7),
     url: "https://3deksperten.dk/products/lead-screw-nut-8mm-2mm-pitch-8mm-lead-brass",
+    shopifyVariantId: "43307710742748",
     note: "Messingmøtrik m. flange til T8 trapezspindel",
   },
   petg_1kg: {
@@ -102,6 +112,7 @@ export const COTS = {
     unitPriceDk: 169.95,
     unitPriceBulk: bulk(169.95),
     url: "https://3deksperten.dk/products/3de-basic-petg-true-black-1-75-1kg",
+    shopifyVariantId: "43307249533148",
     note: "AAMS standard konstruktionsfilament (prorateret efter kg-forbrug)",
   },
   m3_inserts_10: {
@@ -111,6 +122,7 @@ export const COTS = {
     unitPriceDk: 29.95,
     unitPriceBulk: bulk(29.95),
     url: "https://3deksperten.dk/products/gevindinsats-messing-10-pcs-kit-pick-a-size",
+    shopifyVariantId: "48110213497160",
     note: "M3 smelteindsatse i messing til PETG-print",
   },
   m3_screw_kit: {
@@ -120,6 +132,7 @@ export const COTS = {
     unitPriceDk: 179.95,
     unitPriceBulk: bulk(179.95),
     url: "https://3deksperten.dk/products/spiderscrew-kit-with-nuts-m3-80-pcs",
+    shopifyVariantId: "43307233444060",
     note: "Standard M3 skrue- og møtriksæt (80 stk.)",
   },
   m4_screw_kit: {
@@ -129,6 +142,7 @@ export const COTS = {
     unitPriceDk: 50.99,
     unitPriceBulk: bulk(50.99),
     url: "https://3deksperten.dk/products/spiderscrew-kit-with-nuts-m4-80-pcs",
+    shopifyVariantId: "43307233771740",
     note: "Standard M4 skrue- og møtriksæt (80 stk.)",
   },
   tnut_m4_2020: {
@@ -138,6 +152,7 @@ export const COTS = {
     unitPriceDk: 4.95,
     unitPriceBulk: bulk(4.95),
     url: "https://3deksperten.dk/products/t-nut",
+    shopifyVariantId: "43306638442716",
     note: "M4 hammer-/T-møtrik til 2020 alu-profiler",
   },
 
@@ -422,4 +437,26 @@ export function cotsLink(id: CotsId, label?: string) {
     query: item.name,
     url: item.url,
   };
+}
+
+/**
+ * Builds a live Shopify 1-click Cart Permalink for 3DEksperten.dk.
+ * Aggregates duplicate Shopify variant IDs by summing `Math.max(1, Math.ceil(qty))`.
+ */
+export function build3dekspertenCartUrl(
+  items: { cotsId: CotsId; qty: number }[]
+): string | null {
+  const counts = new Map<string, number>();
+  for (const { cotsId, qty } of items) {
+    const item: CotsItem = COTS[cotsId];
+    if (item.supplier !== "3deksperten" || !item.shopifyVariantId) continue;
+    const intQty = Math.max(1, Math.ceil(qty));
+    counts.set(
+      item.shopifyVariantId,
+      (counts.get(item.shopifyVariantId) ?? 0) + intQty
+    );
+  }
+  if (counts.size === 0) return null;
+  const pairs = Array.from(counts.entries()).map(([vid, q]) => `${vid}:${q}`);
+  return `https://3deksperten.dk/cart/${pairs.join(",")}?storefront=true`;
 }
