@@ -240,6 +240,10 @@ export default function BomTable({ machineTitle, lines }: Props) {
             <AnimatePresence initial={false}>
               {lines.map((line) => {
                 const sup = SUPPLIERS[line.supplier];
+                const rowCartUrl3de =
+                  line.supplier === "3deksperten" && line.cartItems?.length
+                    ? build3dekspertenCartUrl(line.cartItems)
+                    : null;
                 return (
                   <motion.tr
                     key={line.id}
@@ -266,9 +270,21 @@ export default function BomTable({ machineTitle, lines }: Props) {
                       {line.qty}
                     </td>
                     <td className="py-3 px-3">
-                      {line.links && line.links.length > 0 ? (
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {line.links.map((lk) => (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {rowCartUrl3de && (
+                          <a
+                            href={rowCartUrl3de}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Læg denne post direkte i 3DEksperten-indkøbskurven"
+                            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-500"
+                          >
+                            <ShoppingCart className="h-3 w-3" />
+                            Læg i kurv
+                          </a>
+                        )}
+                        {line.links && line.links.length > 0 ? (
+                          line.links.map((lk) => (
                             <a
                               key={lk.label}
                               href={lk.url ?? sup.searchUrl(lk.query)}
@@ -280,20 +296,20 @@ export default function BomTable({ machineTitle, lines }: Props) {
                               {sup.name.replace(".dk", "")}: {lk.label}
                               <ExternalLink className="h-2.5 w-2.5" />
                             </a>
-                          ))}
-                        </div>
-                      ) : (
-                        <a
-                          href={line.url ?? sup.searchUrl(line.searchQuery)}
-                          target="_blank"
-                          rel="noreferrer"
-                          title={line.url ? `Direkte produktside hos ${sup.name}` : `Søg "${line.searchQuery}" hos ${sup.name}`}
-                          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold transition hover:brightness-110 ${sup.badgeClass}`}
-                        >
-                          {sup.name}
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
+                          ))
+                        ) : (
+                          <a
+                            href={line.url ?? sup.searchUrl(line.searchQuery)}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={line.url ? `Direkte produktside hos ${sup.name}` : `Søg "${line.searchQuery}" hos ${sup.name}`}
+                            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold transition hover:brightness-110 ${sup.badgeClass}`}
+                          >
+                            {sup.name}
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
                     </td>
                     <td className="whitespace-nowrap py-3 pl-3 text-right font-bold tabular-nums">
                       {Math.round(line.priceIncVat)} kr.
