@@ -3,7 +3,6 @@ import { Cpu, Ruler } from "lucide-react";
 import { RAW, type ConfigState, type MachineId } from "../data/machines";
 
 const SPRING = { type: "spring" as const, stiffness: 420, damping: 32 };
-const RENDER_REV = "20261129v3";
 
 interface Props {
   machineId: MachineId;
@@ -22,7 +21,7 @@ export default function LiveConfigPreview({ machineId, config }: Props) {
 }
 
 function DeltaLivePreview({ config }: { config: ConfigState["delta"] }) {
-  const renderSrc = `/renders/delta_${config.mount}_${config.tool}.png?v=${RENDER_REV}`;
+  const renderSrc = `/renders/delta_${config.mount}_${config.tool}.png`;
 
   const mountLabel =
     config.mount === "overhead" ? "Loft / Bjælke (0 alu)" : "3× 2020 Alu (350 mm)";
@@ -38,8 +37,11 @@ function DeltaLivePreview({ config }: { config: ConfigState["delta"] }) {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
       <AnimatePresence mode="wait">
+        <motion.picture key={renderSrc} className="block h-full w-full"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {renderSrc.startsWith("/renders/") && /\.png$/i.test(renderSrc) && <source srcSet={renderSrc.replace(/\.png$/i, ".webp")} type="image/webp" />}
         <motion.img
-          key={renderSrc}
+          decoding="async" fetchPriority="high"
           src={renderSrc}
           alt={`Delta Robot — ${mountLabel} + ${toolLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
@@ -48,6 +50,7 @@ function DeltaLivePreview({ config }: { config: ConfigState["delta"] }) {
           transition={{ duration: 0.28, ease: "easeOut" }}
           className="h-full w-full object-contain"
         />
+        </motion.picture>
       </AnimatePresence>
 
       {/* Clean subtle config caption pills */}
@@ -79,7 +82,7 @@ function DeltaLivePreview({ config }: { config: ConfigState["delta"] }) {
 }
 
 function Dof6LivePreview({ config }: { config: ConfigState["dof6"] }) {
-  const renderSrc = `/renders/dof6_${config.tool}.png?v=${RENDER_REV}`;
+  const renderSrc = `/renders/dof6_${config.tool}.png`;
   const toolLabel =
     config.tool === "gripper"
       ? "J6 Servo-griber"
@@ -90,8 +93,11 @@ function Dof6LivePreview({ config }: { config: ConfigState["dof6"] }) {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
       <AnimatePresence mode="wait">
+        <motion.picture key={renderSrc} className="block h-full w-full"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {renderSrc.startsWith("/renders/") && /\.png$/i.test(renderSrc) && <source srcSet={renderSrc.replace(/\.png$/i, ".webp")} type="image/webp" />}
         <motion.img
-          key={renderSrc}
+          decoding="async" fetchPriority="high"
           src={renderSrc}
           alt={`6-DOF Robot — ${toolLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
@@ -100,6 +106,7 @@ function Dof6LivePreview({ config }: { config: ConfigState["dof6"] }) {
           transition={{ duration: 0.28, ease: "easeOut" }}
           className="h-full w-full object-contain"
         />
+        </motion.picture>
       </AnimatePresence>
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -140,23 +147,23 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
     Number(s.tofVl53) +
     Number(s.ultrasonic);
 
-  let renderSrc = `/renders/conveyor_base.png?v=${RENDER_REV}`;
+  let renderSrc = `/renders/conveyor_base.png`;
   if (isHD && config.diverter) {
-    renderSrc = `/renders/conveyor_hd_diverter.png?v=20261130h`;
+    renderSrc = `/renders/conveyor_hd_diverter.png`;
   } else if (isHD) {
-    renderSrc = `/renders/conveyor_hd_base.png?v=20261130h`;
+    renderSrc = `/renders/conveyor_hd_base.png`;
   } else if (config.diverter) {
-    renderSrc = `/renders/conveyor_diverter.png?v=20261130h`;
+    renderSrc = `/renders/conveyor_diverter.png`;
   } else if (activeCount > 1) {
-    renderSrc = `/renders/conveyor_all_sensors.png?v=${RENDER_REV}`;
+    renderSrc = `/renders/conveyor_all_sensors.png`;
   } else if (s.inductiveM12) {
-    renderSrc = `/renders/conveyor_m12.png?v=${RENDER_REV}`;
+    renderSrc = `/renders/conveyor_m12.png`;
   } else if (s.colorTcs) {
-    renderSrc = `/renders/conveyor_color.png?v=${RENDER_REV}`;
+    renderSrc = `/renders/conveyor_color.png`;
   } else if (s.tofVl53) {
-    renderSrc = `/renders/conveyor_tof.png?v=${RENDER_REV}`;
+    renderSrc = `/renders/conveyor_tof.png`;
   } else if (s.ultrasonic) {
-    renderSrc = `/renders/conveyor_ultrasonic.png?v=${RENDER_REV}`;
+    renderSrc = `/renders/conveyor_ultrasonic.png`;
   }
 
   const activeNames = [
@@ -169,8 +176,11 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
       <AnimatePresence mode="wait">
+        <motion.picture key={renderSrc} className="block h-full w-full"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {renderSrc.startsWith("/renders/") && /\.png$/i.test(renderSrc) && <source srcSet={renderSrc.replace(/\.png$/i, ".webp")} type="image/webp" />}
         <motion.img
-          key={renderSrc}
+          decoding="async" fetchPriority="high"
           src={renderSrc}
           alt="Modulært Transportbånd Live 3D Render"
           initial={{ opacity: 0, scale: 0.985 }}
@@ -179,6 +189,7 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
           transition={{ duration: 0.28, ease: "easeOut" }}
           className="h-full w-full object-contain"
         />
+        </motion.picture>
       </AnimatePresence>
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -244,7 +255,7 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
 function HouseLivePreview() {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
-      <img
+      <img decoding="async" fetchPriority="high"
         src={`${RAW}/machines/04_iot_smart_house/05_assembly_guide/images/house_assembled_hero.png`}
         alt="IoT Smart House Live Preview"
         className="h-full w-full object-contain p-3"
@@ -258,7 +269,7 @@ function HouseLivePreview() {
 
 function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
   const isHD = config.variant === "heavy_duty";
-  const renderSrc = `/renders/${isHD ? "scara_hd" : "scara"}_${config.tool}.png?v=20261130v2`;
+  const renderSrc = `/renders/${isHD ? "scara_hd" : "scara"}_${config.tool}.png`;
   const toolLabel =
     config.tool === "gripper"
       ? isHD
@@ -273,8 +284,11 @@ function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
       <AnimatePresence mode="wait">
+        <motion.picture key={renderSrc} className="block h-full w-full"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {renderSrc.startsWith("/renders/") && /\.png$/i.test(renderSrc) && <source srcSet={renderSrc.replace(/\.png$/i, ".webp")} type="image/webp" />}
         <motion.img
-          key={renderSrc}
+          decoding="async" fetchPriority="high"
           src={renderSrc}
           alt={`SCARA Robot (${isHD ? "Heavy Duty" : "Standard"}) — ${toolLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
@@ -283,6 +297,7 @@ function ScaraLivePreview({ config }: { config: ConfigState["scara"] }) {
           transition={{ duration: 0.28, ease: "easeOut" }}
           className="h-full w-full object-contain"
         />
+        </motion.picture>
       </AnimatePresence>
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -329,10 +344,10 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
   const isTank = config.variant === "tank";
   const supportsPayload = isCarrier || isTank;
   const renderSrc = isTank
-    ? `/renders/hexapod_tank_${config.underPayload}.png?v=20261130f`
+    ? `/renders/hexapod_tank_${config.underPayload}.png`
     : isCarrier
-    ? `/renders/hexapod_carrier_${config.underPayload}.png?v=20261130f`
-    : `/renders/hexapod_${config.variant}_${config.frontSensor !== "none" ? "sensors" : "base"}.png?v=20261130v1`;
+    ? `/renders/hexapod_carrier_${config.underPayload}.png`
+    : `/renders/hexapod_${config.variant}_${config.frontSensor !== "none" ? "sensors" : "base"}.png`;
 
   const variantLabel = isTank
     ? "Tank T8-Spindel · 6× NEMA 17 (10–15 kg)"
@@ -365,8 +380,11 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
       <AnimatePresence mode="wait">
+        <motion.picture key={renderSrc} className="block h-full w-full"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {renderSrc.startsWith("/renders/") && /\.png$/i.test(renderSrc) && <source srcSet={renderSrc.replace(/\.png$/i, ".webp")} type="image/webp" />}
         <motion.img
-          key={renderSrc}
+          decoding="async" fetchPriority="high"
           src={renderSrc}
           alt={`Hexapod 18-DOF — ${variantLabel} + ${supportsPayload ? payloadLabel : sensorLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
@@ -375,6 +393,7 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
           transition={{ duration: 0.28, ease: "easeOut" }}
           className="h-full w-full object-contain"
         />
+        </motion.picture>
       </AnimatePresence>
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -433,8 +452,11 @@ function AsrsLivePreview({ config }: { config: ConfigState["asrs"] }) {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
       <AnimatePresence mode="wait">
+        <motion.picture key={renderSrc} className="block h-full w-full"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {renderSrc.startsWith("/renders/") && /\.png$/i.test(renderSrc) && <source srcSet={renderSrc.replace(/\.png$/i, ".webp")} type="image/webp" />}
         <motion.img
-          key={renderSrc}
+          decoding="async" fetchPriority="high"
           src={renderSrc}
           alt={`3x3 AS/RS Højlager Rev E — ${chainLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
@@ -443,6 +465,7 @@ function AsrsLivePreview({ config }: { config: ConfigState["asrs"] }) {
           transition={{ duration: 0.28, ease: "easeOut" }}
           className="h-full w-full object-contain"
         />
+        </motion.picture>
       </AnimatePresence>
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -476,7 +499,7 @@ function AsrsLivePreview({ config }: { config: ConfigState["asrs"] }) {
 
 function StewartLivePreview({ config }: { config: ConfigState["stewart"] }) {
   const isLinear = config.mode === "linear_ups";
-  const renderSrc = `/renders/stewart_${isLinear ? "linear" : "servo"}.png?v=20261130v1`;
+  const renderSrc = `/renders/stewart_${isLinear ? "linear" : "servo"}.png`;
   const modeLabel = isLinear
     ? "6-UPS Lineær (PI-type · 3–5 kg)"
     : "6-RUS Servo (6× MG996R · Hurtig)";
@@ -484,8 +507,11 @@ function StewartLivePreview({ config }: { config: ConfigState["stewart"] }) {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
       <AnimatePresence mode="wait">
+        <motion.picture key={renderSrc} className="block h-full w-full"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          {renderSrc.startsWith("/renders/") && /\.png$/i.test(renderSrc) && <source srcSet={renderSrc.replace(/\.png$/i, ".webp")} type="image/webp" />}
         <motion.img
-          key={renderSrc}
+          decoding="async" fetchPriority="high"
           src={renderSrc}
           alt={`6-DOF Stewart Platform — ${modeLabel}`}
           initial={{ opacity: 0, scale: 0.985 }}
@@ -494,6 +520,7 @@ function StewartLivePreview({ config }: { config: ConfigState["stewart"] }) {
           transition={{ duration: 0.28, ease: "easeOut" }}
           className="h-full w-full object-contain"
         />
+        </motion.picture>
       </AnimatePresence>
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">

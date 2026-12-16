@@ -5,11 +5,30 @@ import { copyText } from "../utils/clipboard";
 import { SUPPLIERS, type BomCartItem, type BomLine, type SupplierKey } from "../data/bom";
 
 interface Props {
+  machineId: string;
   machineTitle: string;
   lines: BomLine[];
 }
 
-export default function BomTable({ machineTitle, lines }: Props) {
+export default function BomTable({ machineId, machineTitle, lines }: Props) {
+  const [checked, setChecked] = useState<Record<string, string[]>>(() => {
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem("aams-bom-checked-v1") ?? "{}");
+      if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+      return Object.fromEntries(Object.entries(value).filter(([, ids]) => Array.isArray(ids) && ids.every(id => typeof id === "string")));
+    } catch { return {}; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("aams-bom-checked-v1", JSON.stringify(checked)); } catch { /* Storage is optional. */ }
+  }, [checked]);
+  const checkedIds = checked[machineId] ?? [];
+  const checkedCount = lines.filter(line => checkedIds.includes(line.id)).length;
+  function toggleLine(id: string) {
+    setChecked(prev => {
+      const ids = prev[machineId] ?? [];
+      return { ...prev, [machineId]: ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id] };
+    });
+  }
   const [copied, setCopied] = useState(false);
   const [copiedSupplier, setCopiedSupplier] = useState<SupplierKey | null>(null);
   const [copyError, setCopyError] = useState("");
@@ -110,6 +129,10 @@ export default function BomTable({ machineTitle, lines }: Props) {
 
   return (
     <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900/70">
+      <div className="mb-3 flex items-center gap-3">
+        <span role="status" className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-300">{checkedCount} / {lines.length} dele klar</span>
+        {checkedCount > 0 && <button className="text-xs underline cursor-pointer" onClick={() => setChecked(prev => ({ ...prev, [machineId]: [] }))}>Nulstil tjekliste</button>}
+      </div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
@@ -206,6 +229,7 @@ export default function BomTable({ machineTitle, lines }: Props) {
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              <th className="py-2.5 pr-3"><span className="sr-only">Klar</span></th>
               <th className="py-2.5 pr-4">Komponent</th>
               <th className="py-2.5 px-3">Antal</th>
               <th className="py-2.5 px-3">Hvor kan det købes</th>
@@ -223,11 +247,12 @@ export default function BomTable({ machineTitle, lines }: Props) {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="group transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                    className={`group transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40 ${checkedIds.includes(line.id) ? "opacity-60" : ""}`}
                   >
+                    <td className="py-3 pr-3"><input type="checkbox" aria-label={`${line.name} klar`} checked={checkedIds.includes(line.id)} onChange={() => toggleLine(line.id)} className="h-4 w-4 accent-emerald-600 cursor-pointer" /></td>
                     <td className="py-3 pr-4">
                       <div className="flex items-center gap-2 font-semibold">
-                        <span>{line.name}</span>
+                        <span className={checkedIds.includes(line.id) ? "line-through" : ""}>{line.name}</span>
                         {line.isAddon && (
                           <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
                             Tilvalg
@@ -288,7 +313,7 @@ export default function BomTable({ machineTitle, lines }: Props) {
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-slate-200 dark:border-slate-700">
-              <td colSpan={3} className="pt-3.5 text-sm font-bold">
+              <td colSpan={4} className="pt-3.5 text-sm font-bold">
                 Samlet estimeret indkøbspris ({lines.length} poster)
               </td>
               <td className="pt-3.5 text-right">

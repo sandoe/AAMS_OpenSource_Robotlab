@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useMemo, useState, useEffect, useRef, lazy, Suspense, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -34,6 +34,8 @@ import { buildBomLines } from "./data/bom";
 import LiveConfigPreview from "./components/LiveConfigPreview";
 import BomTable from "./components/BomTable";
 import { copyText } from "./utils/clipboard";
+
+const prefetch3D = () => { void import("./components/Interactive3DViewer").catch(() => {}); };
 
 const Interactive3DViewer = lazy(() => import("./components/Interactive3DViewer"));
 
@@ -118,7 +120,8 @@ function ConfiguratorApp() {
   const [printer, setPrinter] = useState<PrinterId>(() => (["bambu_orca", "prusa", "creality_generic"] as PrinterId[]).find(p => p === params.get("p")) ?? "bambu_orca");
   const [priceMode, setPriceMode] = useState<PriceMode>(() => params.get("tier") === "student" ? "student" : "lab");
   const [config, setConfig] = useState<ConfigState>(() => readConfig(params));
-  const [mediaIdx, setMediaIdx] = useState<number>(-2); // -2 = Interactive 3D, -1 = Blender Photo, 0+ = media[]
+  const [mediaIdx, setMediaIdx] = useState<number>(-1); // -2 = Interactive 3D, -1 = Blender Photo, 0+ = media[]
+  const [isPending, startTransition] = useTransition();
   const [copied, setCopied] = useState(false);
 
   const [shared, setShared] = useState(false);
@@ -152,7 +155,7 @@ function ConfiguratorApp() {
   }, [dark]);
 
   useEffect(() => {
-    setMediaIdx(-2);
+    setMediaIdx(-1);
     setCopied(false);
   }, [activeId]);
 
@@ -314,7 +317,8 @@ function ConfiguratorApp() {
             return (
               <button
                 key={m.id}
-                onClick={() => setActiveId(m.id)}
+                onClick={() => startTransition(() => setActiveId(m.id))}
+                aria-busy={isPending}
                 className={`relative flex-1 min-w-[140px] rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
                   isActive
                     ? "text-white"
@@ -380,6 +384,7 @@ function ConfiguratorApp() {
                           key={activeMedia.src}
                           src={activeMedia.src}
                           poster={activeMedia.poster}
+                          preload="none"
                           autoPlay
                           loop
                           muted
@@ -392,8 +397,12 @@ function ConfiguratorApp() {
                           className="h-full w-full object-contain"
                         />
                       ) : (
+                        <motion.picture
+                          key={activeMedia?.src} className="block h-full w-full"
+                          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                          {activeMedia?.src.startsWith("/renders/") && /\.png$/i.test(activeMedia.src) && <source srcSet={activeMedia.src.replace(/\.png$/i, ".webp")} type="image/webp" />}
                         <motion.img
-                          key={activeMedia?.src}
+                          decoding="async" fetchPriority="high"
                           src={activeMedia?.src}
                           alt={activeMachine.title}
                           initial={{ opacity: 0, scale: 0.97 }}
@@ -402,14 +411,23 @@ function ConfiguratorApp() {
                           transition={{ duration: 0.25 }}
                           className="h-full w-full object-contain p-3"
                         />
+                        </motion.picture>
                       )}
                     </AnimatePresence>
+                    {mediaIdx === -1 && (
+                      <button onMouseEnter={prefetch3D} onFocus={prefetch3D} onClick={() => setMediaIdx(-2)}
+                        className="absolute bottom-14 right-4 z-10 inline-flex items-center gap-2 rounded-2xl border border-sky-300/50 bg-sky-600 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:bg-sky-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 cursor-pointer">
+                        <Box className="h-5 w-5" />Start Interaktiv 3D
+                      </button>
+                    )}
                   </div>
 
                   {/* Gallery Switcher Pills */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 p-3 dark:border-slate-800">
                     <div className="flex gap-1.5 overflow-x-auto">
                       <button
+                        onMouseEnter={prefetch3D}
+                        onFocus={prefetch3D}
                         onClick={() => setMediaIdx(-2)}
                         className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                           mediaIdx === -2
@@ -1550,8 +1568,8 @@ function ConfiguratorApp() {
             </div>
 
             {/* FULL-WIDTH CONSOLIDATED BOM & SUPPLIER TABLE */}
-            <div id="indkoebsliste">
-              <BomTable machineTitle={activeMachine.title} lines={bomLines} />
+            <div id="indkoebsliste" className="bom-deferred">
+              <BomTable machineId={activeId} machineTitle={activeMachine.title} lines={bomLines} />
             </div>
           </motion.div>
         </AnimatePresence>

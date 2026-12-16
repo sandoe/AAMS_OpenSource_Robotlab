@@ -1,0 +1,10 @@
+{
+  "name": "AAMS Open-Source Robotlab Konfigurator",
+  "short_name": "AAMS Robotlab",
+  "description": "Interaktiv maskinkonfigurator, 3D-print og dansk indkøbsliste til AAMS Robotlab",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d14",
+  "theme_color": "#090d14",
+  "lang": "da"
+}

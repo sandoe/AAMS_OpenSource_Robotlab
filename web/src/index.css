@@ -27,3 +27,5 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.45);
 }
+
+.bom-deferred { content-visibility: auto; contain-intrinsic-size: 1px 700px; }
