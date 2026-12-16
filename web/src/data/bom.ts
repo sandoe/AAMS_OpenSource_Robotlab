@@ -14,21 +14,21 @@ export const SUPPLIERS: Record<SupplierKey, SupplierInfo> = {
   bitbyg: {
     key: "bitbyg",
     name: "BitByg.dk",
-    tagline: "Al elektronik, ESP32, W5500, servoer, PSU & sensorer (tidl. ArduinoTech, DK-lager)",
+    tagline: "NEMA 17, ESP32, LM2596S, sensorer & servoer (DK-lager)",
     badgeClass: "border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     searchUrl: (q) => `https://bitbyg.dk/?s=${encodeURIComponent(q)}&post_type=product`,
   },
   "3deksperten": {
     key: "3deksperten",
     name: "3DEksperten.dk",
-    tagline: "NEMA 17, TMC2209, 2020 V-Slot, lejer, bolte & PETG/PLA+ (DK-lager)",
+    tagline: "BTT TMC2209 V1.3, 5×8 mm akselkobling, M3/M4 skruesæt & PETG/PLA+ filament (DK-lager)",
     badgeClass: "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     searchUrl: (q) => `https://3deksperten.dk/search?q=${encodeURIComponent(q)}`,
   },
   "rs-dk": {
     key: "rs-dk",
     name: "RS Components DK",
-    tagline: "Industriel pneumatik / sugekop & Ø4 mm PU-slange",
+    tagline: "2020 alu-profiler, 608-2RS lejer, Ø8 mm aksler, M3/M4 skruer & WAGO (Dansk CVR/EAN)",
     badgeClass: "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     searchUrl: (q) => `https://dk.rs-online.com/web/c/?searchTerm=${encodeURIComponent(q)}`,
   },
@@ -39,7 +39,17 @@ export interface BomSearchLink {
   query: string;
 }
 
+export interface BomCartItem {
+  label: string;
+  qty: number;
+  productId?: string;
+  variantId?: string;
+  rsStockNo?: string;
+  productUrl?: string;
+}
+
 export interface BomLine {
+  cartItems?: BomCartItem[];
   id: string;
   name: string;
   spec: string;
@@ -138,8 +148,8 @@ export function buildBomLines(
         name: "3× 2020 V-Slot Alu-profiler (350 mm) + Hjørnebeslag & T-møtrikker",
         spec: "1,05 m 2020-profil (~75 kr.) + 6× hjørnebeslag & 13× M4 T-møtrikker",
         qty: "1 sæt",
-        supplier: "3deksperten",
-        searchQuery: "2020",
+        supplier: "rs-dk",
+        searchQuery: "2020 aluminium profil",
         priceIncVat: s ? 99 : 135,
       });
     } else {
@@ -259,11 +269,11 @@ export function buildBomLines(
         name: "2020 V-Slot Alu-profil (300 mm) + T8×8 Spindel (250 mm) + 5× 608ZZ",
         spec: "Vertikal søjle + T8 messingmøtrik + dobbelte 608ZZ-lejer i J1, J2 & top",
         qty: "1 sæt",
-        supplier: "3deksperten",
-        searchQuery: "2020",
+        supplier: "rs-dk",
+        searchQuery: "2020 aluminium profil",
         links: [
-          { label: "2020 Alu", query: "2020" },
-          { label: "608ZZ", query: "608ZZ" },
+          { label: "2020 Alu", query: "2020 aluminium profil" },
+          { label: "608ZZ", query: "608-2RS" },
         ],
         priceIncVat: s ? 95 : 165,
       },
@@ -587,7 +597,7 @@ export function buildBomLines(
         name: "4× Ø8 mm hærdet stålstang (2× 400 mm X + 2× 300 mm Z) + 8× LM8UU lineærlejer",
         spec: "Hybrid kranføring mod bøjning og slør",
         qty: "1 sæt",
-        supplier: "3deksperten",
+        supplier: "rs-dk",
         searchQuery: "LM8UU",
         links: [
           { label: "Ø8 Stålstang", query: "8mm aksel" },
@@ -613,7 +623,7 @@ export function buildBomLines(
         name: "T8×2 300 mm gevindspindel + messingmøtrik + 5→8 kobling + 608ZZ + GT2 6 mm rem/trisser",
         spec: "Topmonteret Z-motor + 1-gænget T8×2 selvlåsende spindel + lukket GT2-rem på X og gaffel",
         qty: "1 sæt",
-        supplier: "3deksperten",
+        supplier: "rs-dk",
         searchQuery: "T8",
         links: [
           { label: "T8 Spindel", query: "T8" },
@@ -739,12 +749,12 @@ export function buildBomLines(
             name: "6× T8×2 Spindel (280 mm) + 6× 2020 V-Slot (280 mm) + 18× 608ZZ",
             spec: "Trapezspindler m. messingmøtrik, 2020 styreskinner & 608ZZ endelejer til 6× Z-tårne",
             qty: "1 sæt",
-            supplier: "3deksperten",
+            supplier: "rs-dk",
             searchQuery: "T8",
             links: [
               { label: "T8 Spindel", query: "T8" },
-              { label: "2020 Alu", query: "2020" },
-              { label: "608ZZ", query: "608ZZ" },
+              { label: "2020 Alu", query: "2020 aluminium profil" },
+              { label: "608ZZ", query: "608-2RS" },
             ],
             priceIncVat: s ? 545 : 735,
           },
@@ -848,10 +858,10 @@ export function buildBomLines(
                 name: "12× 608ZZ Kuglelejer + M3/M4/M5 Skruesæt + M3 Smelteindsatse + 8 mm Aksler",
                 spec: "Dobbelte 608ZZ (8×22×7 mm) pr. gearet hofteled · M4 (flanger/tibia-lap-joint) + M3/M5 + 8 mm aksel/bolte til Ø320 mm åben ring",
                 qty: "1 sæt",
-                supplier: "3deksperten",
-                searchQuery: "608ZZ",
+                supplier: "rs-dk",
+                searchQuery: "608-2RS",
                 links: [
-                  { label: "608ZZ", query: "608ZZ" },
+                  { label: "608ZZ", query: "608-2RS" },
                   { label: "Gevindindsats", query: "gevindindsats" },
                   { label: "M3", query: "M3" },
                   { label: "M5", query: "M5" },
@@ -1215,35 +1225,47 @@ export function buildBomLines(
     const isHD = c.variant === "heavy_duty";
     const vslotMm = c.length === "300" ? 188 : c.length === "450" ? 338 : 488;
     const chainLinks = c.length === "300" ? 44 : c.length === "450" ? 64 : 84;
-    // Eksakt 1:1 prisparitet med bom_priser_dkk.csv (170,00 / 412,00 kr. inkl. moms ved 300 mm basis-kit,
-    // +32,50 kr. pr. +150 mm modul = +26,00 kr. ekskl. moms jf. machines.ts & docs/index.html):
-    const lenMechAdd = c.length === "300" ? 0 : c.length === "450" ? 16.5 : 33;
-    const lenFilAdd = c.length === "300" ? 0 : c.length === "450" ? 16 : 32;
+    const lenMechAdd = c.length === "300" ? 0 : c.length === "450" ? (s ? 16.5 : 30) : (s ? 33 : 60);
+    const lenFilAdd = c.length === "300" ? 0 : c.length === "450" ? (s ? 16 : 25) : (s ? 32 : 50);
     const lines: BomLine[] = [
       {
         id: "c-nema",
+        cartItems: [
+          { label: "NEMA 17 JK42HS40-1704", qty: 1, productId: "86753", productUrl: "https://bitbyg.dk/shop/jk42hs40-1704-stepmotor-nema-17/" },
+        ],
         name: "NEMA 17 Steppermotor (17HS4401, 1,7 A / 40 mm, Ø5×24 mm D-aksel)",
-        spec: "Pos 1 i bom_priser_dkk.csv · 85 kr. i AAMS klassesæt / 15 kr. genbrugsandel",
+        spec: "Pos 1 i bom_priser_dkk.csv · 85 kr. i klassesæt / 108 kr. enkeltstk.",
         qty: "1 stk.",
-        supplier: "3deksperten",
+        supplier: "bitbyg",
         searchQuery: "NEMA 17",
-        priceIncVat: s ? 15 : 85,
+        priceIncVat: s ? 85 : 108,
       },
       ...(!isHD
         ? [
             {
               id: "c-coupler",
+        cartItems: [
+          { label: "Flexible Coupler 5×8 mm", qty: 1, variantId: "43443935674588", productUrl: "https://3deksperten.dk/products/flexible-coupler-5x8mm" },
+        ],
               name: "5×8 mm Fleksibel Aluminium Akselkobling (Ø19×25 mm)",
               spec: "Pos 2 · kobler Ø5 mm NEMA 17 til Ø8×95 mm drivaksel (udgår ved Heavy-Duty 3:1)",
               qty: "1 stk.",
               supplier: "3deksperten" as const,
               searchQuery: "coupler",
-              priceIncVat: s ? 10 : 18,
+              priceIncVat: s ? 18 : 12,
             },
           ]
         : []),
       {
         id: "c-mech",
+        cartItems: [
+          { label: "RS PRO 20×20 mm Stiverprofil (1 m)", qty: c.length === "600" ? 2 : 1, rsStockNo: "850-8476", productUrl: "https://dk.rs-online.com/web/p/aluminium-strut-profiles/8508476" },
+          { label: "RS PRO M4 T-glidemøtrik (20 mm)", qty: c.length === "300" ? 20 : c.length === "450" ? 24 : 28, rsStockNo: "180-9103", productUrl: "https://dk.rs-online.com/web/p/products/1809103/" },
+          { label: "RS PRO 608-2RS Kugleleje (8×22×7 mm)", qty: 4, rsStockNo: "618-9957", productUrl: "https://dk.rs-online.com/web/c/?searchTerm=618-9957" },
+          { label: "RS PRO 8 mm Akselflange / Stopring", qty: 2, rsStockNo: "823-6941", productUrl: "https://dk.rs-online.com/web/p/products/8236941/" },
+          { label: "RS PRO Ø8 mm Rustfri Aksel (1,5 m)", qty: 1, rsStockNo: "764-222", productUrl: "https://dk.rs-online.com/web/p/products/764222/" },
+          { label: "WAGO 221-415 5-polet Klemme (10 stk.)", qty: 1, rsStockNo: "883-7557", productUrl: "https://dk.rs-online.com/web/c/?searchTerm=883-7557" },
+        ],
         name: isHD
           ? `2× 2020 V-Slot (${vslotMm} mm) + 4× Basis-608ZZ + DIN 705 A8 + 1× Ø8×95 Medløberaksel & Basis-Skruer/T-nuts`
           : `2× 2020 V-Slot (${vslotMm} mm) + 4× 608ZZ + DIN 705 A8 + 2× Ø8×95 Aksler, Ø2×45 Stifter & 59 Skruer/T-nuts`,
@@ -1251,31 +1273,49 @@ export function buildBomLines(
           ? `Pos 3+4+5+8 (genbrugt i HD) · 1× Ø8×95 mm bagaksel, M3×16 trækstrammere, Ø12/Ø20 skiver, 15× strips & ISO 4762/DIN 916 skruer (foraksel & Ø2-stifter erstattes af HD-sættet herunder!)`
           : `Pos 3+4+5+8 · 2× ${vslotMm} mm 2020-profiler, M3×16 trækstrammere, Ø12/Ø20 skiver, Ø2×45 kædestifter, 15× strips & ISO 4762/DIN 916 skruesæt`,
         qty: "1 sæt",
-        supplier: "3deksperten",
-        searchQuery: "2020",
+        supplier: "rs-dk",
+        searchQuery: "2020 aluminium profil",
         links: [
-          { label: "2020 Alu", query: "2020" },
-          { label: "608ZZ", query: "608ZZ" },
+          { label: "2020 Alu", query: "2020 aluminium profil" },
+          { label: "608ZZ", query: "608-2RS" },
           { label: "M3 skruer", query: "M3" },
         ],
-        priceIncVat: (s ? 37.5 : 107) + lenMechAdd,
+        priceIncVat: (s ? 107 : 195) + lenMechAdd,
+      },
+      {
+        id: "c-tmc2209",
+        name: "BTT TMC2209 V1.3",
+        spec: "UART2 / StallGuard4 stepperdriver",
+        qty: "1 stk.",
+        supplier: "3deksperten",
+        searchQuery: "TMC2209",
+        cartItems: [{ label: "BTT TMC2209 V1.3", qty: 1, variantId: "43649603207388", productUrl: "https://3deksperten.dk/products/bigtreetech-tmc2209-v1-3" }],
+        priceIncVat: s ? 35 : 79,
       },
       {
         id: "c-ctrl",
-        name: "ESP32 DevKit V1 + BTT TMC2209 (UART2/StallGuard4) + LM2596S 5,00 V Buck + WAGO 221-415 & Sikring/Stop",
+        cartItems: [
+          { label: "DOIT ESP32 30P", qty: 1, productId: "84454", productUrl: "https://bitbyg.dk/shop/doit-esp32-30p-iot-mainboard-cp2102/" },
+          { label: "LM2596S Buck 5V", qty: 1, productId: "515", productUrl: "https://bitbyg.dk/shop/dc-step-down-adjustable-regulator-lm2596-low-ripple/" },
+        ],
+        name: "ESP32 DevKit V1 + LM2596S 5,00 V Buck + Sikring/Stop",
         spec: "Pos 6 · StealthChop2, StallGuard4 jam-stop, 100 µF kond., 3A/5A rørsikring, hovedafbryder, NC-stop/NO-jog knap, 10 kΩ/1 kΩ & BAT85 Schottky",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "ESP32",
         links: [
           { label: "ESP32", query: "ESP32" },
-          { label: "TMC2209", query: "TMC2209" },
           { label: "LM2596", query: "LM2596" },
         ],
-        priceIncVat: s ? 45 : 80,
+        priceIncVat: s ? 45 : 130,
       },
       {
         id: "c-base-sensors",
+        cartItems: [
+          { label: "LJ12A3-4-Z/BX M12 NPN", qty: 1, productId: "23417", productUrl: "https://bitbyg.dk/shop/lj12a3-4-zbx-inductive-proximity-sensor-detection-switch-npn-dc6-36v-normally-open/" },
+          { label: "TCS34725 RGB", qty: 1, productId: "47599", productUrl: "https://bitbyg.dk/shop/rgb-color-sensor-module-tcs34725/" },
+          { label: "FC-03 Optocoupler", qty: 1, productId: "497", productUrl: "https://bitbyg.dk/shop/slot-type-optocoupler-module-optocoupler-module/" },
+        ],
         name: "Basis-Sensorpakke: LJ12A3-4-Z/BX M12 + TCS34725 RGB (I²C) + FC-03 Encoder + 5× M6 Stålskiver",
         spec: `Pos 7 · indgår i 300 mm basis-kittet (${c.sensors.inductiveM12 || c.sensors.colorTcs ? "inkl. valgfri OPT_01/02 beslag til 0 kr." : "monteres direkte i CONV_07 sensorportal"})`,
         qty: "1 sæt",
@@ -1286,43 +1326,52 @@ export function buildBomLines(
           { label: "TCS34725", query: "TCS34725" },
           { label: "FC-03", query: "optocoupler" },
         ],
-        priceIncVat: s ? 30 : 62,
+        priceIncVat: s ? 62 : 140,
       },
       {
         id: "c-fil",
+        cartItems: [
+          { label: "3DE Basic PETG 1kg (Sort)", qty: 1, variantId: "43307249533148" },
+        ],
         name: `PETG & Mat PLA Filament (~${c.length === "300" ? "0,54" : c.length === "450" ? "0,68" : "0,82"} kg — struktur, ${chainLinks} kædeled & 5× pucks)`,
         spec: `Pos 9 · skaleret til ${c.length} mm længde (${chainLinks} kædeled + 5× CONV_12 M601 pucks)`,
         qty: c.length === "300" ? "0,54 kg" : c.length === "450" ? "0,68 kg" : "0,82 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        priceIncVat: (s ? 32.5 : 60) + lenFilAdd,
+        priceIncVat: (s ? 60 : 95) + lenFilAdd,
       },
     ];
     if (isHD) {
       lines.push(
         {
           id: "c-hd-mech",
+        cartItems: [
+          { label: "RS PRO 608-2RS (5. HD-leje)", qty: 1, rsStockNo: "618-9957" },
+        ],
           name: "Ø8×125 mm Drivaksel (m. 0,5 mm D-flade) + 5. 608ZZ Leje + Ø3×45 mm Stifter + HD Skruesæt",
           spec: "Dobbelt-lejret Ø8×125 mm AISI 304 drivaksel (0,5 mm D-flade), 5× 608ZZ totalt, 44/64/84× Ø3×45 mm stifter, 6× M4×20, 4× M3×16 & møtrikker (erstatter Pos 2 kobling, 1× Ø8×95 foraksel & Ø2×45 stifter)",
           qty: "1 sæt",
-          supplier: "3deksperten",
-          searchQuery: "608ZZ",
+          supplier: "rs-dk",
+          searchQuery: "608-2RS",
           links: [
-            { label: "608ZZ", query: "608ZZ" },
+            { label: "608ZZ", query: "608-2RS" },
             { label: "M3", query: "M3" },
             { label: "M4", query: "M4" },
           ],
-          priceIncVat: s ? 55 : 83,
+          priceIncVat: s ? 83 : 130,
           isAddon: true,
         },
         {
           id: "c-hd-fil",
+        cartItems: [
+          { label: "3DE Basic PETG 1kg (HD ekstra)", qty: 1, variantId: "43307249533148" },
+        ],
           name: "Ekstra PETG til 17T:51T Lukket 3:1 Gearkasse (CONV_HD_01 + HD_06), HD-Kædeled & Fuld Glidebund (~0,45 kg)",
           spec: "Modul 1,25 17T:51T tandhjulsdrev, CONV_HD_06_Gearbox_Cover yderskal, forstærkede Ø3 mm kædeled, CONV_HD_05 glidebund & CONV_15 tværstivere",
           qty: "0,45 kg",
           supplier: "3deksperten",
           searchQuery: "PETG",
-          priceIncVat: s ? 54 : 80,
+          priceIncVat: s ? 80 : 100,
           isAddon: true,
         }
       );
@@ -1331,22 +1380,28 @@ export function buildBomLines(
       lines.push(
         {
           id: "c-diverter-servo",
+        cartItems: [
+          { label: "MG996R 180° Servo", qty: 1, productId: "2211", productUrl: "https://bitbyg.dk/shop/digital-servo-mg996r-180-degrees/" },
+        ],
           name: "1× MG996R Metal-Gear Servo (~10 kg·cm, til CONV_OPT_05 Sorterings-Diverter)",
           spec: "Aktiv metalgear-sorteringsarm på GPIO 13 (50 Hz PWM) ved X = 175 mm",
           qty: "1 stk.",
           supplier: "bitbyg",
           searchQuery: "MG996R",
-          priceIncVat: s ? 45 : 59,
+          priceIncVat: s ? 59 : 85,
           isAddon: true,
         },
         {
           id: "c-diverter-buck",
+        cartItems: [
+          { label: "LM2596S Buck #2", qty: 1, productId: "515", productUrl: "https://bitbyg.dk/shop/dc-step-down-adjustable-regulator-lm2596-low-ripple/" },
+        ],
           name: "Separat 6,0 V / 3 A DC-DC Buck Converter (LM2596S HV / XL4015) + 2× Ekstra WAGO 221-415",
           spec: "Obligatorisk dedikeret 6,0 V servo-forsyning m. fælles GND + ekstra WAGO-laskeklemmer (isolerer 2,5 A spidsstrøm fra ESP32 5,00 V)",
           qty: "1 sæt",
           supplier: "bitbyg",
           searchQuery: "LM2596",
-          priceIncVat: s ? 17 : 20,
+          priceIncVat: s ? 20 : 35,
           isAddon: true,
         },
         {
@@ -1354,13 +1409,13 @@ export function buildBomLines(
           name: "25T Alu-Skivehorn (Ø25×3 mm) + M4×8 / M4×10 / M3×12 / M3×20 + 4× T-nuts & PETG (CONV_OPT_05a/b/c)",
           spec: "CNC 25T aluminium-skivehorn (BCD r = 7,0 mm) på CONV_OPT_05b arm, 2020 M4 T-nuts & PETG til base og 22° sidesliske",
           qty: "1 sæt",
-          supplier: "3deksperten",
+          supplier: "rs-dk",
           searchQuery: "PETG",
           links: [
             { label: "M3 skruer", query: "M3" },
             { label: "PETG", query: "PETG" },
           ],
-          priceIncVat: s ? 23 : 30,
+          priceIncVat: s ? 30 : 45,
           isAddon: true,
         }
       );
@@ -1368,18 +1423,24 @@ export function buildBomLines(
     if (c.sensors.tofVl53) {
       lines.push({
         id: "c-tof",
+        cartItems: [
+          { label: "VL53L0X ToF Sensor", qty: 1, productId: "23295", productUrl: "https://bitbyg.dk/shop/distance-sensor-gy-vl53l0xv2-vl53l0x-time-of-flight-module/" },
+        ],
         name: "VL53L0X Laser Time-of-Flight Sensor (I2C 3,3 V)",
         spec: "Monteres på 2020-skinnen med CONV_OPT_03 til højdemåling",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "VL53L0X",
-        priceIncVat: s ? 39 : 69,
+        priceIncVat: s ? 39 : 49,
         isAddon: true,
       });
     }
     if (c.sensors.ultrasonic) {
       lines.push({
         id: "c-us",
+        cartItems: [
+          { label: "HC-SR04P Ultralyd", qty: 1, productId: "108226", productUrl: "https://bitbyg.dk/shop/hc-sr04p-ultralydssensor-3-3v-5v-afstandsmaaler/" },
+        ],
         name: "HC-SR04P Ultralydssensor (3,3 V–5 V udgave)",
         spec: "Monteres på 2020-skinnen med CONV_OPT_04 uden løse modstande",
         qty: "1 stk.",
@@ -1392,12 +1453,15 @@ export function buildBomLines(
     if (c.w5500) {
       lines.push({
         id: "c-w5500",
+        cartItems: [
+          { label: "W5500 SPI-LAN", qty: 1, productId: "84868", productUrl: "https://bitbyg.dk/shop/w5500-spi-to-lan-ethernet-network-module/" },
+        ],
         name: "W5500 SPI Ethernet LAN-modul (Modbus TCP over kabel)",
         spec: "Valgfrit kabelnetværk — udelades hvis ESP32 kører WiFi eller USB",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "W5500",
-        priceIncVat: s ? 35 : 49,
+        priceIncVat: s ? 39 : 49,
         isAddon: true,
       });
     }
@@ -1407,9 +1471,9 @@ export function buildBomLines(
         name: "12 V / 3 A (36 W) Switching Strømforsyning",
         spec: "Kun nødvendig hvis du ikke bruger værkstedets 12 V / 24 V lab-forsyning",
         qty: "1 stk.",
-        supplier: "bitbyg",
-        searchQuery: "strømforsyning",
-        priceIncVat: s ? 79 : 119,
+        supplier: "rs-dk",
+        searchQuery: "12V 3A strømforsyning",
+        priceIncVat: s ? 95 : 139,
         isAddon: true,
       });
     }
@@ -1420,8 +1484,8 @@ export function buildBomLines(
         spec: "Boltes på CONV_09 side-interface (2× M3 @ 40 mm C-C)",
         qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "PC817",
-        priceIncVat: s ? 35 : 49,
+        searchQuery: "optokobler",
+        priceIncVat: s ? 39 : 59,
         isAddon: true,
       });
     }

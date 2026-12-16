@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, ExternalLink, Package, Store } from "lucide-react";
-import { SUPPLIERS, type BomLine, type SupplierKey } from "../data/bom";
+import { SUPPLIERS, type BomCartItem, type BomLine, type SupplierKey } from "../data/bom";
 
 interface Props {
   machineTitle: string;
@@ -10,11 +10,45 @@ interface Props {
 
 export default function BomTable({ machineTitle, lines }: Props) {
   const [copied, setCopied] = useState(false);
+  const [copiedSupplier, setCopiedSupplier] = useState<SupplierKey | null>(null);
+  const [copyError, setCopyError] = useState("");
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+  }, []);
+
+  async function copySupplier(key: SupplierKey, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyError("");
+      setCopiedSupplier(key);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopiedSupplier(null), 1800);
+    } catch {
+      setCopyError("Kunne ikke kopiere. Tillad adgang til udklipsholderen og prøv igen.");
+    }
+  }
+
+  function openAll(urls: string[]) {
+    let blocked = 0;
+    for (const url of urls) {
+      const w = window.open(url, "_blank");
+      if (w) w.opener = null;
+      else blocked += 1;
+    }
+    setCopyError(blocked > 0 ? `Browseren blokerede ${blocked} af ${urls.length} faner. Tillad pop-ups for siden og prøv igen.` : "");
+  }
+
 
   const grouped = useMemo(() => {
-    const map = new Map<SupplierKey, { count: number; totalInc: number }>();
+    const map = new Map<SupplierKey, { count: number; totalInc: number; items: BomCartItem[]; grams: number }>();
     for (const line of lines) {
-      const cur = map.get(line.supplier) ?? { count: 0, totalInc: 0 };
+      const cur = map.get(line.supplier) ?? { count: 0, totalInc: 0, items: [], grams: 0 };
+      cur.items.push(...(line.cartItems ?? []));
+      if (line.cartItems?.some((item) => item.variantId === "43307249533148")) {
+        cur.grams += Number(line.qty.replace(" kg", "").replace(",", ".")) * 1000;
+      }
       cur.count += 1;
       cur.totalInc += line.priceIncVat;
       map.set(line.supplier, cur);
@@ -86,10 +120,22 @@ export default function BomTable({ machineTitle, lines }: Props) {
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {grouped.map(([key, stats]) => {
           const sup = SUPPLIERS[key];
+          const variants = new Map<string, number>();
+          const stocks = new Map<string, number>();
+          for (const item of stats.items) {
+            if (item.variantId) variants.set(item.variantId, (variants.get(item.variantId) ?? 0) + item.qty);
+            if (item.rsStockNo) stocks.set(item.rsStockNo, (stocks.get(item.rsStockNo) ?? 0) + item.qty);
+          }
+          if (variants.has("43307249533148")) {
+            variants.set("43307249533148", Math.max(1, Math.ceil(stats.grams / 1000)));
+          }
+          const urls = [...new Set(stats.items.flatMap((item) => item.productUrl ? [item.productUrl] : []))];
+          const actionClass = "inline-flex rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer";
+
           return (
             <div
               key={key}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/50"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-sm font-bold">
@@ -106,11 +152,25 @@ export default function BomTable({ machineTitle, lines }: Props) {
                 </div>
                 <div className="text-[10px] text-slate-400">inkl. moms</div>
               </div>
+              <div className="flex w-full flex-wrap gap-2">
+                {key === "3deksperten" && variants.size > 0 && (
+                  <a className={actionClass} href={`https://3deksperten.dk/cart/${[...variants].map(([id, qty]) => `${id}:${qty}`).join(",")}`} target="_blank" rel="noreferrer">Åbn samlet kurv</a>
+                )}
+                {key === "rs-dk" && stocks.size > 0 && <>
+                  <button className={actionClass} onClick={() => copySupplier(key, "RS-varenr.,Antal\n" + [...stocks].map(([id, qty]) => `${id},${qty}`).join("\n"))}>{copiedSupplier === key ? "Kopieret!" : "Kopiér RS Hurtigbestilling"}</button>
+                  <a className={actionClass} href="https://dk.rs-online.com/web/ca/bom/" target="_blank" rel="noreferrer">Åbn RS BOM-upload</a>
+                </>}
+                {key === "bitbyg" && urls.length > 0 && <>
+                  <button className={actionClass} onClick={() => copySupplier(key, stats.items.filter((item) => item.productUrl).map((item) => `${item.qty}× ${item.label} — ${item.productUrl}`).join("\n"))}>{copiedSupplier === key ? "Kopieret!" : "Kopiér BitByg-liste"}</button>
+                  <button className={actionClass} onClick={() => openAll(urls)}>Åbn alle BitByg-varer</button>
+                </>}
+              </div>
             </div>
           );
         })}
       </div>
 
+      {copyError && <p role="alert" className="mt-2 text-xs text-red-600">{copyError}</p>}
       {/* Responsive Table */}
       <div className="mt-5 overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -152,7 +212,15 @@ export default function BomTable({ machineTitle, lines }: Props) {
                       {line.qty}
                     </td>
                     <td className="py-3 px-3">
-                      {line.links && line.links.length > 0 ? (
+                      {line.cartItems?.some((item) => item.productUrl || item.rsStockNo) ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {line.cartItems.filter((item) => item.productUrl || item.rsStockNo).map((item, index) => (
+                            <a key={index} href={item.productUrl ?? SUPPLIERS["rs-dk"].searchUrl(item.rsStockNo!)} target="_blank" rel="noreferrer" className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${sup.badgeClass}`}>
+                              {item.rsStockNo ? `RS ${item.rsStockNo}` : item.label} →
+                            </a>
+                          ))}
+                        </div>
+                      ) : line.links && line.links.length > 0 ? (
                         <div className="flex flex-wrap items-center gap-1.5">
                           {line.links.map((lk) => (
                             <a

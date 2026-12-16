@@ -1216,6 +1216,7 @@ function ConfiguratorApp() {
 
                     {activeId === "conveyor" && (
                       <div className="space-y-4">
+                        <p className="text-xs text-slate-500">AAMS skole-genbrug (uden ny motor/alu): ~170 kr. inkl. moms.</p>
                         <div>
                           <div className="mb-2 text-xs font-semibold">
                             1. Udgave / Drivlinje
@@ -1244,7 +1245,7 @@ function ConfiguratorApp() {
                               }
                               title="Heavy Duty 3:1 Gear (3–5 kg)"
                               subtitle="17T:51T lukket 3:1 gearkasse (CONV_HD_06 + 5× 608ZZ + Ø8×125 D-aksel), Ø3 mm kædeled & fuld glidebund"
-                              badge={priceMode === "student" ? "+99 kr." : "+145 kr."}
+                              badge={priceMode === "student" ? "+145 kr." : "+218 kr."}
                             />
                           </div>
                         </div>
@@ -1265,8 +1266,8 @@ function ConfiguratorApp() {
                                   len === "300"
                                     ? "Basis"
                                     : len === "450"
-                                    ? "+32,50 kr."
-                                    : "+65 kr."
+                                    ? (priceMode === "student" ? "+32,50 kr." : "+55 kr.")
+                                    : (priceMode === "student" ? "+65 kr." : "+110 kr.")
                                 }
                               />
                             ))}
@@ -1284,7 +1285,7 @@ function ConfiguratorApp() {
                             }
                             title="MG996R Sorterings-Diverter (CONV_OPT_05)"
                             subtitle="Aktiv metalgear-sorteringsarm (~10 kg·cm) på 25T alu-skivehorn (Ø25×3 mm) & 22° sidesliske"
-                            delta={priceMode === "student" ? "+85 kr." : "+109 kr."}
+                            delta={priceMode === "student" ? "+109 kr." : "+165 kr."}
                           />
                         </div>
 
@@ -1302,7 +1303,7 @@ function ConfiguratorApp() {
                                 }))
                               }
                               title="M12 Induktiv Metalsensor — Ekstra 2020-beslag (CONV_OPT_01)"
-                              subtitle="LJ12A3-4-Z/BX M12 indgår allerede i CONV_07 basis-kittet (170 / 412 kr.) · tilføjer separat 2020-beslag (.stl)"
+                              subtitle="LJ12A3-4-Z/BX M12 indgår allerede i CONV_07 basis-kittet (412 / 759 kr.) · tilføjer separat 2020-beslag (.stl)"
                               delta="Inkl. i basis"
                             />
                             <ToggleRow
@@ -1314,7 +1315,7 @@ function ConfiguratorApp() {
                                 }))
                               }
                               title="TCS34725 RGB Farvesensor — Ekstra 2020-beslag (CONV_OPT_02)"
-                              subtitle="TCS34725 I2C indgår allerede i CONV_07 basis-kittet (170 / 412 kr.) · tilføjer separat 2020-beslag (.stl)"
+                              subtitle="TCS34725 I2C indgår allerede i CONV_07 basis-kittet (412 / 759 kr.) · tilføjer separat 2020-beslag (.stl)"
                               delta="Inkl. i basis"
                             />
                             <ToggleRow
@@ -1327,7 +1328,7 @@ function ConfiguratorApp() {
                               }
                               title="VL53L0X Laser Time-of-Flight (I2C)"
                               subtitle="CONV_OPT_03 · Præcis laser-afstands- og højdemåling (3,3 V)"
-                              delta={priceMode === "student" ? "+39 kr." : "+69 kr."}
+                              delta={priceMode === "student" ? "+39 kr." : "+49 kr."}
                             />
                             <ToggleRow
                               checked={config.conveyor.sensors.ultrasonic}
@@ -1356,7 +1357,7 @@ function ConfiguratorApp() {
                               }
                               title="12 V / 3 A Strømforsyning (hvis du ikke har lab-PSU)"
                               subtitle="Udelades hvis båndet forsynes fra værkstedets 12 V / 24 V strømforsyning"
-                              delta={priceMode === "student" ? "+79 kr." : "+119 kr."}
+                              delta={priceMode === "student" ? "+95 kr." : "+139 kr."}
                             />
                             <ToggleRow
                               checked={config.conveyor.w5500}
@@ -1365,7 +1366,7 @@ function ConfiguratorApp() {
                               }
                               title="W5500 SPI-LAN Hardware-udvidelse (v1.1 Ethernet-lab)"
                               subtitle="VSPI klargjort på GPIO 18/19/23/5/4 til 3. sem. netværksøvelser (v1.0 kører USB-C 921600 baud)"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={priceMode === "student" ? "+39 kr." : "+49 kr."}
                             />
                             <ToggleRow
                               checked={config.conveyor.plc24v}
@@ -1374,7 +1375,7 @@ function ConfiguratorApp() {
                               }
                               title="24 V PLC Side-udvidelse (PC817 optokobler)"
                               subtitle="Boltes på CONV_09 til direkte 24 V I/O fra Siemens / WAGO PLC"
-                              delta={priceMode === "student" ? "+35 kr." : "+49 kr."}
+                              delta={priceMode === "student" ? "+39 kr." : "+59 kr."}
                             />
                           </div>
                         </div>

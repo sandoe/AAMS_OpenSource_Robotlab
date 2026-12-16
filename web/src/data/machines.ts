@@ -1267,19 +1267,19 @@ export function computeMachineDetails(
     const isHD = c.variant === "heavy_duty";
     const sMode = priceMode === "student";
 
-    const baseInc = sMode ? 170 : 412;
-    const lenInc = c.length === "300" ? 0 : c.length === "450" ? 32.5 : 65;
-    const hdInc = isHD ? (sMode ? 99 : 145) : 0;
-    const diverterInc = c.diverter ? (sMode ? 85 : 109) : 0;
-    // LJ12A3-4-Z/BX M12 + TCS34725 RGB + FC-03 indgår allerede i 300 mm basis-kittet (170 / 412 kr. inkl. moms);
+    const baseInc = sMode ? 412 : 759;
+    const lenInc = c.length === "300" ? 0 : c.length === "450" ? (sMode ? 32.5 : 55) : (sMode ? 65 : 110);
+    const hdInc = isHD ? (sMode ? 145 : 218) : 0;
+    const diverterInc = c.diverter ? (sMode ? 109 : 165) : 0;
+    // LJ12A3-4-Z/BX M12 + TCS34725 RGB + FC-03 indgår allerede i 300 mm basis-kittet (412 / 759 kr. inkl. moms);
     // kun reelle tilkøbssensorer (VL53L0X ToF & HC-SR04P Ultralyd) lægges til prisen (OPT_01/02 er 0 kr. beslag-downloads):
     const sensorInc =
-      (s.tofVl53 ? (sMode ? 39 : 69) : 0) +
+      (s.tofVl53 ? (sMode ? 39 : 49) : 0) +
       (s.ultrasonic ? (sMode ? 19 : 29) : 0);
     const elecInc =
-      (c.w5500 ? (sMode ? 35 : 49) : 0) +
-      (c.psu12v ? (sMode ? 79 : 119) : 0) +
-      (c.plc24v ? (sMode ? 35 : 49) : 0);
+      (c.w5500 ? (sMode ? 39 : 49) : 0) +
+      (c.psu12v ? (sMode ? 95 : 139) : 0) +
+      (c.plc24v ? (sMode ? 39 : 59) : 0);
     const priceIncVat = baseInc + lenInc + hdInc + diverterInc + sensorInc + elecInc;
     const priceExVat = priceIncVat / 1.25;
 
