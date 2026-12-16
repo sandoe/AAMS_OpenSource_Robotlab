@@ -310,7 +310,7 @@ export const MACHINES: MachineSpec[] = [
     shortName: "Transportbånd",
     title: "Modulært Transportbånd (300–600 mm)",
     tagline:
-      "100 % støttefri 0-support PETG-udgave (27 plader, AAMS MK4 2026) eller Heavy Duty 17T:51T lukket 3:1 gearkasse (3–5 kg). Verificeret i CalculiX FEM (FoS 3,6–64,8) med 1,75 mm nylontråd- eller metalstift-bånd, valgfrit MG996R-skifte og laserskåret birk-udgave.",
+      "Byg i 0-support PETG med 1,75 mm nylontråd / metalstift og styrke verificeret i CalculiX FEM. Vælg Heavy Duty 3:1 til emner på 3–5 kg.",
     accent: "from-emerald-500 to-teal-400",
     specs: [
       { label: "Drivlinje", value: "1:1 (1 kg) / 3:1 (5 kg)" },

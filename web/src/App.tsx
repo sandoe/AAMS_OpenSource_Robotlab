@@ -33,6 +33,7 @@ import {
 import { buildBomLines } from "./data/bom";
 import LiveConfigPreview from "./components/LiveConfigPreview";
 import BomTable from "./components/BomTable";
+import { ConveyorOptionsPanel } from "./components/ConveyorOptionsPanel";
 import { copyText } from "./utils/clipboard";
 
 const prefetch3D = () => { void import("./components/Interactive3DViewer").catch(() => {}); };
@@ -415,7 +416,7 @@ function ConfiguratorApp() {
                       )}
                     </AnimatePresence>
                     {mediaIdx === -1 && (
-                      <button onMouseEnter={prefetch3D} onFocus={prefetch3D} onClick={() => setMediaIdx(-2)}
+                      <button type="button" onMouseEnter={prefetch3D} onFocus={prefetch3D} onClick={() => setMediaIdx(-2)}
                         className="absolute bottom-14 right-4 z-10 inline-flex items-center gap-2 rounded-2xl border border-sky-300/50 bg-sky-600 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:bg-sky-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 cursor-pointer">
                         <Box className="h-5 w-5" />Start Interaktiv 3D
                       </button>
@@ -566,8 +567,8 @@ function ConfiguratorApp() {
                         </span>
                       </div>
                     </div>
-                    <button onClick={shareConfig} className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 px-3.5 py-2 text-xs font-bold cursor-pointer"><Share2 className="h-4 w-4" />{shared ? "Link kopieret!" : "Del opsætning"}</button>
-                    {shareError && <p role="alert" className="text-xs text-red-600">{shareError}</p>}
+                    <button type="button" onClick={shareConfig} aria-live="polite" className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 px-3.5 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:text-emerald-200 cursor-pointer"><Share2 aria-hidden="true" className="h-4 w-4" />{shared ? "Link kopieret!" : "Del opsætning"}</button>
+                    {shareError && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{shareError}</p>}
                     <a
                       href="#indkoebsliste"
                       className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500"
@@ -1307,171 +1308,11 @@ function ConfiguratorApp() {
                     )}
 
                     {activeId === "conveyor" && (
-                      <div className="space-y-4">
-                        <p className="text-xs text-slate-500">AAMS skole-genbrug (uden ny motor/alu): ~170 kr. inkl. moms.</p>
-                        <div>
-                          <div className="mb-2 text-xs font-semibold">
-                            1. Udgave / Drivlinje
-                          </div>
-                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                            <OptionCard
-                              selected={config.conveyor.variant === "standard"}
-                              onClick={() =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  conveyor: { ...c.conveyor, variant: "standard" },
-                                }))
-                              }
-                              title="Standard Rev L1 (Direkte 1:1 · 1 kg)"
-                              subtitle="Forstærkede CONV_06 øjer, M3 møtriklommer, M3×16 trækstrammer & CONV_15 tværstivere"
-                              badge="Basis"
-                              badgeGreen
-                            />
-                            <OptionCard
-                              selected={config.conveyor.variant === "heavy_duty"}
-                              onClick={() =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  conveyor: { ...c.conveyor, variant: "heavy_duty" },
-                                }))
-                              }
-                              title="Heavy Duty 3:1 Gear (3–5 kg)"
-                              subtitle="17T:51T lukket 3:1 gearkasse (CONV_HD_06 + 5× 608ZZ + Ø8×125 D-aksel), Ø3 mm kædeled & fuld glidebund"
-                              badge={priceMode === "student" ? "+145 kr." : "+218 kr."}
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="mb-2 text-xs font-semibold">2. Modulær Båndlængde</div>
-                          <div className="grid grid-cols-3 gap-2">
-                            {(["300", "450", "600"] as const).map((len) => (
-                              <OptionCard
-                                key={len}
-                                selected={config.conveyor.length === len}
-                                onClick={() =>
-                                  updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, length: len } }))
-                                }
-                                title={`${len} mm`}
-                                subtitle={len === "300" ? "Standard" : len === "450" ? "+1 midter" : "+2 midter"}
-                                badge={
-                                  len === "300"
-                                    ? "Basis"
-                                    : len === "450"
-                                    ? (priceMode === "student" ? "+32,50 kr." : "+55 kr.")
-                                    : (priceMode === "student" ? "+65 kr." : "+110 kr.")
-                                }
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="mb-2 text-xs font-semibold">
-                            3. Aktiv Sortering (tilvalg)
-                          </div>
-                          <ToggleRow
-                            checked={config.conveyor.diverter}
-                            onChange={(v) =>
-                              updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, diverter: v } }))
-                            }
-                            title="MG996R Sorterings-Diverter (CONV_OPT_05)"
-                            subtitle="Aktiv metalgear-sorteringsarm (~10 kg·cm) på 25T alu-skivehorn (Ø25×3 mm) & 22° sidesliske"
-                            delta={priceMode === "student" ? "+109 kr." : "+165 kr."}
-                          />
-                        </div>
-
-                        <div>
-                          <div className="mb-2 text-xs font-semibold">
-                            4. Sensorik (M12 &amp; TCS34725 indgår i CONV_07 basis — tilvalg af ekstra beslag/sensorer)
-                          </div>
-                          <div className="space-y-2">
-                            <ToggleRow
-                              checked={config.conveyor.sensors.inductiveM12}
-                              onChange={(v) =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, inductiveM12: v } },
-                                }))
-                              }
-                              title="M12 Induktiv Metalsensor — Ekstra 2020-beslag (CONV_OPT_01)"
-                              subtitle="LJ12A3-4-Z/BX M12 indgår allerede i CONV_07 basis-kittet (412 / 759 kr.) · tilføjer separat 2020-beslag (.stl)"
-                              delta="Inkl. i basis"
-                            />
-                            <ToggleRow
-                              checked={config.conveyor.sensors.colorTcs}
-                              onChange={(v) =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, colorTcs: v } },
-                                }))
-                              }
-                              title="TCS34725 RGB Farvesensor — Ekstra 2020-beslag (CONV_OPT_02)"
-                              subtitle="TCS34725 I2C indgår allerede i CONV_07 basis-kittet (412 / 759 kr.) · tilføjer separat 2020-beslag (.stl)"
-                              delta="Inkl. i basis"
-                            />
-                            <ToggleRow
-                              checked={config.conveyor.sensors.tofVl53}
-                              onChange={(v) =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, tofVl53: v } },
-                                }))
-                              }
-                              title="VL53L0X Laser Time-of-Flight (I2C)"
-                              subtitle="CONV_OPT_03 · Præcis laser-afstands- og højdemåling (3,3 V)"
-                              delta={priceMode === "student" ? "+39 kr." : "+49 kr."}
-                            />
-                            <ToggleRow
-                              checked={config.conveyor.sensors.ultrasonic}
-                              onChange={(v) =>
-                                updateConfig((c) => ({
-                                  ...c,
-                                  conveyor: { ...c.conveyor, sensors: { ...c.conveyor.sensors, ultrasonic: v } },
-                                }))
-                              }
-                              title="HC-SR04P Ultralydssensor (3,3 V–5 V)"
-                              subtitle="CONV_OPT_04 · Tilstedeværelses- og niveaudetektion uden løse modstande"
-                              delta={priceMode === "student" ? "+19 kr." : "+29 kr."}
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="mb-2 text-xs font-semibold">
-                            5. Strømforsyning, Netværk &amp; PLC (tilvalg)
-                          </div>
-                          <div className="space-y-2">
-                            <ToggleRow
-                              checked={config.conveyor.psu12v}
-                              onChange={(v) =>
-                                updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, psu12v: v } }))
-                              }
-                              title="12 V / 3 A Strømforsyning (hvis du ikke har lab-PSU)"
-                              subtitle="Udelades hvis båndet forsynes fra værkstedets 12 V / 24 V strømforsyning"
-                              delta={priceMode === "student" ? "+95 kr." : "+139 kr."}
-                            />
-                            <ToggleRow
-                              checked={config.conveyor.w5500}
-                              onChange={(v) =>
-                                updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, w5500: v } }))
-                              }
-                              title="W5500 SPI-LAN Hardware-udvidelse (v1.1 Ethernet-lab)"
-                              subtitle="VSPI klargjort på GPIO 18/19/23/5/4 til 3. sem. netværksøvelser (v1.0 kører USB-C 921600 baud)"
-                              delta={priceMode === "student" ? "+39 kr." : "+49 kr."}
-                            />
-                            <ToggleRow
-                              checked={config.conveyor.plc24v}
-                              onChange={(v) =>
-                                updateConfig((c) => ({ ...c, conveyor: { ...c.conveyor, plc24v: v } }))
-                              }
-                              title="24 V PLC Side-udvidelse (PC817 optokobler)"
-                              subtitle="Boltes på CONV_09 til direkte 24 V I/O fra Siemens / WAGO PLC"
-                              delta={priceMode === "student" ? "+39 kr." : "+59 kr."}
-                            />
-                          </div>
-                        </div>
-                      </div>
+                      <ConveyorOptionsPanel
+                        config={config.conveyor}
+                        priceMode={priceMode}
+                        onChange={(next) => updateConfig((c) => ({ ...c, conveyor: next }))}
+                      />
                     )}
 
                     {activeId === "house" && (
