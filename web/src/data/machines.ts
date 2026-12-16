@@ -111,6 +111,13 @@ export interface MachineSpec {
   title: string;
   tagline: string;
   accent: string;
+  education: {
+    courses: string[];
+    difficulty: "Begynder" | "Mellem" | "Avanceret";
+    buildTime: string;
+    printTime: string;
+    filamentKg: string;
+  };
   specs: { label: string; value: string }[];
   media: MediaItem[];
   guideUrl: string;
@@ -121,6 +128,7 @@ export interface MachineSpec {
 export const MACHINES: MachineSpec[] = [
   {
     id: "delta",
+    education: {"courses": ["Robotkinematik", "Pick & Place", "Automation"], "difficulty": "Avanceret", "buildTime": "8–12 t", "printTime": "30–45 t", "filamentKg": "0,8–1,2 kg"},
     badge: "Pakke 3 · 350 mm Clavel Delta",
     shortName: "Delta Robot",
     title: "3-Armet Parallel Delta Pick & Place",
@@ -149,6 +157,7 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "scara",
+    education: {"courses": ["Robotkinematik", "PLC", "Motion control"], "difficulty": "Mellem", "buildTime": "8–12 t", "printTime": "30–50 t", "filamentKg": "1,0–1,5 kg"},
     badge: "Pakke 5 · 4-Akset RRPR SCARA",
     shortName: "SCARA Robot",
     title: "4-Akset SCARA Pick & Place Robot",
@@ -179,6 +188,7 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "stewart",
+    education: {"courses": ["Parallelkinematik", "Regulering", "Sensorik"], "difficulty": "Avanceret", "buildTime": "10–16 t", "printTime": "35–55 t", "filamentKg": "1,0–1,6 kg"},
     badge: "Pakke 7 · 6-DOF Industriel Hexapod",
     shortName: "Stewart Hexapod",
     title: "6-DOF Stewart Platform (Industriel Hexapod)",
@@ -209,6 +219,7 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "asrs",
+    education: {"courses": ["PLC", "Sekvensstyring", "Logistik"], "difficulty": "Avanceret", "buildTime": "12–18 t", "printTime": "60–90 t", "filamentKg": "1,8–2,8 kg"},
     badge: "Pakke 8 · 3x3 AS/RS Rev E · 100% 3D-Printet Reol & Hybrid Kran",
     shortName: "AS/RS Højlager",
     title: "Automatiseret 3x3 Højlager (AS/RS) med I/O-station",
@@ -234,6 +245,7 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "hexapod",
+    education: {"courses": ["Robotkinematik", "Gangarter", "Sensorik"], "difficulty": "Avanceret", "buildTime": "12–20 t", "printTime": "35–60 t", "filamentKg": "1,0–1,8 kg"},
     badge: "Pakke 6 · 4 Udgaver × 4 Under-Bug Payloads",
     shortName: "Hexapod 18-DOF",
     title: "Gående Hexapod Robot (Kompakt · Heavy · Carrier 3:1 · Tank T8)",
@@ -264,6 +276,7 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "dof6",
+    education: {"courses": ["Robotprogrammering", "Teach & Play", "PLC"], "difficulty": "Avanceret", "buildTime": "10–16 t", "printTime": "45–70 t", "filamentKg": "1,3–2,0 kg"},
     badge: "Pakke 1 · Max-Strength + Teach & Play",
     shortName: "6-DOF Robot",
     title: "6-DOF Industrirobotarm",
@@ -292,6 +305,7 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "conveyor",
+    education: {"courses": ["PLC", "Sensorik", "Sortering"], "difficulty": "Begynder", "buildTime": "6–10 t", "printTime": "35–55 t", "filamentKg": "1,0–1,5 kg"},
     badge: "Pakke 2 · Rev M · 0-Support & FEM Verificeret",
     shortName: "Transportbånd",
     title: "Modulært Transportbånd (300–600 mm)",
@@ -332,6 +346,7 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "house",
+    education: {"courses": ["IoT", "MQTT", "Modbus TCP", "Regulering"], "difficulty": "Mellem", "buildTime": "8–12 t", "printTime": "40–65 t", "filamentKg": "1,2–2,0 kg"},
     badge: "Pakke 4 · BMS / SCADA / MQTT",
     shortName: "IoT Smart House",
     title: "IoT Smart House (Bygningsautomatik)",

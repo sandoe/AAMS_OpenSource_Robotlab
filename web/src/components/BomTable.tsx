@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, ExternalLink, Package, Store } from "lucide-react";
+import { copyText } from "../utils/clipboard";
 import { SUPPLIERS, type BomCartItem, type BomLine, type SupplierKey } from "../data/bom";
 
 interface Props {
@@ -20,8 +21,9 @@ export default function BomTable({ machineTitle, lines }: Props) {
 
   async function copySupplier(key: SupplierKey, text: string) {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       setCopyError("");
+      setCopied(false);
       setCopiedSupplier(key);
       if (copyTimer.current) clearTimeout(copyTimer.current);
       copyTimer.current = setTimeout(() => setCopiedSupplier(null), 1800);
@@ -62,7 +64,7 @@ export default function BomTable({ machineTitle, lines }: Props) {
   );
   const totalEx = totalInc / 1.25;
 
-  function copyBom() {
+  async function copyBom() {
     const header = `Komponent\tAntal\tLeverandør\tCa. pris inkl. moms (DKK)\tLink`;
     const rows = lines.map((l) => {
       const sup = SUPPLIERS[l.supplier];
@@ -77,9 +79,33 @@ export default function BomTable({ machineTitle, lines }: Props) {
       ...rows,
       `TOTAL\t\t\t${Math.round(totalInc)} kr. inkl. moms (${Math.round(totalEx)} kr. ekskl.)`,
     ].join("\n");
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    try {
+      await copyText(text);
+      setCopyError(""); setCopiedSupplier(null); setCopied(true);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 1800);
+    } catch { setCopyError("Kunne ikke kopiere indkøbslisten. Prøv igen."); }
+  }
+
+  function downloadCsv() {
+    // RFC 4180-escaping + værn mod CSV/formel-injektion i Excel (celler der starter med = + - @ tab CR).
+    const cell = (value: string) => {
+      const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const rows = lines.map(line => {
+      const sup = SUPPLIERS[line.supplier];
+      const links = line.cartItems?.map(item => item.productUrl ?? item.rsStockNo ?? "").filter(Boolean).join(" | ")
+        || (line.links?.map(link => sup.searchUrl(link.query)).join(" | ") ?? sup.searchUrl(line.searchQuery));
+      return [`${line.name} (${line.spec})`, line.qty, sup.name, line.priceIncVat.toFixed(2).replace(".", ","), links].map(cell).join(";");
+    });
+    const csv = ["Komponent;Antal;Leverandør;Pris_DKK_inkl_moms;Link_eller_Varenr", ...rows].join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `aams-bom-${machineTitle.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.csv`;
+    document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return (
@@ -98,6 +124,8 @@ export default function BomTable({ machineTitle, lines }: Props) {
           </p>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+        <button onClick={downloadCsv} className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold dark:border-slate-700 cursor-pointer">Download CSV</button>
         <button
           onClick={copyBom}
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-semibold transition hover:border-sky-500/50 dark:border-slate-800 dark:bg-slate-800 cursor-pointer"
@@ -114,7 +142,9 @@ export default function BomTable({ machineTitle, lines }: Props) {
             </>
           )}
         </button>
+        </div>
       </div>
+      <p className="mt-3 text-[11px] text-slate-500">Priser verificeret dec. 2026 · 100 % danske leverandører</p>
 
       {/* Consolidated Supplier Summary Cards */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

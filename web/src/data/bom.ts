@@ -1252,7 +1252,7 @@ export function buildBomLines(
               qty: "1 stk.",
               supplier: "3deksperten" as const,
               searchQuery: "coupler",
-              priceIncVat: s ? 18 : 12,
+              priceIncVat: s ? 9 : 12,
             },
           ]
         : []),
@@ -1280,7 +1280,7 @@ export function buildBomLines(
           { label: "608ZZ", query: "608-2RS" },
           { label: "M3 skruer", query: "M3" },
         ],
-        priceIncVat: (s ? 107 : 195) + lenMechAdd,
+        priceIncVat: (s ? 116 : 195) + lenMechAdd,
       },
       {
         id: "c-tmc2209",
@@ -1358,7 +1358,7 @@ export function buildBomLines(
             { label: "M3", query: "M3" },
             { label: "M4", query: "M4" },
           ],
-          priceIncVat: s ? 83 : 130,
+          priceIncVat: s ? 74 : 130,
           isAddon: true,
         },
         {

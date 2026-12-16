@@ -484,11 +484,14 @@ export default function Interactive3DViewer({
 
     // Animation loop
     let raf = 0;
+    let inView = false;
     let lastT = performance.now();
     let demoT = 0;
     let sensorUiAccum = 0;
 
     const animate = (now: number) => {
+      raf = 0;
+      if (document.hidden || !inView || !alive) return;
       raf = requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
@@ -637,9 +640,25 @@ export default function Interactive3DViewer({
       controls.update();
       renderer.render(scene, camera);
     };
-    raf = requestAnimationFrame(animate);
+    const syncAnimation = () => {
+      if (document.hidden || !inView || !alive) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf) {
+        lastT = performance.now();
+        raf = requestAnimationFrame(animate);
+      }
+    };
+    const observer = new IntersectionObserver(entries => {
+      inView = entries.some(entry => entry.isIntersecting);
+      syncAnimation();
+    });
+    observer.observe(container);
+    document.addEventListener("visibilitychange", syncAnimation);
 
     return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncAnimation);
       alive = false;
       cancelAnimationFrame(raf);
       ro.disconnect();

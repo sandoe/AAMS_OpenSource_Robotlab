@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef, lazy, Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -15,6 +15,7 @@ import {
   Play,
   Printer,
   Sparkles,
+  Share2,
   Sun,
   Wrench,
 } from "lucide-react";
@@ -31,8 +32,14 @@ import {
 } from "./data/machines";
 import { buildBomLines } from "./data/bom";
 import LiveConfigPreview from "./components/LiveConfigPreview";
-import Interactive3DViewer from "./components/Interactive3DViewer";
 import BomTable from "./components/BomTable";
+import { copyText } from "./utils/clipboard";
+
+const Interactive3DViewer = lazy(() => import("./components/Interactive3DViewer"));
+
+function SceneLoading() {
+  return <div role="status" className="flex h-full min-h-80 items-center justify-center bg-slate-100 text-slate-600 dark:bg-slate-950 dark:text-slate-300">Indlæser interaktiv 3D-scene…</div>;
+}
 
 const PRINTER_LABELS: Record<PrinterId, string> = {
   bambu_orca: "Bambu Lab / OrcaSlicer (250+ mm)",
@@ -42,33 +49,92 @@ const PRINTER_LABELS: Record<PrinterId, string> = {
 
 const SPRING = { type: "spring" as const, stiffness: 380, damping: 32 };
 
+// Tilladte værdier for alle string-union-felter i ConfigState (ukendte værdier fra URL falder tilbage til default).
+const ALLOWED_STRINGS: Record<string, readonly string[]> = {
+  "dof6.tool": ["gripper", "suction", "pen"],
+  "conveyor.variant": ["standard", "heavy_duty"],
+  "conveyor.length": ["300", "450", "600"],
+  "delta.mount": ["alu2020", "overhead"],
+  "delta.tool": ["gripper", "suction", "magnet", "pen"],
+  "delta.vacuumSrc": ["ejector24v", "pump5v"],
+  "scara.variant": ["standard", "heavy_duty"],
+  "scara.tool": ["gripper", "suction", "magnet", "pen"],
+  "stewart.mode": ["linear_ups", "servo_rus"],
+  "hexapod.variant": ["mini", "heavy", "carrier", "tank"],
+  "hexapod.underPayload": ["none", "delta", "dof6", "stewart"],
+  "hexapod.frontSensor": ["none", "ultrasonic", "tof"],
+  "hexapod.power": ["lab", "psu5v", "lipo2s"],
+};
+
+export function mergeConfig(raw: unknown): ConfigState {
+  // Itererer kun over INITIAL_CONFIG's egne nøgler → ingen __proto__/constructor-nøgler kan slippe igennem.
+  function merge(base: unknown, value: unknown, path: string): unknown {
+    if (base && typeof base === "object") {
+      const source = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+      return Object.fromEntries(Object.entries(base).map(([key, fallback]) => {
+        const childPath = path ? `${path}.${key}` : key;
+        return [key, merge(fallback, Object.prototype.hasOwnProperty.call(source, key) ? source[key] : undefined, childPath)];
+      }));
+    }
+    if (typeof value !== typeof base) return base;
+    const allowed = ALLOWED_STRINGS[path];
+    if (typeof value === "string" && allowed && !allowed.includes(value)) return base;
+    return value;
+  }
+  return merge(INITIAL_CONFIG, raw, "") as ConfigState;
+}
+
+function encodeConfig(config: ConfigState): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(config));
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function readConfig(params: URLSearchParams): ConfigState {
+  const rawCfg = params.get("cfg");
+  if (!rawCfg || rawCfg.length > 8192) return mergeConfig(null);
+  try {
+    const bin = atob(rawCfg);
+    const json = new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0)));
+    return mergeConfig(JSON.parse(json));
+  } catch { return mergeConfig(null); }
+}
+
 export default function App() {
   const sp = new URLSearchParams(window.location.search);
   const v = sp.get("viewer") as MachineId | null;
   if (v && ["delta", "scara", "stewart", "hexapod", "asrs", "dof6", "conveyor", "house"].includes(v)) {
-    let parsedCfg = INITIAL_CONFIG;
-    const rawCfg = sp.get("cfg");
-    if (rawCfg) {
-      try {
-        parsedCfg = { ...INITIAL_CONFIG, ...JSON.parse(atob(rawCfg)) };
-      } catch {
-        // fallback to default
-      }
-    }
-    return <Interactive3DViewer fullscreen machineId={v} config={parsedCfg} />;
+    return <Suspense fallback={<SceneLoading />}><Interactive3DViewer fullscreen machineId={v} config={readConfig(sp)} /></Suspense>;
   }
   return <ConfiguratorApp />;
 }
 
 function ConfiguratorApp() {
 
+  const [params] = useState(() => new URLSearchParams(window.location.search));
   const [dark, setDark] = useState(true);
-  const [activeId, setActiveId] = useState<MachineId>("delta");
-  const [printer, setPrinter] = useState<PrinterId>("bambu_orca");
-  const [priceMode, setPriceMode] = useState<PriceMode>("student");
-  const [config, setConfig] = useState<ConfigState>(INITIAL_CONFIG);
+  const [activeId, setActiveId] = useState<MachineId>(() => MACHINES.find(m => m.id === params.get("m"))?.id ?? "delta");
+  const [printer, setPrinter] = useState<PrinterId>(() => (["bambu_orca", "prusa", "creality_generic"] as PrinterId[]).find(p => p === params.get("p")) ?? "bambu_orca");
+  const [priceMode, setPriceMode] = useState<PriceMode>(() => params.get("tier") === "student" ? "student" : "lab");
+  const [config, setConfig] = useState<ConfigState>(() => readConfig(params));
   const [mediaIdx, setMediaIdx] = useState<number>(-2); // -2 = Interactive 3D, -1 = Blender Photo, 0+ = media[]
   const [copied, setCopied] = useState(false);
+
+  const [shared, setShared] = useState(false);
+  const [shareError, setShareError] = useState("");
+  const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (shareTimer.current) clearTimeout(shareTimer.current); }, []);
+  async function shareConfig() {
+    try {
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.search = new URLSearchParams({ m: activeId, p: printer, tier: priceMode, cfg: encodeConfig(config) }).toString();
+      await copyText(url.href);
+      setShareError(""); setShared(true);
+      if (shareTimer.current) clearTimeout(shareTimer.current);
+      shareTimer.current = setTimeout(() => setShared(false), 1800);
+    } catch { setShareError("Kunne ikke kopiere linket. Prøv igen."); }
+  }
 
   function updateConfig(updater: (prev: ConfigState) => ConfigState) {
     setConfig(updater);
@@ -76,7 +142,7 @@ function ConfiguratorApp() {
   }
 
   function open3DNewWindow() {
-    const encoded = btoa(JSON.stringify(config));
+    const encoded = encodeConfig(config);
     const url = `${window.location.origin}${window.location.pathname}?viewer=${activeId}&cfg=${encodeURIComponent(encoded)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   }
@@ -174,7 +240,7 @@ function ConfiguratorApp() {
 
             {/* Price Tier Toggle */}
             <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 text-xs dark:border-slate-800 dark:bg-slate-900/80">
-              {(["student", "lab"] as PriceMode[]).map((mode) => (
+              {(["lab", "student"] as PriceMode[]).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setPriceMode(mode)}
@@ -192,7 +258,7 @@ function ConfiguratorApp() {
                     />
                   )}
                   <span className="relative z-10">
-                    {mode === "student" ? "Klassesæt (10+)" : "Enkeltstk. (DK)"}
+                    {mode === "student" ? "Klassesæt (10+)" : "Enkelt (DK)"}
                   </span>
                 </button>
               ))}
@@ -292,11 +358,11 @@ function ConfiguratorApp() {
                           transition={{ duration: 0.2 }}
                           className="h-full w-full"
                         >
-                          <Interactive3DViewer
+                          <Suspense fallback={<SceneLoading />}><Interactive3DViewer
                             machineId={activeMachine.id}
                             config={config}
                             onOpenNewWindow={open3DNewWindow}
-                          />
+                          /></Suspense>
                         </motion.div>
                       ) : mediaIdx === -1 ? (
                         <motion.div
@@ -409,6 +475,12 @@ function ConfiguratorApp() {
                   ))}
                 </div>
 
+                <section className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <h3 className="text-sm font-bold">Undervisnings- &amp; byggeoverblik</h3>
+                  <div className="my-2 flex flex-wrap gap-2">{activeMachine.education.courses.map(course => <span key={course} className="rounded-full bg-sky-500/10 px-2 py-1 text-xs text-sky-700 dark:text-sky-300">{course}</span>)}</div>
+                  <p className="text-xs leading-6">{activeMachine.education.difficulty} · Print: {activeMachine.education.printTime} · Filament: {activeMachine.education.filamentKg} · Samling: {activeMachine.education.buildTime}</p>
+                  <p className="mt-1 text-xs text-slate-500">Estimater for basisudgaven; variant, printerprofil og erfaring påvirker forbruget og tiden.</p>
+                </section>
                 {/* Direct Docs Buttons */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <a
@@ -460,7 +532,7 @@ function ConfiguratorApp() {
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3">
                     <div>
                       <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                        Ca. samlet komponentpris ({priceMode === "student" ? "Klassesæt 10+ stk. / bulk" : "Enkeltstk. dansk webshop"})
+                        {priceMode === "lab" ? "Ca. pris for 1 studerende (dansk webshop)" : "Ca. pris pr. sæt ved klassesæt (10+ stk. / bulk)"}
                       </div>
                       <div className="flex items-baseline gap-2">
                         <motion.span
@@ -476,6 +548,8 @@ function ConfiguratorApp() {
                         </span>
                       </div>
                     </div>
+                    <button onClick={shareConfig} className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 px-3.5 py-2 text-xs font-bold cursor-pointer"><Share2 className="h-4 w-4" />{shared ? "Link kopieret!" : "Del opsætning"}</button>
+                    {shareError && <p role="alert" className="text-xs text-red-600">{shareError}</p>}
                     <a
                       href="#indkoebsliste"
                       className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500"
