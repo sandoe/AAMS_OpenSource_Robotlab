@@ -144,12 +144,11 @@ def build_pipeline(root: Path) -> list[Stage]:
 
     opt_stls = sorted((root / "02_print_files/stl/optional_addons").glob("CONV_OPT_*.stl"))
     plate_names = [
+        'Pakke2_Core1_Structural_PETG.3mf',
+        'Pakke2_Core2_Structural_PETG.3mf',
+        'Pakke2_Core3_Structural_PETG.3mf',
+
         "Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf",
-        "Pakke2_Plade1A_Ramme_Venstre_og_Strammere.3mf",
-        "Pakke2_Plade1B_Stoetteben_2x_PETG.3mf",
-        "Pakke2_Plade2_Ramme_Hoejre_Drivlinje_og_Sliske.3mf",
-        "Pakke2_Plade3A_Gantry_og_Tvaerstivere_PETG.3mf",
-        "Pakke2_Plade3B_Elektronikboks_og_Laag_PETG.3mf",
         "Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf",
         "Pakke2_Plade4B_20x_Kaedeled_Batch2.3mf",
         "Pakke2_Plade5_5x_Pucks_M601_Z17_2mm.3mf",
@@ -162,7 +161,9 @@ def build_pipeline(root: Path) -> list[Stage]:
         "Pakke2_Opt_Plade_MG996R_Diverter_PETG.3mf",
     ]
     plates = [
-        root / "02_print_files" / slicer / pname
+        root / "02_print_files" / slicer
+        / ("heavy_duty" if pname.startswith("Pakke2_HeavyDuty_") or "MG996R_Diverter" in pname else "standard")
+        / pname
         for slicer in ("bambu_orca", "prusa", "creality_generic")
         for pname in plate_names
     ]
@@ -273,7 +274,7 @@ def build_pipeline(root: Path) -> list[Stage]:
                 "RESULT: 100% PASS — 0.000 mm³ B-REP INTERFERENCE ACROSS ENTIRE HD + DIVERTER ASSEMBLY!",
             ),
         }),
-        Stage(".3MF Byggeplader (16 plader x 3 slicere = 48 filer)", plates, [plate_gen, hd_cad] + opt_stls, (0, 1), extra_check=verify_diverter_profile),
+        Stage(".3MF Byggeplader (14 plader x 3 slicere = 42 filer)", plates, [plate_gen, hd_cad] + opt_stls, (0, 1), extra_check=verify_diverter_profile),
         Stage("2D PDF/PNG/SVG/DXF (42 ark + Kompendium)", sheets, [drawing, drawing_kit, hd_transforms], (0, 1), (2, 3)),
         Stage("IKEA B-Rep HLR Trin-Paneler (10 Std + 12 HD = 22 PNG)", ikea_imgs + ikea_hd_imgs, [ikea_gen, hd_transforms], (0, 1)),
         Stage("Blender Cycles HD Renders (8 PNG) & Web 34-STL SHA-256 Sync", web_renders + guide_hd_renders, [cycles_gen, hd_transforms], (0, 1), (2, 3), extra_check=verify_web_stl_sha256),

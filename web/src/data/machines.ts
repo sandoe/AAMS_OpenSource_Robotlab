@@ -1,8 +1,6 @@
-import { buildBomLines } from "./bom";
-
 export type PrinterId = "bambu_orca" | "prusa" | "creality_generic";
 export type PriceMode = "student" | "lab";
-export type MachineId = "dof6" | "conveyor" | "delta" | "scara" | "stewart" | "hexapod" | "house";
+export type MachineId = "dof6" | "conveyor" | "delta" | "scara" | "stewart" | "hexapod" | "asrs" | "house";
 
 export const REPO = "https://github.com/sandoe/AAMS_OpenSource_Robotlab";
 export const RAW = "https://raw.githubusercontent.com/sandoe/AAMS_OpenSource_Robotlab/main";
@@ -47,6 +45,12 @@ export interface ConfigState {
     imu: boolean;
     w5500: boolean;
   };
+  asrs: {
+    igusChain: boolean; // false = 3D-printet Igus E2-komp. e-chain (0 kr.), true = Ægte Igus E2 micro R18 (+140 kr.)
+    w5500: boolean; // false = ESP32 WiFi, true = W5500 SPI Ethernet LAN (+35 kr.)
+    tofSlotCheck: boolean; // false = lukket driftsprincip, true = VL53L0X ToF pladstjek (+45 kr.)
+    psu12v: boolean; // false = lab-PSU, true = 12V/3A SELV PSU (+119 kr.)
+  };
   hexapod: {
     variant: "mini" | "heavy" | "carrier" | "tank";
     underPayload: "none" | "delta" | "dof6" | "stewart";
@@ -80,6 +84,7 @@ export const INITIAL_CONFIG: ConfigState = {
   delta: { mount: "alu2020", tool: "gripper", vacuumSrc: "ejector24v", plc24v: false },
   scara: { variant: "standard", tool: "gripper", elbowRight: true, psu12v: false, w5500: false, plc24v: false },
   stewart: { mode: "linear_ups", imu: false, w5500: false },
+  asrs: { igusChain: false, w5500: false, tofSlotCheck: false, psu12v: false },
   hexapod: { variant: "mini", underPayload: "none", imu: false, frontSensor: "none", w5500: false, plc24v: false, power: "lab" },
   house: { w5500: true },
 };
@@ -203,6 +208,31 @@ export const MACHINES: MachineSpec[] = [
     drawingsLabel: "2D A3 Tegninger (9 ark)",
   },
   {
+    id: "asrs",
+    badge: "Pakke 8 · 3x3 AS/RS Rev E · 100% 3D-Printet Reol & Hybrid Kran",
+    shortName: "AS/RS Højlager",
+    title: "Automatiseret 3x3 Højlager (AS/RS) med I/O-station",
+    tagline:
+      "Rev E (0 mm 2020-aluprofil): 100 % 3D-printet modulær 3×3 reol og 4-delt bundplade (alle printemner ≤ 210×200 mm), hybrid Ø8 mm hærdede stålstænger + LM8UU på X/Z, topmonteret NEMA 17 Z + T8×2 selvlåsende spindel, lukket GT2-rem gaffelslæde (NEMA 17 pancake, intet stikker ud), I/O-station i Rev L1 båndhøjde (Z=114,2 mm) og elektronikboks monteret på reolens bagside. Bestod 3-lags OpenCASCADE-gate: 0 svævende, 0 statiske gennemboringer, 0 sweep-kollisioner. Budget 849 kr. inkl. / 679,20 kr. ekskl. moms.",
+    accent: "from-orange-500 to-amber-400",
+    specs: [
+      { label: "Reol", value: "3 × 3 = 9 pladser + I/O" },
+      { label: "Kuvert", value: "420 × 282 × 366 mm" },
+      { label: "Alu-profil", value: "0 mm (100 % printet reol)" },
+      { label: "Styring", value: "ESP32 + 3× TMC2209" },
+    ],
+    media: [
+      {
+        label: "3D Preview Rev E",
+        src: `${RAW}/machines/08_asrs_warehouse/03_cad_and_drawings/ASRS_00_3D_Preview_RevE.png`,
+        type: "image",
+      },
+    ],
+    guideUrl: `${BLOB}/machines/08_asrs_warehouse/03_cad_and_drawings/2d_pdf/AAMS_ASRS_Warehouse_2D_Koncepttegninger_RevE.pdf`,
+    drawingsUrl: `${BLOB}/machines/08_asrs_warehouse/03_cad_and_drawings/2d_pdf/AAMS_ASRS_Warehouse_2D_Koncepttegninger_RevE.pdf`,
+    drawingsLabel: "2D Koncepttegninger Rev E",
+  },
+  {
     id: "hexapod",
     badge: "Pakke 6 · 4 Udgaver × 4 Under-Bug Payloads",
     shortName: "Hexapod 18-DOF",
@@ -262,17 +292,17 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "conveyor",
-    badge: "Pakke 2 · Rev L1 / Heavy Duty 3:1",
+    badge: "Pakke 2 · Rev M · 0-Support & FEM Verificeret",
     shortName: "Transportbånd",
     title: "Modulært Transportbånd (300–600 mm)",
     tagline:
-      "Forstærket Rev L1 kædebånd (1 kg) eller Heavy Duty 17T:51T lukket 3:1 gearkasse (3–5 kg) med lydløs TMC2209 UART, StallGuard4, valgfri MG996R 25T sorterings-diverter og modulære sensorer.",
+      "100 % støttefri 0-support PETG-udgave (27 plader, AAMS MK4 2026) eller Heavy Duty 17T:51T lukket 3:1 gearkasse (3–5 kg). Verificeret i CalculiX FEM (FoS 3,6–64,8) med 1,75 mm nylontråd- eller metalstift-bånd, valgfrit MG996R-skifte og laserskåret birk-udgave.",
     accent: "from-emerald-500 to-teal-400",
     specs: [
       { label: "Drivlinje", value: "1:1 (1 kg) / 3:1 (5 kg)" },
-      { label: "Længde", value: "300 / 450 / 600 mm" },
-      { label: "Driver", value: "TMC2209 UART" },
-      { label: "Tilvalg", value: "MG996R Diverter · 4 Sensorer" },
+      { label: "3D-Print", value: "0-Support (27 plader)" },
+      { label: "FEM Styrke", value: "CalculiX FoS 3,6–64,8" },
+      { label: "Tilvalg", value: "Nylon 1,75 · Birk Laser · Diverter" },
     ],
     media: [
       {
@@ -280,6 +310,17 @@ export const MACHINES: MachineSpec[] = [
         src: "/videos/conveyor_showcase.mp4",
         type: "video",
         poster: "/renders/conveyor_base.png",
+      },
+      {
+        label: "FEM Styrkeanalyse (Von Mises)",
+        src: "/renders/conveyor_fea_von_mises.png",
+        type: "image",
+      },
+      {
+        label: "3D Samlingsvideo (Trin-for-Trin)",
+        src: "/videos/conveyor_assembly.mp4",
+        type: "video",
+        poster: "/renders/conveyor_assembly_poster.png",
       },
       { label: "Kun 3D-print", src: `${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/conveyor_all_stls_knolling.png?v=20261129v4`, type: "image" },
       { label: "HD & Diverter Print", src: `${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/conveyor_hd_all_stls_knolling.png?v=20261201`, type: "image" },
@@ -334,17 +375,25 @@ export function computeMachineDetails(
   firmware: string;
 } {
   const tips: string[] = [];
-  const priceIncVat = Math.round(
-    buildBomLines(id, config, priceMode).reduce((sum, l) => sum + l.priceIncVat, 0)
-  );
-  const priceExVat = Math.round(priceIncVat / 1.25);
 
   if (id === "delta") {
     const c = config.delta;
+    const baseEx = priceMode === "student" ? 174.4 : 419.2;
+    const mountDelta = c.mount === "overhead" ? -56.0 : 0;
+    const toolDelta =
+      c.tool === "suction"
+        ? c.vacuumSrc === "ejector24v"
+          ? 20.0
+          : 48.0
+        : c.tool === "magnet"
+        ? 36.0
+        : 0;
+    const plcDelta = c.plc24v ? 44.0 : 0;
+    const priceExVat = Math.max(80, baseEx + mountDelta + toolDelta + plcDelta);
 
     const toolLabel =
       c.tool === "gripper"
-        ? "MG90S Parallelgriber"
+        ? "SG90 Parallelgriber"
         : c.tool === "suction"
         ? `Sugekop (${c.vacuumSrc === "ejector24v" ? "24 V Ejektor" : "5 V Pumpe"})`
         : c.tool === "magnet"
@@ -461,7 +510,7 @@ export function computeMachineDetails(
         ? "27.0f   // DELTA_15 P20/15 Elektromagnet"
         : c.tool === "pen"
         ? "45.0f   // DELTA_16 Pen-spids (kalibrér mod papir)"
-        : "38.0f   // Standard DELTA_07/08 MG90S Parallelgriber";
+        : "38.0f   // Standard DELTA_07/08 SG90 Parallelgriber";
 
     const firmware = [
       `// AAMS Pakke 3: Delta Robot — Autogenereret Konfiguration`,
@@ -472,18 +521,38 @@ export function computeMachineDetails(
       `#define ENABLE_24V_PLC_IO ${c.plc24v ? 1 : 0}`,
     ].join("\n");
 
-    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
+    return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };
   }
 
   if (id === "scara") {
     const c = config.scara;
     const isHD = c.variant === "heavy_duty";
+    const baseEx = priceMode === "student" ? 472.0 : 796.0;
+    const variantDelta = isHD ? (priceMode === "student" ? 241.6 : 340.0) : 0;
+    const toolDelta =
+      c.tool === "suction"
+        ? priceMode === "student"
+          ? 60.0
+          : 76.0
+        : c.tool === "magnet"
+        ? priceMode === "student"
+          ? 44.0
+          : 55.2
+        : c.tool === "pen"
+        ? priceMode === "student"
+          ? 12.0
+          : 15.2
+        : 0;
+    const psuDelta = c.psu12v ? (priceMode === "student" ? 63.2 : 95.2) : 0;
+    const w5500Delta = c.w5500 ? (priceMode === "student" ? 28.0 : 39.2) : 0;
+    const plcDelta = c.plc24v ? (priceMode === "student" ? 28.0 : 39.2) : 0;
+    const priceExVat = baseEx + variantDelta + toolDelta + psuDelta + w5500Delta + plcDelta;
 
     const toolLabel =
       c.tool === "gripper"
         ? isHD
           ? "MG996R Heavy Griber (SCARA_HD_07)"
-          : "MG90S Parallelgriber (SCARA_07/08)"
+          : "SG90 Parallelgriber (SCARA_07/08)"
         : c.tool === "suction"
         ? "DELTA_12 Sugekop (5 V Pumpe)"
         : c.tool === "magnet"
@@ -591,12 +660,23 @@ export function computeMachineDetails(
       `#define ENABLE_24V_PLC_IO    ${c.plc24v ? 1 : 0}`,
     ].join("\n");
 
-    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
+    return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };
   }
 
   if (id === "stewart") {
     const c = config.stewart;
     const isLinear = c.mode === "linear_ups";
+    const baseInc = isLinear
+      ? priceMode === "student"
+        ? 1365
+        : 1790
+      : priceMode === "student"
+      ? 815
+      : 1085;
+    const imuDelta = c.imu ? 0 : priceMode === "student" ? -25 : -35;
+    const w5500Inc = c.w5500 ? (priceMode === "student" ? 35 : 49) : 0;
+    const priceIncVat = baseInc + imuDelta + w5500Inc;
+    const priceExVat = priceIncVat / 1.25;
 
     const summaryTags = [
       isLinear ? "6-UPS Lineær (PI-type · 3–5 kg)" : "6-RUS Servo (6× MG996R · Hurtig)",
@@ -676,12 +756,148 @@ export function computeMachineDetails(
     return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
   }
 
+  if (id === "asrs") {
+    const c = config.asrs;
+    const student = priceMode === "student";
+    const baseInc = 849; // Rev E budgetestimat (CSV: 849 kr. inkl. / 679,20 kr. ekskl. moms, 0 mm aluprofil)
+    const igusInc = c.igusChain ? 140 : 0;
+    const w5500Inc = c.w5500 ? 35 : 0;
+    const tofInc = c.tofSlotCheck ? (student ? 35 : 45) : 0;
+    const psuInc = c.psu12v ? (student ? 79 : 119) : 0;
+    const priceIncVat = baseInc + igusInc + w5500Inc + tofInc + psuInc;
+    const priceExVat = priceIncVat / 1.25;
+
+    const summaryTags = [
+      "Rev E · 0 mm alu · 100 % printet reol",
+      "Hybrid Ø8 mm stålstænger + LM8UU",
+      "3×3 Reol (9 pladser) + I/O",
+      c.w5500 ? "W5500 Modbus TCP LAN" : "ESP32 WiFi Modbus TCP",
+      ...(c.tofSlotCheck ? ["VL53L0X ToF Pladstjek"] : []),
+      c.psu12v ? "12 V / 3 A SELV PSU" : "Lab-PSU (12 V)",
+    ];
+
+    tips.push(
+      "Sekventiel drift X → Z → Y med fysiske endestop. Homing: Y_HOME først, derefter Z_MIN og X_MIN — aldrig X/Z før gaflen er fuldt inde."
+    );
+    tips.push("Fysisk accepttest krævet på Z-aksen: < 1 mm nedfald ved strømsvigt med 250 g last (T8×2 selvlåsning).");
+    if (c.igusChain) {
+      tips.push("Ægte Igus E2 micro 045/06 (R18) kan tilvælges som opgradering til kabelføring.");
+    }
+    if (c.w5500) {
+      tips.push("W5500 LAN giver Modbus TCP (port 502) uden WiFi-støj i klasselokalet — anbefalet ved >15 maskiner i samme lokale.");
+    }
+    if (c.tofSlotCheck) {
+      tips.push("VL53L0X ToF på kranen tjekker at reolpladsen er tom før indføring og forhindrer kollision ved manuelt indsat palle.");
+    }
+    if (c.psu12v) {
+      tips.push("12 V / 3 A (36 W) SELV-forsyning dækker sekventiel peak på ca. 18 W med god margin.");
+    }
+
+    const plate = (label: string, file: string): DownloadItem => ({
+      label,
+      url: `${RAW}/machines/08_asrs_warehouse/02_print_files/${printer}/Pakke8_${file}.3mf`,
+      kind: "plate",
+      download: true,
+    });
+
+    const downloads: DownloadItem[] = [
+      plate("Plade 1 (Bundfliser Front PETG)", "Plade1_Bundfliser_Front_RevE"),
+      plate("Plade 2 (Bundfliser Bag PETG)", "Plade2_Bundfliser_Bag_RevE"),
+      plate("Plade 3 (Reolmoduler Nedre 3× PETG)", "Plade3_Reol_Nedre_3x_RevE"),
+      plate("Plade 4 (Reolmoduler Øvre 3× PETG)", "Plade4_Reol_Oevre_3x_RevE"),
+      plate("Plade 5 (Kran, I/O, E-boks & Paller PETG)", "Plade5_Kran_IO_Eboks_Paller_RevE"),
+      {
+        label: "2D Koncepttegninger Rev E (PDF)",
+        url: `${BLOB}/machines/08_asrs_warehouse/03_cad_and_drawings/2d_pdf/AAMS_ASRS_Warehouse_2D_Koncepttegninger_RevE.pdf`,
+        kind: "doc",
+      },
+    ];
+
+    const firmware = [
+      `// AAMS Pakke 8: 3x3 AS/RS Højlager (Rev E — 100% 3D-Printet Reol) — Autogenereret Konfiguration`,
+      `#define ASRS_COLUMNS            3`,
+      `#define ASRS_LEVELS             3`,
+      `#define ASRS_SUPPLY_V           12   // SELV, 3 A sikring`,
+      `#define ASRS_FORK_DRIVER_TMC2209  1    // NEMA 17 pancake + TMC2209 lukket GT2 gaffelslæde`,
+      `#define ENABLE_W5500_MODBUS     ${c.w5500 ? 1 : 0}   // Modbus TCP port 502 (${c.w5500 ? "W5500 LAN" : "ESP32 WiFi"})`,
+      `#define USE_VL53L0X_SLOT_CHECK  ${c.tofSlotCheck ? 1 : 0}   // ToF front-tjek af tom reolplads`,
+      `#define HOMING_ORDER            "Y_HOME,Z_MIN,X_MIN"`,
+    ].join("\n");
+
+    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
+  }
+
   if (id === "hexapod") {
     const c = config.hexapod;
     const isHeavy = c.variant === "heavy";
     const isCarrier = c.variant === "carrier";
     const isTank = c.variant === "tank";
     const supportsPayload = isCarrier || isTank;
+
+    const baseInc = isTank
+      ? priceMode === "student"
+        ? 2175
+        : 2915
+      : isCarrier
+      ? priceMode === "student"
+        ? 1740
+        : 2310
+      : isHeavy
+      ? priceMode === "student"
+        ? 1375
+        : 1840
+      : priceMode === "student"
+      ? 680
+      : 945;
+
+    const payloadInc = supportsPayload
+      ? c.underPayload === "delta"
+        ? priceMode === "student"
+          ? 385
+          : 525
+        : c.underPayload === "dof6"
+        ? priceMode === "student"
+          ? 495
+          : 690
+        : c.underPayload === "stewart"
+        ? priceMode === "student"
+          ? 595
+          : 815
+        : 0
+      : 0;
+    const imuInc = c.imu ? (priceMode === "student" ? 25 : 35) : 0;
+    const w5500Inc = c.w5500 ? (priceMode === "student" ? 35 : 49) : 0;
+    const plcInc = c.plc24v ? (priceMode === "student" ? 35 : 49) : 0;
+    const sensorInc =
+      c.frontSensor === "ultrasonic"
+        ? priceMode === "student"
+          ? 19
+          : 29
+        : c.frontSensor === "tof"
+        ? priceMode === "student"
+          ? 39
+          : 69
+        : 0;
+    const powerInc =
+      c.power === "psu5v"
+        ? isTank
+          ? priceMode === "student"
+            ? 195
+            : 259
+          : priceMode === "student"
+          ? 115
+          : 150
+        : c.power === "lipo2s"
+        ? isTank
+          ? priceMode === "student"
+            ? 215
+            : 289
+          : priceMode === "student"
+          ? 135
+          : 179
+        : 0;
+    const priceIncVat = baseInc + payloadInc + imuInc + w5500Inc + plcInc + sensorInc + powerInc;
+    const priceExVat = priceIncVat / 1.25;
 
     const sensorLabel =
       c.frontSensor === "ultrasonic"
@@ -967,6 +1183,9 @@ export function computeMachineDetails(
 
   if (id === "dof6") {
     const c = config.dof6;
+    const baseEx = priceMode === "student" ? 182.4 : 683.2;
+    const toolAdd = c.tool === "suction" ? 36.0 : 0;
+    const priceExVat = baseEx + toolAdd + (c.plc24v ? 44.0 : 0);
 
     const toolName =
       c.tool === "gripper"
@@ -1039,13 +1258,30 @@ export function computeMachineDetails(
       `#define ENABLE_TEACH_PLAY   1`,
       `#define ENABLE_24V_PLC_IO   ${c.plc24v ? 1 : 0}`,
     ].join("\n");
-    return { priceExVat, priceIncVat, summaryTags, tips, downloads, firmware };
+    return { priceExVat, priceIncVat: priceExVat * 1.25, summaryTags, tips, downloads, firmware };
   }
 
   if (id === "conveyor") {
     const c = config.conveyor;
     const s = c.sensors;
     const isHD = c.variant === "heavy_duty";
+    const sMode = priceMode === "student";
+
+    const baseInc = sMode ? 170 : 412;
+    const lenInc = c.length === "300" ? 0 : c.length === "450" ? 32.5 : 65;
+    const hdInc = isHD ? (sMode ? 99 : 145) : 0;
+    const diverterInc = c.diverter ? (sMode ? 85 : 109) : 0;
+    // LJ12A3-4-Z/BX M12 + TCS34725 RGB + FC-03 indgår allerede i 300 mm basis-kittet (170 / 412 kr. inkl. moms);
+    // kun reelle tilkøbssensorer (VL53L0X ToF & HC-SR04P Ultralyd) lægges til prisen (OPT_01/02 er 0 kr. beslag-downloads):
+    const sensorInc =
+      (s.tofVl53 ? (sMode ? 39 : 69) : 0) +
+      (s.ultrasonic ? (sMode ? 19 : 29) : 0);
+    const elecInc =
+      (c.w5500 ? (sMode ? 35 : 49) : 0) +
+      (c.psu12v ? (sMode ? 79 : 119) : 0) +
+      (c.plc24v ? (sMode ? 35 : 49) : 0);
+    const priceIncVat = baseInc + lenInc + hdInc + diverterInc + sensorInc + elecInc;
+    const priceExVat = priceIncVat / 1.25;
 
     const extraSensorTags: string[] = [];
     if (s.tofVl53) extraSensorTags.push("VL53L0X ToF");
@@ -1087,60 +1323,90 @@ export function computeMachineDetails(
 
     const downloads: DownloadItem[] = [
       {
-        label: "Testplade 0 (Tolerance & Akselpasning)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf`,
+        label: "Testplade 0 (Tolerance, 0-Support & Akselpasning)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 1A (Ramme V & Strammere)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade1A_Ramme_Venstre_og_Strammere.3mf`,
+        label: "Rammesider Venstre (0-Support · Svalehale + Laske)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_RammeSider_Venstre_0Support_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 1B (Støtteben 2× PETG)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade1B_Stoetteben_2x_PETG.3mf`,
+        label: "Rammesider Højre (0-Support · FC03 + Laske)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_RammeSider_Hoejre_0Support_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 2 (Ramme H, Drivlinje & Sliske)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade2_Ramme_Hoejre_Drivlinje_og_Sliske.3mf`,
+        label: "Split Kædehjul 3-del (0-Support · 12T Driv & Medløber)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Split_Kaedehjul_3del_0Support_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 3A (Gantry & Tværstivere)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade3A_Gantry_og_Tvaerstivere_PETG.3mf`,
+        label: "Motorhus 1-del (0-Support · 40,6° Kegle)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Motorhus_1del_0Support_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 3B (Elektronikboks & Låg)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade3B_Elektronikboks_og_Laag_PETG.3mf`,
+        label: "0-Support Plade A (Portal, ESP32-Boks & Låg)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_0Support_PladeA_Portal_Boks_Laag_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "0-Support Plade B (Sliske, Ben, Strammer, Encoder & Tværstivere)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "2× 2020 Profiler 188 mm (PETG · Stående 0-Support)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_2x_2020_Profil_188mm_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       ...(!isHD
         ? [
             {
-              label: "Plade 4A (26× Kædeled Batch 1)",
-              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf`,
+              label: "Plade 4A (26× Kædeled Metalstift Batch 1)",
+              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf`,
               kind: "plate" as const,
               download: true,
             },
             {
-              label: "Plade 4B (20× Kædeled Batch 2)",
-              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade4B_20x_Kaedeled_Batch2.3mf`,
+              label: "Plade 4B (20× Kædeled Metalstift Batch 2)",
+              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Plade4B_20x_Kaedeled_Batch2.3mf`,
               kind: "plate" as const,
+              download: true,
+            },
+            {
+              label: "Nylon 1,75 mm Testplade (2× Kædeled · Ingen metalstifter)",
+              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Testplade_2x_Kaedeled_PETG.3mf`,
+              kind: "addon" as const,
+              download: true,
+            },
+            {
+              label: "Nylon 1,75 mm Plade 4A (26× Kædeled Batch 1)",
+              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Plade4A_26x_Kaedeled_Batch1_PETG.3mf`,
+              kind: "addon" as const,
+              download: true,
+            },
+            {
+              label: "Nylon 1,75 mm Plade 4B (20× Kædeled Batch 2)",
+              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Plade4B_20x_Kaedeled_Batch2_PETG.3mf`,
+              kind: "addon" as const,
               download: true,
             },
           ]
         : []),
       {
-        label: "Plade 5 (5× Pucks PLA · M601 Z=17,2 mm)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade5_5x_Pucks_M601_Z17_2mm.3mf`,
+        label: "Plade 5 (5× 2-dels Pucks · 0-Support)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Plade5_5x_Pucks_M601_Z17_2mm.3mf`,
         kind: "plate",
         download: true,
       },
@@ -1149,49 +1415,83 @@ export function computeMachineDetails(
       downloads.push(
         {
           label: "HD Plade 1 (17T:51T Lukket 3:1 Gearkasse, CONV_HD_06 Dæksel & Hus PETG)",
-          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade1_3to1_Gear_og_Hus_PETG.3mf`,
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/heavy_duty/Pakke2_HeavyDuty_Plade1_3to1_Gear_og_Hus_PETG.3mf`,
           kind: "addon",
           download: true,
         },
         {
-          label: "HD Plade 2 (Glidebund & Tværstivere PETG)",
-          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade2_Glidebund_og_Tvaerstivere_PETG.3mf`,
+          label: "HD Plade 2 (2-dels Glidebund & Tværstivere 0-Support PETG)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/heavy_duty/Pakke2_HeavyDuty_Plade2_Glidebund_og_Tvaerstivere_PETG.3mf`,
           kind: "addon",
           download: true,
         },
         {
-          label: "HD Plade 3A (24× HD Ø3 mm Kædeled PETG)",
-          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade3A_24x_HD_Kaedeled_PETG.3mf`,
+          label: "HD Plade 3A (12× HD Ø3 mm Kædeled 0-Support PETG)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/heavy_duty/Pakke2_HeavyDuty_Plade3A_12x_HD_Kaedeled_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        },
+        {
+          label: "HD Plade 3B (12× HD Ø3 mm Kædeled 0-Support PETG)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/heavy_duty/Pakke2_HeavyDuty_Plade3B_12x_HD_Kaedeled_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        },
+        {
+          label: "HD Plade 3C (11× HD Ø3 mm Kædeled 0-Support PETG)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/heavy_duty/Pakke2_HeavyDuty_Plade3C_11x_HD_Kaedeled_PETG.3mf`,
           kind: "addon",
           download: true,
         },
         {
           label:
             c.length === "300"
-              ? "HD Plade 3B (22× HD Ø3 mm Kædeled PETG)"
+              ? "HD Plade 3D (11× HD Ø3 mm Kædeled 0-Support PETG)"
               : c.length === "450"
-              ? "HD Plade 3B (22× HD Ø3 mm Kædeled · print 2× i alt til 450 mm = 68 led)"
-              : "HD Plade 3B (22× HD Ø3 mm Kædeled · print 3× i alt til 600 mm = 90 led)",
-          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_HeavyDuty_Plade3B_22x_HD_Kaedeled_PETG.3mf`,
+              ? "HD Plade 3D (11× HD led · print 3× i alt til 450 mm = 68 led)"
+              : "HD Plade 3D (11× HD led · print 5× i alt til 600 mm = 90 led)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/heavy_duty/Pakke2_HeavyDuty_Plade3D_11x_HD_Kaedeled_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        },
+        {
+          label: "Nylon 1,75 mm HD Bånd (24 + 22 HD led · Ingen metalstifter)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_HD_Plade3A_24x_HD_Kaedeled_Batch1_PETG.3mf`,
           kind: "addon",
           download: true,
         }
       );
     }
     if (c.diverter) {
-      downloads.push({
-        label: "Opt Plade (CONV_OPT_05 MG996R Diverter PETG)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Opt_Plade_MG996R_Diverter_PETG.3mf`,
-        kind: "addon",
-        download: true,
-      });
+      downloads.push(
+        {
+          label: "Opt Plade 4A (MG996R Diverter Base & Arm 0-Support)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/heavy_duty/Pakke2_Opt_Plade4A_MG996R_Diverter_Base_og_Arm_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        },
+        {
+          label: "Opt Plade 4B (MG996R Sidesliske 0-Support)",
+          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/heavy_duty/Pakke2_Opt_Plade4B_MG996R_Side_Exit_Chute_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        }
+      );
     }
     if (c.length !== "300") {
       downloads.push({
         label: isHD
-          ? `Plade 6 · Forlængermoduler 150 mm (${c.length === "450" ? "×1 + 1× ekstra HD Plade 3B" : "×2 + 2× ekstra HD Plade 3B"})`
-          : `Plade 6 · Forlængermoduler 150 mm (${c.length === "450" ? "×1 + 1× ekstra Plade 4B" : "×2 + 2× ekstra Plade 4B"})`,
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/Pakke2_Plade6_450_600mm_Forlaengermoduler_PETG.3mf`,
+          ? `Plade 6 · 0-Support Forlængermoduler 150 mm (${c.length === "450" ? "×1 + ekstra HD Plade 3C/3D" : "×2 + ekstra HD Plade 3A/3B"})`
+          : `Plade 6 · 0-Support Forlængermoduler 150 mm (${c.length === "450" ? "×1 + 1× ekstra Plade 4B" : "×2 + 2× ekstra Plade 4B"})`,
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Plade6_450_600mm_Forlaengermoduler_PETG.3mf`,
+        kind: "addon",
+        download: true,
+      });
+    }
+    if (s.inductiveM12 || s.colorTcs || s.tofVl53 || s.ultrasonic) {
+      downloads.push({
+        label: "0-Support Plade C (Samlet Sensorbeslag OPT01–04 PETG)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_0Support_PladeC_Sensorbeslag_OPT01-04_PETG.3mf`,
         kind: "addon",
         download: true,
       });
@@ -1235,11 +1535,21 @@ export function computeMachineDetails(
       kind: "doc",
     };
     const stdGuideItem: DownloadItem = {
-      label: "Samleguide Standard 1:1 Rev L1 (PDF)",
+      label: "Samleguide Standard 1:1 (PDF)",
       url: `${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide.pdf`,
       kind: "doc",
     };
-    downloads.push(...(isHD ? [hdGuideItem, stdGuideItem] : [stdGuideItem, hdGuideItem]));
+    const laserGuideItem: DownloadItem = {
+      label: "Samleguide Laserskåret 6 mm Birk (PDF)",
+      url: `${BLOB}/machines/02_modular_conveyor/07_laser_cut_edition/samleguide_laser_cut.pdf`,
+      kind: "doc",
+    };
+    const assemblyVideoItem: DownloadItem = {
+      label: "3D Samlingsvideo (0-Support Trin-for-Trin MP4)",
+      url: `${BLOB}/machines/02_modular_conveyor/05_assembly_guide/conveyor_samling_0support.mp4`,
+      kind: "doc",
+    };
+    downloads.push(...(isHD ? [hdGuideItem, stdGuideItem, laserGuideItem, assemblyVideoItem] : [stdGuideItem, hdGuideItem, laserGuideItem, assemblyVideoItem]));
 
     const fwLines = [
       `// AAMS Pakke 2: Modulært Transportbånd ${isHD ? "Heavy Duty 3:1" : "Rev L1"}`,
@@ -1265,9 +1575,10 @@ export function computeMachineDetails(
   }
 
   // IoT Smart House
+  const priceExVat = priceMode === "student" ? 396.0 : 672.0;
   return {
     priceExVat,
-    priceIncVat,
+    priceIncVat: priceExVat * 1.25,
     summaryTags: ["W5500 Ethernet", "MQTT & Modbus TCP", "10 s Termisk Fail-Safe"],
     tips: [],
     downloads: [

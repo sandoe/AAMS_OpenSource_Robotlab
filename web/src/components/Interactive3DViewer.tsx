@@ -17,6 +17,8 @@ import {
 import type { ConfigState, MachineId } from "../data/machines";
 import { setupWorkbenchEnvironment, type WorkbenchEnvHandle } from "../three/workbenchEnv";
 import {
+  buildAsrsScene,
+  type AsrsHandle,
   buildConveyorScene,
   buildDeltaScene,
   buildDof6Scene,
@@ -51,7 +53,7 @@ export default function Interactive3DViewer({
 }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hudOpen, setHudOpen] = useState(fullscreen);
-  const [autoDemo, setAutoDemo] = useState(machineId === "conveyor");
+  const [autoDemo, setAutoDemo] = useState(machineId === "conveyor" || machineId === "asrs");
   const [showcaseOrbit, setShowcaseOrbit] = useState(false);
   const [darkLab, setDarkLab] = useState(false);
   const [showCables, setShowCables] = useState(true);
@@ -62,6 +64,8 @@ export default function Interactive3DViewer({
   const [deltaPos, setDeltaPos] = useState<[number, number, number]>([0, 0, 135]);
   const [toolActive, setToolActive] = useState(false);
   const [gripperOpen, setGripperOpen] = useState(0.55);
+
+  const [asrsSlot, setAsrsSlot] = useState(0);
 
   // SCARA state (J1 at X=62 mm, L1=150, L2=130, Z_tcp in [15, 175] mm)
   const [scaraPos, setScaraPos] = useState<[number, number, number]>([245, 0, 85]);
@@ -138,6 +142,7 @@ export default function Interactive3DViewer({
     convRunning,
     houseState,
     hexWalk,
+    asrsSlot,
     stewartWave,
     stewartPose,
     autoDemo,
@@ -157,6 +162,7 @@ export default function Interactive3DViewer({
     convRunning,
     houseState,
     hexWalk,
+    asrsSlot,
     stewartWave,
     stewartPose,
     autoDemo,
@@ -186,6 +192,8 @@ export default function Interactive3DViewer({
       ? config.delta
       : machineId === "scara"
       ? config.scara
+      : machineId === "asrs"
+      ? config.asrs
       : machineId === "stewart"
       ? config.stewart
       : machineId === "hexapod"
@@ -235,6 +243,7 @@ export default function Interactive3DViewer({
     // Build Selected Machine
     let deltaH: DeltaHandle | null = null;
     let scaraH: ScaraHandle | null = null;
+    let asrsH: AsrsHandle | null = null;
     let stewartH: StewartHandle | null = null;
     let hexH: HexapodHandle | null = null;
     let dof6H: Dof6Handle | null = null;
@@ -248,6 +257,9 @@ export default function Interactive3DViewer({
       } else if (machineId === "scara") {
         camera.position.set(0.44, 0.36, 0.42);
         controls.target.set(0.08, 0.14, 0);
+      } else if (machineId === "asrs") {
+        camera.position.set(0.58, 0.43, 0.65);
+        controls.target.set(0, 0.17, 0);
       } else if (machineId === "stewart") {
         camera.position.set(0.32, 0.25, 0.34);
         controls.target.set(0, 0.10, 0);
@@ -289,6 +301,10 @@ export default function Interactive3DViewer({
       scene.add(scaraH.root);
       clearTrailRef.current = scaraH.clearTrail;
       scaraH.ready.then(() => alive && setLoadingStl(false));
+    } else if (machineId === "asrs") {
+      asrsH = buildAsrsScene(config.asrs);
+      scene.add(asrsH.root);
+      asrsH.ready.then(() => alive && setLoadingStl(false));
     } else if (machineId === "stewart") {
       stewartH = buildStewartScene(config.stewart);
       scene.add(stewartH.root);
@@ -598,6 +614,8 @@ export default function Interactive3DViewer({
         hexH.step(dt, st.hexWalk);
       }
 
+      if (asrsH) asrsH.step(dt, st.autoDemo, st.asrsSlot);
+
       if (stewartH) {
         if (st.stewartWave) {
           demoT += dt;
@@ -686,6 +704,8 @@ export default function Interactive3DViewer({
                 ? "3D Interaktiv · Træk i kuglen eller drej 360°"
                 : machineId === "scara"
                 ? "3D Interaktiv · Træk i SCARA TCP eller kør Pick & Place Demo"
+                : machineId === "asrs"
+                ? "3D Interaktiv · AS/RS Rev E (100% printet reol) · X → Z → Y"
                 : machineId === "stewart"
                 ? "3D Interaktiv · 6-DOF Stewart Hexapod (Bølgekompensering & 6-Akset IK)"
                 : machineId === "hexapod"
@@ -699,6 +719,18 @@ export default function Interactive3DViewer({
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
+          {machineId === "asrs" && (
+            <label className="rounded-xl border border-violet-400/40 bg-slate-950/90 px-2 py-1 text-[11px] text-violet-200">
+              Næste palle {" "}
+              <select aria-label="AS/RS reolplads til næste cyklus" value={asrsSlot}
+                onChange={(event) => setAsrsSlot(Number(event.target.value))}
+                className="bg-slate-900 text-violet-200">
+                {[0, 1, 2, 3, 5, 7].map((slot, index) => (
+                  <option key={slot} value={index}>C{slot % 3 + 1} · L{Math.floor(slot / 3) + 1}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {machineId === "stewart" && (
             <button
               onClick={() => setStewartWave((v) => !v)}
@@ -725,7 +757,7 @@ export default function Interactive3DViewer({
               {hexWalk.walking ? "Pause" : "Gå"}
             </button>
           )}
-          {(machineId === "delta" || machineId === "scara" || machineId === "dof6") && (
+          {(machineId === "delta" || machineId === "scara" || machineId === "dof6" || machineId === "asrs") && (
             <button
               onClick={() => setAutoDemo((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${

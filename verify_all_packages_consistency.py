@@ -15,7 +15,7 @@ Verificerer maskinelt den aktive arbejdsmappe for alle 4 maskiner
      Smart House; 123 A3-ark på tværs af alle 7 maskiner: + 12 + 10 + 9) er til stede
      uden dubletkopier i rod- eller pakkemapperne
   5. At alle 4 maskiners styrkeberegning.pdf, samleguide.pdf (inkl. Pakke 2's selvstændige
-     samleguide_heavy_duty.pdf >= 19 sider), hero-renders og 3x(5 + 16 + 9 + 17) `.3mf`
+     samleguide_heavy_duty.pdf >= 19 sider), hero-renders og 3x(5 + 14 + 9 + 17) `.3mf`
      printplader er til stede
   6. Forbudt-streng & LaTeX `--test` regressionstest på tværs af alle 4 maskiners
      brugervendte dokumentation (samleguide.tex, samleguide_heavy_duty.tex,
@@ -430,13 +430,19 @@ def main() -> None:
     for _psub in ("prusa", "bambu_orca", "creality_generic"):
         p1_3mfs = list((ROOT / "machines/01_6dof_robot/02_print_files" / _psub).glob("*.3mf"))
         assert len(p1_3mfs) == 5, f"Expected 5 Pakke 1 .3mf print plates in {_psub}, found {len(p1_3mfs)}"
-        p2_3mfs = list((ROOT / "machines/02_modular_conveyor/02_print_files" / _psub).glob("*.3mf"))
-        assert len(p2_3mfs) == 16, f"Expected 16 Pakke 2 .3mf print plates in {_psub}, found {len(p2_3mfs)}"
+        p2_dir = ROOT / "machines/02_modular_conveyor/02_print_files" / _psub
+        assert not list(p2_dir.glob("*.3mf")), f"Unexpected loose Pakke 2 .3mf plates in {_psub}"
+        for variant, expected in (("standard", 13), ("heavy_duty", 8)):
+            p2_3mfs = list((p2_dir / variant).glob("*.3mf"))
+            assert len(p2_3mfs) == expected, f"Expected {expected} Pakke 2 plates in {_psub}/{variant}, found {len(p2_3mfs)}"
+            for plate in p2_3mfs:
+                is_hd = plate.name.startswith("Pakke2_HeavyDuty_") or "MG996R_" in plate.name
+                assert is_hd == (variant == "heavy_duty"), f"Misclassified plate: {plate}"
         p3_3mfs = list((ROOT / "machines/03_delta_robot/02_print_files" / _psub).glob("*.3mf"))
         assert len(p3_3mfs) == 10, f"Expected 10 Pakke 3 .3mf print plates in {_psub}, found {len(p3_3mfs)}"
         p4_3mfs = list((ROOT / "machines/04_iot_smart_house/02_print_files" / _psub).glob("*.3mf"))
         assert len(p4_3mfs) == 18, f"Expected 18 Pakke 4 .3mf print plates in {_psub}, found {len(p4_3mfs)}"
-    print("  [PASS] All 4 Machines LaTeX Guides, Strength Calcs & 3x(5+16+10+18) .3mf plates verified")
+    print("  [PASS] All 4 Machines LaTeX Guides, Strength Calcs & 3x(5+15+10+18) .3mf plates verified")
 
     # 7. Forbudt-streng & LaTeX `--test` regressionstest på tværs af alle 4 maskiner
     verify_docs_regression()

@@ -1,7 +1,6 @@
 import type { ConfigState, MachineId, PriceMode } from "./machines";
-import { COTS, cotsLink, cotsPrice, type CotsId, type SupplierKey } from "./cotsCatalog";
 
-export type { SupplierKey };
+export type SupplierKey = "bitbyg" | "3deksperten" | "rs-dk";
 
 export interface SupplierInfo {
   key: SupplierKey;
@@ -15,21 +14,21 @@ export const SUPPLIERS: Record<SupplierKey, SupplierInfo> = {
   bitbyg: {
     key: "bitbyg",
     name: "BitByg.dk",
-    tagline: "ESP32, W5500, PCA9685, MG996R 180°, MG90S, PSU & sensorer (DK-lager)",
+    tagline: "Al elektronik, ESP32, W5500, servoer, PSU & sensorer (tidl. ArduinoTech, DK-lager)",
     badgeClass: "border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300",
     searchUrl: (q) => `https://bitbyg.dk/?s=${encodeURIComponent(q)}&post_type=product`,
   },
   "3deksperten": {
     key: "3deksperten",
     name: "3DEksperten.dk",
-    tagline: "NEMA 17, TMC2209, T8 spindler, 608ZZ/625ZZ lejer, bolte & PETG (DK-lager)",
+    tagline: "NEMA 17, TMC2209, 2020 V-Slot, lejer, bolte & PETG/PLA+ (DK-lager)",
     badgeClass: "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     searchUrl: (q) => `https://3deksperten.dk/search?q=${encodeURIComponent(q)}`,
   },
   "rs-dk": {
     key: "rs-dk",
     name: "RS Components DK",
-    tagline: "2020 Alu-profiler, MGN12H skinner, lineære aktuatorer & pneumatik",
+    tagline: "Industriel pneumatik / sugekop & Ø4 mm PU-slange",
     badgeClass: "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     searchUrl: (q) => `https://dk.rs-online.com/web/c/?searchTerm=${encodeURIComponent(q)}`,
   },
@@ -38,8 +37,6 @@ export const SUPPLIERS: Record<SupplierKey, SupplierInfo> = {
 export interface BomSearchLink {
   label: string;
   query: string;
-  /** Direct product URL (takes precedence over searchUrl(query)) */
-  url?: string;
 }
 
 export interface BomLine {
@@ -49,229 +46,177 @@ export interface BomLine {
   qty: string;
   supplier: SupplierKey;
   searchQuery: string;
-  /** Direct product URL for single-item rows */
-  url?: string;
-  /** Direct product links for bundled rows from the same supplier */
+  /** Optional split links for bundled rows so every click hits real products (>0 results) */
   links?: BomSearchLink[];
-  /** Exact integer COTS items for 1-click 3DEksperten Shopify cart permalink */
-  cartItems?: { cotsId: CotsId; qty: number }[];
-  priceIncVat: number; // Exact live DKK inkl. 25 % moms (or 0.62× bulk estimate)
+  priceIncVat: number; // Realistisk 2026 DKK inkl. 25 % moms
   isAddon?: boolean;
 }
 
 /**
- * AAMS Fælles Standard-Lager — Eksakt qty × live enhedspris (tjekket 10/12-2026).
- * Alle standardiserede komponenter linker direkte til produktsiden hos 3DEksperten.dk / BitByg.dk.
+ * Verificerede 2026 danske løssalgspriser (Lab / Enkeltstk., inkl. moms)
+ * vs. realistiske 10+ stk. klassesæt-/bulk-priser (Studenter / Klassesæt).
+ * Alle søgelinks er live-verificerede på BitByg.dk, 3DEksperten.dk og RS DK (>0 produkter).
  */
 export function buildBomLines(
   machineId: MachineId,
   config: ConfigState,
   priceMode: PriceMode
 ): BomLine[] {
-  const p = (id: keyof typeof COTS, qty = 1) => cotsPrice(id, qty, priceMode);
+  const s = priceMode === "student";
 
   if (machineId === "delta") {
     const c = config.delta;
     const lines: BomLine[] = [
       {
         id: "d-servos",
-        name: "3× Digital Servo MG996R 180° (IKKE 360°)",
-        spec: "3 × 61,25 kr. · AAMS standard skulder-servo inkl. 25T horn",
+        name: "3× Skulder-servoer (MG996R Metal-Gear)",
+        spec: "62–82 kr./stk. løssalg inkl. 25T horn (DS3218 20 kg opgradering: +ca. 190 kr.)",
         qty: "3 stk.",
         supplier: "bitbyg",
-        searchQuery: "MG996R 180",
-        url: COTS.mg996r_180.url,
-        priceIncVat: p("mg996r_180", 3),
+        searchQuery: "MG996R",
+        priceIncVat: s ? 185 : 246,
       },
       {
         id: "d-ctrl",
-        name: "DOIT ESP32 30P + W5500 SPI LAN + PCA9685 16-ch I2C",
-        spec: "67,50 + 48,75 + 60,63 kr. · Plug-and-play standardstyring (0 løse komponenter)",
+        name: "ESP32 DevKit + W5500 Ethernet + PCA9685 PWM",
+        spec: "Plug-and-play moduler (0 løse modstande/kondensatorer)",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "ESP32",
         links: [
-          cotsLink("esp32", "ESP32 30P"),
-          cotsLink("w5500", "W5500 LAN"),
-          cotsLink("pca9685", "PCA9685"),
+          { label: "ESP32", query: "ESP32" },
+          { label: "W5500", query: "W5500" },
+          { label: "PCA9685", query: "PCA9685" },
         ],
-        priceIncVat: p("esp32") + p("w5500") + p("pca9685"),
+        priceIncVat: s ? 142 : 189,
       },
       {
         id: "d-psu",
-        name: "DC Strømforsyning 5V 3A",
-        spec: "61,25 kr. · Separat 5 V servoforsyning (alternativt værkstedets 5 V lab-PSU)",
+        name: "5 V / 10 A (50 W) Switching Strømforsyning",
+        spec: "Stabil strøm til alle servoer uden spændingsdyk (alternativt 24 V→5 V/10 A modul)",
         qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "5V 3A strømforsyning",
-        url: COTS.psu_5v_3a.url,
-        priceIncVat: p("psu_5v_3a"),
+        searchQuery: "strømforsyning",
+        priceIncVat: s ? 149 : 199,
       },
       {
         id: "d-bearings",
-        name: "3× Spider 625ZZ Kugleleje (5×16×5 mm)",
-        spec: "3 × 19,95 kr. · Modholdslejer i skulderled",
-        qty: "3 stk.",
+        name: "3× 625ZZ Kuglelejer + 12× POS3 M3 Kugleled",
+        spec: "3× 625ZZ + 12× POS3 han-gevind fiskøjer (ca. 150 kr.)",
+        qty: "1 sæt",
         supplier: "3deksperten",
         searchQuery: "625ZZ",
-        url: COTS.bearing_625zz.url,
-        cartItems: [{ cotsId: "bearing_625zz", qty: 3 }],
-        priceIncVat: p("bearing_625zz", 3),
+        priceIncVat: s ? 158 : 210,
       },
       {
         id: "d-fasteners",
-        name: "SpiderScrew M3 Skruesæt (80 stk.) + 2× M3 Gevindindsats (20 stk.)",
-        spec: "179,95 + 2 × 29,95 kr. · ISO-skruer, møtrikker & messing-smelteindsatse",
+        name: "M3/M4 Skruesæt + M3 Smelteindsatse + Servoforlængere",
+        spec: "12× M3×5×4 messingindsatse, bolte, strips & 4× 22 AWG JR-forlængere",
         qty: "1 sæt",
         supplier: "3deksperten",
-        searchQuery: "M3",
+        searchQuery: "gevindindsats",
         links: [
-          cotsLink("m3_screw_kit", "M3 Skruesæt"),
-          cotsLink("m3_inserts_10", "M3 Indsatse"),
+          { label: "Gevindindsats", query: "gevindindsats" },
+          { label: "M3 skruer", query: "M3" },
         ],
-        cartItems: [
-          { cotsId: "m3_screw_kit", qty: 1 },
-          { cotsId: "m3_inserts_10", qty: 2 },
-        ],
-        priceIncVat: p("m3_screw_kit") + p("m3_inserts_10", 2),
+        priceIncVat: s ? 55 : 75,
       },
       {
         id: "d-filament",
-        name: "3DE Basic PETG 1.75 mm (~0,5 kg)",
-        spec: "0,5 × 169,95 kr./kg · PETG til biceps, 193 mm underarme & styringsboks",
+        name: "PETG / PLA+ Filament (~0,5 kg)",
+        spec: "179 kr./kg DK-løssalg · PETG til biceps, 193 mm underarme & styringsboks",
         qty: "0,5 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        url: COTS.petg_1kg.url,
-        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
-        priceIncVat: p("petg_1kg", 0.5),
+        priceIncVat: s ? 68 : 90,
       },
     ];
 
     if (c.mount === "alu2020") {
-      lines.push(
-        {
-          id: "d-alu",
-          name: "3× 2020 Alu-profil (350 mm = 1,05 m)",
-          spec: "1,05 m × 65,00 kr./m · Standard 350 mm tårnsøjler (RS Components DK)",
-          qty: "1,05 m",
-          supplier: "rs-dk",
-          searchQuery: "20x20 aluminium profile",
-          url: COTS.vslot_2020.url,
-          priceIncVat: p("vslot_2020", 1.05),
-        },
-        {
-          id: "d-tnuts",
-          name: "12× Spider T-Nut M4 til 2020 + SpiderScrew M4 Skruesæt (80 stk.)",
-          spec: "12 × 4,95 + 50,99 kr. · Fastgørelse af top-/bundplade på 2020-søjler",
-          qty: "1 sæt",
-          supplier: "3deksperten",
-          searchQuery: "T-Nut M4",
-          links: [
-            cotsLink("tnut_m4_2020", "T-Nut M4"),
-            cotsLink("m4_screw_kit", "M4 Skruesæt"),
-          ],
-          cartItems: [
-            { cotsId: "tnut_m4_2020", qty: 12 },
-            { cotsId: "m4_screw_kit", qty: 1 },
-          ],
-          priceIncVat: p("tnut_m4_2020", 12) + p("m4_screw_kit"),
-        }
-      );
+      lines.push({
+        id: "d-alu",
+        name: "3× 2020 V-Slot Alu-profiler (350 mm) + Hjørnebeslag & T-møtrikker",
+        spec: "1,05 m 2020-profil (~75 kr.) + 6× hjørnebeslag & 13× M4 T-møtrikker",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "2020",
+        priceIncVat: s ? 99 : 135,
+      });
     } else {
       lines.push({
         id: "d-overhead",
-        name: "SpiderScrew M4 Skruesæt m. møtrikker (til Loft/Bjælke-beslag)",
-        spec: "50,99 kr. · Montage til 3× DELTA_13 & DELTA_14 klips (sparer 2020-profiler!)",
+        name: "M5 Montagebolte / Træskruer til Loft/Bjælke",
+        spec: "6× M5-bolte til 3× DELTA_13 + 2× skruer til DELTA_14 (sparer 3× alu-profiler!)",
         qty: "1 sæt",
         supplier: "3deksperten",
-        searchQuery: "M4",
-        url: COTS.m4_screw_kit.url,
-        cartItems: [{ cotsId: "m4_screw_kit", qty: 1 }],
-        priceIncVat: p("m4_screw_kit"),
+        searchQuery: "M5",
+        priceIncVat: s ? 15 : 19,
         isAddon: true,
       });
     }
 
     if (c.tool === "gripper") {
       lines.push({
-        id: "d-mg90s",
-        name: "MG90S Metal Gear Micro Servo (Parallelgriber)",
-        spec: "42,50 kr. · Metal-gear mikro-servo til DELTA_07/08 parallelgriber",
+        id: "d-sg90",
+        name: "SG90 / MG90S Mikro-Servo (Parallelgriber)",
+        spec: "Til DELTA_07/08 parallelgriber",
         qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "MG90S",
-        url: COTS.mg90s.url,
-        priceIncVat: p("mg90s"),
+        searchQuery: "SG90",
+        priceIncVat: s ? 21 : 28,
       });
     } else if (c.tool === "suction") {
       if (c.vacuumSrc === "ejector24v") {
         lines.push({
           id: "d-vac-ej",
-          name: "Sugekop M5 + PU-slange (til eksist. 24 V lab-ejektor)",
-          spec: "85,00 kr. · Monteres på DELTA_12 (tilkøb af ny 24 V ejektor: +ca. 300 kr.)",
+          name: "Silikone-sugekop (M5) + Ø4 mm PU-slange (til eksist. 24 V lab-ejektor)",
+          spec: "Monteres på DELTA_12 (tilkøb af ny 24 V Festo/SMC ejektor: +ca. 300 kr.)",
           qty: "1 sæt",
           supplier: "rs-dk",
           searchQuery: "sugekop M5",
-          url: COTS.suction_cup_m5.url,
-          priceIncVat: p("suction_cup_m5"),
+          priceIncVat: s ? 39 : 49,
           isAddon: true,
         });
       } else {
-        lines.push(
-          {
-            id: "d-vac-pump",
-            name: "Mini Vandpumpe 5V + IRF520 MOSFET Driver Modul",
-            spec: "48,75 + 13,75 kr. · Standalone vakuum uden trykluft til DELTA_12",
-            qty: "1 sæt",
-            supplier: "bitbyg",
-            searchQuery: "mini pumpe 5V",
-            links: [
-              cotsLink("pump_5v", "Mini Pumpe 5V"),
-              cotsLink("mosfet_irf520", "IRF520 MOSFET"),
-            ],
-            priceIncVat: p("pump_5v") + p("mosfet_irf520"),
-            isAddon: true,
-          },
-          {
-            id: "d-vac-cup",
-            name: "Sugekop M5 + PU-slange",
-            spec: "85,00 kr. · Monteres på DELTA_12 adapter",
-            qty: "1 sæt",
-            supplier: "rs-dk",
-            searchQuery: "sugekop M5",
-            url: COTS.suction_cup_m5.url,
-            priceIncVat: p("suction_cup_m5"),
-            isAddon: true,
-          }
-        );
+        lines.push({
+          id: "d-vac-pump",
+          name: "5 V Mini-Vakuumpumpe + MOSFET-modul + Sugekop (M5)",
+          spec: "Standalone uden trykluft · monteres på DELTA_12",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "pumpe",
+          links: [
+            { label: "Pumpe", query: "pumpe" },
+            { label: "MOSFET", query: "MOSFET" },
+          ],
+          priceIncVat: s ? 75 : 95,
+          isAddon: true,
+        });
       }
     } else if (c.tool === "magnet") {
       lines.push({
         id: "d-mag",
-        name: "Elektromagnet P20-15 (12V DC) + IRF520 MOSFET Driver Modul",
-        spec: "51,25 + 13,75 kr. · Ø20×15 mm løftemagnet til DELTA_15 adapter",
+        name: "P20/15 Holdemagnet (5 V/24 V) + MOSFET m. flyback-diode",
+        spec: "Ø20×15 mm løftemagnet til DELTA_15 adapter",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "elektromagnet",
         links: [
-          cotsLink("electromagnet_12v", "Elektromagnet P20-15"),
-          cotsLink("mosfet_irf520", "IRF520 MOSFET"),
+          { label: "Elektromagnet", query: "elektromagnet" },
+          { label: "MOSFET", query: "MOSFET" },
         ],
-        priceIncVat: p("electromagnet_12v") + p("mosfet_irf520"),
+        priceIncVat: s ? 55 : 69,
         isAddon: true,
       });
     } else if (c.tool === "pen") {
       lines.push({
         id: "d-pen",
-        name: "Gevindindsats Messing M3 (10 stk.) til DELTA_16 Pen-holder",
-        spec: "29,95 kr. · Låseskrue + indsats til Ø10–12 mm standard whiteboard-tusch",
-        qty: "1 sæt",
+        name: "Standard Whiteboard-tusch (Ø10–12 mm) + M3 Fingerskrue",
+        spec: "Spændes i DELTA_16",
+        qty: "1 stk.",
         supplier: "3deksperten",
-        searchQuery: "M3 gevindindsats",
-        url: COTS.m3_inserts_10.url,
-        cartItems: [{ cotsId: "m3_inserts_10", qty: 1 }],
-        priceIncVat: p("m3_inserts_10"),
+        searchQuery: "M3",
+        priceIncVat: s ? 15 : 19,
         isAddon: true,
       });
     }
@@ -279,13 +224,12 @@ export function buildBomLines(
     if (c.plc24v) {
       lines.push({
         id: "d-plc",
-        name: "4× Optocoupler PC817C (DIP-4) — 24 V→3,3 V PLC-interface",
-        spec: "4 × 1,25 kr. · Galvanisk adskilt 4-kanals I/O på DELTA_10 side-interface",
-        qty: "4 stk.",
+        name: "PC817 4-ch 24 V→3,3 V Optokobler-modul",
+        spec: "Boltes på DELTA_10 side-interface (2× M3 @ 40 mm C-C)",
+        qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "PC817C",
-        url: COTS.pc817c.url,
-        priceIncVat: p("pc817c", 4),
+        searchQuery: "PC817",
+        priceIncVat: s ? 39 : 49,
         isAddon: true,
       });
     }
@@ -295,237 +239,185 @@ export function buildBomLines(
 
   if (machineId === "scara") {
     const c = config.scara;
-    const isHD = c.variant === "heavy_duty";
     const lines: BomLine[] = [
       {
         id: "s-zdrive",
-        name: "Nema17 1.2A 48mm + Stepper Cable 1M + BTT TMC2209 V1.3 + Coupler 5×8 mm",
-        spec: "145,00 + 24,95 + 79,00 + 9,00 kr. · Lydløs Z-akse m. StallGuard4",
+        name: "NEMA 17 (17HS4401) + BTT TMC2209 V1.3 + 5×8 mm Flex Coupler",
+        spec: "Lydløs Z-akse m. StallGuard4 sensorløs homing (0,05 mm opløsning)",
         qty: "1 sæt",
         supplier: "3deksperten",
-        searchQuery: "Nema17",
+        searchQuery: "NEMA 17",
         links: [
-          cotsLink("nema17", "Nema17 48mm"),
-          cotsLink("nema17_cable", "Kabel 1M"),
-          cotsLink("tmc2209", "TMC2209 V1.3"),
-          cotsLink("coupler_5x8", "Coupler 5×8"),
+          { label: "NEMA 17", query: "NEMA 17" },
+          { label: "TMC2209", query: "TMC2209" },
+          { label: "Coupler", query: "coupler" },
         ],
-        cartItems: [
-          { cotsId: "nema17", qty: 1 },
-          { cotsId: "nema17_cable", qty: 1 },
-          { cotsId: "tmc2209", qty: 1 },
-          { cotsId: "coupler_5x8", qty: 1 },
-        ],
-        priceIncVat: p("nema17") + p("nema17_cable") + p("tmc2209") + p("coupler_5x8"),
+        priceIncVat: s ? 148 : 277,
       },
       {
-        id: "s-t8",
-        name: "Spider T8 Trapezspindel (200 mm) + T8 Messingmøtrik + 5× 608ZZ Kuglelejer",
-        spec: "15,00 + 20,70 + 5 × 15,00 kr. · Z-spindel & dobbelte 608ZZ-lejer i J1, J2 & top",
+        id: "s-column",
+        name: "2020 V-Slot Alu-profil (300 mm) + T8×8 Spindel (250 mm) + 5× 608ZZ",
+        spec: "Vertikal søjle + T8 messingmøtrik + dobbelte 608ZZ-lejer i J1, J2 & top",
         qty: "1 sæt",
         supplier: "3deksperten",
-        searchQuery: "T8",
+        searchQuery: "2020",
         links: [
-          cotsLink("t8_screw", "T8 Spindel"),
-          cotsLink("t8_nut", "T8 Møtrik"),
-          cotsLink("bearing_608zz", "608ZZ Lejer"),
+          { label: "2020 Alu", query: "2020" },
+          { label: "608ZZ", query: "608ZZ" },
         ],
-        cartItems: [
-          { cotsId: "t8_screw", qty: 1 },
-          { cotsId: "t8_nut", qty: 1 },
-          { cotsId: "bearing_608zz", qty: 5 },
-        ],
-        priceIncVat: p("t8_screw") + p("t8_nut") + p("bearing_608zz", 5),
+        priceIncVat: s ? 95 : 165,
       },
       {
-        id: "s-alu",
-        name: "2020 Alu-profil (300 mm = 0,3 m vertikal søjle)",
-        spec: "0,3 m × 65,00 kr./m · Vertikal søjle (RS Components DK)",
-        qty: "0,3 m",
-        supplier: "rs-dk",
-        searchQuery: "20x20 aluminium profile",
-        url: COTS.vslot_2020.url,
-        priceIncVat: p("vslot_2020", 0.3),
+        id: "s-servos",
+        name: "2× MG996R Metal-Gear (J1 Skulder + J2 Albue) + 1× SG90 (J4 Roll)",
+        spec: "Inkl. 25T horn til L1=150 mm + L2=130 mm arm & 360°-orienterbart håndled",
+        qty: "3 stk.",
+        supplier: "bitbyg",
+        searchQuery: "MG996R",
+        links: [
+          { label: "MG996R", query: "MG996R" },
+          { label: "SG90", query: "SG90" },
+        ],
+        priceIncVat: s ? 124 : 187,
       },
-      isHD
-        ? {
-            id: "s-servos-hd",
-            name: "2× DS3218 270° (20 kg·cm, J1/J2) + 1× Digital Servo MG996R 180° (J4 Roll)",
-            spec: "2 × 135,00 + 61,25 kr. · Heavy Duty holdemoment til 1,5–2,0 kg nyttelast",
-            qty: "3 stk.",
-            supplier: "bitbyg",
-            searchQuery: "MG996R 180",
-            links: [
-              cotsLink("ds3218_270", "DS3218 270°"),
-              cotsLink("mg996r_180", "MG996R 180°"),
-            ],
-            priceIncVat: p("ds3218_270", 2) + p("mg996r_180"),
-          }
-        : {
-            id: "s-servos",
-            name: "2× Digital Servo MG996R 180° (J1/J2) + 1× MG90S Metal Gear (J4 Roll)",
-            spec: "2 × 61,25 + 42,50 kr. · Inkl. 25T horn til L1=150 mm + L2=130 mm arm",
-            qty: "3 stk.",
-            supplier: "bitbyg",
-            searchQuery: "MG996R 180",
-            links: [
-              cotsLink("mg996r_180", "MG996R 180°"),
-              cotsLink("mg90s", "MG90S"),
-            ],
-            priceIncVat: p("mg996r_180", 2) + p("mg90s"),
-          },
       {
         id: "s-ctrl",
-        name: "DOIT ESP32 30P + PCA9685 16-ch I2C + DC-DC Step-Down LM2596S",
-        spec: "67,50 + 60,63 + 22,50 kr. · Plug-and-play styring i SCARA_09 (12–24 V lab-PSU)",
+        name: "ESP32 DevKit V1 + PCA9685 16-ch PWM + LM2596S 5 V Buck + WAGO 221",
+        spec: "Plug-and-play styring i SCARA_09 · klar til 12–24 V lab-PSU (WiFi/USB)",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "ESP32",
         links: [
-          cotsLink("esp32", "ESP32 30P"),
-          cotsLink("pca9685", "PCA9685"),
-          cotsLink("lm2596s", "LM2596S"),
+          { label: "ESP32", query: "ESP32" },
+          { label: "PCA9685", query: "PCA9685" },
+          { label: "LM2596", query: "LM2596" },
         ],
-        priceIncVat: p("esp32") + p("pca9685") + p("lm2596s"),
+        priceIncVat: s ? 95 : 159,
       },
       {
         id: "s-fasteners",
-        name: "SpiderScrew M4 Skruesæt + M3 Gevindindsats (10 stk.) + 6× Spider T-Nut M4",
-        spec: "50,99 + 29,95 + 6 × 4,95 kr. · Bolte, messingindsatse & 2020 T-møtrikker",
+        name: "M3/M4/M5 Skruesæt + M3 Smelteindsatse + T-møtrikker + Ø8 Akselstifter",
+        spec: "ISO 4762 SHCS, messingindsatse & 2× Ø8×35 mm stifter til J1/J2-led",
         qty: "1 sæt",
         supplier: "3deksperten",
-        searchQuery: "M4",
+        searchQuery: "gevindindsats",
         links: [
-          cotsLink("m4_screw_kit", "M4 Skruesæt"),
-          cotsLink("m3_inserts_10", "M3 Indsatse"),
-          cotsLink("tnut_m4_2020", "T-Nut M4"),
+          { label: "Gevindindsats", query: "gevindindsats" },
+          { label: "M3 skruer", query: "M3" },
         ],
-        cartItems: [
-          { cotsId: "m4_screw_kit", qty: 1 },
-          { cotsId: "m3_inserts_10", qty: 1 },
-          { cotsId: "tnut_m4_2020", qty: 6 },
-        ],
-        priceIncVat: p("m4_screw_kit") + p("m3_inserts_10") + p("tnut_m4_2020", 6),
+        priceIncVat: s ? 42 : 79,
       },
       {
         id: "s-filament",
-        name: "3DE Basic PETG 1.75 mm (~0,55 kg til 11 dele / 4 plader)",
-        spec: "0,55 × 169,95 kr./kg · Base, Z-vogn, overarm/underarm, el-boks & griber",
+        name: "PETG & PLA+ Filament (~0,55 kg til 11 dele / 4 plader)",
+        spec: "PETG til base, Z-vogn, overarm/underarm & el-boks + PLA+ til bakke & fingre",
         qty: "0,55 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        url: COTS.petg_1kg.url,
-        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
-        priceIncVat: p("petg_1kg", 0.55),
+        priceIncVat: s ? 65 : 100,
       },
     ];
 
-    if (isHD) {
+    if (c.variant === "heavy_duty") {
       lines.push(
         {
           id: "s-hd-rail",
-          name: "MGN12H Lineær Skinne + Slæde (300 mm Z-akse opgradering)",
-          spec: "285,00 kr. · Boltes på bagsiden (-X) af 2020-søjlen til 1,5–2,0 kg nyttelast",
+          name: "MGN12H 300 mm Lineær Stålskinne + Vogn (Z-akse opgradering)",
+          spec: "Boltes på bagsiden (-X) af 2020-søjlen · eliminerer vrid ved 1,5–2,0 kg nyttelast",
           qty: "1 sæt",
           supplier: "rs-dk",
           searchQuery: "MGN12H",
-          url: COTS.mgn12h.url,
-          priceIncVat: p("mgn12h"),
+          priceIncVat: s ? 145 : 195,
+          isAddon: true,
+        },
+        {
+          id: "s-hd-servos",
+          name: "Opgradering: 2× DS3218 (20 kg) J1/J2 + 2× MG996R (J4 & Heavy Griber)",
+          spec: "Merpris ift. standard-servoer · højt holdemoment til 1,5–2,0 kg nyttelast",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "servo",
+          links: [
+            { label: "20 kg Servoer", query: "servo" },
+            { label: "MG996R", query: "MG996R" },
+          ],
+          priceIncVat: s ? 115 : 165,
           isAddon: true,
         },
         {
           id: "s-hd-fil",
-          name: "Ekstra 3DE Basic PETG til Heavy Duty boks-arme (~0,35 kg)",
-          spec: "0,35 × 169,95 kr./kg · Til SCARA_HD_03, HD_04, HD_05 & HD_07",
+          name: "Ekstra PETG til Heavy Duty forstærkede boks-arme (~0,35 kg)",
+          spec: "Til SCARA_HD_03, HD_04, HD_05 & HD_07 (Heavy Duty opgraderingsplade)",
           qty: "0,35 kg",
           supplier: "3deksperten",
           searchQuery: "PETG",
-          url: COTS.petg_1kg.url,
-          cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
-          priceIncVat: p("petg_1kg", 0.35),
+          priceIncVat: s ? 42 : 65,
           isAddon: true,
         }
       );
     }
 
     if (c.tool === "gripper") {
-      lines.push(
-        isHD
-          ? {
-              id: "s-hd-grip",
-              name: "Digital Servo MG996R 180° (Heavy Parallelgriber SCARA_HD_07)",
-              spec: "61,25 kr. · Forstærket metal-gear griberservo til 1,5–2,0 kg emner",
-              qty: "1 stk.",
-              supplier: "bitbyg",
-              searchQuery: "MG996R 180",
-              url: COTS.mg996r_180.url,
-              priceIncVat: p("mg996r_180"),
-            }
-          : {
-              id: "s-mg90s",
-              name: "MG90S Metal Gear Micro Servo (Parallelgriber)",
-              spec: "42,50 kr. · Til SCARA_07/08 parallelgriber på 32 × 18 mm værktøjsflange",
-              qty: "1 stk.",
-              supplier: "bitbyg",
-              searchQuery: "MG90S",
-              url: COTS.mg90s.url,
-              priceIncVat: p("mg90s"),
-            }
-      );
+      lines.push({
+        id: "s-sg90",
+        name: "SG90 / MG90S Mikro-Servo (Parallelgriber)",
+        spec: "Til SCARA_07/08 parallelgriber på 32 × 18 mm værktøjsflange",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "SG90",
+        priceIncVat: s ? 21 : 28,
+      });
     } else if (c.tool === "suction") {
       lines.push(
         {
           id: "s-vac-pump",
-          name: "Mini Vandpumpe 5V + IRF520 MOSFET Driver Modul (til DELTA_12)",
-          spec: "48,75 + 13,75 kr. · Standalone vakuum uden trykluft via PCA9685 CH4",
+          name: "5 V Mini-Vakuumpumpe + MOSFET-modul (til DELTA_12)",
+          spec: "Standalone vakuum uden trykluft · styres fra PCA9685 CH4",
           qty: "1 sæt",
           supplier: "bitbyg",
-          searchQuery: "mini pumpe 5V",
+          searchQuery: "pumpe",
           links: [
-            cotsLink("pump_5v", "Mini Pumpe 5V"),
-            cotsLink("mosfet_irf520", "IRF520 MOSFET"),
+            { label: "Pumpe", query: "pumpe" },
+            { label: "MOSFET", query: "MOSFET" },
           ],
-          priceIncVat: p("pump_5v") + p("mosfet_irf520"),
+          priceIncVat: s ? 55 : 69,
           isAddon: true,
         },
         {
           id: "s-vac-cup",
-          name: "Sugekop M5 + PU-slange",
-          spec: "85,00 kr. · Monteres på DELTA_12 adapter på SCARA_06 32 × 18 mm flange",
+          name: "Silikone-sugekop (M5) + Ø4 mm PU-slange",
+          spec: "Monteres på DELTA_12 adapter på SCARA_06 32 × 18 mm flange",
           qty: "1 sæt",
           supplier: "rs-dk",
           searchQuery: "sugekop M5",
-          url: COTS.suction_cup_m5.url,
-          priceIncVat: p("suction_cup_m5"),
+          priceIncVat: s ? 20 : 26,
           isAddon: true,
         }
       );
     } else if (c.tool === "magnet") {
       lines.push({
         id: "s-mag",
-        name: "Elektromagnet P20-15 (12V DC) + IRF520 MOSFET Driver Modul",
-        spec: "51,25 + 13,75 kr. · Ø20×15 mm løftemagnet til DELTA_15 adapter",
+        name: "P20/15 Holdemagnet (5 V/24 V) + MOSFET m. flyback-diode",
+        spec: "Ø20×15 mm løftemagnet til DELTA_15 adapter (32 × 18 mm flange)",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "elektromagnet",
         links: [
-          cotsLink("electromagnet_12v", "Elektromagnet P20-15"),
-          cotsLink("mosfet_irf520", "IRF520 MOSFET"),
+          { label: "Elektromagnet", query: "elektromagnet" },
+          { label: "MOSFET", query: "MOSFET" },
         ],
-        priceIncVat: p("electromagnet_12v") + p("mosfet_irf520"),
+        priceIncVat: s ? 55 : 69,
         isAddon: true,
       });
     } else if (c.tool === "pen") {
       lines.push({
         id: "s-pen",
-        name: "Gevindindsats Messing M3 (10 stk.) til DELTA_16 Pen-holder",
-        spec: "29,95 kr. · Til Ø10–12 mm whiteboard-tusch på SCARA_06",
-        qty: "1 sæt",
+        name: "Standard Whiteboard-tusch (Ø10–12 mm) + M3 Fingerskrue",
+        spec: "Spændes i DELTA_16 pen-holder på SCARA_06",
+        qty: "1 stk.",
         supplier: "3deksperten",
-        searchQuery: "M3 gevindindsats",
-        url: COTS.m3_inserts_10.url,
-        cartItems: [{ cotsId: "m3_inserts_10", qty: 1 }],
-        priceIncVat: p("m3_inserts_10"),
+        searchQuery: "M3",
+        priceIncVat: s ? 15 : 19,
         isAddon: true,
       });
     }
@@ -533,39 +425,36 @@ export function buildBomLines(
     if (c.psu12v) {
       lines.push({
         id: "s-psu",
-        name: "Strømforsyning DC 12V 2A",
-        spec: "61,25 kr. · Kun nødvendig hvis du ikke bruger værkstedets 12 V / 24 V lab-forsyning",
+        name: "12 V / 3 A (36 W) Switching Strømforsyning",
+        spec: "Kun nødvendig hvis du ikke bruger værkstedets 12 V / 24 V lab-forsyning",
         qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "12V 2A strømforsyning",
-        url: COTS.psu_12v_2a.url,
-        priceIncVat: p("psu_12v_2a"),
+        searchQuery: "strømforsyning",
+        priceIncVat: s ? 79 : 119,
         isAddon: true,
       });
     }
     if (c.w5500) {
       lines.push({
         id: "s-w5500",
-        name: "W5500 SPI Ethernet LAN Modul (Modbus TCP port 502)",
-        spec: "48,75 kr. · Valgfrit kabelnetværk — udelades ved WiFi / USB",
+        name: "W5500 SPI Ethernet LAN-modul (Modbus TCP port 502)",
+        spec: "Valgfrit kabelnetværk — udelades hvis ESP32 kører WiFi eller USB",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "W5500",
-        url: COTS.w5500.url,
-        priceIncVat: p("w5500"),
+        priceIncVat: s ? 35 : 49,
         isAddon: true,
       });
     }
     if (c.plc24v) {
       lines.push({
         id: "s-plc",
-        name: "4× Optocoupler PC817C (DIP-4) — 24 V→3,3 V PLC-interface",
-        spec: "4 × 1,25 kr. · Boltes på SCARA_09 +Y side-interface (2× M3 @ 40 mm C-C)",
-        qty: "4 stk.",
+        name: "PC817 4-ch 24 V→3,3 V Optokobler-modul",
+        spec: "Boltes på SCARA_09 +Y side-interface (2× M3 @ 40 mm C-C)",
+        qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "PC817C",
-        url: COTS.pc817c.url,
-        priceIncVat: p("pc817c", 4),
+        searchQuery: "PC817",
+        priceIncVat: s ? 35 : 49,
         isAddon: true,
       });
     }
@@ -580,91 +469,85 @@ export function buildBomLines(
       isLinear
         ? {
             id: "st-ups-actuators",
-            name: "6× 12V Lineær Aktuator (50 mm slag)",
-            spec: "6 × 265,00 kr. · 6-UPS PI-type høj nyttelast (3–5 kg) til STEW_05/06/07",
+            name: "6× Mikro Lineære Aktuatorer (50–70 mm slag, RC-PWM, 12 V)",
+            spec: "6-UPS PI-type høj nyttelast (3–5 kg) · passer direkte i STEW_05/06/07",
             qty: "6 stk.",
             supplier: "rs-dk",
             searchQuery: "lineær aktuator",
-            url: COTS.linear_actuator.url,
-            priceIncVat: p("linear_actuator", 6),
+            priceIncVat: s ? 898 : 1170,
           }
         : {
             id: "st-rus-servos",
-            name: "6× Digital Servo MG996R 180° (IKKE 360°)",
-            spec: "6 × 61,25 kr. · 6-RUS hurtig Stewart-platform (10 kg·cm inkl. 25T horn)",
+            name: "6× MG996R Metal-Gear Servoer (inkl. 25T horn)",
+            spec: "6-RUS hurtig Stewart-platform (10 kg·cm · opgradering til DS3218 20 kg mulig)",
             qty: "6 stk.",
             supplier: "bitbyg",
-            searchQuery: "MG996R 180",
-            url: COTS.mg996r_180.url,
-            priceIncVat: p("mg996r_180", 6),
+            searchQuery: "MG996R",
+            links: [
+              { label: "MG996R", query: "MG996R" },
+              { label: "Servoer", query: "servo" },
+            ],
+            priceIncVat: s ? 348 : 465,
           },
       {
         id: "st-joints",
-        name: "SpiderScrew M3 Skruesæt (80 stk.) + 2× M3 Gevindindsats (20 stk.)",
-        spec: "179,95 + 2 × 29,95 kr. · Bolte, møtrikker & messingindsatse til 6-DOF led",
+        name: "12× POS3 M3 Sfæriske Kugleled + M3 Bolte & Messingindsatse",
+        spec: "6 stænger × 2 kugleled / Cardan-led = 0 slør i alle 6 frihedsgrader",
         qty: "1 sæt",
         supplier: "3deksperten",
         searchQuery: "M3",
         links: [
-          cotsLink("m3_screw_kit", "M3 Skruesæt"),
-          cotsLink("m3_inserts_10", "M3 Indsatse"),
+          { label: "M3 bolte", query: "M3" },
+          { label: "Gevindindsats", query: "gevindindsats" },
         ],
-        cartItems: [
-          { cotsId: "m3_screw_kit", qty: 1 },
-          { cotsId: "m3_inserts_10", qty: 2 },
-        ],
-        priceIncVat: p("m3_screw_kit") + p("m3_inserts_10", 2),
+        priceIncVat: s ? 145 : 195,
       },
       {
         id: "st-ctrl",
-        name: "DOIT ESP32 30P + PCA9685 16-ch I2C PWM Modul",
-        spec: "67,50 + 60,63 kr. · Plug-and-play styring i STEW_01 med 6-DOF IK + WiFi Web-UI",
+        name: "ESP32 DevKit V1 + PCA9685 16-ch I2C PWM-driver",
+        spec: "Plug-and-play styring i STEW_01 elektronikbrønd · indbygget 6-DOF IK + WiFi Web-UI",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "ESP32",
         links: [
-          cotsLink("esp32", "ESP32 30P"),
-          cotsLink("pca9685", "PCA9685"),
+          { label: "ESP32", query: "ESP32" },
+          { label: "PCA9685", query: "PCA9685" },
         ],
-        priceIncVat: p("esp32") + p("pca9685"),
+        priceIncVat: s ? 120 : 160,
       },
       {
         id: "st-psu",
         name: isLinear
-          ? "Strømforsyning DC 12V 2A"
-          : "2× DC Strømforsyning 5V 3A (6 A samlet til 6 servoer)",
+          ? "12 V / 5 A (60 W) Switching Strømforsyning"
+          : "5 V / 10 A (50 W) Switching Strømforsyning",
         spec: isLinear
-          ? "61,25 kr. · Stabil 12 V forsyning til de 6 lineære aktuatorer"
-          : "2 × 61,25 kr. · Stabil 5 V forsyning til alle 6 MG996R servoer uden spændingsdyk",
-        qty: isLinear ? "1 stk." : "2 stk.",
+          ? "Stabil 12 V forsyning til alle 6 lineære aktuatorer under fuld belastning"
+          : "Stabil 5 V forsyning til alle 6 MG996R servoer samtidig uden spændingsdyk",
+        qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: isLinear ? "12V 2A strømforsyning" : "5V 3A strømforsyning",
-        url: isLinear ? COTS.psu_12v_2a.url : COTS.psu_5v_3a.url,
-        priceIncVat: isLinear ? p("psu_12v_2a") : p("psu_5v_3a", 2),
+        searchQuery: "strømforsyning",
+        priceIncVat: s ? 115 : 150,
       },
       {
         id: "st-filament",
-        name: "3DE Basic PETG 1.75 mm (~0,55 kg til 4 byggeplader)",
-        spec: "0,55 × 169,95 kr./kg · STEW_01 Base, STEW_02 Topplatform (Ø50 hul), dæksel & stænger",
+        name: "PETG & PLA+ Filament (~0,55 kg til 4 byggeplader)",
+        spec: "STEW_01 Base, STEW_02 Topplatform (Ø50 hul), STEW_08 Dæksel & aktuator-/stangdele",
         qty: "0,55 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        url: COTS.petg_1kg.url,
-        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
-        priceIncVat: p("petg_1kg", 0.55),
+        priceIncVat: s ? 62 : 80,
       },
     ];
 
     if (c.imu) {
       lines.push({
         id: "st-imu",
-        name: "GY-521 MPU6050 6-DOF IMU (I2C 0x68)",
-        spec: "40,00 kr. · 50 Hz komplementærfilter til aktiv maritim bølgekompensering",
+        name: "MPU6050 6-DOF I2C IMU (I2C 0x68)",
+        spec: "50 Hz komplementærfilter til aktiv maritim bølgekompensering / horisont-stabilisering",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "MPU6050",
-        url: COTS.mpu6050.url,
-        priceIncVat: p("mpu6050"),
+        priceIncVat: s ? 25 : 35,
         isAddon: true,
       });
     }
@@ -672,13 +555,155 @@ export function buildBomLines(
     if (c.w5500) {
       lines.push({
         id: "st-w5500",
-        name: "W5500 SPI Ethernet LAN Modul (Modbus TCP port 502)",
-        spec: "48,75 kr. · Kablet industrielt LAN til Siemens / WAGO / Codesys PLC",
+        name: "W5500 SPI Ethernet LAN-modul (Modbus TCP port 502)",
+        spec: "Kablet industrielt LAN til Siemens / WAGO / Codesys PLC (Holding Regs 40001–40010)",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "W5500",
-        url: COTS.w5500.url,
-        priceIncVat: p("w5500"),
+        priceIncVat: s ? 35 : 49,
+        isAddon: true,
+      });
+    }
+
+    return lines;
+  }
+
+  if (machineId === "asrs") {
+    const c = config.asrs;
+    // Priser fra machines/08_asrs_warehouse/01_bom/bom_priser_dkk.csv (Rev E — 100% 3D-printet reol + hybrid Ø8 mm):
+    // 849 kr. inkl. moms / 679,20 kr. ekskl. moms (0 mm aluprofil).
+    const lines: BomLine[] = [
+      {
+        id: "as-filament",
+        name: "PETG filament 2,0 kg (100 % printet 3×3 reol, 4 bundfliser, kranvogn, paller, e-boks)",
+        spec: "0 mm 2020-aluprofil · alle printemner ≤ 210×200 mm printbed",
+        qty: "2,0 kg",
+        supplier: "3deksperten",
+        searchQuery: "PETG",
+        priceIncVat: 130,
+      },
+      {
+        id: "as-rods",
+        name: "4× Ø8 mm hærdet stålstang (2× 400 mm X + 2× 300 mm Z) + 8× LM8UU lineærlejer",
+        spec: "Hybrid kranføring mod bøjning og slør",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "LM8UU",
+        links: [
+          { label: "Ø8 Stålstang", query: "8mm aksel" },
+          { label: "LM8UU", query: "LM8UU" },
+        ],
+        priceIncVat: 136,
+      },
+      {
+        id: "as-drive",
+        name: "2× NEMA 17 (X+Z) + 1× NEMA 17 pancake 17HS08-1004S (gaffel)",
+        spec: "Sekventiel X → Z → Y · Pancake 42×42×20 mm · budgetestimat 75 kr. inkl. moms",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "NEMA 17",
+        links: [
+          { label: "NEMA 17", query: "NEMA 17" },
+          { label: "NEMA 17 pancake", query: "NEMA 17 pancake" },
+        ],
+        priceIncVat: 225,
+      },
+      {
+        id: "as-z",
+        name: "T8×2 300 mm gevindspindel + messingmøtrik + 5→8 kobling + 608ZZ + GT2 6 mm rem/trisser",
+        spec: "Topmonteret Z-motor + 1-gænget T8×2 selvlåsende spindel + lukket GT2-rem på X og gaffel",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "T8",
+        links: [
+          { label: "T8 Spindel", query: "T8" },
+          { label: "GT2 Rem", query: "GT2" },
+        ],
+        priceIncVat: 100,
+      },
+      {
+        id: "as-ctrl",
+        name: "ESP32 DevKit + 3× TMC2209 + LM2596S 5V buck",
+        spec: "Monteres i printet elektronikboks på reolens bagside (Y=240..282 mm)",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "ESP32",
+        links: [
+          { label: "ESP32", query: "ESP32" },
+          { label: "TMC2209", query: "TMC2209" },
+          { label: "LM2596", query: "LM2596" },
+        ],
+        priceIncVat: 131,
+      },
+      {
+        id: "as-sensors",
+        name: "6× mikroswitch endestop (X/Z/Y MIN/MAX) + 2× IR pallesensor",
+        spec: "Fysiske endestop på alle 3 akser · Y_HOME → Z_MIN → X_MIN homing",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "endestop",
+        priceIncVat: 42,
+      },
+      {
+        id: "as-fasteners",
+        name: "12 V 3 A SELV PSU + hovedafbryder + 3 A sikring + WAGO 221-415 + M3/M4 skruer/indsatser",
+        spec: "12 V / 3 A SELV (< 24 V DC) · WAGO 221-415 og BAT85/1N5819 standard",
+        qty: "1 sæt",
+        supplier: "3deksperten",
+        searchQuery: "M3",
+        links: [
+          { label: "M3 bolte", query: "M3" },
+          { label: "WAGO 221-415", query: "WAGO" },
+        ],
+        priceIncVat: 85,
+      },
+    ];
+
+    if (c.igusChain) {
+      lines.push({
+        id: "as-igus",
+        name: "Ægte Igus E2 micro (Serie 045/06, R18, 0,55 m inkl. 4× endebeslag)",
+        spec: "1:1 drop-in på CAD-flanger — erstatter de 3D-printede kædeled",
+        qty: "1 stk.",
+        supplier: "rs-dk",
+        searchQuery: "igus e-chain",
+        priceIncVat: 140,
+        isAddon: true,
+      });
+    }
+    if (c.w5500) {
+      lines.push({
+        id: "as-w5500",
+        name: "W5500 SPI Ethernet LAN-modul (Modbus TCP port 502)",
+        spec: "Kablet LAN uden WiFi-støj i klasselokale · anbefalet ved >15 maskiner",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "W5500",
+        priceIncVat: 35,
+        isAddon: true,
+      });
+    }
+    if (c.tofSlotCheck) {
+      lines.push({
+        id: "as-tof",
+        name: "VL53L0X Laser Time-of-Flight sensor",
+        spec: "Monteres på kran · tjekker tom reolplads før indføring",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "VL53L0X",
+        priceIncVat: s ? 35 : 45,
+        isAddon: true,
+      });
+    }
+    if (c.psu12v) {
+      lines.push({
+        id: "as-psu",
+        name: "12 V / 3 A (36 W) Ekstern CE SELV Strømforsyning",
+        spec: "Valgfrit tilkøb — udelades ved lab-PSU",
+        qty: "1 stk.",
+        supplier: "bitbyg",
+        searchQuery: "strømforsyning 12V",
+        priceIncVat: s ? 79 : 119,
         isAddon: true,
       });
     }
@@ -697,330 +722,249 @@ export function buildBomLines(
       ? [
           {
             id: "x-tank-steppers",
-            name: "6× Nema17 1.2A 48mm + 6× Kabel 1M + 6× BTT TMC2209 V1.3 + 6× Coupler 5×8",
-            spec: "6 × (145,00 + 24,95 + 79,00 + 9,00) kr. · Selvlåsende vertikale Z-spindelben (10–15 kg)",
+            name: "6× NEMA 17 (17HS4401) + 6× TMC2209 UART + 6× 5×8 mm Coupler",
+            spec: "Selvlåsende vertikale Z-spindelben (10–15 kg nyttelast · 0 W holdevarme ved stilstand)",
             qty: "6 sæt",
             supplier: "3deksperten",
-            searchQuery: "Nema17",
+            searchQuery: "NEMA 17",
             links: [
-              cotsLink("nema17", "Nema17 48mm"),
-              cotsLink("nema17_cable", "Kabel 1M"),
-              cotsLink("tmc2209", "TMC2209 V1.3"),
-              cotsLink("coupler_5x8", "Coupler 5×8"),
+              { label: "NEMA 17", query: "NEMA 17" },
+              { label: "TMC2209", query: "TMC2209" },
+              { label: "Coupler", query: "coupler" },
             ],
-            cartItems: [
-              { cotsId: "nema17", qty: 6 },
-              { cotsId: "nema17_cable", qty: 6 },
-              { cotsId: "tmc2209", qty: 6 },
-              { cotsId: "coupler_5x8", qty: 6 },
-            ],
-            priceIncVat:
-              p("nema17", 6) +
-              p("nema17_cable", 6) +
-              p("tmc2209", 6) +
-              p("coupler_5x8", 6),
+            priceIncVat: s ? 795 : 1090,
           },
           {
-            id: "x-tank-t8",
-            name: "6× Spider T8 Trapezspindel + 6× T8 Messingmøtrik + 18× 608ZZ Kuglelejer",
-            spec: "6 × 15,00 + 6 × 20,70 + 18 × 15,00 kr. · Spindler & endelejer til 6× Z-tårne",
+            id: "x-tank-rails",
+            name: "6× T8×2 Spindel (280 mm) + 6× 2020 V-Slot (280 mm) + 18× 608ZZ",
+            spec: "Trapezspindler m. messingmøtrik, 2020 styreskinner & 608ZZ endelejer til 6× Z-tårne",
             qty: "1 sæt",
             supplier: "3deksperten",
             searchQuery: "T8",
             links: [
-              cotsLink("t8_screw", "T8 Spindel"),
-              cotsLink("t8_nut", "T8 Møtrik"),
-              cotsLink("bearing_608zz", "608ZZ Lejer"),
+              { label: "T8 Spindel", query: "T8" },
+              { label: "2020 Alu", query: "2020" },
+              { label: "608ZZ", query: "608ZZ" },
             ],
-            cartItems: [
-              { cotsId: "t8_screw", qty: 6 },
-              { cotsId: "t8_nut", qty: 6 },
-              { cotsId: "bearing_608zz", qty: 18 },
-            ],
-            priceIncVat: p("t8_screw", 6) + p("t8_nut", 6) + p("bearing_608zz", 18),
-          },
-          {
-            id: "x-tank-alu",
-            name: "6× 2020 Alu-profil (280 mm = 1,7 m samlet)",
-            spec: "1,7 m × 65,00 kr./m · 6× vertikale 2020 styreskinner (RS Components DK)",
-            qty: "1,7 m",
-            supplier: "rs-dk",
-            searchQuery: "20x20 aluminium profile",
-            url: COTS.vslot_2020.url,
-            priceIncVat: p("vslot_2020", 1.7),
+            priceIncVat: s ? 545 : 735,
           },
           {
             id: "x-tank-servos",
-            name: "6× Digital Servo MG996R 180° (Horisontale Sving-Servoer)",
-            spec: "6 × 61,25 kr. · 1× horisontal sving-akse pr. ben på HEX_TANK_03 (0 vertikal vægt)",
+            name: "6× MG996R / DS3218 Horisontale Sving-Servoer (inkl. 25T horn)",
+            spec: "1× horisontal sving-akse pr. ben på HEX_TANK_03 (bærer nul vertikal vægt — al last ligger i T8×2-spindlerne!)",
             qty: "6 stk.",
             supplier: "bitbyg",
-            searchQuery: "MG996R 180",
-            url: COTS.mg996r_180.url,
-            priceIncVat: p("mg996r_180", 6),
+            searchQuery: "MG996R",
+            links: [
+              { label: "MG996R", query: "MG996R" },
+              { label: "Servoer", query: "servo" },
+            ],
+            priceIncVat: s ? 325 : 430,
           },
           {
             id: "x-tank-ctrl",
-            name: "DOIT ESP32 30P + PCA9685 16-ch I2C + DC-DC Step-Down LM2596S",
-            spec: "67,50 + 60,63 + 22,50 kr. · Styrer 6× sving-servoer + 6× TMC2209 STEP/DIR",
+            name: "ESP32 DevKit V1 + 1× PCA9685 16-ch PWM + LM2596S 5 V Buck",
+            spec: "Styrer 6× horisontale sving-servoer (CH0..CH5) via I2C + 6× TMC2209 STEP/DIR · WiFi Web-UI + IK (bruger 24 V lab-forsyning ved Lab-PSU)",
             qty: "1 sæt",
             supplier: "bitbyg",
             searchQuery: "ESP32",
             links: [
-              cotsLink("esp32", "ESP32 30P"),
-              cotsLink("pca9685", "PCA9685"),
-              cotsLink("lm2596s", "LM2596S"),
+              { label: "ESP32", query: "ESP32" },
+              { label: "PCA9685", query: "PCA9685" },
+              { label: "LM2596", query: "LM2596" },
             ],
-            priceIncVat: p("esp32") + p("pca9685") + p("lm2596s"),
+            priceIncVat: s ? 145 : 195,
           },
           {
             id: "x-tank-fasteners",
-            name: "SpiderScrew M4 Skruesæt + 2× M3 Gevindindsats (20 stk.) + 12× Spider T-Nut M4",
-            spec: "50,99 + 2 × 29,95 + 12 × 4,95 kr. · Til Ø320 mm chassisring & 6× Z-tårne",
+            name: "M3/M4/M5 Skruesæt + M3 Smelteindsatse + 8 mm Aksel/Bolte",
+            spec: "M4 (flanger/tibia-lap-joint) + M3/M5 bolte, messingindsatse & 8 mm aksel/bolte til Ø320 mm chassisring, 6× Z-tårne & T-møtrikker",
             qty: "1 sæt",
             supplier: "3deksperten",
-            searchQuery: "M4",
+            searchQuery: "gevindindsats",
             links: [
-              cotsLink("m4_screw_kit", "M4 Skruesæt"),
-              cotsLink("m3_inserts_10", "M3 Indsatse"),
-              cotsLink("tnut_m4_2020", "T-Nut M4"),
+              { label: "Gevindindsats", query: "gevindindsats" },
+              { label: "M3", query: "M3" },
+              { label: "M5", query: "M5" },
             ],
-            cartItems: [
-              { cotsId: "m4_screw_kit", qty: 1 },
-              { cotsId: "m3_inserts_10", qty: 2 },
-              { cotsId: "tnut_m4_2020", qty: 12 },
-            ],
-            priceIncVat: p("m4_screw_kit") + p("m3_inserts_10", 2) + p("tnut_m4_2020", 12),
+            priceIncVat: s ? 85 : 115,
           },
           {
             id: "x-tank-filament",
-            name: "3DE Basic PETG 1.75 mm (~1,6 kg til Chassisring, 6× Z-Tårne & Sving-arme)",
-            spec: "1,6 × 169,95 kr./kg · Ø320 mm åben ring (Ø264 mm center), 6× Z-tårne & sliders",
+            name: "PETG Filament (~1,6 kg til Chassisring, 6× Z-Tårne, Sliders & Sving-arme)",
+            spec: "Ø320 mm åben ring (Ø264 mm center), HEX_CARRIER_02/07, 6× Z-tårne, sliders & sving-arme",
             qty: "1,6 kg",
             supplier: "3deksperten",
             searchQuery: "PETG",
-            url: COTS.petg_1kg.url,
-            cartItems: [{ cotsId: "petg_1kg", qty: 2 }],
-            priceIncVat: p("petg_1kg", 1.6),
+            priceIncVat: s ? 280 : 350,
           },
         ]
       : [
           isCarrier
             ? {
                 id: "x-servos-carrier",
-                name: "18× DS3218 270° (20 kg·cm) Metal-Gear Servoer",
-                spec: "18 × 135,00 kr. · 6 ben × 3 akser m. 3:1 PETG-tandhjulsdrev (Z=330 mm · 2–3 kg payload)",
+                name: "18× DS3218 270° (20 kg·cm) Metal-Gear Servoer (inkl. 25T horn)",
+                spec: "6 ben × 3 akser m. 3:1 PETG-tandhjulsdrev (14T:42T) · Z=330 mm · 2–3 kg payload (kræver 270° vandring)",
                 qty: "18 stk.",
                 supplier: "bitbyg",
-                searchQuery: "DS3218 270 servo",
-                url: COTS.ds3218_270.url,
-                priceIncVat: p("ds3218_270", 18),
+                searchQuery: "servo",
+                priceIncVat: s ? 1095 : 1465,
               }
             : isHeavy
             ? {
                 id: "x-servos-heavy",
-                name: "18× Digital Servo MG996R 180° (IKKE 360°)",
-                spec: "18 × 61,25 kr. · 6 ben × 3 akser (Coxa/Femur/Tibia) til Ø520 mm Heavy Hexapod",
+                name: "18× MG996R Metal-Gear Standard-Servoer (inkl. 25T horn)",
+                spec: "6 ben × 3 akser (Coxa/Femur/Tibia) · højt moment til Ø 520 mm Heavy Hexapod",
                 qty: "18 stk.",
                 supplier: "bitbyg",
-                searchQuery: "MG996R 180",
-                url: COTS.mg996r_180.url,
-                priceIncVat: p("mg996r_180", 18),
+                searchQuery: "MG996R",
+                priceIncVat: s ? 970 : 1309,
               }
             : {
                 id: "x-servos-mini",
-                name: "18× MG90S Metal Gear Micro Servo",
-                spec: "18 × 42,50 kr. · 6 ben × 3 akser (Coxa/Femur/Tibia) til Kompakt Ø320 mm Hexapod",
+                name: "18× MG90S Metal-Gear Mikro-Servoer (inkl. horn & skruer)",
+                spec: "6 ben × 3 akser (Coxa/Femur/Tibia) · helt skrabet Ø 320 mm skrivebords-hexapod",
                 qty: "18 stk.",
                 supplier: "bitbyg",
                 searchQuery: "MG90S",
-                url: COTS.mg90s.url,
-                priceIncVat: p("mg90s", 18),
+                priceIncVat: s ? 425 : 589,
               },
           {
             id: "x-ctrl",
-            name: "DOIT ESP32 30P + 2× PCA9685 16-ch I2C PWM Modul",
-            spec: "67,50 + 2 × 60,63 kr. · I2C 0x40 (højre 9 servoer) + 0x41 (venstre 9 servoer)",
+            name: "ESP32 DevKit V1 + 2× PCA9685 16-ch I2C PWM-drivere",
+            spec: "I2C 0x40 (højre 9 servoer) + 0x41 (venstre 9 servoer) · WiFi Web-UI + IK",
             qty: "1 sæt",
             supplier: "bitbyg",
             searchQuery: "ESP32",
             links: [
-              cotsLink("esp32", "ESP32 30P"),
-              cotsLink("pca9685", "2× PCA9685"),
+              { label: "ESP32", query: "ESP32" },
+              { label: "PCA9685", query: "PCA9685" },
             ],
-            priceIncVat: p("esp32") + p("pca9685", 2),
+            priceIncVat: s ? 135 : 189,
           },
           isCarrier
             ? {
                 id: "x-mech-carrier",
-                name: "12× 608ZZ Kuglelejer + SpiderScrew M4 Skruesæt + 2× M3 Gevindindsats (20 stk.)",
-                spec: "12 × 15,00 + 50,99 + 2 × 29,95 kr. · Dobbelte 608ZZ pr. gearet hofteled",
+                name: "12× 608ZZ Kuglelejer + M3/M4/M5 Skruesæt + M3 Smelteindsatse + 8 mm Aksler",
+                spec: "Dobbelte 608ZZ (8×22×7 mm) pr. gearet hofteled · M4 (flanger/tibia-lap-joint) + M3/M5 + 8 mm aksel/bolte til Ø320 mm åben ring",
                 qty: "1 sæt",
                 supplier: "3deksperten",
                 searchQuery: "608ZZ",
                 links: [
-                  cotsLink("bearing_608zz", "12× 608ZZ"),
-                  cotsLink("m4_screw_kit", "M4 Skruesæt"),
-                  cotsLink("m3_inserts_10", "M3 Indsatse"),
+                  { label: "608ZZ", query: "608ZZ" },
+                  { label: "Gevindindsats", query: "gevindindsats" },
+                  { label: "M3", query: "M3" },
+                  { label: "M5", query: "M5" },
                 ],
-                cartItems: [
-                  { cotsId: "bearing_608zz", qty: 12 },
-                  { cotsId: "m4_screw_kit", qty: 1 },
-                  { cotsId: "m3_inserts_10", qty: 2 },
-                ],
-                priceIncVat: p("bearing_608zz", 12) + p("m4_screw_kit") + p("m3_inserts_10", 2),
+                priceIncVat: s ? 245 : 326,
               }
             : isHeavy
             ? {
                 id: "x-mech-heavy",
-                name: "12× Spider 625ZZ Kuglelejer + SpiderScrew M4 Skruesæt + 2× M3 Gevindindsats",
-                spec: "12 × 19,95 + 50,99 + 2 × 29,95 kr. · Modholdslejer (5×16×5 mm) i hofte/lår",
+                name: "12× 625ZZ Kuglelejer + M3 Skruesæt + M3 Smelteindsatse",
+                spec: "Modholdslejer (5×16×5 mm) i hofte/lår + ISO 4762 bolte & messingindsatse",
                 qty: "1 sæt",
                 supplier: "3deksperten",
                 searchQuery: "625ZZ",
                 links: [
-                  cotsLink("bearing_625zz", "12× 625ZZ"),
-                  cotsLink("m4_screw_kit", "M4 Skruesæt"),
-                  cotsLink("m3_inserts_10", "M3 Indsatse"),
+                  { label: "625ZZ", query: "625ZZ" },
+                  { label: "Gevindindsats", query: "gevindindsats" },
+                  { label: "M3", query: "M3" },
                 ],
-                cartItems: [
-                  { cotsId: "bearing_625zz", qty: 12 },
-                  { cotsId: "m4_screw_kit", qty: 1 },
-                  { cotsId: "m3_inserts_10", qty: 2 },
-                ],
-                priceIncVat: p("bearing_625zz", 12) + p("m4_screw_kit") + p("m3_inserts_10", 2),
+                priceIncVat: s ? 125 : 162,
               }
             : {
                 id: "x-mech-mini",
-                name: "2× M3 Gevindindsats (20 stk.) + SpiderScrew M3 Skruesæt (½ pakke / 40 stk.)",
-                spec: "2 × 29,95 + 0,5 × 179,95 kr. · Til standoffs, chassis-plader & elektronik",
+                name: "M3 Skruesæt + M3 Smelteindsatse",
+                spec: "Til 6× standoffs, chassis-plader, front-hoved & elektronik-montering",
                 qty: "1 sæt",
                 supplier: "3deksperten",
-                searchQuery: "M3",
+                searchQuery: "gevindindsats",
                 links: [
-                  cotsLink("m3_inserts_10", "M3 Indsatse"),
-                  cotsLink("m3_screw_kit", "M3 Skruesæt"),
+                  { label: "Gevindindsats", query: "gevindindsats" },
+                  { label: "M3", query: "M3" },
                 ],
-                cartItems: [
-                  { cotsId: "m3_inserts_10", qty: 2 },
-                  { cotsId: "m3_screw_kit", qty: 1 },
-                ],
-                priceIncVat: p("m3_inserts_10", 2) + p("m3_screw_kit", 0.5),
+                priceIncVat: s ? 55 : 79,
               },
           {
             id: "x-filament",
             name: isCarrier
-              ? "3DE Basic PETG 1.75 mm (~1,5 kg til Carrier + 3:1 tandhjul & 275 mm tibia)"
+              ? "PETG Filament (~1,5 kg til 5 Carrier-plader + 3:1 tandhjul & 275 mm tibia)"
               : isHeavy
-              ? "3DE Basic PETG 1.75 mm (~1,1 kg til 5 Heavy-plader)"
-              : "3DE Basic PETG 1.75 mm (~0,45 kg til 4 Mini-plader)",
+              ? "PETG Filament (~1,1 kg til 5 Heavy-plader)"
+              : "PETG Filament (~0,45 kg til 4 Mini-plader)",
             spec: isCarrier
-              ? "1,5 × 169,95 kr./kg · Ø320 mm åben chassisring, belly-adapter, 14T/42T gear & ben"
-              : isHeavy
-              ? "1,1 × 169,95 kr./kg · Zero-support Heavy chassis, 6× coxa, femur & tibia"
-              : "0,45 × 169,95 kr./kg · Zero-support Mini chassis, 6× coxa, femur & tibia",
+              ? "Ø320 mm åben chassisring (Ø264 center), belly-adapter, 48 mm Delta-standoffs, 14T/42T gear & 275 mm tibia"
+              : "Zero-support chassis, 6× coxa, 6× femur, 6× tibia, 6× standoffs & front-visir",
             qty: isCarrier ? "1,5 kg" : isHeavy ? "1,1 kg" : "0,45 kg",
             supplier: "3deksperten",
             searchQuery: "PETG",
-            url: COTS.petg_1kg.url,
-            cartItems: [{ cotsId: "petg_1kg", qty: isCarrier || isHeavy ? 2 : 1 }],
-            priceIncVat: isCarrier
-              ? p("petg_1kg", 1.5)
-              : isHeavy
-              ? p("petg_1kg", 1.1)
-              : p("petg_1kg", 0.45),
+            priceIncVat: isCarrier ? (s ? 265 : 330) : isHeavy ? (s ? 145 : 180) : s ? 65 : 88,
           },
         ];
 
     if (supportsPayload && c.underPayload === "delta") {
-      lines.push(
-        {
-          id: "x-payload-delta",
-          name: "Under-bug Payload: Pakke 3 Delta Elektronik (3× MG996R 180° + 1× MG90S + ESP32 + PCA9685)",
-          spec: "3 × 61,25 + 42,50 + 67,50 + 60,63 kr. · I2C 0x51 på 3× 48 mm Drop-Standoffs",
-          qty: "1 modul",
-          supplier: "bitbyg",
-          searchQuery: "MG996R 180",
-          links: [
-            cotsLink("mg996r_180", "3× MG996R"),
-            cotsLink("mg90s", "MG90S"),
-            cotsLink("esp32", "ESP32"),
-            cotsLink("pca9685", "PCA9685"),
-          ],
-          priceIncVat: p("mg996r_180", 3) + p("mg90s") + p("esp32") + p("pca9685"),
-          isAddon: true,
-        },
-        {
-          id: "x-payload-delta-hw",
-          name: "Delta Under-bug Mekanik: 3× Spider 625ZZ + 0,35 kg PETG",
-          spec: "3 × 19,95 + 0,35 × 169,95 kr. · Lejer & PETG-arme til DELTA_01 under-bug",
-          qty: "1 sæt",
-          supplier: "3deksperten",
-          searchQuery: "625ZZ",
-          links: [
-            cotsLink("bearing_625zz", "3× 625ZZ"),
-            cotsLink("petg_1kg", "PETG"),
-          ],
-          cartItems: [
-            { cotsId: "bearing_625zz", qty: 3 },
-            { cotsId: "petg_1kg", qty: 1 },
-          ],
-          priceIncVat: p("bearing_625zz", 3) + p("petg_1kg", 0.35),
-          isAddon: true,
-        }
-      );
+      lines.push({
+        id: "x-payload-delta",
+        name: "Under-bug Payload: Pakke 3 Delta Add-on Kit (på 3× 48 mm Drop-Standoffs)",
+        spec: "Add-on kit til eksisterende Pakke 3-modul (medbringer egen ESP32 + PCA9685 over I2C 0x51; tilkøb ESP32 ved standalone) · ~95–125 mm kollisionsfri Z-vandring · 3× MG996R + 1× MG90S",
+        qty: "1 modul",
+        supplier: "bitbyg",
+        searchQuery: "MG996R",
+        links: [
+          { label: "MG996R", query: "MG996R" },
+          { label: "MG90S", query: "MG90S" },
+          { label: "ESP32", query: "ESP32" },
+        ],
+        priceIncVat: s ? 385 : 525,
+        isAddon: true,
+      });
     } else if (supportsPayload && c.underPayload === "dof6") {
       lines.push({
         id: "x-payload-dof6",
-        name: "Under-bug Payload: Pakke 1 6-DOF Elektronik (1× DS3218 + 2× MG996R + 4× MG90S + ESP32 + PCA9685)",
-        spec: "135,00 + 2 × 61,25 + 4 × 42,50 + 67,50 + 60,63 kr. · Inverteret på HEX_CARRIER_02",
+        name: "Under-bug Payload: Pakke 1 6-DOF Arm Add-on Kit (inverteret på HEX_CARRIER_02)",
+        spec: "Add-on kit til eksisterende Pakke 1-modul (medbringer egen ESP32 + PCA9685 over I2C 0x52; tilkøb ESP32 ved standalone) · boltes under HEX_CARRIER_02 (4× M4 @ ±24 mm + 10× M3 MB2/MB3)",
         qty: "1 modul",
         supplier: "bitbyg",
-        searchQuery: "MG996R 180",
+        searchQuery: "MG996R",
         links: [
-          cotsLink("ds3218_270", "DS3218"),
-          cotsLink("mg996r_180", "2× MG996R"),
-          cotsLink("mg90s", "4× MG90S"),
-          cotsLink("esp32", "ESP32"),
-          cotsLink("pca9685", "PCA9685"),
+          { label: "MG996R", query: "MG996R" },
+          { label: "MG90S", query: "MG90S" },
+          { label: "ESP32", query: "ESP32" },
         ],
-        priceIncVat:
-          p("ds3218_270") + p("mg996r_180", 2) + p("mg90s", 4) + p("esp32") + p("pca9685"),
+        priceIncVat: s ? 495 : 690,
         isAddon: true,
       });
     } else if (supportsPayload && c.underPayload === "stewart") {
       lines.push(
         {
           id: "x-payload-stewart",
-          name: "Topdæk Payload: Pakke 7 Stewart 6-DOF (6× MG996R 180° + ESP32 + PCA9685)",
-          spec: "6 × 61,25 + 67,50 + 60,63 kr. · Boltes ovenpå HEX_CARRIER_02 (I2C 0x53)",
+          name: "Under-bug Payload: Pakke 7 6-DOF Stewart Add-on Kit (6× MG996R + PCA9685)",
+          spec: "Add-on kit til eksisterende Pakke 7-modul (medbringer egen ESP32 + PCA9685 over I2C 0x53; tilkøb ESP32 ved standalone) · 6× M5 @ R=98,5 mm · 117 mm gulvfrihøjde",
           qty: "1 modul",
           supplier: "bitbyg",
-          searchQuery: "MG996R 180",
+          searchQuery: "MG996R",
           links: [
-            cotsLink("mg996r_180", "6× MG996R"),
-            cotsLink("esp32", "ESP32"),
-            cotsLink("pca9685", "PCA9685"),
+            { label: "MG996R", query: "MG996R" },
+            { label: "PCA9685", query: "PCA9685" },
+            { label: "ESP32", query: "ESP32" },
           ],
-          priceIncVat: p("mg996r_180", 6) + p("esp32") + p("pca9685"),
+          priceIncVat: s ? 495 : 685,
           isAddon: true,
         },
         {
           id: "x-payload-stewart-hw",
-          name: "Stewart Montage: 0,5 kg PETG + SpiderScrew M4 Skruesæt",
-          spec: "0,5 × 169,95 + 50,99 kr. · Til STEW_01/02 + fastspænding på HEX_CARRIER_02",
+          name: "Stewart Under-bug Montage: PETG + 6× M5 Bolte & 12× M3 Kugleled",
+          spec: "Til STEW_01/02 + fastspænding på HEX_CARRIER_02 (R=98,5 mm)",
           qty: "1 sæt",
           supplier: "3deksperten",
           searchQuery: "PETG",
           links: [
-            cotsLink("petg_1kg", "PETG"),
-            cotsLink("m4_screw_kit", "M4 Skruesæt"),
+            { label: "PETG", query: "PETG" },
+            { label: "M5", query: "M5" },
+            { label: "M3", query: "M3" },
           ],
-          cartItems: [
-            { cotsId: "petg_1kg", qty: 1 },
-            { cotsId: "m4_screw_kit", qty: 1 },
-          ],
-          priceIncVat: p("petg_1kg", 0.5) + p("m4_screw_kit"),
+          priceIncVat: s ? 100 : 130,
           isAddon: true,
         }
       );
@@ -1031,56 +975,70 @@ export function buildBomLines(
         isTank
           ? {
               id: "x-power-psu-tank",
-              name: "Strømforsyning 24V 10A (240W) + DC-DC Step-Down LM2596S",
-              spec: "273,75 + 22,50 kr. · 24 V til 6× NEMA 17 + 5 V step-down til 6× sving-servoer",
+              name: "24 V / 5 A (120 W) Motor-Strømforsyning + 5 V / 5 A Step-Down UBEC",
+              spec: "1× 24 V / 5 A PSU til 6× NEMA 17 + TMC2209 samt 5 V step-down/UBEC til 6× horisontale sving-servoer (udelades ved 24 V lab-forsyning)",
               qty: "1 sæt",
               supplier: "bitbyg",
-              searchQuery: "24V 10A strømforsyning",
+              searchQuery: "strømforsyning",
               links: [
-                cotsLink("psu_24v_10a", "24V 10A PSU"),
-                cotsLink("lm2596s", "LM2596S"),
+                { label: "Strømforsyning", query: "strømforsyning" },
+                { label: "Step-Down", query: "step down" },
               ],
-              priceIncVat: p("psu_24v_10a") + p("lm2596s"),
+              priceIncVat: s ? 195 : 259,
               isAddon: true,
             }
           : {
               id: "x-power-psu",
-              name: "2× DC Strømforsyning 5V 3A (1 pr. PCA9685-skinne)",
-              spec: "2 × 61,25 kr. · Separat 5 V skinne pr. 9 servoer (udelades ved lab-PSU)",
-              qty: "2 stk.",
+              name: isCarrier
+                ? "5–6 V / 15–20 A Strømforsyning (el. dual 5 V / 10 A skinner)"
+                : "5 V / 10 A (50 W) Switching Strømforsyning",
+              spec: isCarrier
+                ? "Anbefalet dimensionering ved fuld 2–3 kg nyttelast: 6 V / 15–20 A eller dual 5 V / 10 A skinner (én pr. PCA9685) — udelades ved lab-PSU"
+                : "Valgfri strømforsyning (udelades hvis du bruger værkstedets 5 V lab-PSU)",
+              qty: "1 stk.",
               supplier: "bitbyg",
-              searchQuery: "5V 3A strømforsyning",
-              url: COTS.psu_5v_3a.url,
-              priceIncVat: p("psu_5v_3a", 2),
+              searchQuery: "strømforsyning",
+              priceIncVat: s ? 115 : 150,
               isAddon: true,
             }
       );
     } else if (c.power === "lipo2s") {
-      lines.push({
-        id: "x-power-lipo",
-        name: "2× DC-DC Step-Down LM2596S (til trådløs LiPo-drift)",
-        spec: isTank
-          ? "2 × 22,50 kr. · 5 V step-down til 6× sving-servoer & ESP32 fra eget 3S–6S LiPo-batteri"
-          : "2 × 22,50 kr. · 1× step-down pr. PCA9685 (9 servoer pr. regulator) fra eget 2S/3S LiPo",
-        qty: "2 stk.",
-        supplier: "bitbyg",
-        searchQuery: "LM2596S",
-        url: COTS.lm2596s.url,
-        priceIncVat: p("lm2596s", 2),
-        isAddon: true,
-      });
+      lines.push(
+        isTank
+          ? {
+              id: "x-power-lipo-tank",
+              name: "6S / 3S LiPo Batteri (11,1–22,2 V) + 5 V / 5 A Step-Down UBEC (trådløs drift)",
+              spec: "Direkte 3S–6S (11–24 V) til 6× NEMA 17 + TMC2209 samt separat 5 V / 5 A step-down UBEC til 6× horisontale sving-servoer (1× PCA9685)",
+              qty: "1 sæt",
+              supplier: "bitbyg",
+              searchQuery: "step down",
+              priceIncVat: s ? 215 : 289,
+              isAddon: true,
+            }
+          : {
+              id: "x-power-lipo",
+              name: "2S 7,4 V LiPo Batteri + 2× 5 V / 5 A Step-Down UBEC (trådløs drift)",
+              spec: isCarrier
+                ? "1× Step-Down UBEC pr. PCA9685 (9 servoer pr. regulator) · ved fuld 2–3 kg payload anbefales 6 V / 15–20 A (eller dual 5 V / 10 A skinner)"
+                : "1× Step-Down pr. PCA9685 (9 servoer pr. regulator) til helt trådløs drift",
+              qty: "1 sæt",
+              supplier: "bitbyg",
+              searchQuery: "step down",
+              priceIncVat: s ? 135 : 179,
+              isAddon: true,
+            }
+      );
     }
 
     if (c.imu) {
       lines.push({
         id: "x-imu",
-        name: "GY-521 MPU6050 6-DOF IMU (I2C 0x68)",
-        spec: "40,00 kr. · Realtids pitch/roll-stabilisering på ujævnt underlag",
+        name: "MPU6050 6-DOF Gyro & Accelerometer (I2C 0x68)",
+        spec: "Realtids pitch/roll-stabilisering og selv-nivellering på ujævnt underlag",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "MPU6050",
-        url: COTS.mpu6050.url,
-        priceIncVat: p("mpu6050"),
+        priceIncVat: s ? 25 : 35,
         isAddon: true,
       });
     }
@@ -1088,13 +1046,12 @@ export function buildBomLines(
     if (c.w5500) {
       lines.push({
         id: "x-w5500",
-        name: "W5500 SPI Ethernet LAN Modul (Modbus TCP port 502)",
-        spec: "48,75 kr. · Kablet industrielt LAN til Siemens / WAGO / Codesys PLC",
+        name: "W5500 SPI Ethernet LAN-modul (Modbus TCP port 502)",
+        spec: "Kablet industrielt LAN til Siemens / WAGO / Codesys PLC-integration",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "W5500",
-        url: COTS.w5500.url,
-        priceIncVat: p("w5500"),
+        priceIncVat: s ? 35 : 49,
         isAddon: true,
       });
     }
@@ -1102,13 +1059,12 @@ export function buildBomLines(
     if (c.plc24v) {
       lines.push({
         id: "x-plc24v",
-        name: "4× Optocoupler PC817C (DIP-4) — 24 V→3,3 V PLC håndtryk",
-        spec: "4 × 1,25 kr. · Galvanisk adskilt Start/Stop/Klar/Fejl håndtryk mod PLC",
-        qty: "4 stk.",
+        name: "PC817 4-ch 24 V→3,3 V Optokobler-modul (PLC håndtryk)",
+        spec: "Galvanisk adskilt 24 V Start/Stop/Klar/Fejl håndtryk mod industriel PLC",
+        qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "PC817C",
-        url: COTS.pc817c.url,
-        priceIncVat: p("pc817c", 4),
+        searchQuery: "PC817",
+        priceIncVat: s ? 35 : 49,
         isAddon: true,
       });
     }
@@ -1116,25 +1072,23 @@ export function buildBomLines(
     if (c.frontSensor === "ultrasonic") {
       lines.push({
         id: "x-us",
-        name: "HC-SR04P Ultralydssensor (3.3V/5V)",
-        spec: "22,50 kr. · Monteres i HEX_07 front-visirets Ø16,4 mm øjne",
+        name: "HC-SR04P Ultralydssensor (3,3 V–5 V udgave)",
+        spec: "Monteres i HEX_07 front-visirets Ø16,4 mm øjne til forhindringsundgåelse",
         qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "HC-SR04P",
-        url: COTS.hcsr04p.url,
-        priceIncVat: p("hcsr04p"),
+        searchQuery: "HC-SR04",
+        priceIncVat: s ? 19 : 29,
         isAddon: true,
       });
     } else if (c.frontSensor === "tof") {
       lines.push({
         id: "x-tof",
-        name: "GY-VL53L0XV2 Laser ToF Afstandssensor (I2C 3,3 V)",
-        spec: "32,50 kr. · Monteres i HEX_07 center-vindue · præcis mm-afstand (I2C 0x29)",
+        name: "VL53L0X Laser Time-of-Flight Sensor (I2C 3,3 V)",
+        spec: "Monteres i HEX_07 center-vindue · præcis mm-afstandsmåling (I2C 0x29)",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "VL53L0X",
-        url: COTS.vl53l0x.url,
-        priceIncVat: p("vl53l0x"),
+        priceIncVat: s ? 39 : 69,
         isAddon: true,
       });
     }
@@ -1147,137 +1101,109 @@ export function buildBomLines(
     const lines: BomLine[] = [
       {
         id: "r-servos",
-        name: "1× DS3218 270° (J2) + 2× MG996R 180° (J1/J3) + 4× MG90S Metal Gear (J4–J6 & Griber)",
-        spec: "135,00 + 2 × 61,25 + 4 × 42,50 kr. · Komplet metal-gear drivlinje J1–J6 + Griber",
-        qty: "7 stk.",
+        name: "1× DS3218 (J2) + 2× MG996R (J1/J3) + 4× SG90/MG90S",
+        spec: "Komplet drivlinje J1–J6 + Griber",
+        qty: "1 sæt",
         supplier: "bitbyg",
-        searchQuery: "MG996R 180",
+        searchQuery: "MG996R",
         links: [
-          cotsLink("ds3218_270", "DS3218 270°"),
-          cotsLink("mg996r_180", "2× MG996R 180°"),
-          cotsLink("mg90s", "4× MG90S"),
+          { label: "MG996R", query: "MG996R" },
+          { label: "SG90", query: "SG90" },
         ],
-        priceIncVat: p("ds3218_270") + p("mg996r_180", 2) + p("mg90s", 4),
+        priceIncVat: s ? 319 : 425,
       },
       {
         id: "r-ctrl",
-        name: "DOIT ESP32 30P + PCA9685 16-ch I2C PWM Modul",
-        spec: "67,50 + 60,63 kr. · Plug-and-play styring på MB2 skuffe (0 løse komponenter)",
+        name: "ESP32 DevKit + PCA9685 16-ch I2C PWM",
+        spec: "Plug-and-play styring på MB2 skuffe (0 løse komponenter)",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "ESP32",
         links: [
-          cotsLink("esp32", "ESP32 30P"),
-          cotsLink("pca9685", "PCA9685"),
+          { label: "ESP32", query: "ESP32" },
+          { label: "PCA9685", query: "PCA9685" },
         ],
-        priceIncVat: p("esp32") + p("pca9685"),
+        priceIncVat: s ? 105 : 140,
       },
       {
         id: "r-psu",
-        name: "2× DC Strømforsyning 5V 3A (6 A samlet servoforsyning)",
-        spec: "2 × 61,25 kr. · Separat 5 V servoforsyning uden brownouts på ESP32",
-        qty: "2 stk.",
+        name: "5 V / 10 A (50 W) Switching Strømforsyning",
+        spec: "Separat 5 V servoforsyning uden brownouts på ESP32",
+        qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "5V 3A strømforsyning",
-        url: COTS.psu_5v_3a.url,
-        priceIncVat: p("psu_5v_3a", 2),
+        searchQuery: "strømforsyning",
+        priceIncVat: s ? 149 : 199,
       },
       {
         id: "r-bearings",
-        name: "2× Spider 625ZZ Lejer + M3 Gevindindsats (10 stk.) + SpiderScrew M4 Skruesæt",
-        spec: "2 × 19,95 + 29,95 + 50,99 kr. · Lejer, bolte & messingindsatse",
+        name: "2× 6704ZZ + 2× 625ZZ Lejer + Stålkugler + Skruesæt",
+        spec: "Rinnegan stålkugler (Ø3 mm) + M3/M4 bolte & skiver",
         qty: "1 sæt",
         supplier: "3deksperten",
         searchQuery: "625ZZ",
         links: [
-          cotsLink("bearing_625zz", "2× 625ZZ"),
-          cotsLink("m3_inserts_10", "M3 Indsatse"),
-          cotsLink("m4_screw_kit", "M4 Skruesæt"),
+          { label: "625ZZ", query: "625ZZ" },
+          { label: "M3 skruer", query: "M3" },
         ],
-        cartItems: [
-          { cotsId: "bearing_625zz", qty: 2 },
-          { cotsId: "m3_inserts_10", qty: 1 },
-          { cotsId: "m4_screw_kit", qty: 1 },
-        ],
-        priceIncVat: p("bearing_625zz", 2) + p("m3_inserts_10") + p("m4_screw_kit"),
+        priceIncVat: s ? 109 : 145,
       },
       {
         id: "r-filament",
-        name: "3DE Basic PETG 1.75 mm (~0,4 kg til 27 dele)",
-        spec: "0,4 × 169,95 kr./kg · PETG til B1/B2/M1/M2/MB2 & robotled",
+        name: "PETG & PLA+ Filament (~0,4 kg)",
+        spec: "PETG til B1/B2/M1/M2/MB2 + PLA+ til øvrige 27 dele (179 kr./kg)",
         qty: "0,4 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        url: COTS.petg_1kg.url,
-        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
-        priceIncVat: p("petg_1kg", 0.4),
+        priceIncVat: s ? 56 : 75,
       },
     ];
-
     if (c.mimic) {
       lines.push({
         id: "r-mimic",
-        name: "4× Potentiometer 10K (til 4-DOF Mimic Master-arm)",
-        spec: "4 × 6,25 kr. · Lineære drejepotentiometre til Plade 4 Mimic Master-arm",
-        qty: "4 stk.",
+        name: "4× 10 kΩ Potentiometre (WH148) + 1× Taktil Knap",
+        spec: "Til 4-DOF Mimic Master-arm (Plade 4)",
+        qty: "1 sæt",
         supplier: "bitbyg",
-        searchQuery: "potentiometer 10K",
-        url: COTS.pot_10k.url,
-        priceIncVat: p("pot_10k", 4),
+        searchQuery: "potentiometer",
+        priceIncVat: s ? 45 : 59,
       });
     }
     if (c.tool === "suction") {
-      lines.push(
-        {
-          id: "r-suc-pump",
-          name: "Mini Vandpumpe 5V + IRF520 MOSFET Driver Modul",
-          spec: "48,75 + 13,75 kr. · Standalone vakuum til DOF6_OPT_01 J6 bajonet-værktøj",
-          qty: "1 sæt",
-          supplier: "bitbyg",
-          searchQuery: "mini pumpe 5V",
-          links: [
-            cotsLink("pump_5v", "Mini Pumpe 5V"),
-            cotsLink("mosfet_irf520", "IRF520 MOSFET"),
-          ],
-          priceIncVat: p("pump_5v") + p("mosfet_irf520"),
-          isAddon: true,
-        },
-        {
-          id: "r-suc-cup",
-          name: "Sugekop M5 + PU-slange",
-          spec: "85,00 kr. · Passer i DOF6_OPT_01 J6 bajonet-værktøj",
-          qty: "1 sæt",
-          supplier: "rs-dk",
-          searchQuery: "sugekop M5",
-          url: COTS.suction_cup_m5.url,
-          priceIncVat: p("suction_cup_m5"),
-          isAddon: true,
-        }
-      );
+      lines.push({
+        id: "r-suc",
+        name: "5 V Mini-Vakuumpumpe + MOSFET + Sugekop (M5) + Slange",
+        spec: "Passer i DOF6_OPT_01 J6 bajonet-værktøj",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "pumpe",
+        links: [
+          { label: "Pumpe", query: "pumpe" },
+          { label: "MOSFET", query: "MOSFET" },
+        ],
+        priceIncVat: s ? 75 : 95,
+        isAddon: true,
+      });
     } else if (c.tool === "pen") {
       lines.push({
         id: "r-pen",
-        name: "Gevindindsats Messing M3 (10 stk.) til DOF6_OPT_02 Pen-holder",
-        spec: "29,95 kr. · Til Ø10–12 mm whiteboard-tusch TCP-kalibreringspind",
-        qty: "1 sæt",
+        name: "Whiteboard-tusch (Ø10–12 mm) + M3 Fingerskrue",
+        spec: "Til DOF6_OPT_02 TCP-kalibreringspind",
+        qty: "1 stk.",
         supplier: "3deksperten",
-        searchQuery: "M3 gevindindsats",
-        url: COTS.m3_inserts_10.url,
-        cartItems: [{ cotsId: "m3_inserts_10", qty: 1 }],
-        priceIncVat: p("m3_inserts_10"),
+        searchQuery: "M3",
+        priceIncVat: s ? 15 : 19,
         isAddon: true,
       });
     }
     if (c.plc24v) {
       lines.push({
         id: "r-plc",
-        name: "4× Optocoupler PC817C (DIP-4) — 24 V→3,3 V PLC-interface",
-        spec: "4 × 1,25 kr. · Boltes på MB1 side-interface (2× M3 @ 40 mm C-C)",
-        qty: "4 stk.",
+        name: "PC817 4-ch 24 V→3,3 V Optokobler-modul",
+        spec: "Boltes på MB1 side-interface (2× M3 @ 40 mm C-C)",
+        qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "PC817C",
-        url: COTS.pc817c.url,
-        priceIncVat: p("pc817c", 4),
+        searchQuery: "PC817",
+        priceIncVat: s ? 39 : 49,
         isAddon: true,
       });
     }
@@ -1288,152 +1214,153 @@ export function buildBomLines(
     const c = config.conveyor;
     const isHD = c.variant === "heavy_duty";
     const vslotMm = c.length === "300" ? 188 : c.length === "450" ? 338 : 488;
-    const vslotMeters = Math.round(((vslotMm * 2) / 1000) * 100) / 100;
     const chainLinks = c.length === "300" ? 44 : c.length === "450" ? 64 : 84;
-    const filKg = c.length === "300" ? 0.54 : c.length === "450" ? 0.68 : 0.82;
-    const bearingCount = isHD ? 5 : 4;
-
+    // Eksakt 1:1 prisparitet med bom_priser_dkk.csv (170,00 / 412,00 kr. inkl. moms ved 300 mm basis-kit,
+    // +32,50 kr. pr. +150 mm modul = +26,00 kr. ekskl. moms jf. machines.ts & docs/index.html):
+    const lenMechAdd = c.length === "300" ? 0 : c.length === "450" ? 16.5 : 33;
+    const lenFilAdd = c.length === "300" ? 0 : c.length === "450" ? 16 : 32;
     const lines: BomLine[] = [
       {
-        id: "c-drive",
-        name: isHD
-          ? "Nema17 1.2A 48mm + Stepper Cable 1M + BTT TMC2209 V1.3"
-          : "Nema17 1.2A 48mm + Stepper Cable 1M + BTT TMC2209 V1.3 + Coupler 5×8 mm",
-        spec: isHD
-          ? "145,00 + 24,95 + 79,00 kr. · StealthChop2 + StallGuard4 (coupler udgår ved 3:1 gear)"
-          : "145,00 + 24,95 + 79,00 + 9,00 kr. · AAMS standard stepper-drivlinje m. StallGuard4",
-        qty: "1 sæt",
+        id: "c-nema",
+        name: "NEMA 17 Steppermotor (17HS4401, 1,7 A / 40 mm, Ø5×24 mm D-aksel)",
+        spec: "Pos 1 i bom_priser_dkk.csv · 85 kr. i AAMS klassesæt / 15 kr. genbrugsandel",
+        qty: "1 stk.",
         supplier: "3deksperten",
-        searchQuery: "Nema17",
-        links: [
-          cotsLink("nema17", "Nema17 48mm"),
-          cotsLink("nema17_cable", "Kabel 1M"),
-          cotsLink("tmc2209", "TMC2209 V1.3"),
-          ...(!isHD ? [cotsLink("coupler_5x8", "Coupler 5×8")] : []),
-        ],
-        cartItems: [
-          { cotsId: "nema17", qty: 1 },
-          { cotsId: "nema17_cable", qty: 1 },
-          { cotsId: "tmc2209", qty: 1 },
-          ...(!isHD ? [{ cotsId: "coupler_5x8" as const, qty: 1 }] : []),
-        ],
-        priceIncVat:
-          p("nema17") + p("nema17_cable") + p("tmc2209") + (!isHD ? p("coupler_5x8") : 0),
+        searchQuery: "NEMA 17",
+        priceIncVat: s ? 15 : 85,
       },
-      {
-        id: "c-alu",
-        name: `2× 2020 Alu-profil (${vslotMm} mm = ${vslotMeters.toFixed(2).replace(".", ",")} m)`,
-        spec: `${vslotMeters.toFixed(2).replace(".", ",")} m × 65,00 kr./m · Båndramme til ${c.length} mm længde (RS Components DK)`,
-        qty: `${vslotMeters.toFixed(2).replace(".", ",")} m`,
-        supplier: "rs-dk",
-        searchQuery: "20x20 aluminium profile",
-        url: COTS.vslot_2020.url,
-        priceIncVat: p("vslot_2020", vslotMeters),
-      },
+      ...(!isHD
+        ? [
+            {
+              id: "c-coupler",
+              name: "5×8 mm Fleksibel Aluminium Akselkobling (Ø19×25 mm)",
+              spec: "Pos 2 · kobler Ø5 mm NEMA 17 til Ø8×95 mm drivaksel (udgår ved Heavy-Duty 3:1)",
+              qty: "1 stk.",
+              supplier: "3deksperten" as const,
+              searchQuery: "coupler",
+              priceIncVat: s ? 10 : 18,
+            },
+          ]
+        : []),
       {
         id: "c-mech",
-        name: `${bearingCount}× 608ZZ Kuglelejer + SpiderScrew M4 Skruesæt + 8× Spider T-Nut M4`,
-        spec: `${bearingCount} × 15,00 + 50,99 + 8 × 4,95 kr. · Aksellejer, bolte & 2020 T-møtrikker`,
+        name: isHD
+          ? `2× 2020 V-Slot (${vslotMm} mm) + 4× Basis-608ZZ + DIN 705 A8 + 1× Ø8×95 Medløberaksel & Basis-Skruer/T-nuts`
+          : `2× 2020 V-Slot (${vslotMm} mm) + 4× 608ZZ + DIN 705 A8 + 2× Ø8×95 Aksler, Ø2×45 Stifter & 59 Skruer/T-nuts`,
+        spec: isHD
+          ? `Pos 3+4+5+8 (genbrugt i HD) · 1× Ø8×95 mm bagaksel, M3×16 trækstrammere, Ø12/Ø20 skiver, 15× strips & ISO 4762/DIN 916 skruer (foraksel & Ø2-stifter erstattes af HD-sættet herunder!)`
+          : `Pos 3+4+5+8 · 2× ${vslotMm} mm 2020-profiler, M3×16 trækstrammere, Ø12/Ø20 skiver, Ø2×45 kædestifter, 15× strips & ISO 4762/DIN 916 skruesæt`,
         qty: "1 sæt",
         supplier: "3deksperten",
-        searchQuery: "608ZZ",
+        searchQuery: "2020",
         links: [
-          cotsLink("bearing_608zz", `${bearingCount}× 608ZZ`),
-          cotsLink("m4_screw_kit", "M4 Skruesæt"),
-          cotsLink("tnut_m4_2020", "8× T-Nut M4"),
+          { label: "2020 Alu", query: "2020" },
+          { label: "608ZZ", query: "608ZZ" },
+          { label: "M3 skruer", query: "M3" },
         ],
-        cartItems: [
-          { cotsId: "bearing_608zz", qty: bearingCount },
-          { cotsId: "m4_screw_kit", qty: 1 },
-          { cotsId: "tnut_m4_2020", qty: 8 },
-        ],
-        priceIncVat: p("bearing_608zz", bearingCount) + p("m4_screw_kit") + p("tnut_m4_2020", 8),
+        priceIncVat: (s ? 37.5 : 107) + lenMechAdd,
       },
       {
         id: "c-ctrl",
-        name: "DOIT ESP32 30P + DC-DC Step-Down LM2596S",
-        spec: "67,50 + 22,50 kr. · Styring & 5,00 V regulering fra 12–24 V lab-PSU",
+        name: "ESP32 DevKit V1 + BTT TMC2209 (UART2/StallGuard4) + LM2596S 5,00 V Buck + WAGO 221-415 & Sikring/Stop",
+        spec: "Pos 6 · StealthChop2, StallGuard4 jam-stop, 100 µF kond., 3A/5A rørsikring, hovedafbryder, NC-stop/NO-jog knap, 10 kΩ/1 kΩ & BAT85 Schottky",
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "ESP32",
         links: [
-          cotsLink("esp32", "ESP32 30P"),
-          cotsLink("lm2596s", "LM2596S"),
+          { label: "ESP32", query: "ESP32" },
+          { label: "TMC2209", query: "TMC2209" },
+          { label: "LM2596", query: "LM2596" },
         ],
-        priceIncVat: p("esp32") + p("lm2596s"),
+        priceIncVat: s ? 45 : 80,
       },
       {
         id: "c-base-sensors",
-        name: "Basis-Sensorpakke: LJ12A3-4-Z/BX M12 Induktiv + TCS34725 RGB Farvesensor",
-        spec: `46,25 + 48,75 kr. · Indgår i basis-kittet (${c.sensors.inductiveM12 || c.sensors.colorTcs ? "inkl. valgfri OPT_01/02 beslag" : "monteres i CONV_07 sensorportal"})`,
+        name: "Basis-Sensorpakke: LJ12A3-4-Z/BX M12 + TCS34725 RGB (I²C) + FC-03 Encoder + 5× M6 Stålskiver",
+        spec: `Pos 7 · indgår i 300 mm basis-kittet (${c.sensors.inductiveM12 || c.sensors.colorTcs ? "inkl. valgfri OPT_01/02 beslag til 0 kr." : "monteres direkte i CONV_07 sensorportal"})`,
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "LJ12A3",
         links: [
-          cotsLink("lj12a3_npn", "LJ12A3 M12"),
-          cotsLink("tcs34725", "TCS34725 RGB"),
+          { label: "LJ12A3 M12", query: "LJ12A3" },
+          { label: "TCS34725", query: "TCS34725" },
+          { label: "FC-03", query: "optocoupler" },
         ],
-        priceIncVat: p("lj12a3_npn") + p("tcs34725"),
+        priceIncVat: s ? 30 : 62,
       },
       {
         id: "c-fil",
-        name: `3DE Basic PETG 1.75 mm (~${filKg.toFixed(2).replace(".", ",")} kg — struktur, ${chainLinks} kædeled & 5× pucks)`,
-        spec: `${filKg.toFixed(2).replace(".", ",")} × 169,95 kr./kg · Skaleret til ${c.length} mm længde`,
-        qty: `${filKg.toFixed(2).replace(".", ",")} kg`,
+        name: `PETG & Mat PLA Filament (~${c.length === "300" ? "0,54" : c.length === "450" ? "0,68" : "0,82"} kg — struktur, ${chainLinks} kædeled & 5× pucks)`,
+        spec: `Pos 9 · skaleret til ${c.length} mm længde (${chainLinks} kædeled + 5× CONV_12 M601 pucks)`,
+        qty: c.length === "300" ? "0,54 kg" : c.length === "450" ? "0,68 kg" : "0,82 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        url: COTS.petg_1kg.url,
-        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
-        priceIncVat: p("petg_1kg", filKg),
+        priceIncVat: (s ? 32.5 : 60) + lenFilAdd,
       },
     ];
-
     if (isHD) {
-      lines.push({
-        id: "c-hd-fil",
-        name: "Ekstra 3DE Basic PETG til 17T:51T Lukket 3:1 Gearkasse, HD-Kædeled & Glidebund (~0,45 kg)",
-        spec: "0,45 × 169,95 kr./kg · Modul 1,25 17T:51T gearkasse, CONV_HD_06 dæksel & HD-kæde",
-        qty: "0,45 kg",
-        supplier: "3deksperten",
-        searchQuery: "PETG",
-        url: COTS.petg_1kg.url,
-        cartItems: [{ cotsId: "petg_1kg", qty: 1 }],
-        priceIncVat: p("petg_1kg", 0.45),
-        isAddon: true,
-      });
+      lines.push(
+        {
+          id: "c-hd-mech",
+          name: "Ø8×125 mm Drivaksel (m. 0,5 mm D-flade) + 5. 608ZZ Leje + Ø3×45 mm Stifter + HD Skruesæt",
+          spec: "Dobbelt-lejret Ø8×125 mm AISI 304 drivaksel (0,5 mm D-flade), 5× 608ZZ totalt, 44/64/84× Ø3×45 mm stifter, 6× M4×20, 4× M3×16 & møtrikker (erstatter Pos 2 kobling, 1× Ø8×95 foraksel & Ø2×45 stifter)",
+          qty: "1 sæt",
+          supplier: "3deksperten",
+          searchQuery: "608ZZ",
+          links: [
+            { label: "608ZZ", query: "608ZZ" },
+            { label: "M3", query: "M3" },
+            { label: "M4", query: "M4" },
+          ],
+          priceIncVat: s ? 55 : 83,
+          isAddon: true,
+        },
+        {
+          id: "c-hd-fil",
+          name: "Ekstra PETG til 17T:51T Lukket 3:1 Gearkasse (CONV_HD_01 + HD_06), HD-Kædeled & Fuld Glidebund (~0,45 kg)",
+          spec: "Modul 1,25 17T:51T tandhjulsdrev, CONV_HD_06_Gearbox_Cover yderskal, forstærkede Ø3 mm kædeled, CONV_HD_05 glidebund & CONV_15 tværstivere",
+          qty: "0,45 kg",
+          supplier: "3deksperten",
+          searchQuery: "PETG",
+          priceIncVat: s ? 54 : 80,
+          isAddon: true,
+        }
+      );
     }
     if (c.diverter) {
       lines.push(
         {
           id: "c-diverter-servo",
-          name: "Digital Servo MG996R 180° + DC-DC Step-Down LM2596S (CONV_OPT_05 Diverter)",
-          spec: "61,25 + 22,50 kr. · Aktiv sorteringsarm på GPIO 13 med dedikeret 6 V regulator",
+          name: "1× MG996R Metal-Gear Servo (~10 kg·cm, til CONV_OPT_05 Sorterings-Diverter)",
+          spec: "Aktiv metalgear-sorteringsarm på GPIO 13 (50 Hz PWM) ved X = 175 mm",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "MG996R",
+          priceIncVat: s ? 45 : 59,
+          isAddon: true,
+        },
+        {
+          id: "c-diverter-buck",
+          name: "Separat 6,0 V / 3 A DC-DC Buck Converter (LM2596S HV / XL4015) + 2× Ekstra WAGO 221-415",
+          spec: "Obligatorisk dedikeret 6,0 V servo-forsyning m. fælles GND + ekstra WAGO-laskeklemmer (isolerer 2,5 A spidsstrøm fra ESP32 5,00 V)",
           qty: "1 sæt",
           supplier: "bitbyg",
-          searchQuery: "MG996R 180",
-          links: [
-            cotsLink("mg996r_180", "MG996R 180°"),
-            cotsLink("lm2596s", "LM2596S"),
-          ],
-          priceIncVat: p("mg996r_180") + p("lm2596s"),
+          searchQuery: "LM2596",
+          priceIncVat: s ? 17 : 20,
           isAddon: true,
         },
         {
           id: "c-diverter-hw",
-          name: "4× Spider T-Nut M4 + 0,15 kg PETG (CONV_OPT_05a/b/c base & sidesliske)",
-          spec: "4 × 4,95 + 0,15 × 169,95 kr. · 2020-montage & 22° sidesliske",
+          name: "25T Alu-Skivehorn (Ø25×3 mm) + M4×8 / M4×10 / M3×12 / M3×20 + 4× T-nuts & PETG (CONV_OPT_05a/b/c)",
+          spec: "CNC 25T aluminium-skivehorn (BCD r = 7,0 mm) på CONV_OPT_05b arm, 2020 M4 T-nuts & PETG til base og 22° sidesliske",
           qty: "1 sæt",
           supplier: "3deksperten",
-          searchQuery: "T-Nut M4",
+          searchQuery: "PETG",
           links: [
-            cotsLink("tnut_m4_2020", "4× T-Nut M4"),
-            cotsLink("petg_1kg", "PETG"),
+            { label: "M3 skruer", query: "M3" },
+            { label: "PETG", query: "PETG" },
           ],
-          cartItems: [
-            { cotsId: "tnut_m4_2020", qty: 4 },
-            { cotsId: "petg_1kg", qty: 1 },
-          ],
-          priceIncVat: p("tnut_m4_2020", 4) + p("petg_1kg", 0.15),
+          priceIncVat: s ? 23 : 30,
           isAddon: true,
         }
       );
@@ -1441,132 +1368,123 @@ export function buildBomLines(
     if (c.sensors.tofVl53) {
       lines.push({
         id: "c-tof",
-        name: "GY-VL53L0XV2 Laser ToF Afstandssensor (I2C 3,3 V)",
-        spec: "32,50 kr. · Monteres på 2020-skinnen med CONV_OPT_03 til højdemåling",
+        name: "VL53L0X Laser Time-of-Flight Sensor (I2C 3,3 V)",
+        spec: "Monteres på 2020-skinnen med CONV_OPT_03 til højdemåling",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "VL53L0X",
-        url: COTS.vl53l0x.url,
-        priceIncVat: p("vl53l0x"),
+        priceIncVat: s ? 39 : 69,
         isAddon: true,
       });
     }
     if (c.sensors.ultrasonic) {
       lines.push({
         id: "c-us",
-        name: "HC-SR04P Ultralydssensor (3.3V/5V)",
-        spec: "22,50 kr. · Monteres på 2020-skinnen med CONV_OPT_04 uden løse modstande",
+        name: "HC-SR04P Ultralydssensor (3,3 V–5 V udgave)",
+        spec: "Monteres på 2020-skinnen med CONV_OPT_04 uden løse modstande",
         qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "HC-SR04P",
-        url: COTS.hcsr04p.url,
-        priceIncVat: p("hcsr04p"),
+        searchQuery: "HC-SR04",
+        priceIncVat: s ? 19 : 29,
         isAddon: true,
       });
     }
     if (c.w5500) {
       lines.push({
         id: "c-w5500",
-        name: "W5500 SPI Ethernet LAN Modul (Modbus TCP over kabel)",
-        spec: "48,75 kr. · Valgfrit kabelnetværk — udelades hvis ESP32 kører WiFi eller USB",
+        name: "W5500 SPI Ethernet LAN-modul (Modbus TCP over kabel)",
+        spec: "Valgfrit kabelnetværk — udelades hvis ESP32 kører WiFi eller USB",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "W5500",
-        url: COTS.w5500.url,
-        priceIncVat: p("w5500"),
+        priceIncVat: s ? 35 : 49,
         isAddon: true,
       });
     }
     if (c.psu12v) {
       lines.push({
         id: "c-psu",
-        name: "Strømforsyning DC 12V 2A",
-        spec: "61,25 kr. · Kun nødvendig hvis du ikke bruger værkstedets 12 V / 24 V lab-forsyning",
+        name: "12 V / 3 A (36 W) Switching Strømforsyning",
+        spec: "Kun nødvendig hvis du ikke bruger værkstedets 12 V / 24 V lab-forsyning",
         qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "12V 2A strømforsyning",
-        url: COTS.psu_12v_2a.url,
-        priceIncVat: p("psu_12v_2a"),
+        searchQuery: "strømforsyning",
+        priceIncVat: s ? 79 : 119,
         isAddon: true,
       });
     }
     if (c.plc24v) {
       lines.push({
         id: "c-plc",
-        name: "4× Optocoupler PC817C (DIP-4) — 24 V→3,3 V PLC-interface",
-        spec: "4 × 1,25 kr. · Boltes på CONV_09 side-interface (2× M3 @ 40 mm C-C)",
-        qty: "4 stk.",
+        name: "PC817 4-ch 24 V→3,3 V Optokobler-modul",
+        spec: "Boltes på CONV_09 side-interface (2× M3 @ 40 mm C-C)",
+        qty: "1 stk.",
         supplier: "bitbyg",
-        searchQuery: "PC817C",
-        url: COTS.pc817c.url,
-        priceIncVat: p("pc817c", 4),
+        searchQuery: "PC817",
+        priceIncVat: s ? 35 : 49,
         isAddon: true,
       });
     }
     return lines;
   }
 
-  // IoT Smart House (Pakke 4)
+  // IoT Smart House
   return [
     {
       id: "h-ctrl",
-      name: "DOIT ESP32 30P + W5500 SPI LAN + Strømforsyning 12V 2A + LM2596S",
-      spec: "67,50 + 48,75 + 61,25 + 22,50 kr. · Komplet strøm- og netværkspakke til kældermodul",
+      name: "ESP32 + W5500 LAN + 12 V/2 A PSU + LM2596S + WAGO 221",
+      spec: "Komplet strøm- og netværkspakke til kældermodul",
       qty: "1 sæt",
       supplier: "bitbyg",
       searchQuery: "ESP32",
       links: [
-        cotsLink("esp32", "ESP32 30P"),
-        cotsLink("w5500", "W5500 LAN"),
-        cotsLink("psu_12v_2a", "12V 2A PSU"),
-        cotsLink("lm2596s", "LM2596S"),
+        { label: "ESP32", query: "ESP32" },
+        { label: "W5500", query: "W5500" },
+        { label: "LM2596", query: "LM2596" },
+        { label: "PSU", query: "strømforsyning" },
       ],
-      priceIncVat: p("esp32") + p("w5500") + p("psu_12v_2a") + p("lm2596s"),
+      priceIncVat: s ? 202 : 269,
     },
     {
       id: "h-sens",
-      name: "DHT22 Temp/Fugt + Lysføler BH1750 + GY-219 INA219 Strøm-/Effektsensor",
-      spec: "33,75 + 18,75 + 31,25 kr. · Komplet BMS-sensorpakke til temperatur, lys & forbrug",
+      name: "DHT22 + BH1750 Lux + INA219 + AM312 PIR + Reed + Vand",
+      spec: "Komplet BMS-sensorpakke til 6 rum",
       qty: "1 sæt",
       supplier: "bitbyg",
       searchQuery: "DHT22",
       links: [
-        cotsLink("dht22", "DHT22"),
-        cotsLink("bh1750", "BH1750"),
-        cotsLink("ina219", "INA219"),
+        { label: "DHT22", query: "DHT22" },
+        { label: "BH1750", query: "BH1750" },
+        { label: "INA219", query: "INA219" },
       ],
-      priceIncVat: p("dht22") + p("bh1750") + p("ina219"),
+      priceIncVat: s ? 161 : 215,
     },
     {
       id: "h-act",
-      name: "3× MG90S Metal Gear Micro Servo + 2× IRF520 MOSFET + WS2812B LED Strip (1 m)",
-      spec: "3 × 42,50 + 2 × 13,75 + 72,50 kr. · Dør, vindue, tagspjæld, HVAC & 6-zoners RGB-lys",
+      name: "3× SG90 + 2-ch MOSFET + 4010 Blæser + Varmer + WS2812B",
+      spec: "Dør, vindue, tagspjæld, HVAC & 6-zoners RGB-lys",
       qty: "1 sæt",
       supplier: "bitbyg",
-      searchQuery: "MG90S",
+      searchQuery: "SG90",
       links: [
-        cotsLink("mg90s", "3× MG90S"),
-        cotsLink("mosfet_irf520", "2× IRF520"),
-        cotsLink("ws2812b_strip", "WS2812B 1m"),
+        { label: "SG90", query: "SG90" },
+        { label: "WS2812B", query: "WS2812B" },
+        { label: "MOSFET", query: "MOSFET" },
       ],
-      priceIncVat: p("mg90s", 3) + p("mosfet_irf520", 2) + p("ws2812b_strip"),
+      priceIncVat: s ? 202 : 269,
     },
     {
       id: "h-mech",
-      name: "3DE Basic PETG 1.75 mm (~0,9 kg) + M3 Gevindindsats (10 stk.)",
-      spec: "0,9 × 169,95 + 29,95 kr. · Alle 24 OpenCASCADE-dele & messingindsatse",
+      name: "PETG + PLA+ Filament (~0,9 kg) + M3 Skruesæt",
+      spec: "Alle 24 OpenCASCADE-dele (~160 kr. filament) + M3 bolte & fingerskruer",
       qty: "1 sæt",
       supplier: "3deksperten",
       searchQuery: "PETG",
       links: [
-        cotsLink("petg_1kg", "PETG 0,9 kg"),
-        cotsLink("m3_inserts_10", "M3 Indsatse"),
+        { label: "PETG", query: "PETG" },
+        { label: "M3 skruer", query: "M3" },
       ],
-      cartItems: [
-        { cotsId: "petg_1kg", qty: 1 },
-        { cotsId: "m3_inserts_10", qty: 1 },
-      ],
-      priceIncVat: p("petg_1kg", 0.9) + p("m3_inserts_10"),
+      priceIncVat: s ? 158 : 210,
     },
   ];
 }

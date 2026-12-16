@@ -3639,3 +3639,323 @@ export function buildStewartScene(cfg: ConfigState["stewart"]): StewartHandle {
 
   return { root, ready, updatePose };
 }
+
+// ============================================================================
+// ============================================================================
+// 8. AS/RS 3×3 HIGH-BAY WAREHOUSE — Rev E (100% 3D-Printed Rack & Base + Hybrid Ø8 mm)
+//    (CAD Z-up, mm). 1:1 med machines/08_asrs_warehouse/_generator/generate_asrs_occt_cad.py
+//    Referencepose i STL'er: X_c = 140, Z_fork_top = 150, Y_fork = 28.
+//    3-lags gate PASS: 0 svævende, 0 gennemboringer, 0 sweep-kollisioner.
+// ============================================================================
+export interface AsrsHandle {
+  root: THREE.Group;
+  ready: Promise<void>;
+  step: (dt: number, running: boolean, slot: number) => void;
+}
+
+export function buildAsrsScene(cfg: ConfigState["asrs"]): AsrsHandle {
+  const m = createMaterials();
+  const { root, cad } = createCadRoot();
+  // Centre the 420 × 282 mm Rev E footprint on the workbench.
+  cad.position.set(-0.210, 0, 0.140);
+
+  // Moving groups offset relative to nominal STL export pose (X=140, Z_fork_top=150, Y_fork=28)
+  const mast = new THREE.Group(); // follows X
+  const lift = new THREE.Group(); // follows X + Z
+  const fork = new THREE.Group(); // follows X + Z + Y
+  cad.add(mast);
+  mast.add(lift);
+  lift.add(fork);
+
+  const chainMat = new THREE.MeshStandardMaterial({
+    color: cfg.igusChain ? 0x171b20 : 0x303640, roughness: cfg.igusChain ? .32 : .48,
+  });
+  const chainAccent = new THREE.MeshStandardMaterial({color: 0x59616a, roughness: .36});
+  const chainGroups = [new THREE.Group(), new THREE.Group()];
+  cad.add(...chainGroups);
+  // Reuse a bounded pool: no geometry allocation during animation.
+  const pool = chainGroups.map(group => Array.from({length: 80}, () => {
+    const link = new THREE.Group();
+    for (const side of [-6,6]) {
+      const wall = makeMesh(new THREE.BoxGeometry(1,2,14), chainMat);
+      wall.position.y = side; link.add(wall);
+    }
+    for (const h of [-6,6]) {
+      const bar = makeMesh(new THREE.BoxGeometry(2,10,2), chainAccent);
+      bar.position.set(1,0,h); link.add(bar);
+    }
+    group.add(link); return link;
+  }));
+  const updateChain = (axis: number, cx: number, ztop: number) => {
+    const vertical = axis === 1;
+    const start = vertical ? 62 : 52;
+    const end = vertical ? ztop-10 : cx;
+    const radius = 17;
+    const crown = ((vertical ? 250 : 346)+start+end-Math.PI*radius)/2;
+    const points: THREE.Vector2[] = [];
+    const run = (a: number,b: number,v: number,skip: boolean) => {
+      const count = Math.max(1,Math.ceil(Math.abs(b-a)/8));
+      for(let j=skip?1:0;j<=count;j++) points.push(new THREE.Vector2(a+(b-a)*j/count,v));
+    };
+    run(start,crown,radius,false);
+    for(let j=1;j<=16;j++) points.push(new THREE.Vector2(crown+radius*Math.sin(Math.PI*j/16),radius*Math.cos(Math.PI*j/16)));
+    run(crown,end,-radius,true);
+    pool[axis].forEach((link,j) => {
+      link.visible=j<points.length-1;
+      if(!link.visible) return;
+      const p=points[j], q=points[j+1], d=q.clone().sub(p), length=d.length();
+      const tangent=vertical ? new THREE.Vector3(0,d.y/length,d.x/length) : new THREE.Vector3(d.x/length,d.y/length,0);
+      const normal=vertical ? new THREE.Vector3(1,0,0) : new THREE.Vector3(0,0,1);
+      const cross=new THREE.Vector3().crossVectors(normal,tangent);
+      link.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent,cross,normal));
+      link.position.set(...(vertical ? [cx-22,p.y,p.x] : [p.x,p.y+99,23]) as [number,number,number]);
+      for(let k=0;k<2;k++) {
+        const wall=link.children[k]; wall.scale.x=length; wall.position.x=length/2;
+      }
+    });
+  };
+
+  // Harnesses follow the same chain centreline as the CAD and Blender scene.
+  const harnessGroup = new THREE.Group(); cad.add(harnessGroup);
+  const wireColors = [0xcc0405,0x080a0c,0x0844dd,0x05aa25,0xedb805];
+  const harnessMeshes: THREE.Mesh[] = [];
+  const harnessMaterials = wireColors.map(color => new THREE.MeshStandardMaterial({color, roughness:.42}));
+  let harnessPose = '';
+  const updateHarness = (cx:number, zt:number, yf:number) => {
+    const key = `${cx.toFixed(1)},${zt.toFixed(1)},${yf.toFixed(1)}`;
+    if(key===harnessPose) return; harnessPose=key;
+    const chain = (start:number,end:number,length:number,vertical:boolean):number[][] => {
+      const r=17,c=(length+start+end-Math.PI*r)/2;
+      const count=Math.max(1,Math.ceil(Math.abs(c-start)/8));
+      const pts=Array.from({length:count+1},(_,i)=>[start+(c-start)*i/count,r]);
+      for(let j=1;j<=32;j++) pts.push([c+r*Math.sin(Math.PI*j/32),r*Math.cos(Math.PI*j/32)]);
+      const tail=Math.max(1,Math.ceil(Math.abs(c-end)/8));
+      for(let j=1;j<=tail;j++) pts.push([c+(end-c)*j/tail,-r]);
+      return pts.map(([u,v])=>vertical?[cx-22,v,u]:[u,v+99,23]);
+    };
+    const source=[[62,258,24],[62,258,19],[28,250,19],[28,150,19],[44,130,23],[52,116,23]];
+    const xp=chain(52,cx,346,false);
+    const bridge=[[cx,82,23],[cx-35,70,23],[cx-35,17,45],[cx-22,17,62]];
+    const trunk=[...source,...xp.slice(1),...bridge.slice(1),...chain(62,zt-10,250,true).slice(1)];
+    const routes=[
+      [...source.slice(0,4),[12,145,20],[-48,145,20],[-48,42,48],[-44,42,48]],
+      [...source.slice(0,4),[12,145,20],[12,12,20],[26,12,19]],
+      [...source.slice(0,4),[28,140,19],[394,140,19],[394,12,19],[384,12,19]],
+      [...source.slice(0,3),[390,250,19],[390,175,19],[390,175,115],[372,175,115]],
+      [...trunk,[cx,-17,zt-10],[cx+28,28,zt-10],[cx+28,80,zt-24],[cx+23,103,zt-24]],
+      [...trunk,[cx,-17,zt-10],[cx-24,28,zt-7],[cx-24,63,zt+3],[cx-22,63,zt+3]],
+      [...trunk,[cx,-17,zt-10],[cx+25,28,zt-7],[cx+25,155,zt+3],[cx+14,155,zt+3]],
+      [...trunk,[cx,-17,zt-10],[cx+26,28,zt-7],[cx+26,130,zt-7],[cx+14,155+yf,zt-5],[cx,155+yf,zt+1]],
+      [...source,...xp.slice(1),...bridge,[cx-34,17,80],[cx-34,17,350],[cx,17,370],[cx,42,368]],
+      [...source,...xp.slice(1),...bridge,[cx-30,30,55]],
+      [...source,...xp.slice(1),...bridge,[cx-34,17,80],[cx-34,17,327],[cx-30,30,327]],
+    ];
+    let idx=0;
+    const seen=new Set<string>();
+    const uniqueRoutes:number[][][]=[];
+    for(const points of routes) {
+      let chunk:number[][]=[];
+      for(let j=0;j<points.length-1;j++) {
+        const key=JSON.stringify([points[j],points[j+1]]);
+        if(seen.has(key)) {if(chunk.length) uniqueRoutes.push(chunk); chunk=[];}
+        else {if(!chunk.length) chunk=[points[j]]; chunk.push(points[j+1]);seen.add(key);}
+      }
+      if(chunk.length) uniqueRoutes.push(chunk);
+    }
+    for(const points of uniqueRoutes) for(let k=0;k<5;k++) {
+      const curve=new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(x,y+(k-2)*1.8,z)),false,'centripetal');
+      const geo=new THREE.TubeGeometry(curve,Math.max(64,points.length*4),.8,6,false);
+      if(!harnessMeshes[idx]) { const mesh=makeMesh(geo,harnessMaterials[k]); harnessMeshes.push(mesh); harnessGroup.add(mesh); }
+      else { harnessMeshes[idx].geometry.dispose(); harnessMeshes[idx].geometry=geo; }
+      idx++;
+    }
+  };
+  updateHarness(140,150,28);
+  const detailBox=(parent:THREE.Object3D,pos:number[],size:number[],mat:THREE.Material)=>{
+    const mesh=makeMesh(new THREE.BoxGeometry(...size as [number,number,number]),mat);
+    mesh.position.set(...pos as [number,number,number]); parent.add(mesh);return mesh;
+  };
+  const nylon=new THREE.MeshStandardMaterial({color:0xe6e1d0,roughness:.4});
+  for(const z of [118,134]) detailBox(lift,[140,103,z],[42,42,4],m.alu);
+  detailBox(lift,[163,103,126],[5,9,5],nylon);
+  for(const [parent,pos] of [[cad,[-44,42,48]],[mast,[140,42,368]]] as [THREE.Group,number[]][]) detailBox(parent,pos,[5,10,5],nylon);
+  for(const x of [62,82]) detailBox(cad,[x,258,23],[12,12,10],m.servoDark);
+  for(const [parent,pos] of [[cad,[26,12,19]],[cad,[384,12,19]],[cad,[372,175,115]],[mast,[110,30,55]],[mast,[110,30,327]],[lift,[118,63,153]],[lift,[154,155,153]],[fork,[140,183,151]]] as [THREE.Group,number[]][]) detailBox(parent,pos,[10,6,6],m.servoDark);
+
+
+  const COLS = [60, 140, 220];
+  const LEVELS = [80, 155, 230];
+  const IO_X = 340;
+  const IO_Z = 114.2;
+  const STROKE = 66;    // Y_fork = 0..66 mm (retracted Y=72..162, extended Y=138..228)
+  const ENTRY = -5.0;   // fork_top = rest - 5 mm (clears 9 mm pallet tunnel)
+  const RAISE = 1.0;    // fork_top = rest + 1 mm (lifts pallet +6 mm off shelf fingers)
+  const PALLET_RACK_Y0 = 174; // pallet sits Y=[174, 230] in rack & I/O
+  const PALLET_RETRACT_Y0 = 108; // pallet sits Y=[108, 164] on retracted fork
+
+  const pallets: THREE.Group[] = [];
+  const occupiedSlots = [0, 1, 2, 3, 5, 7];
+  const slotPos = (slot: number) => ({ x: COLS[slot % 3], z: LEVELS[Math.floor(slot / 3)] });
+
+  const loadParts = async () => {
+    const staticSpecs: Array<[string, THREE.Material]> = [
+      ["ASRS_E17_XChain_Fixed_Anchor", chainMat],
+      ["ASRS_E01_Crane_Base_L", m.petgCharcoal],
+      ["ASRS_E02_Crane_Base_R", m.petgCharcoal],
+      ["ASRS_E03_Rack_Base_L", m.petgCharcoal],
+      ["ASRS_E04_Rack_Base_R", m.petgCharcoal],
+      ["ASRS_E05L_Rack_Col1", m.petgNavy],
+      ["ASRS_E05L_Rack_Col2", m.petgNavy],
+      ["ASRS_E05L_Rack_Col3", m.petgNavy],
+      ["ASRS_E05U_Rack_Col1", m.petgNavy],
+      ["ASRS_E05U_Rack_Col2", m.petgNavy],
+      ["ASRS_E05U_Rack_Col3", m.petgNavy],
+      ["ASRS_E06_IO_Station", m.emerald],
+      ["ASRS_E07_X_Motor_Mount", m.petgSlate],
+      ["ASRS_E08_X_Idler_Mount", m.petgSlate],
+      ["ASRS_E13_EBox_Body", m.alu],
+      ["ASRS_E14_EBox_Lid", m.petgSlate],
+      ["NEMA17_X", m.servoDark],
+      ["X_Rod_Front", m.chrome],
+      ["X_Rod_Back", m.chrome],
+    ];
+    const mastSpecs: Array<[string, THREE.Material]> = [
+      ["ASRS_E18_XChain_Moving_Anchor", chainMat],
+      ["ASRS_E19_ZChain_Fixed_Anchor", chainMat],
+      ["ASRS_E09_X_Carriage", m.petgSlate],
+      ["Z_Rod_Left", m.chrome],
+      ["Z_Rod_Right", m.chrome],
+      ["Z_Leadscrew_T8x2", m.chrome],
+      ["ASRS_E11_Z_Top_Cap", m.petgSlate],
+      ["NEMA17_Z", m.servoDark],
+    ];
+    const liftSpecs: Array<[string, THREE.Material]> = [
+      ["ASRS_E20_ZChain_Moving_Anchor", chainMat],
+      ["ASRS_E12_Z_Carriage", m.petgSlate],
+      ["ASRS_E15_Fork_Tray", m.petgSlate],
+      ["NEMA17_Y_Fork", m.servoDark],
+    ];
+    const forkSpecs: Array<[string, THREE.Material]> = [
+      ["ASRS_E16_Fork_Blade", m.petgSky],
+    ];
+
+    const allSpecs = [...staticSpecs, ...mastSpecs, ...liftSpecs, ...forkSpecs];
+    const [geoms, palletGeo, puckGeo] = await Promise.all([
+      Promise.all(allSpecs.map(([name]) => loadSTL(`/models/asrs/${name}.stl`))),
+      loadSTL("/models/asrs/Pallet_IO.stl"),
+      loadSTL("/models/asrs/Puck_IO.stl"),
+    ]);
+
+    let idx = 0;
+    const attach = (specs: Array<[string, THREE.Material]>, parent: THREE.Object3D) => {
+      for (const [, mat] of specs) {
+        parent.add(makeMesh(geoms[idx++], mat));
+      }
+    };
+    attach(staticSpecs, cad);
+    attach(mastSpecs, mast);
+    attach(liftSpecs, lift);
+    attach(forkSpecs, fork);
+
+    // Center pallet + puck geometry around local origin (IO STL is exported at X=340, Y=174..230, Z=114.2)
+    palletGeo.translate(-IO_X, -PALLET_RACK_Y0, -IO_Z);
+    puckGeo.translate(-IO_X, -PALLET_RACK_Y0, -IO_Z);
+
+    occupiedSlots.forEach((slot, i) => {
+      const grp = new THREE.Group();
+      const sp = slotPos(slot);
+      grp.position.set(sp.x, PALLET_RACK_Y0, sp.z);
+      grp.add(makeMesh(palletGeo, m.alu));
+      grp.add(makeMesh(puckGeo, [m.redPuck, m.bluePuck, m.greenPuck][i % 3]));
+      cad.add(grp);
+      pallets.push(grp);
+    });
+
+    if (cfg.tofSlotCheck) {
+      const tof = makeMesh(new THREE.BoxGeometry(16, 5, 10), m.emerald);
+      tof.position.set(140, 164, 154);
+      lift.add(tof);
+    }
+
+    step(0, false, 0);
+  };
+
+  // Sequential X -> Z -> Y pick-and-return cycle across all 9 slots + I/O
+  let phase = 0;
+  let elapsed = 0;
+  let selected = 0;
+  let x = IO_X;
+  let z = IO_Z + ENTRY;
+  let y = 0;
+  let start = [x, z, y];
+
+  const buildPoses = (cx: number, rest: number) => {
+    const io = IO_Z;
+    return [
+      [cx, rest + ENTRY, 0],        // 0 move to column/level
+      [cx, rest + ENTRY, STROKE],   // 1 extend fork under pallet
+      [cx, rest + RAISE, STROKE],   // 2 lift pallet off fingers
+      [cx, rest + RAISE, 0],        // 3 retract pallet into aisle
+      [IO_X, rest + RAISE, 0],      // 4 X to I/O
+      [IO_X, io + RAISE, 0],        // 5 Z to I/O
+      [IO_X, io + RAISE, STROKE],   // 6 extend onto I/O
+      [IO_X, io + ENTRY, STROKE],   // 7 lower onto I/O fingers
+      [IO_X, io + ENTRY, 0],        // 8 retract empty
+      [IO_X, io + ENTRY, STROKE],   // 9 re-insert under I/O pallet
+      [IO_X, io + RAISE, STROKE],   // 10 lift from I/O
+      [IO_X, io + RAISE, 0],        // 11 retract into aisle
+      [cx, rest + RAISE, 0],        // 12 X/Z back to slot
+      [cx, rest + RAISE, STROKE],   // 13 extend into slot
+      [cx, rest + ENTRY, STROKE],   // 14 deposit on fingers
+      [cx, rest + ENTRY, 0],        // 15 retract empty
+      [IO_X, io + ENTRY, 0],        // 16 return home at I/O
+    ];
+  };
+
+  const step = (dt: number, running: boolean, slot: number) => {
+    if (phase === 0 && elapsed === 0) selected = Math.max(0, Math.min(5, Math.floor(slot)));
+    const source = slotPos(occupiedSlots[selected]);
+    const poses = buildPoses(source.x, source.z);
+    const target = poses[phase];
+    const duration = Math.max(
+      0.55,
+      Math.abs(target[0] - start[0]) / 85,
+      Math.abs(target[1] - start[1]) / 32,
+      Math.abs(target[2] - start[2]) / 45,
+    );
+    if (running) elapsed = Math.min(duration, elapsed + Math.max(0, dt));
+    const u = elapsed / duration;
+    const s = u * u * (3 - 2 * u);
+    [x, z, y] = target.map((val, i) => start[i] + (val - start[i]) * s);
+
+    // Offset relative to nominal STL pose (xc=140, z_fork_top=150, y_fork=28)
+    mast.position.x = x - 140;
+    lift.position.z = z - 150;
+    fork.position.y = y - 28;
+    updateHarness(x,z,y);
+    updateChain(0,140+mast.position.x,150+lift.position.z);
+    updateChain(1,140+mast.position.x,150+lift.position.z);
+
+    const carried = (phase >= 2 && phase <= 6) || (phase >= 10 && phase <= 13);
+    const pallet = pallets[selected];
+    if (pallet) {
+      if (carried) {
+        pallet.position.set(x, PALLET_RETRACT_Y0 + y, z - RAISE + 6.0);
+      } else if (phase >= 7 && phase <= 9) {
+        pallet.position.set(IO_X, PALLET_RACK_Y0, IO_Z);
+      } else {
+        pallet.position.set(source.x, PALLET_RACK_Y0, source.z);
+      }
+    }
+
+    if (running && elapsed >= duration) {
+      start = [...target];
+      elapsed = 0;
+      phase = (phase + 1) % poses.length;
+    }
+  };
+
+  step(0, false, 0);
+  const ready = loadParts();
+  return { root, ready, step };
+}

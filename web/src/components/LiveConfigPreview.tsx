@@ -14,6 +14,7 @@ export default function LiveConfigPreview({ machineId, config }: Props) {
   if (machineId === "delta") return <DeltaLivePreview config={config.delta} />;
   if (machineId === "scara") return <ScaraLivePreview config={config.scara} />;
   if (machineId === "stewart") return <StewartLivePreview config={config.stewart} />;
+  if (machineId === "asrs") return <AsrsLivePreview config={config.asrs} />;
   if (machineId === "hexapod") return <HexapodLivePreview config={config.hexapod} />;
   if (machineId === "dof6") return <Dof6LivePreview config={config.dof6} />;
   if (machineId === "conveyor") return <ConveyorLivePreview config={config.conveyor} />;
@@ -420,6 +421,54 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
       <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
         <Cpu className="h-3.5 w-3.5 text-orange-400" />
         {isTank ? "ESP32 + 6× TMC2209 + PCA9685" : "ESP32 + 2× PCA9685"} · {powerLabel}
+      </div>
+    </div>
+  );
+}
+
+function AsrsLivePreview({ config }: { config: ConfigState["asrs"] }) {
+  const renderSrc = `${RAW}/machines/08_asrs_warehouse/03_cad_and_drawings/ASRS_00_3D_Preview_RevE.png`;
+  const chainLabel = "Rev E · 100 % 3D-printet reol + Ø8 mm kran";
+
+  return (
+    <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
+      <AnimatePresence mode="wait">
+        <motion.img
+          key={renderSrc}
+          src={renderSrc}
+          alt={`3x3 AS/RS Højlager Rev E — ${chainLabel}`}
+          initial={{ opacity: 0, scale: 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.01 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
+          className="h-full w-full object-contain"
+        />
+      </AnimatePresence>
+
+      <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <span className="rounded-full border border-orange-400/50 bg-orange-950/80 px-3 py-1 text-[11px] font-semibold text-orange-200 backdrop-blur-md">
+          3×3 AS/RS Højlager · {chainLabel}
+        </span>
+        {config.w5500 && (
+          <span className="rounded-full border border-amber-400/45 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur-md">
+            + W5500 Modbus TCP
+          </span>
+        )}
+        {config.tofSlotCheck && (
+          <span className="rounded-full border border-emerald-400/40 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+            + VL53L0X Pladstjek
+          </span>
+        )}
+        {config.psu12v && (
+          <span className="rounded-full border border-sky-400/40 bg-slate-950/75 px-3 py-1 text-[11px] font-semibold text-sky-300 backdrop-blur-md">
+            + 12 V / 3 A PSU
+          </span>
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-md">
+        <Cpu className="h-3.5 w-3.5 text-orange-400" />
+        ESP32 + 3× TMC2209 · 420 × 260 × 360 mm · 12 V / 3 A
       </div>
     </div>
   );

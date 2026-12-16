@@ -30,7 +30,6 @@ from __future__ import annotations
 import json
 import math
 import shutil
-import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -853,43 +852,53 @@ def _check_no_overlap(placed_items: list[tuple[str, trimesh.Trimesh, tuple[float
         boxes.append((name, x0, y0, x1, y1))
 
 
-PETG_SLIC3R_CONFIG = """\
-; printer_model = MK4
-; gcode_flavor = marlin2
-; bed_shape = 0x0,250x0,250x210,0x210
-; max_print_height = 220
-; nozzle_diameter = 0.4
-; layer_height = 0.2
-; first_layer_height = 0.2
-; perimeters = 4
-; top_solid_layers = 5
-; bottom_solid_layers = 5
-; fill_density = 25%
-; fill_pattern = gyroid
-; filament_type = PETG
-; temperature = 245
-; first_layer_temperature = 240
-; bed_temperature = 80
-; first_layer_bed_temperature = 80
-; support_material = 0
-; support_material_auto = 0
-; support_material_style = organic
-; support_material_buildplate_only = 1
-"""
+AAMS_MK4_PROFILE_3MF = PKG_DIR.parent / "AAMS MK4 2026.3mf"
 
 
-# Complete, PrusaSlicer-normalized profile; supports the chute shelf at Z=59.5 mm.
-DIVERTER_SLIC3R_CONFIG = "".join(
-    "; " + line + "\n"
-    for line in (Path(__file__).resolve().parent / "diverter_petg_prusaslicer.ini").read_text().splitlines()
-    if line and not line.startswith("#")
-)
+def _load_aams_mk4_config(overrides: dict[str, str] | None = None) -> str:
+    """Load authoritative Metadata/Slic3r_PE.config from AAMS MK4 2026.3mf and apply per-plate overrides."""
+    with zipfile.ZipFile(AAMS_MK4_PROFILE_3MF, "r") as zf:
+        raw = zf.read("Metadata/Slic3r_PE.config").decode("utf-8")
+    if not overrides:
+        return raw
+    lines: list[str] = []
+    applied: set[str] = set()
+    for line in raw.splitlines():
+        replaced = False
+        if line.startswith("; ") and " = " in line:
+            key = line[2:].split(" = ", 1)[0]
+            if key in overrides:
+                lines.append(f"; {key} = {overrides[key]}")
+                applied.add(key)
+                replaced = True
+        if not replaced:
+            lines.append(line)
+    for key, val in overrides.items():
+        if key not in applied:
+            lines.append(f"; {key} = {val}")
+    return "\n".join(lines) + "\n"
+
+
+PETG_NO_SUPPORT_CONFIG = _load_aams_mk4_config({
+    "support_material": "0",
+    "support_material_auto": "0",
+    "support_material_buildplate_only": "0",
+    "notes": "AAMS Pakke 2 Heavy-Duty Plade 1: AAMS MK4 2026 PETG profile, 0 support.",
+})
+
+PETG_ORGANIC_SUPPORT_CONFIG = _load_aams_mk4_config({
+    "support_material": "1",
+    "support_material_auto": "1",
+    "support_material_style": "organic",
+    "support_material_buildplate_only": "1",
+    "notes": "AAMS Pakke 2 Heavy-Duty/Diverter: AAMS MK4 2026 PETG profile + buildplate-only organic support.",
+})
 
 
 def _write_3mf(
     out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]
 ) -> tuple[float, float]:
-    _check_no_overlap(placed_items, min_gap=3.0)
+    _check_no_overlap(placed_items, min_gap=4.0)
 
     ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
     ET.register_namespace("", ns)
@@ -919,21 +928,52 @@ def _write_3mf(
         all_min = np.minimum(all_min, pmin)
         all_max = np.maximum(all_max, pmax)
 
+    if any(name.startswith("CONV_HD_04_") for name, *_ in placed_items):
+        assembly_id = str(len(placed_items) + 1)
+        assembly = ET.SubElement(resources, f"{{{ns}}}object", {"id": assembly_id, "type": "model", "name": out_path.stem})
+        # Components are imported as separate PrusaSlicer objects. A single mesh
+        # with disconnected solids makes organic support generation truly shared.
+        merged_mesh = ET.SubElement(assembly, f"{{{ns}}}mesh")
+        merged_vertices = ET.SubElement(merged_mesh, f"{{{ns}}}vertices")
+        merged_triangles = ET.SubElement(merged_mesh, f"{{{ns}}}triangles")
+        offset = 0
+        for item in list(build):
+            source = next(o for o in resources if o.get("id") == item.get("objectid"))
+            tf = list(map(float, item.get("transform").split()))[-3:]
+            vertices = source.find(f"{{{ns}}}mesh/{{{ns}}}vertices")
+            for v in vertices:
+                ET.SubElement(merged_vertices, f"{{{ns}}}vertex", {c: f"{float(v.get(c)) + tf[i]:.4f}" for i, c in enumerate("xyz")})
+            for tri in source.findall(f"{{{ns}}}mesh/{{{ns}}}triangles/{{{ns}}}triangle"):
+                ET.SubElement(merged_triangles, f"{{{ns}}}triangle", {c: str(int(tri.get(c)) + offset) for c in ("v1", "v2", "v3")})
+            offset += len(vertices)
+            build.remove(item)
+        for source in list(resources):
+            if source is not assembly:
+                resources.remove(source)
+        assembly.set("id", "1")
+        ET.SubElement(build, f"{{{ns}}}item", {"objectid": "1", "transform": "1 0 0 0 1 0 0 0 1 0 0 0"})
+
     xml_bytes = b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(model, encoding="utf-8")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
         zf.writestr("_rels/.rels", RELS_XML)
         zf.writestr("3D/3dmodel.model", xml_bytes)
-        is_diverter = any(name == "CONV_OPT_05c_Side_Exit_Chute" for name, *_ in placed_items)
-        zf.writestr("Metadata/Slic3r_PE.config",
-                    DIVERTER_SLIC3R_CONFIG if is_diverter else PETG_SLIC3R_CONFIG)
+        zf.writestr("Metadata/AAMS_part_names.txt", "\n".join(item[0] for item in placed_items))
+        needs_support = any(
+            name == "CONV_OPT_05c_Side_Exit_Chute" or name.startswith(("CONV_HD_04_", "CONV_HD_05_"))
+            for name, *_ in placed_items
+        )
+        zf.writestr(
+            "Metadata/Slic3r_PE.config",
+            PETG_ORGANIC_SUPPORT_CONFIG if needs_support else PETG_NO_SUPPORT_CONFIG,
+        )
 
     span = all_max - all_min
     return float(span[0]), float(span[1])
 
 
-def generate_3mf_plates(plate_names: set[str] | None = None) -> None:
+def generate_3mf_plates() -> None:
     print("-" * 86)
     print("Generating Heavy-Duty 3:1 & MG996R Diverter .3mf Build Plates (safe X[5,215] Y[5,205])")
     print("-" * 86)
@@ -949,13 +989,12 @@ def generate_3mf_plates(plate_names: set[str] | None = None) -> None:
 
     # Plate 2: Full Slide Bed + 2x Hex-Locking Cross Braces
     plate2_items = [
-        ("CONV_HD_05_Full_Slide_Bed", _load_mesh(HD_STL_DIR / "CONV_HD_05_Full_Slide_Bed.stl", (0, 0, 0)), (110.0, 58.0)),
+        ("CONV_HD_05_Full_Slide_Bed", _load_mesh(HD_STL_DIR / "CONV_HD_05_Full_Slide_Bed.stl", (180, 0, 0)), (110.0, 58.0)),
         ("CONV_15_Cross_Brace_1",     _load_mesh(STD_STL_DIR / "CONV_15_Cross_Brace_x2.stl", (0, 0, 90)),  (110.0, 118.0)),
         ("CONV_15_Cross_Brace_2",     _load_mesh(STD_STL_DIR / "CONV_15_Cross_Brace_x2.stl", (0, 0, 90)),  (110.0, 148.0)),
     ]
 
     # Plate 3A & 3B: 24 + 22 = 46x Heavy-Duty Chain Links (4 cols x 6 rows rotated 90° -> >= 4.0 mm gap)
-    # Flat slat top on the bed; hinge barrels grow upwards.
     link_mesh = _load_mesh(HD_STL_DIR / "CONV_HD_04_Heavy_Chain_Link.stl", (180, 0, 90))
     plate3a_items = []
     plate3b_items = []
@@ -974,7 +1013,7 @@ def generate_3mf_plates(plate_names: set[str] | None = None) -> None:
     plate4_items = [
         ("CONV_OPT_05a_Diverter_Base_MG996R", _load_mesh(HD_STL_DIR / "CONV_OPT_05a_Diverter_Base_MG996R.stl", (-90, 0, 0)), (56.0, 42.0)),
         ("CONV_OPT_05b_Diverter_Arm",         _load_mesh(HD_STL_DIR / "CONV_OPT_05b_Diverter_Arm.stl", (0, 0, 0)),           (152.0, 42.0)),
-        ("CONV_OPT_05c_Side_Exit_Chute",      _load_mesh(HD_STL_DIR / "CONV_OPT_05c_Side_Exit_Chute.stl", (22, 90, 0)),      (110.0, 145.0)),
+        ("CONV_OPT_05c_Side_Exit_Chute",      _load_mesh(HD_STL_DIR / "CONV_OPT_05c_Side_Exit_Chute.stl", (202, 0, 0)),      (110.0, 145.0)),
     ]
 
     plates = {
@@ -986,25 +1025,16 @@ def generate_3mf_plates(plate_names: set[str] | None = None) -> None:
     }
 
     for plate_name, items in plates.items():
-        if plate_names is not None and plate_name not in plate_names:
-            continue
-        bambu_path = PRINT_DIR / "bambu_orca" / plate_name
+        bambu_path = PRINT_DIR / "bambu_orca" / "heavy_duty" / plate_name
         sx, sy = _write_3mf(bambu_path, items)
         for folder in ("prusa", "creality_generic"):
-            dst = PRINT_DIR / folder / plate_name
+            dst = PRINT_DIR / folder / "heavy_duty" / plate_name
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(bambu_path, dst)
-        print(f"  [3MF OK] {plate_name:<58} | {sx:5.1f} x {sy:5.1f} mm ({len(items):2d} parts) | >=3mm gap")
+        print(f"  [3MF OK] {plate_name:<58} | {sx:5.1f} x {sy:5.1f} mm ({len(items):2d} parts) | >=4mm gap")
 
 
 def main() -> None:
-    # Orientation-only rebuild: preserve CAD, assembly transforms and other plates.
-    if "--phase1" in sys.argv:
-        generate_3mf_plates({
-            "Pakke2_HeavyDuty_Plade3A_24x_HD_Kaedeled_PETG.3mf",
-            "Pakke2_HeavyDuty_Plade3B_22x_HD_Kaedeled_PETG.3mf",
-        })
-        return
     print("=" * 86)
     print("AAMS Pakke 2: Heavy-Duty 3:1 Enclosed Gearbox & MG996R Diverter (OCCT 8.0 Rev L1)")
     print("=" * 86)

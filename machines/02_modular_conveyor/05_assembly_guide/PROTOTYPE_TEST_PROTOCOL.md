@@ -6,7 +6,7 @@
 
 ## Fase 1: `Testplade0` — Printtolerance & Pasning (Go / No-Go)
 
-Print [`Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf`](../02_print_files/prusa/Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf) *før* de øvrige plader (PETG anbefales: `240/245 °C`, `4` vægge, `25 %` gyroid).
+Print [`Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf`](../02_print_files/prusa/standard/Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf) *før* de øvrige plader (PETG anbefales: `240/245 °C`, `4` vægge, `25 %` gyroid).
 
 | Kontrolpunkt | Nominelt CAD-mål | Acceptkriterium (fysisk pasning) | Hvis for stramt / løst (justér i slicer — fil IKKE i STL!) | Målt / OK? |
 | :--- | :---: | :--- | :--- | :---: |

@@ -17,6 +17,7 @@
 | **4** | `04_calculations/` | Analytisk styrke- & dimensioneringsrapport (`PETG`, aksler, lejer, ramme, lukket `17T:51T` HD 3:1) | [styrkeberegning.pdf](04_calculations/styrkeberegning.pdf) |
 | **5** | `05_assembly_guide/` | 10-trins standard samleguide + selvstændig 12-trins Heavy-Duty 3:1 & Diverter guide | [samleguide.pdf](05_assembly_guide/samleguide.pdf) · [**samleguide_heavy_duty.pdf**](05_assembly_guide/samleguide_heavy_duty.pdf) · [PROTOTYPE_TEST_PROTOCOL.md](05_assembly_guide/PROTOTYPE_TEST_PROTOCOL.md) |
 | **6** | `06_firmware/` | ESP32-firmware (`TMC2209 UART2 + StallGuard4`), sikkerhedskredsløb & Python master | [Firmware-guide](06_firmware/README.md) · [esp32/](06_firmware/esp32/) · [python/](06_firmware/python/) |
+| **7** | `07_laser_cut_edition/` | **6 mm Birkekrydsfiner Laser-Edition** (`600×400` & `400×300` DXF/SVG plader, 100 % COTS/kæde-kompatibel) | [Laser-guide](07_laser_cut_edition/README.md) · [**samleguide_laser_cut.pdf**](07_laser_cut_edition/samleguide_laser_cut.pdf) · [sheets/](07_laser_cut_edition/sheets/) |
 
 ## Modulære længdevarianter (`300 / 450 / 600 mm`)
 

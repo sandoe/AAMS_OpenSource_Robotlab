@@ -1,0 +1,276 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{%
+  \usepackage{aams_engineering}%
+}{%
+  \usepackage{../../../_shared/latex/aams_engineering}%
+}
+
+% --- Præcis AAMS-farvepalet (Rev L1) ---
+\definecolor{aamsnavy}{HTML}{0F2942}
+\definecolor{aamsblue}{HTML}{1F5E8D}
+\definecolor{aamsorange}{HTML}{D95F02}
+\definecolor{aamsgreen}{HTML}{1B7837}
+
+% --- Dokument-metadata ---
+\aamsmachine{Pakke 2: Modulært Kæde-Transportbånd}
+\aamsdoctype{Print- \& Produktionsplan}
+\aamsrev{Rev L1}
+\aamsdate{2026-12-07}
+\aamsauthor{AAMS Open-Source Robotlab}
+
+\geometry{top=16mm, bottom=16mm, left=15mm, right=15mm, headheight=20pt}
+
+% --- Hjælpemakroer ---
+\newcommand{\fn}[1]{{\ttfamily\scriptsize\nolinkurl{#1}}}
+\newcommand{\cb}{$\square$}
+\newcommand{\badge}[2]{%
+  \tikz[baseline=(X.base)]\node[fill=#1, text=white, font=\bfseries\scriptsize, rounded corners=1.5pt, inner xsep=3.5pt, inner ysep=1.2pt] (X) {#2};%
+}
+
+\begin{document}
+
+% =============================================================================
+% SIDE 1: TITELBANNER, PRODUKTIONSFLOW & FASE 1 (FÆLLES FOR BEGGE SPOR)
+% =============================================================================
+\aamstitlebanner{Print- \& Produktionsrækkefølge --- AAMS Pakke 2 Transportbånd (Rev L1)}{%
+  Nul-spild printplan: Bånd \& drivlinje først, derefter valg mellem Laser-cut eller 3D-printet ramme%
+}
+
+\vspace{-1mm}
+\section*{Produktionsflow: Fra tolerancetest til færdigt anlæg}
+\vspace{-2mm}
+
+\noindent
+\begin{tikzpicture}[
+  x=0.985mm, y=0.94mm,
+  every node/.style={font=\sffamily},
+  stepbox/.style={
+    draw=aamsnavy, fill=aamslight, line width=0.75pt, rounded corners=2.5pt,
+    align=center, minimum height=13.5mm, inner sep=2.2pt, font=\sffamily\scriptsize
+  },
+  decbox/.style={
+    draw=aamsorange, fill=aamswarnbg, line width=0.9pt, rounded corners=2.5pt,
+    align=center, minimum height=10mm, inner sep=2.5pt, font=\sffamily\scriptsize\bfseries, text=aamsnavy
+  },
+  trackA/.style={
+    draw=aamsgreen, fill=aamsgreenbg, line width=0.85pt, rounded corners=2.5pt,
+    align=center, minimum height=13mm, inner sep=3pt, font=\sffamily\scriptsize
+  },
+  trackB/.style={
+    draw=aamsblue, fill=aamslight, line width=0.85pt, rounded corners=2.5pt,
+    align=center, minimum height=13mm, inner sep=3pt, font=\sffamily\scriptsize
+  },
+  optbox/.style={
+    draw=aamsborder!90!black, fill=aamsgray, line width=0.7pt, dashed, rounded corners=2.5pt,
+    align=center, minimum height=10mm, inner sep=2.5pt, font=\sffamily\scriptsize
+  },
+  arr/.style={-{Stealth[length=2.2mm, width=1.6mm]}, line width=0.8pt, color=aamsnavy},
+  arrG/.style={-{Stealth[length=2.2mm, width=1.6mm]}, line width=0.8pt, color=aamsgreen},
+  arrB/.style={-{Stealth[length=2.2mm, width=1.6mm]}, line width=0.8pt, color=aamsblue},
+  arrO/.style={-{Stealth[length=2.2mm, width=1.6mm]}, line width=0.75pt, color=aamsorange}
+]
+  % Ydre ramme
+  \draw[aamsborder, line width=0.5pt, rounded corners=3pt, fill=white] (0,0) rectangle (180,68);
+  \node[anchor=west, font=\bfseries\scriptsize, text=aamsblue] at (3,64.2) {FASE 1 --- ALTID FØRST (FÆLLES FOR BÅDE LASER-CUT \& 3D-PRINT)};
+
+  % Række 1: Fase 1 (4 bokse)
+  \node[stepbox, text width=35mm] (t0) at (22,52.5) {%
+    \textbf{\textcolor{aamsnavy}{1. Testplade 0}}\\
+    Tolerance \& akselslip\\
+    \textcolor{aamsblue}{\tiny PETG $|$ 18,1 g $|$ 1t 42m}
+  };
+  \node[stepbox, text width=37mm] (chain) at (67,52.5) {%
+    \textbf{\textcolor{aamsnavy}{2. Kædebånd (4A + 4B)}}\\
+    26 + 20 kædeled (46 stk.)\\
+    \textcolor{aamsblue}{\tiny PETG $|$ 167,5 g $|$ 16t 39m}
+  };
+  \node[stepbox, text width=37mm] (drive) at (113,52.5) {%
+    \textbf{\textcolor{aamsnavy}{3. Drivlinje (4 STL'er)}}\\
+    12T hjul, encoder, slider\\
+    \textcolor{aamsblue}{\tiny PETG $|$ 4 vægge / 25\,\%}
+  };
+  \node[stepbox, text width=36mm] (pucks) at (158,52.5) {%
+    \textbf{\textcolor{aamsnavy}{4. Pucks (Plade 5)}}\\
+    5$\times$ emner (PLA + M601)\\
+    \textcolor{aamsorange}{\tiny Pause Z=17,2 mm $|$ 3t 11m}
+  };
+
+  \draw[arr] (t0.east) -- (chain.west);
+  \draw[arr] (chain.east) -- (drive.west);
+  \draw[arr] (drive.east) -- (pucks.west);
+
+  % Beslutningsknude
+  \node[decbox, text width=58mm] (dec) at (90,35.5) {%
+    \textcolor{aamsorange}{BESLUTNING:} Vælg ramme-produktion (Fase 2)
+  };
+  \draw[arrO] (pucks.south) |- (dec.east);
+
+  % Række 2: Spor A & Spor B
+  \node[trackA, text width=76mm] (sporA) at (45,19) {%
+    \textbf{\textcolor{aamsgreen}{Spor A: Laser-cut 6 mm birk (1$\times$ 600$\times$400 mm)}}\\
+    \texttt{\tiny Pakke2\_Laser\_6mm\_Birk\_600x400.dxf} --- 50 dele, 100\,\% limfri
+  };
+  \node[trackB, text width=76mm] (sporB) at (135,19) {%
+    \textbf{\textcolor{aamsblue}{Spor B: 3D-print PETG (Core1 $\rightarrow$ Core2 $\rightarrow$ Core3)}}\\
+    Komplet 3D-printet ramme, portal \& styreboks (644,4 g $|$ 52t 32m)
+  };
+
+  \draw[arrG] (dec.west) -| (sporA.north) node[pos=0.35, above, font=\bfseries\tiny, text=aamsgreen] {Laser tilgængelig};
+  \draw[arrB] (dec.east) -| (sporB.north) node[pos=0.35, above, font=\bfseries\tiny, text=aamsblue] {Kun 3D-printer};
+
+  % Række 3: Valgfri udvidelser
+  \node[optbox, text width=156mm] (opt) at (90,6) {%
+    \textbf{\textcolor{aamsnavy}{Valgfri udvidelser (Fase 3):}} Heavy-Duty 3:1 gearkasse \& HD-kæde \quad$|$\quad MG996R Diverter \quad$|$\quad 450--600 mm forlænger \quad$|$\quad Sensorbeslag OPT01--04
+  };
+  \draw[arr, dashed] (sporA.south) -- (sporA.south |- opt.north);
+  \draw[arr, dashed] (sporB.south) -- (sporB.south |- opt.north);
+\end{tikzpicture}
+
+\vspace{1mm}
+\section*{Fase 1: Altid først --- fælles for BÅDE Laser-cut og 3D-print}
+\vspace{-2.5mm}
+{\small Print disse 5 jobs i rækkefølge. Alle tids- og gramtal er verificeret i \textbf{PrusaSlicer 2.9.6} (normal-tilstand, 0,20 mm laghøjde, 0 kollisioner). Ved at færdiggøre bånd, drivlinje og pucks først undgår du spildprint, hvis rammevalget (Spor A vs.\ Spor B) ændres undervejs.}
+
+\vspace{0.5mm}
+\renewcommand{\arraystretch}{1.14}
+\noindent
+\begin{tabularx}{\textwidth}{@{} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{31mm} r r @{}}
+  \toprule
+  \rowcolor{aamsnavy}
+  \textcolor{white}{\textbf{OK}} &
+  \textcolor{white}{\textbf{Plade / Filnavn (under \texttt{02\_print\_files/})}} &
+  \textcolor{white}{\textbf{Materiale \& Profil}} &
+  \textcolor{white}{\textbf{Filament}} &
+  \textcolor{white}{\textbf{Tid}} \\
+  \midrule
+  \cb &
+  \textbf{1. Testplade 0 (Obligatorisk tolerancetest)}\newline
+  \fn{standard/Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf} &
+  \badge{aamsblue}{PETG} 0,20 mm &
+  18,1 g &
+  1t 42m \\
+  \rowcolor{aamsgray}
+  \cb &
+  \textbf{2. Kædebånd --- Batch 1 (26$\times$ \texttt{CONV\_06})}\newline
+  \fn{standard/Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf} &
+  \badge{aamsblue}{PETG} 0,20 mm &
+  94,7 g &
+  9t 25m \\
+  \cb &
+  \textbf{3. Kædebånd --- Batch 2 (20$\times$ \texttt{CONV\_06}, i alt 46 inkl.\ 2 res.)}\newline
+  \fn{standard/Pakke2_Plade4B_20x_Kaedeled_Batch2.3mf} &
+  \badge{aamsblue}{PETG} 0,20 mm &
+  72,8 g &
+  7t 14m \\
+  \rowcolor{aamsgray}
+  \cb &
+  \textbf{4. Drivlinje --- 4 løse STL'er fra \texttt{02\_print\_files/stl/} på én plade:}\newline
+  {\scriptsize\ttfamily CONV\_04\_Drive\_Sprocket\_12T.stl} (1$\times$), {\scriptsize\ttfamily CONV\_05\_Idler\_Sprocket\_12T.stl} (1$\times$), {\scriptsize\ttfamily CONV\_14\_Tensioner\_Slider\_x2.stl} (2$\times$), {\scriptsize\ttfamily CONV\_08\_Encoder\_Wheel\_20Slot.stl} (1$\times$) &
+  \badge{aamsblue}{PETG} 4 vægge,\newline 25\,\% gyroid &
+  {\scriptsize (fra STL)} &
+  {\scriptsize $\approx$ 3,5t} \\
+  \cb &
+  \textbf{5. Emne-pucks (5$\times$ \texttt{CONV\_12} m.\ indlagt stålskive)}\newline
+  \fn{standard/Pakke2_Plade5_5x_Pucks_M601_Z17_2mm.3mf}\newline
+  {\scriptsize\textcolor{aamsorange}{\textbf{Pause ved $Z = 17{,}2\text{ mm}$ (lag 86):}} Indlæg forzinket \texttt{DIN 9021 M6} skive.} &
+  \badge{aamsorange}{Mat PLA} M601\newline 0 g support &
+  44,6 g &
+  3t 11m \\
+  \midrule
+  \multicolumn{3}{@{}r}{\textbf{Fase 1 total (ekskl.\ løse drivlinje-STL'er):}} &
+  \textbf{230,2 g} &
+  \textbf{21t 32m} \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{1.5mm}
+\begin{resultat}[NUL-SPILD PRINCIPPET --- DERFOR KØRER FASE 1 ALTID FØRST]
+  {\small Kædeled, kædehjul, båndstrammere, encoderhjul og pucks er \textbf{100\,\% identiske} uanset om rammen laserskæres i 6 mm birk (Spor A) eller 3D-printes i PETG (Spor B). Når Fase 1 er bestået, kan hele drivlinjen samles og prøvekøres på under 15 minutter efter rammen er klar.}
+\end{resultat}
+
+% =============================================================================
+% SIDE 2: FASE 2 (SPOR A / SPOR B), VALGFRI UDVIDELSER & VÆRKSTEDSTIPS
+% =============================================================================
+\clearpage
+\section*{Fase 2: Vælg ramme-produktion (Spor A eller Spor B)}
+\vspace{-2mm}
+
+\begin{tcolorbox}[
+  colback=aamsgreenbg, colframe=aamsgreen, coltitle=white,
+  fonttitle=\bfseries\small, title={SPOR A --- Laser-cut ramme i 6 mm birkekrydsfiner (100\,\% limfri, hurtigst!)},
+  arc=2pt, boxrule=0.8pt, left=7pt, right=7pt, top=4pt, bottom=4pt
+]
+  \begin{tabularx}{\linewidth}{@{} c >{\raggedright\arraybackslash}X l @{}}
+    \cb &
+    \fn{07_laser_cut_edition/sheets/Pakke2_Laser_6mm_Birk_600x400.dxf} &
+    \badge{aamsgreen}{1 plade} \textbf{600$\times$400 mm} \\
+  \end{tabularx}
+  \vspace{1mm}
+  {\footnotesize
+    \textbf{Specifikation:} \textbf{50 dele} på én enkelt 6 mm birkekrydsfiner-plade, kompenseret for \textbf{0,15 mm kerf}, inkl.\ indbygget \textbf{testkam} (5,7--6,3 mm) til hurtig pasningskontrol før fuldt snit. \textbf{100\,\% limfri} tapsamling med M3/M4-skruer --- klar til samling på ca.\ 12--15 min.\ lasertid.
+  }
+\end{tcolorbox}
+
+\vspace{1.5mm}
+\begin{tcolorbox}[
+  colback=aamslight, colframe=aamsblue, coltitle=white,
+  fonttitle=\bfseries\small, title={SPOR B --- 3D-printet PETG-ramme (hvis du ikke bruger laserskærer)},
+  arc=2pt, boxrule=0.8pt, left=7pt, right=7pt, top=4pt, bottom=4pt
+]
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}{@{} c >{\raggedright\arraybackslash}X r r @{}}
+    \toprule
+    \textbf{OK} & \textbf{Plade (under \texttt{02\_print\_files/standard/})} & \textbf{Filament} & \textbf{Tid} \\
+    \midrule
+    \cb & \textbf{Core 1:} \fn{Pakke2_Core1_Structural_PETG.3mf} {\scriptsize(bagvange R, ben 1, sliske, tværstivere)}\newline
+        {\scriptsize\textcolor{aamsorange}{\textbf{Nul-spild tip:}} Slet \texttt{CONV\_04}, \texttt{CONV\_05}, \texttt{CONV\_08} og \texttt{CONV\_14} fra Core 1, hvis de allerede er printet i Fase 1!} & 234,7 g & 19t 50m \\
+    \cb & \textbf{Core 2:} \fn{Pakke2_Core2_Structural_PETG.3mf} {\scriptsize(motorhus, sensorportal, ben 2, låg)} & 202,4 g & 16t 03m \\
+    \cb & \textbf{Core 3:} \fn{Pakke2_Core3_Structural_PETG.3mf} {\scriptsize(forvanger L/R, bagvange L, ESP32-styreboks)} & 207,3 g & 16t 39m \\
+    \midrule
+    \multicolumn{2}{@{}r}{\textbf{Spor B total (3 plader, PETG):}} & \textbf{644,4 g} & \textbf{52t 32m} \\
+    \bottomrule
+  \end{tabularx}
+\end{tcolorbox}
+
+\vspace{1.5mm}
+\section*{Fase 3: Valgfri udvidelser (Standard \& Heavy-Duty 3:1)}
+\vspace{-2mm}
+\renewcommand{\arraystretch}{1.2}
+\noindent
+\begin{tabularx}{\textwidth}{@{} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{31mm} r r @{}}
+  \toprule
+  \rowcolor{aamsnavy}
+  \textcolor{white}{\textbf{OK}} &
+  \textcolor{white}{\textbf{Udvidelsesplade (PrusaSlicer 2.9.6 verificeret)}} &
+  \textcolor{white}{\textbf{Formål / Bemærkning}} &
+  \textcolor{white}{\textbf{Filament}} &
+  \textcolor{white}{\textbf{Tid}} \\
+  \midrule
+  \cb & \fn{standard/Pakke2_Plade6_450_600mm_Forlaengermoduler_PETG.3mf} & 450 / 600 mm båndlængde & 89,9 g & 7t 02m \\
+  \rowcolor{aamsgray}
+  \cb & \fn{standard/Pakke2_Opt_Plade_Sensorbeslag_OPT01-04.3mf} & Ekstra sensorbeslag (OPT01--04) & 48,3 g & 4t 02m \\
+  \cb & \fn{heavy_duty/Pakke2_HeavyDuty_Plade1_3to1_Gear_og_Hus_PETG.3mf} & 3:1 gearkasse (\textbf{0 g support}) & 122,2 g & 12t 31m \\
+  \rowcolor{aamsgray}
+  \cb & \fn{heavy_duty/Pakke2_HeavyDuty_Plade2_Glidebund_og_Tvaerstivere_PETG.3mf} & HD glidebund \& tværstivere & 69,4 g & 6t 57m \\
+  \cb & \fn{heavy_duty/Pakke2_HeavyDuty_Plade3A_24x_HD_Kaedeled_PETG.3mf} & 24$\times$ HD-led (\textbf{erstatter 4A}) & 101,6 g & 14t 56m \\
+  \rowcolor{aamsgray}
+  \cb & \fn{heavy_duty/Pakke2_HeavyDuty_Plade3B_22x_HD_Kaedeled_PETG.3mf} & 22$\times$ HD-led (\textbf{erstatter 4B}) & 93,1 g & 13t 42m \\
+  \cb & \fn{heavy_duty/Pakke2_Opt_Plade_MG996R_Diverter_PETG.3mf} & MG996R sorteringsarm (3,4 g sup.) & 84,1 g & 5t 45m \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{2.5mm}
+\begin{tip}[VÆRKSTEDSTIPS --- KONTROLPUNKTER FØR DU STARTER DE STORE PRINT]
+  \begin{itemize}[leftmargin=1.3em, itemsep=2.2pt, topsep=1pt]
+    \item \textbf{Testplade 0 kontrolpunkter (bestå alle 3 før 4A/4B):}
+      (1) \textbf{608ZZ-leje} ($\varnothing 22\text{ mm}$) skal glide stramt men uden revner i lejehullet;
+      (2) \textbf{$\varnothing 8\text{ mm}$ drivaksel} skal passe uden slør i encoderhjul (\texttt{CONV\_08}) og kædehjul;
+      (3) \textbf{$\varnothing 2{,}0 \times 45\text{ mm}$ kædestifter} skal kunne skubbes gennem de to test-kædeled (\texttt{CONV\_06}) med håndkraft, så leddet bevæger sig helt frit. Justér evt.\ \emph{XY Size Compensation} ($\pm 0{,}05\text{ mm}$) i sliceren før fuld produktion.
+    \item \textbf{M601 kulstofstål-skive i pucks (\texttt{CONV\_12}):}
+      Brug udelukkende \textbf{forzinket kulstofstål \texttt{DIN 9021 M6}} ($\varnothing 18\text{ mm}$ udv.) --- \textbf{aldrig A2/A4 rustfri stål!} Austenitisk rustfrit stål sænker den induktive M12-sensors detektionsafstand med over 50\,\%, hvilket giver fejlsortering. Tjek med en magnet før indlægning.
+    \item \textbf{Bambu Studio / OrcaSlicer / Cura (Lag 86 note):}
+      PrusaSlicer-filen indeholder allerede \texttt{M601}-pausen ved $Z = 17{,}2\text{ mm}$. Hvis du re-slicer i \textbf{Bambu Studio, OrcaSlicer eller Cura} ved 0,20 mm laghøjde, skal du manuelt tilføje \emph{Add Pause / Pause at Height} på \textbf{lag 86} ($Z = 17{,}2\text{ mm}$), så dysen stopper lige før toppen lukkes over skive-lommen.
+  \end{itemize}
+\end{tip}
+
+\end{document}

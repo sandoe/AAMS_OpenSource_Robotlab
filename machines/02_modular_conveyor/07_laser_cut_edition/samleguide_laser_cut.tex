@@ -1,0 +1,322 @@
+\documentclass[10pt,a4paper]{article}
+\IfFileExists{aams_engineering.sty}{\usepackage{aams_engineering}}{\usepackage{../../../_shared/latex/aams_engineering}}
+\aamsmachine{Pakke 2: Conveyor 300 mm}
+\aamsdoctype{Laser-samleguide}
+\aamsrev{Rev L2}
+\aamsdate{2026-12-04}
+\aamsauthor{AAMS Open-Source Robotlab}
+\setlength{\headheight}{20pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\id}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\kontrol}[1]{\par\textcolor{aamsteal}{\textbf{Kontrol før næste trin:}} #1}
+\newcommand{\step}[2]{\subsection*{Trin #1 --- #2}}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=3pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{document}
+\aamstitlebanner{Samle- og idriftsættelsesmanual}{AAMS Pakke 2: Modulært kæde-transportbånd\\Standard 300 mm --- 6,0 mm birkekrydsfiner, Laser-Cutter Edition}
+\begin{figure}[H]\centering
+\fcolorbox{aamsborder}{white}{\includegraphics[width=.90\linewidth,height=68mm,keepaspectratio]{sheets/Pakke2_Laser_6mm_Birk_600x400.png}}
+\caption{600 $\times$ 400 mm pladelayout: 25 unikke laserskårne dele, 50 emner (100\,\% limfri konstruktion inkl.\ \id{LASER_00_Kerf_Test_Comb}). Layoutet er et overblik, ikke en skæreskabelon i målestok.}
+\end{figure}
+\begin{sikkerhed}[LÆS FØR SKÆRING OG SAMLING SAMT SPÆNDINGSTILSLUTNING]
+\small
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt,topsep=0pt]
+\item Brug kun \textbf{SELV 12--24 V DC, min.\ 2 A}. Ingen 230 V i boksen. Anvend 3 A hovedsikring og fysisk hovedafbryder ved permanent undervisningsdrift.
+\item \textbf{LM2596S: mål og indstil 5,00 V DC ($\pm$0,05 V), før ESP32/W5500 tilsluttes!} W5500 og øvrig logik forsynes fra ESP32's 3V3, ikke direkte fra 5 V.
+\item \textbf{GPIO 35: BAT85/1N5819 Schottky er obligatorisk} mellem LJ12A3's sorte NPN-udgang og indgangen; anode mod GPIO, katode mod sensor. Montér 10 k$\Omega$ pull-up til 3,3 V.
+\item \textbf{SAFE\_01 NC på GPIO 33} er et firmwarebaseret stop: åben sløjfe giver stop og EN=HIGH, men VMOT er stadig forsynet. Det er \textbf{ikke en ISO 13849-1 hardware-sikkerhedsfunktion}.
+\item \textbf{Klemfare ved kædehjul og kobling:} afbryd strøm før indgreb. Afklar afskærmning og uafhængigt hardwarestop før elevdrift; hold hår, tøj og fingre væk.
+\item \textbf{Laser:} brug effektiv røgudsugning, godkendt maskine og lokale brandprocedurer. \textbf{Forlad aldrig laseren under skæring i 6 mm birkekrydsfiner.}
+\item \textbf{100\,\% limfri samling:} Alle $90^\circ$ træsamlinger er kerf-tunede press-fit tap-og-slids med mekaniske M3/M4 captive-nut T-slot boltlåse --- ingen trælim og ingen tørretid! Test altid pladetykkelsen med \id{LASER_00_Kerf_Test_Comb} før skæring.
+\item \textbf{Pucks CONV\_12:} indlæg DIN 9021 M6-skiver af kulstofstål, eventuelt forzinket; brug ikke A2/A4 rustfrit stål til den induktive detektion.
+\end{itemize}
+\end{sikkerhed}
+\par\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}\toprule
+\textbf{Tid (estimat)} & 3--4 timers aktivt arbejde (0 timers tørretid --- 100\,\% limfri).\\
+\textbf{Materiale / kerf} & 6,0 mm birkekrydsfiner B/BB / 0,15 mm.\\
+\textbf{Kinematik} & 12T, $p=15{,}0$ mm: 180,0 mm/omdr.; 16$\times$ microstep: 17,78 step/mm; FC-03: 9,00 mm/spalte.\\\bottomrule
+\end{tabularx}
+
+\clearpage
+\section{Hybrid-overblik og pladevalg}
+Strukturdelene laserskæres; kædehjul, kæde, pucks og strammere er fortsat 3D-printede. Denne manual gælder kun standardudgaven på 300 mm med direkte 1:1-drev og akselafstand 240 mm.
+\subsection*{Laserskårne dele --- 25 unikke / 50 emner (100\,\% limfri)}
+\par\noindent\begin{tabularx}{\linewidth}{@{}l c X@{}}\toprule
+\textbf{Del-ID (filnavn uden endelse)} & \textbf{Antal} & \textbf{Funktion}\\\midrule
+\id{LASER_00_Kerf_Test_Comb}&1&Kerf-testkam (5,70 / 5,85 / 6,00 / 6,15 mm)\\
+\id{LASER_01_Frame_Side_L} / \id{02_R}&2&Sidevanger (330$\times$45 mm, åben \id{CONV_14}-lomme + spændeskruekanal)\\
+\id{LASER_03_Motor_Mount_Plate} / \id{Gusset}&3&Motorplade ($Y=-73{,}5$ mm) + 2 knæplader (0 mm gab)\\
+\id{LASER_07_Gantry_Bridge} / \id{Leg}&3&Sensorportal (udvendige ben $|Y|=46$ mm, $\varnothing 10$ mm optisk hul)\\
+\id{LASER_09_EBox} (Bund/Long/Short/Ear)&9&Styreboks + 4 udvendige Z-akse V-Slot monteringsører\\
+\id{LASER_10_Chute_Floor} / \id{Cheek}&3&$22^\circ$ sliske med forlængede kinder boltet direkte i vanger\\
+\id{LASER_11_Support_Leg}&2&Støtteben ($X=35 / 205$ mm) med returløbs-udskæring ($Z=38\text{--}66$ mm) og $13$ mm søjler\\
+\id{LASER_13_Lid}&1&Ventileret låg med returløbsskinne-slots\\
+\id{LASER_15_Cross_Brace}&2&Tværstivere ($X=65 / 176$ mm)\\
+\id{LASER_16_Belt_Glide_Deck}&1&Øvre bæltestøtte (top $Z=107{,}15$ mm, bærer 48 mm kæde)\\
+\id{LASER_17_Return_Guide_Rail}&2&Returløbs-glideskinner ($Y=\pm 18{,}8$ mm, top $Z=37{,}5$ mm)\\
+\id{LASER_18_Bearing_Retainer}&4&Boltede 608ZZ holdeskiver ($\varnothing 16$ mm + $0{,}5$ mm M3-skive = 7,0 mm)\\
+\id{LASER_19_Tensioner_Cheek}&4&Boltede C-føringsplader til \id{CONV_14} (fri af kæde, \id{LASER_24} og kraver)\\
+\id{LASER_20_Tensioner_EndBlock}&2&Tappet/T-slot endeblok ($16{,}0$ mm tap efter kerf) med X-akse $\varnothing 3{,}4$ mm hul til M3$\times$30\\
+\id{LASER_21_Rail_VSlot_Flange}&2&Vandrette top-slot flanger (Z-akse M4 ved $Y=\pm 36$ mm)\\
+\id{LASER_22_Leg_VSlot_Flange}&4&Vandrette bund-slot flanger til støtteben (Z-akse M4)\\
+\id{LASER_23_Leg_Table_Foot}&4&Vandrette bordmonteringsfødder til støtteben (Z-akse M4)\\
+\id{LASER_24_Encoder_Shelf}&1&Udhængende FC-03 encoder-hylde ($Z=76{,}6$ mm, $Y=45\text{--}55$ mm)\\\midrule
+\textbf{I alt}&\textbf{50}&100\,\% limfri samling med press-fit + T-slot boltlåse.\\\bottomrule
+\end{tabularx}
+\subsection*{Fortsat 3D-printede dele}
+\par\noindent\begin{tabularx}{\linewidth}{@{}l c X@{}}\toprule
+\textbf{Del-ID}&\textbf{Antal}&\textbf{Materiale / brug}\\\midrule
+\id{CONV_04_Drive_Sprocket_12T}&1&PETG, drivhjul\\
+\id{CONV_05_Idler_Sprocket_12T}&1&PETG, medløber\\
+\id{CONV_06_Chain_Link}&44+2&PLA/PETG; 2 reserveled\\
+\id{CONV_12_Workpiece_Puck_35mm}&5&PLA, med stålskive\\
+\id{CONV_14_Tensioner_Slider_x2}&2&PETG, to slæder i alt\\\midrule
+\id{CONV_08_Encoder_Wheel_20Slot}&1&Valgfrit encoderhjul\\\bottomrule
+\end{tabularx}
+\subsection*{Skæredata og pladeguide}
+\par\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}\toprule
+\textbf{Materiale}&6,0 mm birkekrydsfiner (B/BB); mål faktisk tykkelse før skæring.\\
+\textbf{Kerf}&0,15 mm nominel skærebredde; kompensation er i skærefilerne.\\
+\textbf{CUT}&Rød \texttt{\#FF0000}, DXF ACI 1: gennemskæring.\\
+\textbf{ENGRAVE}&Blå \texttt{\#0000FF}, DXF ACI 5: ID'er og mærker; ikke gennemskæring.\\
+\textbf{600 $\times$ 400 mm}&Én plade, 50 emner (inkl.\ kerf-testkam); filstamme \id{Pakke2_Laser_6mm_Birk_600x400}.\\
+\textbf{400 $\times$ 300 mm}&K40/xTool: Plade1 med 15 emner, Plade2 med 35 emner. Brug begge layouts fra \id{sheets/}; kontrollér maskinens reelle arbejdsfelt.\\\bottomrule
+\end{tabularx}
+
+\clearpage
+\section{1:1 hardware-reference}
+\begin{tip}[PRINT I 100\,\% / FAKTISK STØRRELSE]
+Deaktivér ``Tilpas til side''. Mål kontrolstregen: endepunkterne skal ligge 50,0 mm fra hinanden. Omridsene nedenfor er tegnet direkte i mm uden skalering. Skruelængden måles under hovedet; pinolskruer måles over hele længden.
+\end{tip}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\sffamily\scriptsize}]
+\draw[aamsnavy,rounded corners] (0,0) rectangle (172,172);
+\fill[aamsnavy] (0,160) rectangle (172,172);
+\node[white,font=\bfseries\small] at (86,166) {HARDWARE --- NOMINELLE MÅL 1:1};
+\newcommand{\skrue}[5]{
+\draw[fill=aamslight,draw=aamsnavy] (6,#1-#2/2) rectangle (6+#3,#1+#2/2);
+\draw[fill=aamsgray,draw=aamsnavy] (6+#3,#1-#4/2) rectangle (6+#3+#5,#1+#4/2);
+\node[anchor=west] at (32,#1) {M#4 $\times$ #5};}
+\skrue{149}{7}{4}{4}{10}
+\skrue{134}{7}{4}{4}{12}
+\node[anchor=west] at (32,129) {Valgfri / reserve};
+\skrue{119}{5.5}{3}{3}{16}
+\skrue{104}{5.5}{3}{3}{10}
+\skrue{89}{5.5}{3}{3}{8}
+\skrue{74}{5.5}{3}{3}{6}
+\node[anchor=west] at (32,69) {Valgfri / reserve};
+\skrue{59}{4.5}{2.5}{2.5}{6}
+\draw[fill=aamswarnbg] (9,43.5) rectangle (17,46.5);
+\node[anchor=west] at (32,45) {DIN 916 M3 $\times$ 8};
+\draw[fill=aamswarnbg] (9,30.5) rectangle (15,33.5);
+\node[anchor=west] at (32,32) {DIN 916 M3 $\times$ 6};
+\draw[aamsborder,dashed] (77,24)--(77,156);
+\node[anchor=west,font=\bfseries\scriptsize] at (84,151) {AISI 304 stift $\varnothing 2{,}0\times45{,}0$ mm};
+\draw[fill=aamsgray] (85,139) rectangle (130,141);
+\draw[<->,aamsorange] (85,136)--(130,136) node[midway,below]{45,0 mm};
+\draw[fill=aamslight] (97,112) circle (11);
+\draw[fill=white] (97,112) circle (4);
+\node[anchor=west,align=left] at (112,112) {608ZZ: $\varnothing22/8$\\Bredde 7 mm; 4 stk.};
+\draw[fill=aamsgray] (97,84) circle (8);
+\draw[fill=white] (97,84) circle (4);
+\node[anchor=west,align=left] at (112,84) {DIN 705 A8\\$\varnothing16/8$, bredde 8 mm};
+\draw[fill=aamsgreenbg] (97,62) circle (5.5);
+\draw[fill=white] (97,62) circle (4);
+\node[anchor=west,align=left] at (112,62) {Shim $\varnothing8\times11\times1{,}5$ mm\\(hul / ydre / tykkelse)};
+\draw[fill=aamswarnbg] (97,37) circle (9);
+\draw[fill=white] (97,37) circle (3.2);
+\node[anchor=west,align=left] at (112,37) {DIN 9021 M6\\$\varnothing18/6{,}4$ mm\\5 stk., kulstofstål};
+\draw[aamsblue,line width=1pt] (9,13)--(59,13);
+\foreach \x in {0,10,...,50}{\draw (9+\x,11)--(9+\x,16);}
+\node[anchor=west,font=\bfseries\scriptsize] at (65,13) {50,0 mm kontrolstreg};
+\end{tikzpicture}
+\end{center}
+\textbf{Læg klar:} 2 stk.\ 188 mm 2020 V-Slot, 4 stk.\ 608ZZ, 2 aksler $\varnothing8\times95$ mm, NEMA 17, 5$\times$8 mm fleksibel aluminiumskobling, akselringe og shims. Brug M4-skruer med passende Series-20 T-møtrikker; printdelene kræver deres møtrikker/pinolskruer. Skabelonen er til identifikation, ikke en samlet skrueoptælling.
+
+\textbf{Værktøj:} skydelære, vinkel, lineal, unbrakonøgler, små skruetrækkere, multimeter, afisoleringstang og fint sandpapir (ingen trælim eller tvinger nødvendig).
+
+\clearpage
+\section{Kerf-test og tap-og-slids-samlinger}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\small\sffamily}]
+\draw[fill=aamslight,draw=aamsnavy] (0,10)--(35,10)--(35,19)--(41,19)--(41,31)--(35,31)--(35,40)--(0,40)--cycle;
+\node at (17,25) {Tap};
+\draw[fill=aamsgray,draw=aamsnavy] (65,5) rectangle (100,45);
+\draw[fill=white,draw=aamsblue] (76,19) rectangle (82,31);
+\draw[aamsorange] (35,9)--(35,5);\draw[aamsorange] (41,18)--(41,5);
+\draw[{Stealth[length=1.3mm]}-{Stealth[length=1.3mm]},aamsorange]
+  (35,6.5)--(41,6.5);
+\node[aamsorange,anchor=north] at (38,4.2) {6,0 mm nominelt};
+\draw[-{Stealth},thick,aamsorange] (44,25)--(62,25);
+\node[align=left,anchor=west] at (108,25) {Test kerf-kam\\Klik tap-og-slids\\Lås med T-slot bolt};
+\node[anchor=west,font=\scriptsize] at (0,-3) {Principskitse, ikke målestok. Kerf = skæresporets bredde, nominelt 0,15 mm.};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+\item \textbf{Mål pladen.} Mål tykkelsen flere steder. Tør-prøv en tap og slids i samme materiale før hele sættet produceres; brug en prøveudskæring efter maskinens lokale procedure.
+\item \textbf{Kontrollér kerf.} Skær en prøve med kendt nominel bredde og sammenhold emne og åbning med skydelære. Ved ukompenseret kontur er skæresporet omtrent halvdelen af forskellen mellem åbningens og emnets bredde. Kontrollér om maskinsoftwaren allerede kompenserer.
+\item \textbf{Undgå dobbelt kompensation.} De leverede filer er beregnet til 0,15 mm kerf. Tilføj ikke endnu en offset. Ved afvigende materiale eller skærespor: stands serieproduktionen og få skærefilerne tilpasset.
+\item \textbf{Kerf-test (\id{LASER_00_Kerf_Test_Comb}).} Skær først kerf-testkammen (5,70 / 5,85 / 6,00 / 6,15 mm) og find den slids, som glider på krydsfineren med fast håndtryk uden at flække finerlagene. Justér evt.\ \texttt{--kerf} i generatoren før fuld pladeskæring.
+\item \textbf{Press-fit kliksamling.} Delene samles med fast håndtryk og ligger plant uden vrid. Slib ikke præcisionssæder større uden målekontrol.
+\item \textbf{Mekanisk T-slot boltlås.} Indsæt M3/M4-møtrik i den indvendige T-slot lomme og spænd bolten gennem modparten. Samlingen er øjeblikkeligt belastningsklar og 100\,\% adskillelig.
+\end{enumerate}
+\begin{tip}[FÆLLES KOORDINATER]
+Alle X/Z-positioner i manualen følger konstruktionens koordinatsystem og monteringsmærker, ikke en ny måling fra pladens yderkant. X går langs transportretningen; Z er højden i konstruktionen. Kontrollér L/R-ID og orientering før samling. Der skal ikke bores nye huller for at tvinge en forkert orientering til at passe.
+\end{tip}
+\step{1}{Klik og lås delmontagerne (100\,\% limfri)}
+Klik og boltlås med M3/M4 captive-nut T-slot bolte: \id{LASER_09} styreboks + 4 udvendige V-Slot ører; \id{LASER_13_Lid} + 2 \id{LASER_17} returløbsskinner; \id{LASER_03} motorplade + 2 knæplader; \id{LASER_07} bro + 2 udvendige ben; \id{LASER_10} sliskebund + 2 forlængede kinder; samt \id{LASER_11} støtteben + \id{LASER_22}/\id{23} flanger.
+\kontrol{Hver delmontage står vinkelret og fastlåst med T-slot bolte uden slør. Ingen tørretid --- klar til rammemontage med det samme.}
+
+\clearpage
+\section{Mekanisk samling}
+Arbejd spændingsløst på et plant bord. Spænd krydsvis og gradvist: krydsfiner må ikke knuses omkring boltene. Kontrollér at T-møtrikkerne har grebet i profilet.
+\step{2}{Bundramme og støtteben}
+\begin{enumerate}
+\item Læg 2 stk.\ 188 mm 2020 V-Slot parallelt. Før M4 T-møtrikker ind, før enderne bliver blokeret af andre dele.
+\item Montér 2 stk.\ \id{LASER_11_Support_Leg} ved X=35 og 205 mm med M4$\times$10 og T-møtrikker i sadlerne. Lad boltene være let løse til vangerne er rettet ind.
+\item Ret profilers parallelitet og benenes kontakt til bordet. Spænd uden at deformere træet.
+\end{enumerate}
+\kontrol{Begge ben støtter stabilt; rammen vipper ikke, og profilerne er parallelle.}
+\step{3}{Sidevanger og tværstivere}
+\begin{enumerate}
+\item Orientér \id{LASER_01_Frame_Side_L} og \id{LASER_02_Frame_Side_R} efter ID'er og motor-/strammerudskæringer.
+\item Sæt 2 stk.\ \id{LASER_15_Cross_Brace} i vangerne ved X=65 og 176 mm, Z=82 mm. Saml tapperne helt uden vrid.
+\item Lås vangerne på 2020 V-Slot med M4$\times$10 og T-møtrikker. Ret rammen i vinkel, sammenlign diagonaler og spænd gradvist.
+\end{enumerate}
+\kontrol{Tværstivere sidder helt i indgreb, vangerne er parallelle og akselstederne flugter på tværs.}
+\step{4}{Drivlejer, aksel og drivhjul}
+\begin{enumerate}
+\item Pres 2 stk.\ 608ZZ i drivsæderne på LASER\_01/02. Understøt træet tæt ved sædet og pres på lejets yderring; slå ikke på lejet. Stop ved revner eller urimelig preskraft.
+\item Før $\varnothing8\times95$ mm drivakslen gennem lejerne og \id{CONV_04_Drive_Sprocket_12T}. Centrér hjulet i kædebanen.
+\item Lås drivhjulet med 2 stk.\ DIN 916 M3$\times$8. Montér DIN 705 A8-akselring og $\varnothing8\times11\times1{,}5$ mm shim, så axial vandring begrænses uden at forspænde lejerne. Shim skal arbejde mod inderringen.
+\end{enumerate}
+\kontrol{Akslen drejer let med hånden, uden synligt kast eller mærkbar binding. Lejerne sidder fast i træet.}
+\step{5}{NEMA 17 og kobling}
+Montér den hærdede LASER\_03-motorenhed på rammen. Fastgør NEMA 17 med 4 stk.\ M3$\times$10; kontrollér faktisk gevindindgreb, så skruerne ikke bunder i motoren. Skyd 5$\times$8 mm aluminiumskoblingen på motorens $\varnothing5$ mm aksel og drivakslen. Hold 3,0 mm luft mellem akselenderne inde i koblingen. Ret akslerne koncentrisk før koblingen spændes.
+\kontrol{Koblingen løber uden slingren. Den bruges til små afvigelser, ikke til at trække en skæv motor på plads.}
+
+\clearpage
+\section{Strammere, kæde og sensorer}
+\step{6}{Medløber og valgfri encoder}
+\begin{enumerate}
+\item Sæt ét 608ZZ i hver af de 2 \id{CONV_14}-slæder. Montér slæderne i bagvangerne med 4 stk.\ \id{LASER_19} C-føringsplader, lås \id{LASER_20} med M3$\times$16 i T-slot og iskru 2 stk.\ M3$\times$30-trækskruer. Start med ens position og tilstrækkelig vandring til at lukke kæden.
+\item Før den anden $\varnothing8\times95$ mm aksel gennem lejerne og \id{CONV_05_Idler_Sprocket_12T}. Centrér hjulet over for drivhjulet, lås med pinolskruer og montér akselring/shim uden binding.
+\item Ved encodervalg: fastgør \id{CONV_08_Encoder_Wheel_20Slot} på medløberakslen med DIN 916 M3$\times$6. Placér FC-03, så de 20 spalter passerer gaflen uden berøring i hele strammervandringen.
+\end{enumerate}
+\kontrol{Slæderne bevæger sig parallelt. Encoderhjulet kan drejes en hel omgang uden at ramme gaflen.}
+\step{7}{Luk kædesløjfen}
+\begin{enumerate}
+\item Sortér 44 stk.\ \id{CONV_06_Chain_Link}; læg 2 reserveled til side. Afgrat $\varnothing2{,}0\times45{,}0$ mm AISI 304-stifter, så de ikke ridser eller sprænger øjerne.
+\item Forbind led ét ad gangen med i alt 44 stifter. Kontrollér bevægelighed i hvert hængsel. Læg den åbne kæde omkring CONV\_04/05 og luk sidste led med sidste stift. Kædelængden er $44\times15=660$ mm.
+\item Spænd de to M3$\times$30-skruer skiftevis med små, ens drejninger. Fjern overskydende slæk uden at gøre kæden stram som en streng.
+\end{enumerate}
+\kontrol{Træk kæden en hel sløjfe rundt med hånden: ingen stive led, gnidning, tandoverspring eller skæv vandring. Stifter må ikke vandre ud.}
+\step{8}{Sensorportal, pucks og udløbssliske}
+\begin{enumerate}
+\item Fastgør den hærdede LASER\_07-portal ved X=120 mm på profilerne. Montér LJ12A3-4-Z/BX M12 med følerposition ved X=135 mm; lås sensorens møtrikker uden at knuse træet.
+\item Montér TCS34725 ved X=110 mm over den $\varnothing 10$ mm optiske åbning med 2 stk.\ M2,5$\times$12 og møtrik. Juster M12-sensorens spids til $Z=136$ mm (3 mm over 18 mm puck) ved X=135 mm med de to M12 kontramøtrikker.
+\item Indlæg én DIN 9021 M6-kulstofstålskive i hver af de 5 CONV\_12-pucks. Kontrollér, at skiven er fastholdt. Placér sensorerne så pucken passerer uden mekanisk kontakt.
+\item Fastgør LASER\_10-slisken i udløbet med $22^\circ$ hældning. Før sensorledninger væk fra kæde og hjul og giv dem trækaflastning.
+\end{enumerate}
+\kontrol{En puck kan føres manuelt gennem begge sensorpositioner og ned ad slisken uden at hænge fast.}
+\begin{tip}[ENCODERVALG OG GODKENDELSE]
+CONV\_08 er mekanisk valgfri. Den leverede firmware overvåger kædeslip med encoder. Uden encoder kan punktet om lukket sløjfe i FAT ikke godkendes; registrér afvigelsen og få en passende firmwarekonfiguration verificeret før motordrift. En manglende encoder må ikke blot ignoreres.
+\end{tip}
+
+\clearpage
+\section{Styreboks og elektrisk montage}
+\step{9}{Styreboks, regulator og print}
+\begin{enumerate}
+\item Montér den fingersamlede LASER\_09-boks under 2020 V-Slot. Kontrollér fri plads over LASER\_13-låget og adgang til stik. Lad låget være af til FAT er afsluttet.
+\item Fastgør LM2596S på isolerende afstande. Hold alle belastninger frakoblet regulatorudgangen. Tilslut 12--24 V til IN+/IN-- med korrekt polaritet og mål OUT+/OUT-- med multimeter.
+\item \textbf{Indstil 5,00 V DC og kontrollér intervallet 4,95--5,05 V.} Sluk og kontrollér, at udgangen er spændingsløs. Tilslut først derefter ESP32 VIN/GND. Forsyn W5500 fra 3V3/GND som i pinout-tabellen.
+\item Fastgør ESP32 DevKit V1, W5500 og TMC2209 med afstandsstykker; ingen lodninger må røre skruer eller hinanden. Sørg for ventilation og køleprofil på driveren.
+\item Montér Schottky-beskyttelsen til GPIO 35 som nedenfor. Før motorkabler adskilt fra signaler. Kontrollér fælles GND og hver forbindelse med multimeter før næste opstart.
+\end{enumerate}
+\kontrol{5 V er dokumenteret før tilslutning, print sidder fast, polaritet er korrekt, og der er ingen kortslutning mellem forsyningsskinnerne.}
+\subsection*{Forsyningsprincip og GPIO 35-beskyttelse}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\scriptsize\sffamily,align=center}]
+\node[draw=aamsnavy,fill=aamslight,minimum width=30mm,minimum height=12mm] (ps) at (18,52) {SELV 12--24 V\\sikring + afbryder};
+\node[draw=aamsnavy,minimum width=30mm,minimum height=12mm] (buck) at (73,52) {LM2596S\\5,00 V målt først};
+\node[draw=aamsnavy,minimum width=36mm,minimum height=12mm] (esp) at (139,52) {ESP32 VIN\\3V3 til logik/W5500};
+\draw[-{Stealth}] (ps)--(buck);\draw[-{Stealth}] (buck)--(esp);
+\draw[-{Stealth}] (18,46)--(18,34)--(73,34) node[midway,below,align=left]{TMC2209 VMOT\\og LJ12A3 brun};
+\draw[aamsblue] (10,0)--(160,0) node[above left]{Fælles GND: PSU, LM2596S, ESP32, driver og sensorer};
+\node[anchor=west] at (8,21) {M12 sort (NPN)};
+\draw (43,21)--(72,21);
+\draw[fill=aamsorange] (72,18)--(72,24)--(66,21)--cycle;
+\draw[thick] (66,18)--(66,24);
+\draw (72,21)--(130,21) node[right]{GPIO 35 (anode)};
+\node[anchor=north] at (65,17) {Katode / ring\\mod M12 sort};
+\draw (111,21)--(111,25);\draw (108,25) rectangle (114,30);
+\draw (111,30)--(111,34) node[above]{3V3};
+\node[anchor=west] at (116,28) {10 k$\Omega$};
+\end{tikzpicture}
+\end{center}
+\begin{sikkerhed}[MÅL SIGNALNIVEAUER FØR DRIFT]
+LJ12A3: brun til 12--24 V, blå til GND, sort kun via dioden. Mål ved GPIO 35: ca.\ 3,3 V uden metal og under 0,55 V med stål-puck; aldrig over 3,6 V. GPIO 35 har ingen intern pull-up. Tilslut ikke 12--24 V direkte til ESP32. Afbryd straks ved forkert niveau.
+\end{sikkerhed}
+
+\clearpage
+\section{Pinout og første opstart}
+\label{sec:pinout}
+\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{31mm}p{28mm}X@{}}\toprule
+\textbf{Funktion}&\textbf{ESP32 / punkt}&\textbf{Forbindelse og kontrol}\\\midrule
+TMC2209 STEP/DIR/EN&25 / 26 / 27&3,3 V logik. EN aktiv LOW; ekstern 10 k$\Omega$ pull-up til 3V3 holder driver slukket ved reset.\\
+TMC2209 UART2&16 RX / 17 TX&16 direkte til PDN\_UART, 17 via 1 k$\Omega$ til samme PDN\_UART. Fælles GND, 115200 baud.\\
+TMC2209 DIAG&14&StallGuard4 DIAG-indgang, stigende flanke. Kontrollér driverens faktiske pinmærkning.\\
+LJ12A3 NPN&35&10 k$\Omega$ til 3V3; BAT85/1N5819 anode ved GPIO, katode mod sort sensorledning.\\
+TCS34725 I$^2$C&21 SDA / 22 SCL&3V3/GND, adresse \id{0x29}.\\
+FC-03 encoder&34 (DO)&3V3/GND, 20 pulser/omdr.\ fra 20-slids hjul. GPIO 34 har ingen intern pull-up; verificér modulets udgang.\\
+SAFE\_01 NC&33&NC-kontakt til GND. Åben sløjfe giver \id{STATE_ESTOP} og EN=HIGH.\\
+Jog / status&32 / 2&NO-knap fra 32 til GND; 2 er status-LED.\\
+W5500 SPI&18 / 19 / 23&SCLK / MISO / MOSI. VCC til 3V3, GND fælles.\\
+W5500 kontrol&5 CS / 4 RST&INT bruges ikke. SPI er reserveret i standardfirmwaren; linklys alene beviser ikke applikationskommunikation.\\
+Motorforsyning&VMOT / GND&12--24 V; 100 $\mu$F elektrolyt (mindst 35 V, anbefalet 50 V) tæt ved driver, korrekt polaritet.\\
+Logikforsyning&LM2596S / VIN&OUT=5,00 V $\pm$0,05 V til VIN. ESP32 3V3 til driver VIO, sensorer og W5500; ingen 5 V på GPIO.\\\bottomrule
+\end{tabularx}
+\normalsize
+\step{10}{Ledninger, firmware og første tørkørsel}
+\begin{enumerate}
+\item Kontrollér tabellen ledning for ledning. Find NEMA 17's to spolepar med ohmmeter og forbind dem til driverens to motorudgange. Tilslut eller fjern aldrig motorstikket med spænding på.
+\item Afbryd ekstern forsyning før USB tilsluttes. Åbn maskinens firmwaremappe \id{06_firmware/esp32/}.\\Vælg filen \id{aams_conveyor_esp32_firmware.ino}. Vælg ESP32 DevKit V1, korrekt port og nødvendige biblioteker efter firmwareprojektet. Bekræft længdevalget:\\ \id{CONVEYOR_VERSION_MM 300}, 1:1-gearing og 16$\times$ microstep. Upload og åbn seriel forbindelse ved 921600 baud.
+\item Fjern USB før ekstern forsyning genindkobles, medmindre forsyningsadskillelsen er verificeret. Kontrollér 5 V igen under belastning. Hold NC-stop åbent ved første spændingstilslutning og kontrollér EN=HIGH.
+\item Kontrollér UART2-forbindelsen og driverstatus; et drejende drev beviser ikke fungerende UART, da firmwaren kan falde tilbage til STEP/DIR. Bekræft 16$\times$ microstep og passende motorstrøm før belastning.
+\item Luk NC-sløjfen, nulstil stop og giv en særskilt startkommando fra den tilhørende serielle master. Kør langsomt uden pucks. Kontrollér retning, friløb og encoderpulser. Stop ved støj, varme, skæv kæde eller overspring.
+\item Kontrollér DIAG/StallGuard4 med en kontrolleret test efter værkstedets procedure; ingen hænder eller værktøj i kæden. Registrér at DIAG på GPIO 14 udløser fejl og stop. Test derefter NC-stop og genstartslås separat. Udfyld FAT på næste side.
+\end{enumerate}
+
+\clearpage
+\section{FAT --- Factory Acceptance Test}
+\textbf{Maskine / serienr.:} \rule{52mm}{.4pt}\quad \textbf{Dato:} \rule{34mm}{.4pt}\\
+\textbf{Firmwareversion:} \rule{50mm}{.4pt}\quad \textbf{Testet af:} \rule{39mm}{.4pt}
+
+Sæt først kryds, når kriteriet er målt eller observeret. Skriv værdier og initialer i højre kolonne. Angiv afvigelser særskilt; skemaet dokumenterer funktionstest, ikke certificering af maskinsikkerhed.
+\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{8mm}X p{43mm}@{}}\toprule
+\textbf{OK}&\textbf{Test og acceptkriterium}&\textbf{Målt værdi / initialer}\\\midrule
+\chk 1&\textbf{Forsyning:} LM2596S målt til 4,95--5,05 V før printtilslutning og under belastning; korrekt polaritet, separate +V/GND-klemmer.&Før: \rule{19mm}{.3pt}\newline Last: \rule{19mm}{.3pt}\\[3mm]
+\chk 2&\textbf{Mekanik (100\,\% limfri):} Alle T-slot boltlåse, lejeholdere (\id{LASER_18}) og spænderkinder (\id{LASER_19}) spændt; hel kædesløjfe går frit på \id{LASER_16} glideplade; koblingsspalte 3,0 mm, ingen berøring i FC-03.&Spalte / OK:\newline\rule{36mm}{.3pt}\\[3mm]
+\chk 3&\textbf{NC-stop og genstart:} Tryk og kabelbrud giver STATE\_ESTOP, EN=HIGH. Frigivelse og reset giver ingen automatisk start; særskilt start kræves.&Tryk / brud / reset:\newline\rule{36mm}{.3pt}\\[3mm]
+\chk 4&\textbf{M12-beskyttelse:} GPIO 35 ca.\ 3,3 V uden metal, under 0,55 V med kulstofstål; aldrig over 3,6 V.&Uden / med [V]:\newline\rule{36mm}{.3pt}\\[3mm]
+\chk 5&\textbf{RGB:} TCS34725 svarer på 0x29; de anvendte farvede pucks skelnes ved den valgte belysning.&Adresse / farver:\newline\rule{36mm}{.3pt}\\[3mm]
+\chk 6&\textbf{Encoder:} 20 pulser pr.\ hel akselomgang, svarende til 180,0 mm og 9,00 mm/spalte. 1 m testkørsel uden ERR\_BELT\_SLIP.&Pulser / fejl:\newline\rule{36mm}{.3pt}\\[3mm]
+\chk 7&\textbf{Sensorfølge og sliske:} RGB registrerer før M12 med 25,0 mm positionsforskel; alle 5 pucks passerer og glider ud uden stop.&Afstand / antal:\newline\rule{36mm}{.3pt}\\[3mm]
+\chk 8&\textbf{Seriel test:} Kør conveyor\_serial\_master.py med \texttt{-{}-test} fra 06\_firmware/python ved 921600 baud; 0 CRC-fejl og stabil 200 Hz telemetri.&CRC / frekvens:\newline\rule{36mm}{.3pt}\\[3mm]
+\chk 9&\textbf{UART2 og StallGuard4:} Verificeret driverkommunikation, 16$\times$ microstep og DIAG-stop via GPIO 14 ved kontrolleret test.&Status / DIAG:\newline\rule{36mm}{.3pt}\\[3mm]
+\chk 10&\textbf{Afslutning:} Kabler aflastet, ventilation fri, skruer kontrolleret. LASER\_13-låg fastgjort aftageligt. Hovedafbryder og afskærmning afklaret før elevdrift.&Låg / kontrol:\newline\rule{36mm}{.3pt}\\\bottomrule
+\end{tabularx}
+\par\medskip
+\normalsize
+\textbf{Afvigelser / encoder ikke monteret / opfølgning:}\\[2mm]
+\rule{\linewidth}{.3pt}\\[3mm]\rule{\linewidth}{.3pt}
+
+\textbf{Resultat:}\quad\chk Godkendt\quad\chk Ikke godkendt\qquad
+\textbf{Ansvarlig:} \rule{45mm}{.4pt}
+
+\textbf{Underskrift / dato:} \rule{75mm}{.4pt}
+
+{\footnotesize\textcolor{aamsblue}{Dokumentgrundlag: laserudgavens README.md, standardmanualen i 05\_assembly\_guide samt pin-definitioner i ESP32-standardfirmwaren. Positioner og komponentbetegnelser gælder Rev L2 (100\,\% limfri), 300 mm.}}
+\end{document}

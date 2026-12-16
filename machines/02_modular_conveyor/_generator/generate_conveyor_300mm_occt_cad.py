@@ -235,23 +235,21 @@ def build_conveyor_side_rail(y_sign: float, half_mode: str = "FULL", extra_modul
             Cylinder(radius=4.8, height=8.0)
 
         # 2. Integrated Inner Upper Chain Glide Support Shelf (x in [32, c_dist - 32], Z_local in [8.0, +25.15])
-        #    Chamfered 15-deg entry/exit ramps at x in [32..42] and [c_dist-42..c_dist-32] prevent chain slat snagging!
-        glide_w = c_dist - 64.0
-        with Locations((0.5 * c_dist, -y_sign * 3.25, 16.575)):
-            Box(glide_w - 16.0, 6.5, 17.15)
-        ramp_pln = Plane(origin=(0.0, -y_sign * 3.25 - 3.25, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
-        for ramp_x, dir_x in ((32.0, 1.0), (c_dist - 32.0, -1.0)):
-            with BuildSketch(ramp_pln) as sk_ramp:
-                Polygon(
-                    [
-                        (ramp_x, 8.0),
-                        (ramp_x + dir_x * 9.0, 8.0),
-                        (ramp_x + dir_x * 9.0, 25.15),
-                        (ramp_x, 22.40),
-                    ],
-                    align=None,
-                )
-            extrude(sk_ramp.sketch, amount=6.5)
+        #    Chamfered 15-deg entry/exit ramps at x in [32..41] and [c_dist-41..c_dist-32] prevent chain slat snagging!
+        ramp_pln = Plane.XZ.offset(-(-y_sign * 3.25 + 3.25))
+        with BuildSketch(ramp_pln):
+            Polygon(
+                [
+                    (32.0, 8.0),
+                    (c_dist - 32.0, 8.0),
+                    (c_dist - 32.0, 22.40),
+                    (c_dist - 41.0, 25.15),
+                    (41.0, 25.15),
+                    (32.0, 22.40),
+                ],
+                align=None,
+            )
+        extrude(amount=6.5)
 
         # 2B. Lap-Joint HEXAGONAL M4 nut pockets (both z = +11.5 inside glide shelf AND z = -2.0 on inner face!)
         for j in range(k_mod + 1):
@@ -268,16 +266,16 @@ def build_conveyor_side_rail(y_sign: float, half_mode: str = "FULL", extra_modul
             Box(c_dist - 52.0, 5.2, 1.6)
 
         # 4A. Fixed Drive-End Stepped 608ZZ Bearing Pocket at x = 0.0 (Ø22.15 mm = r 11.075 mm, 7.10 mm deep from outer face)
-        with Locations(Pos(0.0, -y_sign * 3.5, 0.0) * Rot(90, 0, 0)):
-            Cylinder(radius=13.0, height=2.0)
+        with Locations(Pos(0.0, -y_sign * 3.8, 0.0) * Rot(90, 0, 0)):
+            Cylinder(radius=13.0, height=2.6)
         with Locations(Pos(0.0, 0.0, 0.0) * Rot(90, 0, 0)):
             Cylinder(radius=8.8, height=20.0, mode=Mode.SUBTRACT)
         with Locations(Pos(0.0, y_sign * 0.05, 0.0) * Rot(90, 0, 0)):
             Cylinder(radius=11.075, height=7.10, mode=Mode.SUBTRACT)
-        # Drive R outer bearing retention pilot hole (M3x6 + Ø12 mm washer at x=0, z=+15.2 -> 5.8 mm blind bore, 1.2 mm inner skin)
+        # Drive R outer bearing retention pilot hole (M3x6 + Ø12 mm washer at x=0, z=+15.2 -> 4.4 mm blind bore, 1.6 mm inner skin)
         if y_sign > 0:
-            with Locations(Pos(0.0, y_sign * 0.9, 15.2) * Rot(90, 0, 0)):
-                Cylinder(radius=1.38, height=6.4, mode=Mode.SUBTRACT)
+            with Locations(Pos(0.0, y_sign * 1.1, 15.2) * Rot(90, 0, 0)):
+                Cylinder(radius=1.38, height=6.0, mode=Mode.SUBTRACT)
 
         # 4B. Idler-End Spring-Loaded Tensioner Guideway at x = c_dist (Rev L: fits 29.0 mm reinforced CONV_14!):
         #     0.95 mm inner retaining wall at |Y| in [24.5, 25.45] mm
@@ -295,9 +293,9 @@ def build_conveyor_side_rail(y_sign: float, half_mode: str = "FULL", extra_modul
         #     Rear Ø3.4 mm M3x25 spring-tensioner pull-screw clearance bore through the 7.5 mm solid rear end-wall
         with Locations(Pos(c_dist + 26.2, 0.0, 0.0) * Rot(0, 90, 0)):
             Cylinder(radius=1.7, height=12.0, mode=Mode.SUBTRACT)
-        #     Idler outer retention pilot hole (M3x6 + Ø12 mm washer at x=c_dist+0.5, z=+18.0 -> 5.8 mm blind bore, 1.2 mm skin)
-        with Locations(Pos(c_dist + 0.5, y_sign * 0.9, 18.0) * Rot(90, 0, 0)):
-            Cylinder(radius=1.38, height=6.4, mode=Mode.SUBTRACT)
+        #     Idler outer retention pilot hole (M3x6 + Ø12 mm washer at x=c_dist+0.5, z=+18.0 -> 4.4 mm blind bore, 1.6 mm skin)
+        with Locations(Pos(c_dist + 0.5, y_sign * 1.1, 18.0) * Rot(90, 0, 0)):
+            Cylinder(radius=1.38, height=6.0, mode=Mode.SUBTRACT)
 
         # 5. Hex-Truss through-windows along the span
         hex_xs = [38.0, 65.0, 92.0]
@@ -313,11 +311,11 @@ def build_conveyor_side_rail(y_sign: float, half_mode: str = "FULL", extra_modul
                     RegularPolygon(radius=7.0, side_count=6)
         extrude(amount=20.0, mode=Mode.SUBTRACT)
 
-        with BuildSketch(Plane.XZ.offset(y_sign * 2.3)):
+        with BuildSketch(Plane.XZ.offset(-y_sign * 2.3)):
             for hx in hex_xs:
                 with Locations((hx, 0.0)):
                     RegularPolygon(radius=8.8, side_count=6)
-        extrude(amount=y_sign * 2.0, mode=Mode.SUBTRACT)
+        extrude(amount=-y_sign * 2.0, mode=Mode.SUBTRACT)
 
         # 5B. Reinforced FC-03 Optical Fork Sensor Bracket on Right Rail (y_sign > 0)
         #     Centered for CONV_08 at world Y = +52.5 mm -> fork at X = c_dist - 13.2 mm (beam R in [12.7, 14.7] across [-0.5, +1.5])
@@ -551,7 +549,7 @@ def build_conveyor_chain_link_step():
     CONV_06_Chain_Link (Rev L — Pitch = 15.0 mm, Width = 48.0 mm):
       - Strengthened Ø6.06 mm hinge eyes (r=3.03 mm -> 1.85 mm >= 1.80 mm wall around Ø2.36 mm inner bore;
         2.055 mm wall around Ø1.95 mm outer press-fit bore!) while keeping exact p=15.0 mm pitch & tooth clearance.
-      - Integral 0.80 mm blind end-stop lip on the +Y outer eye (xh=+7.5, y in [+22.5, +23.3]) so the Ø2.0 mm
+      - Integral 1.50 mm blind end-stop lip on the +Y outer eye (xh=+7.5, y in [+21.8, +23.3]) so the Ø2.0 mm
         stainless pin can NEVER walk out during operation!
     """
     with BuildPart() as p:
@@ -569,9 +567,9 @@ def build_conveyor_chain_link_step():
         for yc in (-13.6, 0.0, 13.6):
             with Locations(Pos(7.5, yc, -1.2) * Rot(90, 0, 0)):
                 Cylinder(radius=3.23, height=6.6, mode=Mode.SUBTRACT)
-        for yc in (-20.4, -6.8, 6.8, 20.4):
+        for yc, cut_height in ((-20.9, 7.2), (-6.8, 6.2), (6.8, 6.2), (20.9, 7.2)):
             with Locations(Pos(-7.5, yc, -1.2) * Rot(90, 0, 0)):
-                Cylinder(radius=3.23, height=6.2, mode=Mode.SUBTRACT)
+                Cylinder(radius=3.23, height=cut_height, mode=Mode.SUBTRACT)
         # Strengthened hinge eyes (r=3.03 mm = Ø6.06 mm -> wall = 1.85 mm >= 1.80 mm!)
         for yc in (-20.4, -6.8, 6.8, 20.4):
             with Locations(Pos(7.5, yc, -1.2) * Rot(90, 0, 0)):
@@ -580,13 +578,13 @@ def build_conveyor_chain_link_step():
             with Locations(Pos(-7.5, yc, -1.2) * Rot(90, 0, 0)):
                 Cylinder(radius=3.03, height=6.2)
         # Rev L1: Ø1.95 mm press-fit in outer eyes + Ø2.36 mm free-running in inner eyes (round bores bridge cleanly in FDM!)
-        # + 0.80 mm integral blind end-stop lip on the +Y outer eye (y in [+22.5, +23.3]) for Ø2.0 x 45.0 mm stainless pin!
+        # + 1.50 mm integral blind end-stop lip on the +Y outer eye (y in [+21.8, +23.3]) for Ø2.0 x 45.0 mm stainless pin!
         for xh in (-7.5, 7.5):
             r_o = 0.975
             if xh > 0:
-                # Stop at y = +22.5 mm (leaves 0.80 mm blind end-stop wall on +Y outer eye y in [+22.5, +23.3]!)
-                with Locations(Pos(xh, -1.75, -1.2) * Rot(90, 0, 0)):
-                    Cylinder(radius=r_o, height=48.5, mode=Mode.SUBTRACT)
+                # Stop at y = +21.8 mm (leaves 1.50 mm blind end-stop wall on +Y outer eye y in [+21.8, +23.3]!)
+                with Locations(Pos(xh, -2.10, -1.2) * Rot(90, 0, 0)):
+                    Cylinder(radius=r_o, height=47.8, mode=Mode.SUBTRACT)
             else:
                 with Locations(Pos(xh, 0.0, -1.2) * Rot(90, 0, 0)):
                     Cylinder(radius=r_o, height=52.0, mode=Mode.SUBTRACT)

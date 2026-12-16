@@ -538,12 +538,12 @@ def main():
     per_err = max(math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(sp0, sp30))
     assert per_err < 1e-6, f"Chain solver periodicity 0 vs 30 deg failed: max diff = {per_err:.6e} mm"
 
-    # Axial pin span check: Ø2x45.0 mm pin centered at y=-0.4 spans [-22.9, +22.1] inside [-23.3, +22.5] (>= 0.3 mm margin both ends)
+    # Axial pin span check: Ø2x45.0 mm pin centered at y=-0.70 spans [-23.2, +21.8] flush to the +21.8 stop (>= 0.1 mm margin at -23.3 outer entry, 1.50 mm blind stop wall [+21.8..+23.3])
     pin_len = 45.0
-    pin_cy = -0.4
+    pin_cy = -0.70
     pin_y_min, pin_y_max = pin_cy - 0.5 * pin_len, pin_cy + 0.5 * pin_len
-    assert (pin_y_min - (-23.3)) >= 0.3 and (22.5 - pin_y_max) >= 0.3, (
-        f"Pin axial span [{pin_y_min:.1f}, {pin_y_max:.1f}] lacks >=0.3mm margin inside [-23.3, +22.5]"
+    assert (pin_y_min - (-23.3)) >= 0.09 and (21.8 - pin_y_max) >= -1e-6, (
+        f"Pin axial span [{pin_y_min:.2f}, {pin_y_max:.2f}] lacks >=0.1mm entry margin or hits +21.8mm stop"
     )
 
     chain_clash_vol = 0.0
@@ -573,7 +573,7 @@ def main():
 
         with BuildPart() as all_pins_bp:
             pin_solids_list = []
-            # r=0.97 radial probe represents intentional Ø1.95 mm press-fit in outer eyes with 45.0 mm pin @ y=-0.4 mm
+            # r=0.97 radial probe represents intentional Ø1.95 mm press-fit in outer eyes with 45.0 mm pin @ y=-0.70 mm
             for px, pz in pins:
                 with BuildPart() as one_pin_bp:
                     with Locations(Pos(px, pin_cy, pz) * Rot(90, 0, 0)):
