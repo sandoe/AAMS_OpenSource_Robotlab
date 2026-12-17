@@ -313,7 +313,7 @@ def verify_3d_assembly(edition_dir: Path, params: dict, t: float = 6.0) -> None:
     """
     dxf_dir = edition_dir / "dxf"
     stl_dir = edition_dir.parent / "02_print_files" / "stl"
-    step_dir = edition_dir.parent / "_generator" / "step"
+    step_dir = edition_dir.parent / "03_cad_and_drawings" / "step"
     gen_dir = edition_dir.parent / "_generator"
     if str(gen_dir) not in sys.path:
         sys.path.insert(0, str(gen_dir))
@@ -431,8 +431,8 @@ def verify_3d_assembly(edition_dir: Path, params: dict, t: float = 6.0) -> None:
     gantry_leg_L = Location((100.0, -46.0, 46.0), (90, 0, 0)) * gantry_leg_raw
     gantry_leg_R = Location((100.0, +52.0, 46.0), (90, 0, 0)) * gantry_leg_raw
 
-    # Check 3D-printed CONV_03_Motor_Mount_0Support.step vs LASER_01_Frame_Side_L
-    c03_0sup_raw = import_step(str(stl_dir / "motor_mount_1pc" / "CONV_03_Motor_Mount_0Support.step"))
+    # Check 3D-printed CONV_03A_Motor_Cradle.step vs LASER_01_Frame_Side_L
+    c03_0sup_raw = import_step(str(step_dir / "print_variants" / "motor_mount_2pc" / "CONV_03A_Motor_Cradle.step"))
     c03_0sup_world = Pos(0.0, -53.0, DECK_Z) * Rot(-90, 0, 0) * Pos(0.0, 0.0, -20.5) * c03_0sup_raw
 
     # Fix 6: Motor mount plate (outer face Y=-73.5, inner face Y=-67.5 -> 3.0 mm shaft gap!) & gussets (0 mm gap!)
@@ -470,7 +470,7 @@ def verify_3d_assembly(edition_dir: Path, params: dict, t: float = 6.0) -> None:
     sprocket_idler = Location((C, 0.0, DECK_Z), (90, 0, 0)) * Cylinder(29.0, 50.4)
     sprocket_idler_step = import_step(str(step_dir / "CONV_05_Idler_Sprocket_12T.step"))
     link_step_proto = import_step(str(step_dir / "CONV_06_Chain_Link.step"))
-    c08b_step_raw = import_step(str(stl_dir / "dfm_0support" / "CONV_08B_Clamping_Collar.step"))
+    c08b_step_raw = import_step(str(step_dir / "print_variants" / "dfm_0support" / "CONV_08B_Clamping_Collar.step"))
     chain_upper = Location((120.0, 0.0, 111.5)) * Box(240.0, 48.0, 6.0)
     chain_return = Location((120.0, 0.0, 52.3)) * Box(240.0, 48.0, 7.0)
     # Full return-chain + sag/belt pass-through envelope (Z in [44.0, 62.0], |Y| <= 24.0)

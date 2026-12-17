@@ -8,8 +8,18 @@ import numpy as np
 import trimesh
 
 PRINT_DIR = Path(__file__).resolve().parents[1] / "02_print_files"
+PRINT_STEP_DIR = Path(__file__).resolve().parents[1] / "03_cad_and_drawings" / "step" / "print_variants"
 AAMS_MK4_PROFILE_3MF = PRINT_DIR.parent.parent / "AAMS MK4 2026.3mf"
 SLICER_DIRS = ("bambu_orca", "prusa", "creality_generic")
+
+
+def print_step_path(stl_path: Path) -> Path:
+    """Map `02_print_files/stl/<rel>.stl` -> `03_cad_and_drawings/step/print_variants/<rel>.step`."""
+    stl_root = PRINT_DIR / "stl"
+    rel = stl_path.resolve().relative_to(stl_root.resolve())
+    step_out = PRINT_STEP_DIR / rel.with_suffix(".step")
+    step_out.parent.mkdir(parents=True, exist_ok=True)
+    return step_out
 
 CONTENT_TYPES_XML = (
     '<?xml version="1.0" encoding="utf-8"?>\n'
@@ -177,6 +187,25 @@ def validate_plate_bounds(name, b, xmax):
 
 def compact_layout(items, frames):
     # Separate 220 mm layout. The chute brackets turn upright in XY.
+    if not frames and len(items) == 19:
+        # PladeB_Motor with 2-piece openable motor mount (CONV_03A_Motor_Cradle + CONV_03B_Motor_Lid)
+        coords19 = [
+            (70, 37), (70, 106), (159, 39), (189, 22), (203, 22),
+            (157, 92), (197, 92), (161, 131), (199, 130),
+            (88, 175), (198, 59), (180, 164), (180, 185),
+            (80, 148), (92, 148), (104, 148), (116, 148),
+            (36, 175), (126, 175),
+        ]
+        small = []
+        for i, (name, mesh, _) in enumerate(items):
+            xy = coords19[i]
+            if i in (3, 4):
+                mesh = mesh.copy().apply_transform(
+                    trimesh.transformations.rotation_matrix(np.pi / 2, [0, 0, 1])
+                )
+            small.append((name, mesh, xy))
+        return small
+
     coords = [
         (70, 37),
         (70, 106),

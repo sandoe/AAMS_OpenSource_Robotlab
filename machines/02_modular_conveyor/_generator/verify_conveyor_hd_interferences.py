@@ -1112,7 +1112,7 @@ def main() -> int:
 
     # 4.6 SHA-256 Parity Check on web/public/models/conveyor/ vs canonical STL directories + 0 stale 18T/54T files
     stale_found = []
-    for d in (WEB_STL_DIR, HD_STL_DIR, STD_STL_DIR, TRANSFORMS_JSON.parent / "stl", TRANSFORMS_JSON.parent / "step", HD_STL_DIR.parent / "step"):
+    for d in (WEB_STL_DIR, HD_STL_DIR, STD_STL_DIR, HD_STL_DIR.parent / "step"):
         for pat in ("*18T*", "*54T*"):
             stale_found.extend(str(p.name) for p in d.glob(pat))
     required_web_stls = [

@@ -16,7 +16,7 @@ from shapely import MultiPoint
 import trimesh
 import yaml
 
-from conveyor_print_common import PRINT_DIR, validate_plate_bounds
+from conveyor_print_common import PRINT_DIR, print_step_path, validate_plate_bounds
 
 HERE = Path(__file__).resolve().parent
 
@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 def source(name):
     path = PRINT_DIR / "stl" / name
     m = trimesh.load(path, force="mesh")
-    s = import_step(str(path.with_suffix(".step")))
+    s = import_step(str(print_step_path(path)))
     assert s.is_valid and len(s.solids()) == 1 and m.is_volume, name
     box = s.bounding_box()
     assert np.allclose(m.bounds, [tuple(box.min), tuple(box.max)], atol=0.05), name

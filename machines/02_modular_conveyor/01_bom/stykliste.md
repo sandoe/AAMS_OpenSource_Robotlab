@@ -28,7 +28,7 @@ Det tidligere Rev L1-budget uden særskilt pris på nylon og ekstra tandhjulsbef
 Brug én af hver angivet plade i `02_print_files/prusa`. Filnavnene nedenfor er uden `.3mf`. Se [produktionsmanifestet](../_generator/conveyor_rev_n_manifest.yaml) for Rev N-filer, printervalg og inputmodeller.
 
 - Begge udgaver bruger `Pakke2_RammeSider_Venstre_0Support_PETG`, `Pakke2_RammeSider_Hoejre_0Support_PETG`, `Pakke2_Split_Kaedehjul_3del_0Support_PETG`, `Pakke2_0Support_PladeA_Portal_Boks_Laag_PETG` og `Pakke2_Plade5_5x_Pucks_M601_Z17_2mm`. Brug eventuelt `Pakke2_2x_2020_Profil_188mm_PETG` i stedet for købte profiler.
-- Standard bruger `Pakke2_0Support_PladeB_Motor_Sliske_Ben_Strammer_Encoder_PETG`. `Pakke2_Motorhus_1del_0Support_PETG` er en reservedelsplade.
+- Standard bruger `Pakke2_0Support_PladeB_Motor_Sliske_Ben_Strammer_Encoder_PETG`. `Pakke2_Motorhus_2del_0Support_PETG` er en reservedelsplade.
 - HD bruger `Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG` samt HeavyDuty Plade 1 og 2. Brug kun to tværstivere i maskinen.
 - Metal bruger standard Plade 4A/4B (26 + 20) eller HeavyDuty Plade 3A–3D (12 + 12 + 11 + 11).
 - Nylon erstatter metalstifterne og de tilhørende led. Vælg Nylon175 Plade 4A/4B eller Nylon175 HD Plade 3A/3B (31 + 15 på MK4, 26 + 20 eller HD 24 + 22 på de mindre plader).

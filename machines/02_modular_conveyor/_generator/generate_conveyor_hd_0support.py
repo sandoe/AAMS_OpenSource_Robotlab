@@ -61,6 +61,7 @@ from build123d import (
     export_stl,
     extrude,
 )
+from conveyor_print_common import print_step_path
 
 GEN_DIR = Path(__file__).resolve().parent
 PKG_DIR = GEN_DIR.parent
@@ -772,7 +773,7 @@ def main() -> None:
         assert solids == 1, f"{fname} has Solids={solids} != 1"
         out_path = OUT_STL_DIR / fname
         export_stl(part, str(out_path), tolerance=0.02, angular_tolerance=0.08)
-        export_step(part, str(out_path.with_suffix(".step")))
+        export_step(part, str(print_step_path(out_path)))
         m = _load_mesh(out_path)
         assert m.is_watertight, f"{fname} is NOT watertight!"
         meshes[fname] = m

@@ -61,8 +61,8 @@ from generate_conveyor_300mm_occt_cad import (
 )
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEP_DIR = os.path.join(HERE, "step")
-STL_DIR = os.path.join(HERE, "stl")
+STEP_DIR = os.path.abspath(os.path.join(HERE, "../03_cad_and_drawings/step"))
+STL_DIR = os.path.abspath(os.path.join(HERE, "../02_print_files/stl"))
 
 
 
@@ -454,8 +454,8 @@ def main():
     m4_nuts_list = [
         m4_nut_proto.moved(Pos(-25.0, -27.2, DECK_Z)),
         m4_nut_proto.moved(Pos( 25.0, -27.2, DECK_Z)),
-        m4_nut_proto.moved(Pos(CENTER_DIST + 23.5, -27.2, DECK_Z + 15.0)),
-        m4_nut_proto.moved(Pos(CENTER_DIST + 23.5,  27.2, DECK_Z + 15.0)),
+        m4_nut_proto.moved(Pos(CENTER_DIST + 25.5, -27.2, DECK_Z + 18.0)),
+        m4_nut_proto.moved(Pos(CENTER_DIST + 25.5,  27.2, DECK_Z + 18.0)),
         m4_nut_proto.moved(Pos(GANTRY_X, -24.1, DECK_Z + 11.5)),
         m4_nut_proto.moved(Pos(GANTRY_X, -24.1, DECK_Z - 2.0)),
         m4_nut_proto.moved(Pos(GANTRY_X,  24.1, DECK_Z + 11.5)),

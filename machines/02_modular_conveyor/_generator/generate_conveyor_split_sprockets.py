@@ -37,6 +37,7 @@ from build123d import Axis, Box, BuildPart, Cone, Cylinder, Locations, Mode, Pos
 from conveyor_print_common import (
     load_mk4_profile as _load_aams_mk4_config,
     load_print_mesh as _load_mesh,
+    print_step_path,
     write_3mf as _write_3mf,
 )
 
@@ -282,9 +283,8 @@ def main():
         assert abs(bb.min.Z) < 1e-4, f"{fname} Z_min={bb.min.Z:.4f} != 0.0"
 
         out_stl = SPLIT_STL_DIR / fname
-        out_step = SPLIT_STL_DIR / f"{Path(fname).stem}.step"
         export_stl(part, str(out_stl), tolerance=0.02, angular_tolerance=0.1)
-        export_step(part, str(out_step))
+        export_step(part, str(print_step_path(out_stl)))
 
         m = _load_mesh(out_stl)
         meshes[fname] = m

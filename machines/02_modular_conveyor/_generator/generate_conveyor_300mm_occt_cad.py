@@ -53,10 +53,6 @@ from build123d import (
 )
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONV_STL_DIR = os.path.join(HERE, "stl")
-CONV_STEP_DIR = os.path.join(HERE, "step")
-os.makedirs(CONV_STL_DIR, exist_ok=True)
-os.makedirs(CONV_STEP_DIR, exist_ok=True)
 
 PITCH_MM = 15.0
 Z_TEETH = 12
@@ -143,12 +139,10 @@ def save_cad(part_solid, base_name: str) -> None:
     os.makedirs(web_stl_dir, exist_ok=True)
     pub_stl_path = os.path.join(pub_stl_dir, f"{base_name}.stl")
     export_stl(part_solid, pub_stl_path, tolerance=0.02, angular_tolerance=0.05)
-    shutil.copy2(pub_stl_path, os.path.join(CONV_STL_DIR, f"{base_name}.stl"))
     if base_name in WEB_STL_MODELS_NAMES:
         shutil.copy2(pub_stl_path, os.path.join(web_stl_dir, f"{base_name}.stl"))
     pub_step_path = os.path.join(pub_step_dir, f"{base_name}.step")
     export_step(part_solid, pub_step_path)
-    shutil.copy2(pub_step_path, os.path.join(CONV_STEP_DIR, f"{base_name}.step"))
     bb = part_solid.bounding_box()
     sx, sy, sz = bb.size.X, bb.size.Y, bb.size.Z
     print(f"  [OCCT 8.0 Rev L1] {base_name:<34} | Solids={len(part_solid.solids())} | BBox: {sx:6.1f} x {sy:5.1f} x {sz:5.1f} mm")
@@ -206,9 +200,9 @@ def build_conveyor_side_rail(y_sign: float, half_mode: str = "FULL", extra_modul
         with BuildSketch(Plane.XZ.offset(-3.5)):
             with Locations((0.5 * c_dist, 0.0)):
                 SlotOverall(c_dist + 60.0, 32.0)
-            # Rev L reinforced idler-end boss (35.6 mm tall) around 29.4 mm CONV_14 tensioner slot (>=3.1 mm top/bottom walls!)
-            with Locations((c_dist + 2.0, 0.0)):
-                SlotOverall(54.0, 35.6)
+            # Rectangular rounded idler-end boss (x in [c_dist-25, c_dist+30], 38.0 mm tall) -> 4.30 mm uniform top/bottom walls around 29.4 mm CONV_14 pocket & 1.0 mm clear of 2020 V-slot
+            with Locations((c_dist + 2.5, 0.0)):
+                RectangleRounded(55.0, 38.0, 3.5)
             if y_sign < 0:
                 # Left Rail only: Drive M4 ears at X = +-25.0 mm for CONV_03_Motor_Mount
                 for ex in (-25.0, 25.0):
@@ -225,8 +219,8 @@ def build_conveyor_side_rail(y_sign: float, half_mode: str = "FULL", extra_modul
             for j in range(k_mod + 1):
                 with Locations((GANTRY_X + 150.0 * j, 11.5)):
                     Circle(6.8)
-            # Discharge Chute M4 mounting tab at x = c_dist + 23.5, z = +15.0
-            with Locations((c_dist + 23.5, 15.0)):
+            # Discharge Chute M4 mounting tab at x = c_dist + 25.5, z = +18.0 (clear of tensioner pocket corner!)
+            with Locations((c_dist + 25.5, 18.0)):
                 Circle(6.2)
         extrude(amount=7.0)
 
@@ -336,7 +330,7 @@ def build_conveyor_side_rail(y_sign: float, half_mode: str = "FULL", extra_modul
                 extrude(amount=12.0, mode=Mode.SUBTRACT)
 
         # 6A. Drive-end (CONV_03 L) & Chute M4 holes with INNER 3.4 mm deep HEXAGONAL captive M4 nut pockets!
-        captive_m4_holes = [(c_dist + 23.5, 15.0)]
+        captive_m4_holes = [(c_dist + 25.5, 18.0)]
         if y_sign < 0:
             captive_m4_holes.extend([(-25.0, 0.0), (25.0, 0.0)])
         y_nut_recess = -y_sign * 3.5
@@ -943,10 +937,10 @@ def build_conveyor_sorting_chute():
                 with Locations((-2.0, ry, -3.5)):
                     Box(34.0, 3.0, 5.0)
         for sy in (-1.0, 1.0):
-            with Locations((1.2, sy * 30.5, 3.0)):
-                Box(6.0, 12.6, 8.0)
-            _rounded_box(-6.8, sy * 34.6, 3.0, 20.8, 4.2, 8.0, r=2.0, axis="Y")
-            with Locations(Pos(-13.0, sy * 34.6, 3.0) * Rot(90, 0, 0)):
+            with Locations((1.2, sy * 30.5, 4.5)):
+                Box(6.0, 12.6, 11.0)
+            _rounded_box(-4.8, sy * 34.6, 6.0, 20.8, 4.2, 8.0, r=2.0, axis="Y")
+            with Locations(Pos(-11.0, sy * 34.6, 6.0) * Rot(90, 0, 0)):
                 Cylinder(radius=2.1, height=12.0, mode=Mode.SUBTRACT)
     return p.part
 

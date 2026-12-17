@@ -95,7 +95,7 @@ def main():
         model = builder()
         assert model.is_valid and len(model.solids()) == 1
         path = dfm.OUT_STL_DIR / (name + ".stl")
-        export_step(model, str(path.with_suffix(".step")))
+        export_step(model, str(dfm.print_step_path(path)))
         export_stl(model, str(path), tolerance=0.02, angular_tolerance=0.1)
         items.append((name, dfm._load_mesh(path), xy))
     pin = dfm.PRINT_DIR / "stl/split_sprockets_2pc/CONV_Sprocket_Alignment_Pin_3mm.stl"

@@ -22,6 +22,7 @@ from build123d import Box, BuildPart, BuildSketch, Cone, Cylinder, Locations, Mo
 from conveyor_print_common import (
     load_mk4_profile as _load_aams_mk4_config,
     load_print_mesh as _load_mesh,
+    print_step_path,
     write_3mf as _write_3mf,
 )
 
@@ -209,9 +210,9 @@ def main():
     standard_part = build_standard_nylon175_link()
     hd_part = build_hd_nylon175_link()
     export_stl(standard_part, str(std_stl), tolerance=0.02, angular_tolerance=0.08)
-    export_step(standard_part, str(std_stl.with_suffix(".step")))
+    export_step(standard_part, str(print_step_path(std_stl)))
     export_stl(hd_part, str(hd_stl), tolerance=0.02, angular_tolerance=0.08)
-    export_step(hd_part, str(hd_stl.with_suffix(".step")))
+    export_step(hd_part, str(print_step_path(hd_stl)))
     print(f"  [STL OK] {std_stl}")
     print(f"  [STL OK] {hd_stl}")
 
@@ -260,7 +261,7 @@ def main():
     tool = NYLON_STL_DIR / "CONV_TOOL_01_Nylon175_Cutting_Jig.stl"
     jig = build_nylon175_cutting_jig()
     export_stl(jig, str(tool), tolerance=.02, angular_tolerance=.1)
-    export_step(jig, str(tool.with_suffix(".step")))
+    export_step(jig, str(print_step_path(tool)))
     for test in (std_test, hd_test):
         test.append((tool.stem, _load_mesh(tool), (130,96)))
     batch_cfg = NYLON_BELT_SLIC3R_CONFIG.replace("; brim_width = 3", "; brim_width = 1.5")

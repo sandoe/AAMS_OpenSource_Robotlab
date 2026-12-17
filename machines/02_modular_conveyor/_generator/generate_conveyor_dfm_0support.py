@@ -58,6 +58,7 @@ from build123d import (
 from conveyor_print_common import (
     load_mk4_profile as _load_aams_mk4_config,
     load_print_mesh as _load_mesh,
+    print_step_path,
     write_3mf as _write_3mf,
 )
 
@@ -369,27 +370,27 @@ def build_conv08_encoder_2pc():
             Box(2.0, 12.0, 6.5, mode=Mode.SUBTRACT)
 
     with BuildPart() as collar:
-        # 10.0 mm clamping collar flat on Z in [0, 10.0] (OD 22.8 mm -> r=11.4 mm, eliminates crescent sliver!)
+        # 10.0 mm clamping collar flat on Z in [0, 10.0] (OD 21.40 mm -> r=10.70 mm -> >= 1.65 mm walls + 0.50 mm clearance inside LASER_19!)
         with Locations((0.0, 0.0, 5.0)):
-            Cylinder(radius=11.4, height=10.0)
-        # +X and +Y wrench/nut flats (x <= 5.55, y <= 9.90) so nut slot and radial grub bore exit
-        # onto clean flat faces with >= 1.47 mm wall to shaft bore and ZERO feathered crescent tips!
-        with Locations((8.55, 0.0, 5.0)):
-            Box(6.0, 24.0, 12.0, mode=Mode.SUBTRACT)
-        with Locations((0.0, 11.90, 5.0)):
-            Box(24.0, 4.0, 12.0, mode=Mode.SUBTRACT)
+            Cylinder(radius=10.7, height=10.0)
+        # +X and +Y wrench/nut flats (x <= 6.20, y <= 10.20) so nut slot and radial grub bore exit
+        # onto clean flat faces with >= 1.67 mm wall to shaft bore, >= 1.65 mm to OD, and ZERO feathered crescent tips!
+        with Locations((9.20, 0.0, 5.0)):
+            Box(6.0, 26.0, 12.0, mode=Mode.SUBTRACT)
+        with Locations((0.0, 12.20, 5.0)):
+            Box(26.0, 4.0, 12.0, mode=Mode.SUBTRACT)
         # Ø11.2 x 1.7 mm inner spacer ON TOP (Z in [10.0, 11.7]) -> 0 overhang!
         with Locations((0.0, 0.0, 10.85)):
             Cylinder(radius=5.6, height=1.7)
         # Central Ø8.16 mm shaft bore
         with Locations((0.0, 0.0, 6.0)):
             Cylinder(radius=4.08, height=16.0, mode=Mode.SUBTRACT)
-        # Radial M3 grub-screw bore along +Y with 45° teardrop roof (+Z) at z = 4.30 mm
-        _teardrop_hole_along_y(0.0, 6.8, 4.3, 1.65, 9.5, roof_axis="+Z")
-        # Captive ISO 4032 M3 hex-nut slot (open on +X flat face at x=5.20, x_min=-3.40 -> centered on x=0):
-        # 2.80 mm thick along Y (y in [5.40, 8.20], wall to bore=1.32 mm, wall to OD=2.80 mm),
-        # 5.90 mm flat-to-flat in Z (z_bot=1.35, z_shoulder=7.25, z_peak=8.65 -> 1.35 mm bottom & top walls!).
-        _gable_cutout_along_x(1.2, 6.8, 1.35, 7.25, 2.80, 9.2)
+        # Radial M3 grub-screw bore along +Y with 45° teardrop roof (+Z) at z = 4.50 mm
+        _teardrop_hole_along_y(0.0, 7.15, 4.50, 1.65, 10.2, roof_axis="+Z")
+        # Captive ISO 4032 M3 hex-nut slot (open on +X flat face at x=6.20):
+        # 2.80 mm thick along Y (y in [5.75, 8.55], wall to bore=1.67 mm, wall to OD=1.95 mm),
+        # 5.75 mm flat-to-flat in Z (z_bot=1.62, z_shoulder=7.37, z_peak=8.40 -> 1.60 mm bottom & top walls!).
+        _gable_cutout_along_x(1.6, 7.15, 1.62, 7.37, 2.80, 10.0)
 
     return disc.part, collar.part
 
@@ -409,11 +410,11 @@ def build_conv09_electronics_box_0support():
         # 1. Main body: 147.4 x 70.0 x 31.5 mm (Z in [0.0, 31.5])
         _rounded_box(0.0, 0.0, 15.75, 147.4, 70.0, 31.5, r=4.0)
 
-        # 2. 4x Integrated V-Slot Riser Towers at (X=+-65.0, |Y|=36.0) up to Z = 46.0 mm
+        # 2. 4x Integrated V-Slot Riser Towers at (X=+-65.0, |Y|=36.0) up to Z = 46.0 mm (wall >= 1.60 mm around Ø7.4 bore)
         for ex in (-65.0, 65.0):
             for sy in (-1.0, 1.0):
-                _rounded_box(ex, sy * 36.75, 15.75, 14.0, 10.5, 31.5, r=1.8)
-                _rounded_box(ex, sy * 36.45, 38.75, 14.0, 11.1, 14.5, r=1.8)
+                _rounded_box(ex, sy * 36.85, 15.75, 14.4, 11.3, 31.5, r=1.8)
+                _rounded_box(ex, sy * 36.65, 38.75, 14.4, 11.7, 14.5, r=1.8)
                 for dx_lug in (-5.25, 5.25):
                     with Locations((ex + dx_lug, sy * 36.0, 46.70)):
                         Box(3.1, 5.2, 1.6)
@@ -421,10 +422,10 @@ def build_conv09_electronics_box_0support():
         # 3. Hollow interior: 141.4 x 64.0 mm, floor Z in [0.0, 2.0] (stops at Z=32.0 -> doesn't carve upper towers!)
         _rounded_box(0.0, 0.0, 17.0, 141.4, 64.0, 30.0, r=2.5, mode=Mode.SUBTRACT)
 
-        # 3B. Local inner tower bosses (|Y| in [30.70, 42.00], Z in [0, 31.5]) so Ø7.4 mm Allen bores have >= 1.60 mm wall
+        # 3B. Local inner tower bosses (|Y| in [30.70, 42.50], Z in [0, 31.5]) so Ø7.4 mm Allen bores have >= 1.60 mm wall
         for ex in (-65.0, 65.0):
             for sy in (-1.0, 1.0):
-                _rounded_box(ex, sy * 36.35, 15.75, 14.0, 11.3, 31.5, r=1.8)
+                _rounded_box(ex, sy * 36.60, 15.75, 14.4, 11.8, 31.5, r=1.8)
 
         # 4. Vertical M4x10 tower bores (Ø7.4 mm bottom Allen access -> 45° cone -> Ø4.2 mm top grip, wall >= 1.40 mm!)
         for ex in (-65.0, 65.0):
@@ -630,8 +631,8 @@ def build_conv14_tensioner_slider_0support():
         # Vertical coaxial captive M3 hex-nut pocket at x = +16.35
         with Locations((16.35, 0.0, 3.5)):
             Box(2.75, 5.75, 10.0, mode=Mode.SUBTRACT)
-        # Horizontal Ø3.3 mm M3 pull-screw bore along X with flat-crowned 45° teardrop roof (+Z -> 1.42 mm roof wall!)
-        _teardrop_hole_along_x(15.6, 0.0, 3.5, 1.65, 9.5, roof_axis="+Z", flat_top=0.50)
+        # Horizontal Ø3.3 mm M3 pull-screw bore along X with flat-crowned 45° teardrop roof (+Z -> 1.62 mm roof wall!)
+        _teardrop_hole_along_x(15.6, 0.0, 3.5, 1.65, 9.5, roof_axis="+Z", flat_top=0.90)
         # Vernier index grooves on TOP face only (Z = 7.0) so bottom Z = 0 is 100% flat!
         for kx in (9.5, 11.5, 13.5):
             with Locations((kx, 10.5, 6.8)):
@@ -1099,7 +1100,7 @@ def main():
     for fname, part in stl_map.items():
         out_path = OUT_STL_DIR / fname
         export_stl(part, str(out_path), tolerance=0.02, angular_tolerance=0.08 if part is c06 else 0.1)
-        export_step(part, str(out_path.with_suffix(".step")))
+        export_step(part, str(print_step_path(out_path)))
         m = _load_mesh(out_path)
         meshes[fname] = m
         ext = m.extents
@@ -1208,11 +1209,11 @@ def regenerate_rev_n():
     link = build_conv06_chain_link_0support()
     path = OUT_STL_DIR / "CONV_06_Chain_Link_0Support.stl"
     export_stl(link, str(path), tolerance=0.02, angular_tolerance=0.08)
-    export_step(link, str(path.with_suffix(".step")))
+    export_step(link, str(print_step_path(path)))
     path = OUT_STL_DIR / "CONV_14_Tensioner_Slider_0Support.stl"
     part = build_conv14_tensioner_slider_0support()
     export_stl(part, str(path), tolerance=.02, angular_tolerance=.1)
-    export_step(part, str(path.with_suffix(".step")))
+    export_step(part, str(print_step_path(path)))
     meshes = {p.name: _load_mesh(p) for p in OUT_STL_DIR.glob("*.stl")}
     write_link_batches(meshes, rev_n_profile())
     write_rev_n_plates(meshes, rev_n_profile())
@@ -1242,9 +1243,29 @@ def write_rev_n_plates(meshes, cfg_base):
     sx, sy = _write_3mf("Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf", plate_b_items, cfg_base)
     print(f"  [3MF OK] Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf | {sx:.1f} x {sy:.1f} mm ({len(plate_b_items)} parts)")
 
-    motor = "CONV_03_Motor_Mount_0Support"
-    motor_mesh = _load_mesh(PRINT_DIR / "stl" / "motor_mount_1pc" / (motor + ".stl"))
-    combined = plate_b_items + [(motor, motor_mesh, (41.0, 176.0))]
+    cradle_mesh = _load_mesh(PRINT_DIR / "stl" / "motor_mount_2pc" / "CONV_03A_Motor_Cradle.stl")
+    lid_mesh = _load_mesh(PRINT_DIR / "stl" / "motor_mount_2pc" / "CONV_03B_Motor_Lid.stl", rot_z_deg=90.0)
+    combined = [
+        ("CONV_11_Support_Leg_1", leg_r, (75.0, 40.0)),
+        ("CONV_11_Support_Leg_2", leg_r, (75.0, 112.0)),
+        ("CONV_10A_Chute_Body", meshes["CONV_10A_Chute_Body.stl"], (174.0, 44.0)),
+        ("CONV_10B_Mount_Bracket_L", meshes["CONV_10B_Mount_Bracket_L.stl"], (220.0, 22.0)),
+        ("CONV_10C_Mount_Bracket_R", meshes["CONV_10C_Mount_Bracket_R.stl"], (220.0, 40.0)),
+        ("CONV_14_Tensioner_Slider_1", meshes["CONV_14_Tensioner_Slider_0Support.stl"], (174.0, 100.0)),
+        ("CONV_14_Tensioner_Slider_2", meshes["CONV_14_Tensioner_Slider_0Support.stl"], (218.0, 100.0)),
+        ("CONV_08A_Encoder_Disc", meshes["CONV_08A_Encoder_Disc.stl"], (174.0, 140.0)),
+        ("CONV_08B_Clamping_Collar", meshes["CONV_08B_Clamping_Collar.stl"], (218.0, 140.0)),
+        ("CONV_12A_Puck_Body", meshes["CONV_12A_Puck_Body.stl"], (94.0, 176.0)),
+        ("CONV_12B_Puck_Cap", meshes["CONV_12B_Puck_Cap.stl"], (218.0, 65.0)),
+        ("CONV_15_Cross_Brace_1", brace_r, (166.0, 172.0)),
+        ("CONV_15_Cross_Brace_2", brace_r, (166.0, 194.0)),
+    ]
+    for i in range(4):
+        combined.append((f"CONV_Chute_Dowel_Pin_{i+1}", meshes["CONV_DFM_Dowel_Pin_3mm.stl"], (121.0, 162.0 + i * 12.0)))
+    combined.extend([
+        ("CONV_03A_Motor_Cradle", cradle_mesh, (39.0, 176.0)),
+        ("CONV_03B_Motor_Lid", lid_mesh, (223.0, 180.0)),
+    ])
     _write_3mf("Pakke2_0Support_PladeB_Motor_Sliske_Ben_Strammer_Encoder_PETG.3mf", combined, cfg_base, gap=7)
 
     # --- Testplade 0: 0-Support Tolerance & Fit Test (2x CONV_06_0Support + CONV_08A/B + CONV_14_0Support + 2x Dowel Pins) ---

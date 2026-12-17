@@ -98,7 +98,17 @@ plates:
       dfm_0support/CONV_12B_Puck_Cap.stl: 1
       dfm_0support/CONV_15_Cross_Brace.stl: 2
       dfm_0support/CONV_DFM_Dowel_Pin_3mm.stl: 4
-      motor_mount_1pc/CONV_03_Motor_Mount_0Support.stl: 1
+      motor_mount_2pc/CONV_03A_Motor_Cradle.stl: 1
+      motor_mount_2pc/CONV_03B_Motor_Lid.stl: 1
+  standard/Pakke2_Motorhus_2del_0Support_PETG.3mf:
+    generator: generate_conveyor_split_motor_mount.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 3.0
+    inputs:
+      motor_mount_2pc/CONV_03A_Motor_Cradle.stl: 1
+      motor_mount_2pc/CONV_03B_Motor_Lid.stl: 1
   standard/Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf:
     generator: generate_conveyor_dfm_0support.py
     brim_mm:

@@ -68,13 +68,11 @@ HD_STEP_DIR = PKG_DIR / "03_cad_and_drawings" / "heavy_duty" / "step"
 HD_STL_DIR = PKG_DIR / "03_cad_and_drawings" / "heavy_duty" / "stl"
 STD_STEP_DIR = PKG_DIR / "03_cad_and_drawings" / "step"
 STD_STL_DIR = PKG_DIR / "02_print_files" / "stl"
-GEN_STEP_DIR = GEN_DIR / "step"
-GEN_STL_DIR = GEN_DIR / "stl"
 WEB_STL_DIR = REPO_DIR / "web" / "public" / "models" / "conveyor"
 PRINT_DIR = PKG_DIR / "02_print_files"
 TRANSFORMS_JSON = GEN_DIR / "hd_assembly_transforms.json"
 
-for d in (HD_STEP_DIR, HD_STL_DIR, STD_STEP_DIR, STD_STL_DIR, GEN_STEP_DIR, GEN_STL_DIR, WEB_STL_DIR):
+for d in (HD_STEP_DIR, HD_STL_DIR, STD_STEP_DIR, STD_STL_DIR, WEB_STL_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 # Core 3:1 Gearbox Geometric Constants (SSOT)
@@ -781,7 +779,7 @@ def build_opt_side_exit_chute():
 def _remove_obsolete_files() -> None:
     """Deletes any superseded 18T / 54T STEP & STL files so zero stale files remain."""
     obsolete_bases = ("CONV_HD_02_Pinion_18T", "CONV_HD_03_Bull_Gear_54T")
-    all_dirs = (HD_STEP_DIR, HD_STL_DIR, STD_STEP_DIR, STD_STL_DIR, GEN_STEP_DIR, GEN_STL_DIR, WEB_STL_DIR)
+    all_dirs = (HD_STEP_DIR, HD_STL_DIR, STD_STEP_DIR, STD_STL_DIR, WEB_STL_DIR)
     for d in all_dirs:
         for base in obsolete_bases:
             for ext in (".step", ".stl"):
@@ -1051,8 +1049,8 @@ def main() -> None:
     save_part(
         build_conveyor_cross_brace(),
         "CONV_15_Cross_Brace_x2",
-        extra_stl_dirs=(STD_STL_DIR, GEN_STL_DIR),
-        extra_step_dirs=(STD_STEP_DIR, GEN_STEP_DIR),
+        extra_stl_dirs=(STD_STL_DIR,),
+        extra_step_dirs=(STD_STEP_DIR,),
     )
     tf_payload = json.dumps(HD_ASSEMBLY_TRANSFORMS, indent=2) + "\n"
     TRANSFORMS_JSON.write_text(tf_payload, encoding="utf-8")

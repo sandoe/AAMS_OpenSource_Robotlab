@@ -72,6 +72,7 @@ from build123d import (
 from conveyor_print_common import (
     load_mk4_profile as _load_aams_mk4_config,
     load_print_mesh as _load_mesh,
+    print_step_path,
     write_3mf as _write_3mf,
 )
 
@@ -188,8 +189,8 @@ def build_flat_frame_side(y_sign: float, half_mode: str):
         with BuildSketch(Plane.XZ.offset(-3.5)):
             with Locations((0.5 * c_dist, 0.0)):
                 SlotOverall(c_dist + 60.0, 32.0)
-            with Locations((c_dist + 1.0, 0.0)):
-                RectangleRounded(58.0, 35.6, 4.5)
+            with Locations((c_dist + 2.5, 0.0)):
+                RectangleRounded(55.0, 38.0, 3.5)
             if y_sign < 0:
                 with Locations((-25.0, 0.0)):
                     Circle(5.6)
@@ -200,7 +201,7 @@ def build_flat_frame_side(y_sign: float, half_mode: str):
                     Circle(4.8)
             with Locations((c_dist + 0.5, 18.0)):
                 Circle(4.8)
-            with Locations((c_dist + 23.5, 15.0)):
+            with Locations((c_dist + 25.5, 18.0)):
                 Circle(6.2)
         extrude(amount=7.0)
         splice_x = GANTRY_X - 10.0 if half_mode == "FRONT" else GANTRY_X + 10.0
@@ -268,7 +269,7 @@ def build_flat_frame_side(y_sign: float, half_mode: str):
 
         # 6A. Drive-end (CONV_03 L) & Chute M4 holes with INNER 3.4 mm deep HEXAGONAL captive M4 nut pockets
         #     (Open at top when printed outer-down -> ZERO overhang!)
-        captive_m4_holes = [(c_dist + 23.5, 15.0)]
+        captive_m4_holes = [(c_dist + 25.5, 18.0)]
         if y_sign < 0:
             captive_m4_holes.extend([(-25.0, 0.0), (25.0, 0.0)])
         y_nut_recess = -y_sign * 3.5
@@ -629,7 +630,7 @@ def main(rev_n_only=False):
     for fname, part in stl_map.items():
         out_path = OUT_STL_DIR / fname
         export_stl(part, str(out_path), tolerance=0.02, angular_tolerance=0.1)
-        export_step(part, str(out_path.with_suffix(".step")))
+        export_step(part, str(print_step_path(out_path)))
         m = _load_mesh(out_path)
         if "_Frame_Side_" in fname and "_Mid_" not in fname:
             m = add_mouse_ears(part, -1 if "_L_" in fname else 1, "_Front_" in fname)

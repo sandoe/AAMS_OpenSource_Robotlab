@@ -39,6 +39,7 @@ from build123d import (
 from conveyor_print_common import (
     load_mk4_profile as _load_aams_mk4_config,
     load_print_mesh as _load_mesh,
+    print_step_path,
     write_3mf as _write_3mf,
 )
 
@@ -170,7 +171,7 @@ def main():
     stl_path = PROFILES_STL_DIR / f"CONV_2020_Profile_{len_tag}.stl"
     export_stl(profile_part, str(stl_path), tolerance=0.02, angular_tolerance=0.1)
 
-    export_step(profile_part, str(PROFILES_STL_DIR / f"CONV_2020_Profile_{len_tag}.step"))
+    export_step(profile_part, str(print_step_path(stl_path)))
 
     m = _load_mesh(stl_path)
     ext = m.extents

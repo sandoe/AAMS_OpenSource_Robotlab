@@ -385,9 +385,9 @@ def main() -> int:
         ((CENTER_DIST + 0.5, -32.5, DECK_Z + 18.0), (0.0, 1.0, 0.0)),
         ((CENTER_DIST + 0.5, 32.5, DECK_Z + 18.0), (0.0, -1.0, 0.0)),
     ]
-    _, e1 = _check_blind_bores("M3x6 + Ø12mm Washer — Drive R Blind Retention Bore", [ret_bores[0]], 1.30, 5.2, 0.60, 0.25, rail_r)
-    _, e2 = _check_blind_bores("M3x6 + Ø20mm Fender Washer — Idler L Blind Retention Bore", [ret_bores[1]], 1.30, 5.2, 0.60, 0.25, rail_l)
-    _, e3 = _check_blind_bores("M3x6 + Ø20mm Fender Washer — Idler R Blind Retention Bore", [ret_bores[2]], 1.30, 5.2, 0.60, 0.25, rail_r)
+    _, e1 = _check_blind_bores("M3x6 + Ø12mm Washer — Drive R Blind Retention Bore", [ret_bores[0]], 1.30, 4.6, 0.60, 0.35, rail_r)
+    _, e2 = _check_blind_bores("M3x6 + Ø20mm Fender Washer — Idler L Blind Retention Bore", [ret_bores[1]], 1.30, 4.6, 0.60, 0.35, rail_l)
+    _, e3 = _check_blind_bores("M3x6 + Ø20mm Fender Washer — Idler R Blind Retention Bore", [ret_bores[2]], 1.30, 4.6, 0.60, 0.35, rail_r)
     print(f"  [ 3x] Total Outer Bearing/Slider Retention M3x6 + Ø12/Ø20 Washers     : {'PASS' if (e1 + e2 + e3) == 0 else 'FAIL'}")
     failures += e1 + e2 + e3
     total_screws += 3
@@ -395,8 +395,8 @@ def main() -> int:
     # Group 12 (2x): M4x12 SHCS -> CONV_10 Sorting Chute
     g12_checks = []
     for sgn, r_tgt in ((-1.0, rail_l), (1.0, rail_r)):
-        g12_checks.append(("Chute-head+ray", _axis_cylinder((CENTER_DIST + 23.5, sgn * 36.7, DECK_Z + 15.0), (0, sgn, 0), 80.0, 3.65), [chute, r_tgt]))
-        g12_checks.append(("Chute-shank", _axis_cylinder((CENTER_DIST + 23.5, sgn * 36.7, DECK_Z + 15.0), (0, -sgn, 0), 12.0, 1.95), [chute, r_tgt]))
+        g12_checks.append(("Chute-head+ray", _axis_cylinder((CENTER_DIST + 25.5, sgn * 36.7, DECK_Z + 18.0), (0, sgn, 0), 80.0, 3.65), [chute, r_tgt]))
+        g12_checks.append(("Chute-shank", _axis_cylinder((CENTER_DIST + 25.5, sgn * 36.7, DECK_Z + 18.0), (0, -sgn, 0), 12.0, 1.95), [chute, r_tgt]))
     _, e = _check_group("M4x12 SHCS — CONV_10 Sorting Chute -> End Rails", 2, g12_checks)
     failures += e
     total_screws += 2
@@ -464,8 +464,8 @@ def main() -> int:
     m4_poses = [
         ((-25.0, -27.2, DECK_Z), rail_l),
         ((25.0, -27.2, DECK_Z), rail_l),
-        ((CENTER_DIST + 23.5, -27.2, DECK_Z + 15.0), rail_l),
-        ((CENTER_DIST + 23.5, 27.2, DECK_Z + 15.0), rail_r),
+        ((CENTER_DIST + 25.5, -27.2, DECK_Z + 18.0), rail_l),
+        ((CENTER_DIST + 25.5, 27.2, DECK_Z + 18.0), rail_r),
         ((GANTRY_X, -24.1, DECK_Z + 11.5), rail_l),
         ((GANTRY_X, -25.525, DECK_Z - 2.0), rail_l),
         ((GANTRY_X, 24.1, DECK_Z + 11.5), rail_r),

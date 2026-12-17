@@ -16,7 +16,7 @@ from build123d import (
 )
 import generate_conveyor_split_sprockets as gear
 
-ROOT = Path(__file__).resolve().parents[1] / "02_print_files/stl"
+ROOT = Path(__file__).resolve().parents[1] / "03_cad_and_drawings/step/print_variants"
 
 
 @lru_cache(None)
@@ -108,9 +108,12 @@ def check(variant):
     print("Wheel assemblies checked", flush=True)
     for n, c in [(44, 240), (64, 390), (84, 540)]:
         fixed = {
-            "motor": part("03_Motor_Mount_0Support").moved(
+            "motor_cradle": part("03A_Motor_Cradle").moved(
                 Pos(0, -53, 82) * Rot(-90, 0, 0) * Pos(0, 0, -20.5)
-            )
+            ),
+            "motor_lid": part("03B_Motor_Lid").moved(
+                Pos(0, -53, 82) * Pos(0, 0, 16.0) * Rot(180, 0, 0)
+            ),
         }
         for code, sign in [("01", -1), ("02", 1)]:
             for tag, dx in [("A", 0), ("B", c - 240)] + [

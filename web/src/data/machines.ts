@@ -1379,8 +1379,8 @@ export function computeMachineDetails(
         download: true,
       },
       {
-        label: "Motorhus 1-del (0-Support · 40,6° Kegle)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Motorhus_1del_0Support_PETG.3mf`,
+        label: "Motorhus 2-del (0-Support · Oplukkeligt Låg)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_Motorhus_2del_0Support_PETG.3mf`,
         kind: "plate",
         download: true,
       },

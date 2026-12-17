@@ -956,6 +956,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   // --- Assembly view (step slider, hide/show, explode, highlight) ---
   let view: ConveyorAssemblyView = { maxStep: 6, hiddenGroups: new Set<string>(), explode: 0, selectedGroup: null, showFasteners: true };
   let explodeAmt = 0;
+  let subExplodeParts: { o: THREE.Object3D; base: THREE.Vector3; vec: THREE.Vector3 }[] = []; // sprocket pieces inside driveGrp/idlerGrp
   let beltHidden = false;
   let motion = 1; // soft pause factor for belt movement
   const highlightMats = new Map<THREE.Material, THREE.Material>();
@@ -993,6 +994,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     showFast = o.showFasteners !== false;
     beltHidden = false;
     for (const f of nestedFasteners) f.visible = showFast;
+    for (const sp of subExplodeParts) sp.o.position.copy(sp.base).addScaledVector(sp.vec, o.explode);
     for (const part of parts) {
       const g = part.userData.partGroup as string;
       const visible = (CONVEYOR_GROUP_STEP[g] ?? 99) <= o.maxStep && !o.hiddenGroups.has(g);
@@ -1055,17 +1057,6 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   const base = "/models/conveyor";
   const ready = (async () => {
     const names = [
-      "CONV_01_Frame_Side_L",
-      "CONV_01A_Frame_Side_L_Front",
-      "CONV_01M_Frame_Side_L_Mid_150mm",
-      "CONV_01B_Frame_Side_L_Rear",
-      "CONV_02_Frame_Side_R",
-      "CONV_02A_Frame_Side_R_Front",
-      "CONV_02M_Frame_Side_R_Mid_150mm",
-      "CONV_02B_Frame_Side_R_Rear",
-      "CONV_03_Motor_Mount",
-      "CONV_04_Drive_Sprocket_12T",
-      "CONV_05_Idler_Sprocket_12T",
       "CONV_06_Chain_Link",
       "CONV_07_Sensor_Gantry",
       "CONV_08_Encoder_Wheel_20Slot",
@@ -1077,8 +1068,54 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       "CONV_14_Tensioner_Slider_x2",
       "CONV_15_Cross_Brace_x2",
     ];
-    const geos = await Promise.all(names.map((n) => loadSharedSTL(`${base}/${n}.stl`)));
-    const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
+    // 17 flat-printable 0-support frame parts (absolute CAD X, outer face on Z = 0, 10 mm tall; same STLs as the 3MF plates)
+    const flatBase = `${base}/flat_frames_0support`;
+    const flatNames = [
+      "CONV_01A_Frame_Side_L_Front_Flat",
+      "CONV_01M_Frame_Side_L_Mid_150mm_Flat",
+      "CONV_01B_Frame_Side_L_Rear_Flat",
+      "CONV_02A_Frame_Side_R_Front_Flat",
+      "CONV_02M_Frame_Side_R_Mid_150mm_Flat",
+      "CONV_02B_Frame_Side_R_Rear_Flat",
+      "CONV_01A_VSlot_Shelf",
+      "CONV_01M_VSlot_Shelf",
+      "CONV_01B_VSlot_Shelf",
+      "CONV_02A_VSlot_Shelf",
+      "CONV_02M_VSlot_Shelf",
+      "CONV_02B_VSlot_Shelf",
+      "CONV_02B_FC03_Bracket",
+      "CONV_Lap_Splice_Plate",
+      "CONV_Drive_Bearing_Retainer",
+      "CONV_Idler_Tensioner_Retainer",
+      "CONV_Frame_Dowel_Pin_3mm",
+    ];
+    // 0-support 2-piece openable motor mount + 3-piece split sprockets (print-orientation STLs, re-oriented below)
+    const mmNames = ["CONV_03A_Motor_Cradle", "CONV_03B_Motor_Lid"];
+    const spNames = [
+      "CONV_04_Drive_Sprocket_12T_ToothDisc_L",
+      "CONV_04_Drive_Sprocket_12T_CenterHub",
+      "CONV_04_Drive_Sprocket_12T_ToothDisc_R",
+      "CONV_05_Idler_Sprocket_12T_ToothDisc_L",
+      "CONV_05_Idler_Sprocket_12T_CenterHub",
+      "CONV_05_Idler_Sprocket_12T_ToothDisc_R",
+      "CONV_Sprocket_Alignment_Pin_3mm",
+    ];
+    const [geos, flatGeos, mmGeos, spGeos] = await Promise.all([
+      Promise.all(names.map((n) => loadSharedSTL(`${base}/${n}.stl`))),
+      Promise.all(flatNames.map((n) => loadSharedSTL(`${flatBase}/${n}.stl`))),
+      Promise.all(mmNames.map((n) => loadSharedSTL(`${base}/motor_mount_2pc/${n}.stl`))),
+      Promise.all(spNames.map((n) => loadSharedSTL(`${base}/split_sprockets_2pc/${n}.stl`))),
+    ]);
+    const map = Object.fromEntries([...names.map((n, i) => [n, geos[i]]), ...flatNames.map((n, i) => [n, flatGeos[i]]), ...mmNames.map((n, i) => [n, mmGeos[i]]), ...spNames.map((n, i) => [n, spGeos[i]])]);
+
+    // Print -> CAD-local re-orientation (verified on STL vertex bboxes; the shared cached geometry is never mutated).
+    const bake = (geo: THREE.BufferGeometry, mtx: THREE.Matrix4) => {
+      const g = geo.clone().applyMatrix4(mtx);
+      ownedGeos.push(g);
+      return g;
+    };
+    const rotX = (deg: number) => new THREE.Matrix4().makeRotationX(deg * DEG2RAD);
+    const shiftZ = (z: number) => new THREE.Matrix4().makeTranslation(0, 0, z);
 
     curG = "frame_base";
     // 2x 2020 V-Slot Alu Rails (SSOT: 188 / 338 / 488 mm length, centered at MID_X)
@@ -1111,16 +1148,72 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     }
     place(map["CONV_15_Cross_Brace_x2"], m.petgSky, [CENTER_DIST - 64.0, 0.0, 82.0]);
 
-    // True modular step-lap side rails (01A + k*01M + 01B / 02A + k*02M + 02B -> 0.000 mm³ B-Rep overlap at 300/450/600 mm!)
+    // ---- Flat 0-support frame kit (1:1 with Pakke2_RammeSider_Venstre/Hoejre_0Support_PETG.3mf) ----
+    // All 17 STLs keep absolute CAD X (01M/02M already span x = 120..270, so module j simply shifts by 150*j) and lie flat:
+    //   plates: outer face on local Z = 0, inner face at Z = 10, local Y = CAD z (glide shelf up to |Y| = 25.15)
+    //   -> Left  rx(-90deg) @ y = -32.5 (world y = cadY - 29),  Right rx(+90deg) @ y = +32.5.
+    //   shelves/FC03: printed upside down (top face on Z = 0) -> rx(180deg) @ (y = +-29, z = DECK_Z - 8 / - 5.4).
     const midCount = lenMm === 600 ? 2 : lenMm === 450 ? 1 : 0;
-    place(map["CONV_01A_Frame_Side_L_Front"], m.petgCharcoal, [0, -29, DECK_Z]);
-    place(map["CONV_02A_Frame_Side_R_Front"], m.petgCharcoal, [0, 29, DECK_Z]);
-    for (let j = 0; j < midCount; j++) {
-      place(map["CONV_01M_Frame_Side_L_Mid_150mm"], m.petgCharcoal, [150 * j, -29, DECK_Z]);
-      place(map["CONV_02M_Frame_Side_R_Mid_150mm"], m.petgCharcoal, [150 * j, 29, DECK_Z]);
+    const rearX = 150 * midCount;
+    const YS: Array<-1 | 1> = [-1, 1];
+    const side = (sy: -1 | 1) => (sy < 0 ? "L" : "R");
+    const plateRot = (sy: -1 | 1): [number, number, number] => [sy < 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0];
+    const flatPlate = (geo: THREE.BufferGeometry, sy: -1 | 1, xOff: number) =>
+      withVec(place(geo, m.petgCharcoal, [xOff, sy * 32.5, DECK_Z], plateRot(sy)), 0, sy * 100, 0);
+    for (const sy of YS) {
+      const L = sy < 0;
+      flatPlate(map[L ? "CONV_01A_Frame_Side_L_Front_Flat" : "CONV_02A_Frame_Side_R_Front_Flat"], sy, 0);
+      for (let j = 0; j < midCount; j++) {
+        flatPlate(map[L ? "CONV_01M_Frame_Side_L_Mid_150mm_Flat" : "CONV_02M_Frame_Side_R_Mid_150mm_Flat"], sy, 150 * j);
+      }
+      flatPlate(map[L ? "CONV_01B_Frame_Side_L_Rear_Flat" : "CONV_02B_Frame_Side_R_Rear_Flat"], sy, rearX);
     }
-    place(map["CONV_01B_Frame_Side_L_Rear"], m.petgCharcoal, [150 * midCount, -29, DECK_Z]);
-    place(map["CONV_02B_Frame_Side_R_Rear"], m.petgCharcoal, [150 * midCount, 29, DECK_Z]);
+
+    // Separate V-slot shelves (glued + pinned + M3-clamped onto the outer rail face, bolted to the 2020 top slot)
+    const shelfAt = (key: string, sy: -1 | 1, xOff: number) =>
+      withVec(place(map[key], m.petgSlate, [xOff, sy * 29.0, DECK_Z - 8], [Math.PI, 0, 0]), 0, sy * 145, -18);
+    for (const sy of YS) {
+      const n = sy < 0 ? "01" : "02";
+      shelfAt(`CONV_${n}A_VSlot_Shelf`, sy, 0);
+      for (let j = 0; j < midCount; j++) shelfAt(`CONV_${n}M_VSlot_Shelf`, sy, 150 * j);
+      shelfAt(`CONV_${n}B_VSlot_Shelf`, sy, rearX);
+    }
+    // FC-03 bracket (right rear only), dowelled to the outer face
+    withVec(place(map["CONV_02B_FC03_Bracket"], m.petgSlate, [rearX, 29.0, DECK_Z - 5.4], [Math.PI, 0, 0]), 0, 150, -10);
+
+    // Inner retainers (flat rings/plates on the inner rail face, Z = 0 against the rail): rx(-+90deg) @ |y| = 25.5
+    for (const sy of YS) {
+      withVec(place(map["CONV_Drive_Bearing_Retainer"], m.petgSky, [0, sy * 25.5, DECK_Z], plateRot(sy)), 0, sy * 60, 0);
+      withVec(place(map["CONV_Idler_Tensioner_Retainer"], m.petgSky, [CENTER_DIST + 2.25, sy * 25.5, DECK_Z], plateRot(sy)), 0, sy * 60, 0);
+    }
+
+    // Lap splice plates at every joint (jx = 120 + 150 j). The plate lies on the inner rail face with its flat (Z = 0) side
+    // against the rail and the 4 hex-nut pockets (open at local Z = 4.5) facing the belt centre, so bolts go in from outside.
+    // Local Y = CAD z - 4.5 (must map to world +Z, holes at dy = -6.5 / +7.0 -> z = 80 / 93.5).
+    //   Right: rx(+90deg) = (x,y,z)->(x,-z,y) @ y = +25.5 (world y = 25.5 - localZ)
+    //   Left : basis (x,y,z)->(-x,z,y) (a proper rotation, det = +1; plate is X-symmetric) @ y = -25.5 (world y = -25.5 + localZ)
+    // (rz(180deg)*rx(90deg) would put localZ = 4.5 against the rail, i.e. the nut pockets facing the rail -> not used.)
+    const spliceBasisL = new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0));
+    const spliceQL = new THREE.Quaternion().setFromRotationMatrix(spliceBasisL);
+    for (let j = 0; j <= midCount; j++) {
+      const jx = 120 + 150 * j;
+      for (const sy of YS) {
+        const sp = place(map["CONV_Lap_Splice_Plate"], m.petgSky, [jx, sy * 25.5, DECK_Z + 4.5], sy < 0 ? undefined : [Math.PI / 2, 0, 0]);
+        if (sy < 0) sp.quaternion.copy(spliceQL);
+        withVec(sp, 0, sy * 60, 0);
+      }
+    }
+
+    // Poka-Yoke Ø3 x 5.4 dowel pins (printed PETG -> NOT fasteners, stay visible with "Skruer" off).
+    // STL stands on +Z; rx(-90deg) lays it along +Y, so y = sy*32.5 - 2.7 centres it on the glue face (|Y| = 32.5, Z = 70 / 73.6).
+    const dowel = (x: number, sy: -1 | 1, z: number) =>
+      withVec(place(map["CONV_Frame_Dowel_Pin_3mm"], m.petgSky, [x, sy * 32.5 - 2.7, z], [-Math.PI / 2, 0, 0]), 0, sy * 122, -9);
+    const shelfPinXs = [52, 102, ...Array.from({ length: midCount }, (_, j) => [162 + 150 * j, 228 + 150 * j]).flat(), 138 + rearX, 188 + rearX];
+    const clampXs = [76, 86, ...Array.from({ length: midCount }, (_, j) => [184 + 150 * j, 218 + 150 * j]).flat(), 156 + rearX, 166 + rearX];
+    for (const sy of YS) {
+      for (const px of shelfPinXs) dowel(px, sy, DECK_Z - 12);
+    }
+    for (const dx of [-4, 4]) dowel(CENTER_DIST - 30.8 + dx, 1, DECK_Z - 8.4);
     curG = "bearings_axes";
     withVec(place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, -29, DECK_Z], [Math.PI, 0, 0]), 0, -105, 0);
     withVec(place(map["CONV_14_Tensioner_Slider_x2"], m.petgSky, [CENTER_DIST, 29, DECK_Z]), 0, 105, 0);
@@ -1244,7 +1337,16 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       );
     } else {
       curG = "motor_mount";
-      place(map["CONV_03_Motor_Mount"], m.petgNavy, [0, -53, DECK_Z]);
+      // 2-piece openable 0-support mount (CAD [0,-53,DECK_Z]); print->local: cradle Rx(-90)*Tz(-20.5), lid Tz(16)*Rx(180)
+      const MM_Y = -53;
+      place(bake(map["CONV_03A_Motor_Cradle"], rotX(-90).multiply(shiftZ(-20.5))), m.petgNavy, [0, MM_Y, DECK_Z]);
+      const lidMesh = place(bake(map["CONV_03B_Motor_Lid"], shiftZ(16).multiply(rotX(180))), m.petgSky, [0, MM_Y, DECK_Z]);
+      withVec(lidMesh, 0, -110, 75); // lid lifts +75 mm (+Z_cad) relative to the cradle -> exposes coupler + NEMA screws
+      for (const sx of [-1, 1]) {
+        // 2x M3x20 lid bolts (head on lid top z=+16, shank -Z) + captive M3 nuts in the cradle side slots (z in [-5.6,-3.2])
+        screw("M3", 20, "-Z", [sx * 16.8, MM_Y, DECK_Z + 16.0], "motor_mount", [0, -110, 75]);
+        nutAt("M3", "+Z", [sx * 16.8, MM_Y, DECK_Z - 5.6], "motor_mount", [0, -110, 0]);
+      }
       // Realistic 2-tone NEMA 17 Motor (black stator + silver endcaps + 5x8 mm flex coupler)
       // NEMA 17 front face seated flush on the CONV_03 flange face (Y=-73.5): flange Y in [-73.5, -67] -> motor centre Y=-93.5 (matches assembly video)
       const nemaStator = new THREE.Mesh(new THREE.BoxGeometry(42, 24, 42), m.servoDark);
@@ -1427,8 +1529,37 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       put(withVec(plc, 0, -90, 0));
     }
 
-    driveGrp.add(makeMesh(map["CONV_04_Drive_Sprocket_12T"], m.petgSky));
-    idlerGrp.add(makeMesh(map["CONV_05_Idler_Sprocket_12T"], m.petgSky));
+    // 3-piece split sprockets (print->local: L Rx(90)*Tz(5.8), Hub Rx(-90)*Tz(-5.8), R Rx(-90)*Tz(5.8)) + 3x Ø3 alignment pins
+    // on R = 8.2 at 0/250/300 deg about the Y axle (pin print Z in [0,16.6] -> Y in [-8.3, 8.3]). All children of the rotating group.
+    const SPLIT_Y = 5.8;
+    const lMtx = rotX(90).multiply(shiftZ(SPLIT_Y));
+    const hMtx = rotX(-90).multiply(shiftZ(-SPLIT_Y));
+    const rMtx = rotX(-90).multiply(shiftZ(SPLIT_Y));
+    const pinGeo = bake(map["CONV_Sprocket_Alignment_Pin_3mm"], new THREE.Matrix4().makeTranslation(0, -8.3, 0).multiply(rotX(-90)));
+    const subExplode: { o: THREE.Object3D; base: THREE.Vector3; vec: THREE.Vector3 }[] = [];
+    const addSplitSprocket = (grp: THREE.Group, tag: string) => {
+      const pieces: [string, THREE.Matrix4, number][] = [
+        ["ToothDisc_L", lMtx, -35],
+        ["CenterHub", hMtx, 0],
+        ["ToothDisc_R", rMtx, 35],
+      ];
+      for (const [piece, mtx, dy] of pieces) {
+        const mesh = makeMesh(bake(map[`${tag}_${piece}`], mtx), m.petgSky);
+        grp.add(mesh);
+        subExplode.push({ o: mesh, base: mesh.position.clone(), vec: new THREE.Vector3(0, dy, 0) });
+      }
+      [0, 250, 300].forEach((angDeg, i) => {
+        const a = angDeg * DEG2RAD;
+        const pin = makeMesh(pinGeo, m.brass);
+        pin.position.set(8.2 * Math.cos(a), 0, 8.2 * Math.sin(a));
+        grp.add(pin);
+        nestedFasteners.push(pin); // brass Ø3 pins are hardware -> follow the hardware toggle (visible state set in applyView)
+        subExplode.push({ o: pin, base: pin.position.clone(), vec: new THREE.Vector3(0, i % 2 === 0 ? -18 : 18, 0) });
+      });
+    };
+    addSplitSprocket(driveGrp, "CONV_04_Drive_Sprocket_12T");
+    addSplitSprocket(idlerGrp, "CONV_05_Idler_Sprocket_12T");
+    subExplodeParts = subExplode;
     // 2x DIN 916 M3x8 radial cup-point grub screws per sprocket + captive M3 nut in the hub trap (STL-verified:
     // axis (sin a, 0, cos a) at Y = -13.5 / a = -15 deg and Y = +13.5 / a = -105 deg; hub OD r = 12, nut trap r = 6.4..8.8).
     // Children of the sprocket group -> they rotate with it.
@@ -1466,25 +1597,37 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       }
     }
 
-    // Step 2: top-slot shelf screws (M4x10) + T-nuts (extension adds 2 per side per 150 mm)
-    // CAD (vslot_xs in the generator, verified on the STL meshes): 64/96 (front), 144+150j / 246+150j (mid), C-96 / C-64 (rear)
-    const shelfX = [64, 96, ...Array.from({ length: midCount }, (_, j) => [144 + 150 * j, 246 + 150 * j]).flat(), CENTER_DIST - 96, CENTER_DIST - 64];
+    // Step 2: top-slot shelf screws (M4x10) + T-nuts. vslot_xs in the generator: 64/96 (01A/02A), 144+150j / 246+150j (mid),
+    // 144/176 + 150*midCount (rear; 02B shelf ends at x = 200.5 so 176 is still inside). The shelf STL has plain Ø4.2 holes
+    // (no counterbore): head seats on the shelf top (z = DECK_Z - 8 = 74), T-nut sits in the 2020 top slot under it (z = 66).
+    const shelfX = [64, 96, ...Array.from({ length: midCount }, (_, j) => [144 + 150 * j, 246 + 150 * j]).flat(), 144 + 150 * midCount, 176 + 150 * midCount];
     for (const x of shelfX) {
       for (const sy of [-1, 1]) {
-        // head seats on the Ø8 spotface floor (shelf local z = -11.2 -> world 70.8); T-nut under the 2020 top lip (z = 66)
-        screw("M4", 10, "-Z", [x, sy * 36, 70.8], "frame_sides", [0, sy * 100, 40]);
-        tnutAt("+Z", [x, sy * 36, 66], "frame_sides", [0, sy * 40, -63]);
+        screw("M4", 10, "-Z", [x, sy * 36, DECK_Z - 8], "frame_sides", [0, sy * 145, 40]);
+        tnutAt("+Z", [x, sy * 36, 66], "frame_sides", [0, sy * 145, -40]);
       }
     }
-    // Step-lap splice joints (X = 120 + 150 j, STL-verified single M4 hole per level at local z = +11.5 / -2.0):
-    // head in the Ø7.8 counterbore on the outer face (|Y| = 31.4), nut in the hex pocket on the inner face
-    // (z = 93.5: pocket floor |Y| = 25.8, z = 80: floor |Y| = 27.85).
+    // Shelf clamp: M3x14 from the shelf outer face (|Y| = 40.2) through shelf + rail into a captive M3 nut in the hex pocket
+    // (pocket floor |Y| = 28.5, opens on the inner face). z = DECK_Z - 11.2. 14 mm = head seat 40.2 -> tip 26.2 = nut end.
+    // clampXs: 76/86 (front), 184/218 + 150j (mid), 156/166 + 150*midCount (rear).
+    for (const x of clampXs) {
+      for (const sy of [-1, 1]) {
+        const inward: AxisDir = sy < 0 ? "+Y" : "-Y";
+        screw("M3", 14, inward, [x, sy * 40.2, DECK_Z - 11.2], "frame_sides", [0, sy * 170, -18]);
+        nutAt("M3", inward, [x, sy * 28.5, DECK_Z - 11.2], "frame_sides", [0, sy * 75, 0]);
+      }
+    }
+    // Step-lap splice joints (X = 120 + 150 j): CONV_Lap_Splice_Plate has 4x M4 at dx = +-10 (z = 80 / 93.5). M4x12 head on the
+    // outer rail face (|Y| = 32.5) -> rail (7) -> plate (floor 1.6, nut pocket floor at |Y| = 23.9); M4 nut seated on that floor.
     for (let j = 0; j <= midCount; j++) {
       const jx = 120 + 150 * j;
-      for (const [sz, nutY] of [[80, 27.85], [93.5, 25.8]] as [number, number][]) {
-        for (const sy of [-1, 1]) {
-          screw("M4", 12, sy < 0 ? "+Y" : "-Y", [jx, sy * 31.4, sz], "frame_sides", [0, sy * 150, 0]);
-          nutAt("M4", sy < 0 ? "+Y" : "-Y", [jx, sy * nutY, sz], "frame_sides", [0, sy * 60, 0]);
+      for (const dx of [-10, 10]) {
+        for (const sz of [80, 93.5]) {
+          for (const sy of [-1, 1]) {
+            const inward: AxisDir = sy < 0 ? "+Y" : "-Y";
+            screw("M4", 12, inward, [jx + dx, sy * 32.5, sz], "frame_sides", [0, sy * 150, 0]);
+            nutAt("M4", inward, [jx + dx, sy * 23.9, sz], "frame_sides", [0, sy * 60, 0]);
+          }
         }
       }
     }
