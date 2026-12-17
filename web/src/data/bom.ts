@@ -1245,7 +1245,7 @@ export function buildBomLines(
             {
               id: "c-coupler",
         cartItems: [
-          { label: "Flexible Coupler 5×8 mm", qty: 1, variantId: "43443935674588", productUrl: "https://3deksperten.dk/products/flexible-coupler-5x8mm" },
+          { label: "Flexible Coupler 5×8 mm", qty: 1, variantId: "43443935674588", productUrl: "https://3deksperten.dk/products/flexible-coupler-5x8mm-vaelg-en-farve" },
         ],
               name: "5×8 mm Fleksibel Aluminium Akselkobling (Ø19×25 mm)",
               spec: "Pos 2 · kobler Ø5 mm NEMA 17 til Ø8×95 mm drivaksel (udgår ved Heavy-Duty 3:1)",
