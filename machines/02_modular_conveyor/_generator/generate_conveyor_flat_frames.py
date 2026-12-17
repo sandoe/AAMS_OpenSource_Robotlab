@@ -41,16 +41,12 @@ Exports watertight STLs to `02_print_files/stl/flat_frames_0support/` and packs
 from __future__ import annotations
 
 import math
-import shutil
 import sys
-import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
 import numpy as np
 import trimesh
 from build123d import (
-    Axis,
     Box,
     BuildPart,
     BuildSketch,
@@ -73,12 +69,17 @@ from build123d import (
     extrude,
 )
 
+from conveyor_print_common import (
+    load_mk4_profile as _load_aams_mk4_config,
+    load_print_mesh as _load_mesh,
+    write_3mf as _write_3mf,
+)
+
 GEN_DIR = Path(__file__).resolve().parent
 BASE_DIR = GEN_DIR.parent
 PRINT_DIR = BASE_DIR / "02_print_files"
 OUT_STL_DIR = PRINT_DIR / "stl" / "flat_frames_0support"
 SLICER_DIRS = ("bambu_orca", "prusa", "creality_generic")
-AAMS_MK4_PROFILE_3MF = BASE_DIR.parent / "AAMS MK4 2026.3mf"
 
 if str(GEN_DIR) not in sys.path:
     sys.path.insert(0, str(GEN_DIR))
@@ -93,33 +94,6 @@ PIN_DIA = 3.00           # mm
 PIN_R = PIN_DIA / 2.0
 PIN_CHAMFER = 0.40       # mm 45° lead-in chamfer at both ends
 PIN_LENGTH = 5.40        # mm (0.60 mm axial glue clearance vs 6.0 mm total span)
-
-# Prusa MK4 250 x 210 mm safe print bed bounds
-SAFE_X_MIN, SAFE_X_MAX = 4.0, 246.0
-SAFE_Y_MIN, SAFE_Y_MAX = 4.0, 206.0
-MIN_XY_GAP = 2.5
-
-CONTENT_TYPES_XML = (
-    '<?xml version="1.0" encoding="utf-8"?>\n'
-    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-    '<Default Extension="jpeg" ContentType="image/jpeg"/>'
-    '<Default Extension="jpg" ContentType="image/jpeg"/>'
-    '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
-    '<Default Extension="png" ContentType="image/png"/>'
-    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-    '<Default Extension="texture" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodeltexture"/>'
-    '<Default Extension="config" ContentType="text/x.gcode"/>'
-    '<Default Extension="xml" ContentType="application/xml"/>'
-    "</Types>"
-)
-
-RELS_XML = (
-    '<?xml version="1.0" encoding="utf-8"?>\n'
-    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    '<Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" '
-    'Target="/3D/3dmodel.model" Id="rel0"/>'
-    "</Relationships>"
-)
 
 
 def _hex_pocket_along_y(x_c: float, y_c: float, z_c: float, af: float, depth: float, rotation: float = 0.0):
@@ -267,6 +241,8 @@ def build_flat_frame_side(y_sign: float, half_mode: str):
         #     Clean vertical through-bore (0 overhang); backed by flat glue-on Drive_Bearing_Retainer!
         with Locations(Pos(0.0, 0.0, 0.0) * Rot(90, 0, 0)):
             Cylinder(radius=11.075, height=20.0, mode=Mode.SUBTRACT)
+        with Locations(Pos(0, y_sign*3.35, 0) * Rot(-90*y_sign, 0, 0)):
+            Cone(11.075, 11.475, 0.40, mode=Mode.SUBTRACT)
         if y_sign > 0:
             with Locations(Pos(0.0, y_sign * 1.1, 15.2) * Rot(90, 0, 0)):
                 Cylinder(radius=1.38, height=6.0, mode=Mode.SUBTRACT)
@@ -275,7 +251,7 @@ def build_flat_frame_side(y_sign: float, half_mode: str):
         #     Clean vertical through-pocket (40.5 x 29.4 mm, 0 overhang); backed by flat glue-on Idler_Tensioner_Retainer!
         with Locations((c_dist + 2.25, 0.0, 0.0)):
             Box(40.5, 20.0, 29.4, mode=Mode.SUBTRACT)
-        #     Rear Ø3.4 mm M3x25 spring-tensioner pull-screw clearance bore
+        #     Rear Ø3.4 mm M3x16 pull-tensioner pull-screw clearance bore
         with Locations(Pos(c_dist + 26.2, 0.0, 0.0) * Rot(0, 90, 0)):
             Cylinder(radius=1.7, height=12.0, mode=Mode.SUBTRACT)
         #     Idler outer retention pilot hole (M3x6 + Ø12 mm washer at x=c_dist+0.5, z=+18.0)
@@ -585,29 +561,6 @@ def build_alignment_pin(length_mm: float = PIN_LENGTH):
     return p.part
 
 
-def _load_aams_mk4_config(overrides: dict[str, str] | None = None) -> str:
-    with zipfile.ZipFile(AAMS_MK4_PROFILE_3MF, "r") as zf:
-        raw = zf.read("Metadata/Slic3r_PE.config").decode("utf-8")
-    if not overrides:
-        return raw
-    lines: list[str] = []
-    applied: set[str] = set()
-    for line in raw.splitlines():
-        replaced = False
-        if line.startswith("; ") and " = " in line:
-            key = line[2:].split(" = ", 1)[0]
-            if key in overrides:
-                lines.append(f"; {key} = {overrides[key]}")
-                applied.add(key)
-                replaced = True
-        if not replaced:
-            lines.append(line)
-    for key, val in overrides.items():
-        if key not in applied:
-            lines.append(f"; {key} = {val}")
-    return "\n".join(lines) + "\n"
-
-
 FLAT_FRAMES_SLIC3R_CONFIG = _load_aams_mk4_config({
     "support_material": "0",
     "support_material_auto": "0",
@@ -621,77 +574,22 @@ FLAT_FRAMES_SLIC3R_CONFIG = _load_aams_mk4_config({
 })
 
 
-def _load_mesh(stl_path: Path, rot_z_deg: float = 0.0) -> trimesh.Trimesh:
-    m = trimesh.load(str(stl_path), force="mesh")
-    assert m.is_watertight, f"{stl_path.name} is NOT watertight!"
-    if rot_z_deg != 0.0:
-        rad = np.deg2rad(rot_z_deg)
-        tf = trimesh.transformations.rotation_matrix(rad, [0, 0, 1])
-        m.apply_transform(tf)
-    b = m.bounds
-    cx, cy = (b[0][0] + b[1][0]) * 0.5, (b[0][1] + b[1][1]) * 0.5
-    m.apply_translation([-cx, -cy, -b[0][2]])
-    return m
+def add_mouse_ears(part, sign, front):
+    # Front: straight edges of the stadium. Rear: upper edge before
+    # the chute boss and end wall below the tension screw spotface.
+    offset = 5.0 - 0.60
+    centres = [(-10,16+offset),(-10,-16-offset)] if front else [
+        (252,17.8+offset),(270+offset,-11)]
+    for x,z in centres:
+        part = part + Cylinder(5, 0.2).moved(Pos(x, sign*z, 0.1))
+    assert len(part.solids()) == 1 and part.is_valid
+    vertices, triangles = part.tessellate(0.02, 0.1)
+    mesh = trimesh.Trimesh([tuple(v) for v in vertices], triangles)
+    assert mesh.is_watertight
+    return mesh.apply_translation(-np.r_[mesh.bounds.mean(axis=0)[:2], mesh.bounds[0,2]])
 
 
-def _write_3mf(filename: str, items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]], config_text: str):
-    ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
-    ET.register_namespace("", ns)
-    model = ET.Element(f"{{{ns}}}model", {"unit": "millimeter", "xml:lang": "en-US"})
-    resources = ET.SubElement(model, f"{{{ns}}}resources")
-    build = ET.SubElement(model, f"{{{ns}}}build")
-
-    placed_boxes: list[tuple[str, np.ndarray]] = []
-    for idx, (name, mesh, (tx, ty)) in enumerate(items, start=1):
-        obj = ET.SubElement(resources, f"{{{ns}}}object", {"id": str(idx), "type": "model", "name": name})
-        m_el = ET.SubElement(obj, f"{{{ns}}}mesh")
-        v_el = ET.SubElement(m_el, f"{{{ns}}}vertices")
-        for v in mesh.vertices:
-            ET.SubElement(v_el, f"{{{ns}}}vertex", {"x": f"{v[0]:.4f}", "y": f"{v[1]:.4f}", "z": f"{v[2]:.4f}"})
-        t_el = ET.SubElement(m_el, f"{{{ns}}}triangles")
-        for f in mesh.faces:
-            ET.SubElement(t_el, f"{{{ns}}}triangle", {"v1": str(int(f[0])), "v2": str(int(f[1])), "v3": str(int(f[2]))})
-        ET.SubElement(build, f"{{{ns}}}item", {
-            "objectid": str(idx),
-            "transform": f"1 0 0 0 1 0 0 0 1 {tx:.3f} {ty:.3f} 0.000",
-        })
-        b = mesh.bounds.copy()
-        b[:, 0] += tx
-        b[:, 1] += ty
-        assert b[0][0] >= SAFE_X_MIN - 0.1 and b[1][0] <= SAFE_X_MAX + 0.1, f"{filename}/{name} X out of bounds: {b[:,0]}"
-        assert b[0][1] >= SAFE_Y_MIN - 0.1 and b[1][1] <= SAFE_Y_MAX + 0.1, f"{filename}/{name} Y out of bounds: {b[:,1]}"
-        placed_boxes.append((name, b))
-
-    for i in range(len(placed_boxes)):
-        n1, b1 = placed_boxes[i]
-        for j in range(i + 1, len(placed_boxes)):
-            n2, b2 = placed_boxes[j]
-            dx = max(b1[0][0] - b2[1][0], b2[0][0] - b1[1][0])
-            dy = max(b1[0][1] - b2[1][1], b2[0][1] - b1[1][1])
-            if max(dx, dy) < MIN_XY_GAP - 0.05:
-                raise AssertionError(f"{filename}: {n1} and {n2} gap too small (dx={dx:.2f}, dy={dy:.2f})")
-
-    xml_bytes = ET.tostring(model, encoding="utf-8", xml_declaration=True)
-
-    primary = PRINT_DIR / SLICER_DIRS[0] / "standard" / filename
-    primary.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(primary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-        zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
-        zf.writestr("_rels/.rels", RELS_XML)
-        zf.writestr("3D/3dmodel.model", xml_bytes)
-        zf.writestr("Metadata/Slic3r_PE.config", config_text)
-
-    for sd in SLICER_DIRS[1:]:
-        dst = PRINT_DIR / sd / "standard" / filename
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(primary, dst)
-
-    all_min = np.min([b[0] for _, b in placed_boxes], axis=0)
-    all_max = np.max([b[1] for _, b in placed_boxes], axis=0)
-    return float(all_max[0] - all_min[0]), float(all_max[1] - all_min[1])
-
-
-def main():
+def main(rev_n_only=False):
     OUT_STL_DIR.mkdir(parents=True, exist_ok=True)
     print("Building 100% flat, ZERO-support Pakke 2 frame side plates + 150 mm extensions...")
 
@@ -733,35 +631,26 @@ def main():
         export_stl(part, str(out_path), tolerance=0.02, angular_tolerance=0.1)
         export_step(part, str(out_path.with_suffix(".step")))
         m = _load_mesh(out_path)
+        if "_Frame_Side_" in fname and "_Mid_" not in fname:
+            m = add_mouse_ears(part, -1 if "_L_" in fname else 1, "_Front_" in fname)
         meshes[fname] = m
         ext = m.extents
         print(f"  [STL OK] {fname:<42} | {ext[0]:6.2f} x {ext[1]:5.2f} x {ext[2]:5.2f} mm | watertight={m.is_watertight} | vol={m.volume:8.1f} mm³")
 
-    # Remove old single crowded 25-part RammeSider plate (replaced by Venstre + Hoejre)
-    for sd in SLICER_DIRS:
-        old_p = PRINT_DIR / sd / "standard" / "Pakke2_RammeSider_0Support_PETG.3mf"
-        if old_p.exists():
-            old_p.unlink()
-            print(f"  [REMOVED OLD] {old_p}")
-    old_bg = PRINT_DIR / "prusa" / "standard" / "bgcode" / "Pakke2_RammeSider_0Support_PETG.bgcode"
-    if old_bg.exists():
-        old_bg.unlink()
-        print(f"  [REMOVED OLD] {old_bg}")
-
     idl_r = _load_mesh(OUT_STL_DIR / "CONV_Idler_Tensioner_Retainer.stl", rot_z_deg=90.0)
 
     # --- Plate 1: Pakke2_RammeSider_Venstre_0Support_PETG.3mf (11 parts, roomy layout) ---
-    # 01A (~150x41) at (88, 36), 01B (~150x44) at (88, 92)
+    # Keep both ear pairs clear of the adjoining brim.
     # Shelves (93.8x7.7) horizontal at (75, 138) and (75, 158)
-    # Drive retainer (26x26) at (190, 36), Idler retainer (31.6x40.5) at (190, 86), Splice (26x25) at (190, 144)
+    # Drive retainer (26x26) at (211, 36), Idler retainer (31.6x40.5) at (211, 86), Splice (26x25) at (190, 144)
     # 4x Dowel pins at (36 + i*14, 184)
     venstre_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]] = [
-        ("CONV_01A_Frame_Side_L_Front_Flat", meshes["CONV_01A_Frame_Side_L_Front_Flat.stl"], (88.0,  36.0)),
-        ("CONV_01B_Frame_Side_L_Rear_Flat",  meshes["CONV_01B_Frame_Side_L_Rear_Flat.stl"],  (88.0,  92.0)),
+        ("CONV_01A_Frame_Side_L_Front_Flat", meshes["CONV_01A_Frame_Side_L_Front_Flat.stl"], (99.0,  36.0)),
+        ("CONV_01B_Frame_Side_L_Rear_Flat",  meshes["CONV_01B_Frame_Side_L_Rear_Flat.stl"],  (99.0,  92.0)),
         ("CONV_01A_VSlot_Shelf",             meshes["CONV_01A_VSlot_Shelf.stl"],             (75.0, 138.0)),
         ("CONV_01B_VSlot_Shelf",             meshes["CONV_01B_VSlot_Shelf.stl"],             (75.0, 158.0)),
-        ("CONV_Drive_Bearing_Retainer_L",    meshes["CONV_Drive_Bearing_Retainer.stl"],      (190.0, 36.0)),
-        ("CONV_Idler_Tensioner_Retainer_L",  idl_r,                                          (190.0, 86.0)),
+        ("CONV_Drive_Bearing_Retainer_L",    meshes["CONV_Drive_Bearing_Retainer.stl"],      (211.0, 36.0)),
+        ("CONV_Idler_Tensioner_Retainer_L",  idl_r,                                          (211.0, 86.0)),
         ("CONV_Lap_Splice_Plate_L",          meshes["CONV_Lap_Splice_Plate.stl"],            (190.0, 144.0)),
     ]
     for i in range(4):
@@ -772,12 +661,12 @@ def main():
 
     # --- Plate 2: Pakke2_RammeSider_Hoejre_0Support_PETG.3mf (14 parts, roomy layout) ---
     hoejre_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]] = [
-        ("CONV_02A_Frame_Side_R_Front_Flat", meshes["CONV_02A_Frame_Side_R_Front_Flat.stl"], (88.0,  36.0)),
-        ("CONV_02B_Frame_Side_R_Rear_Flat",  meshes["CONV_02B_Frame_Side_R_Rear_Flat.stl"],  (88.0,  92.0)),
+        ("CONV_02A_Frame_Side_R_Front_Flat", meshes["CONV_02A_Frame_Side_R_Front_Flat.stl"], (99.0,  36.0)),
+        ("CONV_02B_Frame_Side_R_Rear_Flat",  meshes["CONV_02B_Frame_Side_R_Rear_Flat.stl"],  (99.0,  92.0)),
         ("CONV_02A_VSlot_Shelf",             meshes["CONV_02A_VSlot_Shelf.stl"],             (75.0, 138.0)),
         ("CONV_02B_VSlot_Shelf",             meshes["CONV_02B_VSlot_Shelf.stl"],             (75.0, 158.0)),
-        ("CONV_Drive_Bearing_Retainer_R",    meshes["CONV_Drive_Bearing_Retainer.stl"],      (190.0, 36.0)),
-        ("CONV_Idler_Tensioner_Retainer_R",  idl_r,                                          (190.0, 86.0)),
+        ("CONV_Drive_Bearing_Retainer_R",    meshes["CONV_Drive_Bearing_Retainer.stl"],      (211.0, 36.0)),
+        ("CONV_Idler_Tensioner_Retainer_R",  idl_r,                                          (211.0, 86.0)),
         ("CONV_Lap_Splice_Plate_R",          meshes["CONV_Lap_Splice_Plate.stl"],            (184.0, 144.0)),
         ("CONV_02B_FC03_Bracket",            meshes["CONV_02B_FC03_Bracket.stl"],            (220.0, 144.0)),
     ]
@@ -787,6 +676,8 @@ def main():
     sx, sy = _write_3mf("Pakke2_RammeSider_Hoejre_0Support_PETG.3mf", hoejre_items, FLAT_FRAMES_SLIC3R_CONFIG)
     print(f"  [3MF OK] Pakke2_RammeSider_Hoejre_0Support_PETG.3mf  | {sx:.1f} x {sy:.1f} mm ({len(hoejre_items)} parts)")
 
+    if rev_n_only:
+        return
     # --- Plate 3: Pakke2_Plade6_450_600mm_Forlaengermoduler_PETG.3mf (10 parts, 100% flat 0-support) ---
     # 01M & 02M (155.3 x 41.15 mm) at (90, 36) and (90, 90)
     # 01M & 02M VSlot Shelves (149.6 x 7.7 mm) at (90, 136) and (90, 156)
@@ -808,4 +699,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rev-n-only", action="store_true", help="Write only the affected Rev N plates")
+    args = parser.parse_args()
+    main(rev_n_only=args.rev_n_only)

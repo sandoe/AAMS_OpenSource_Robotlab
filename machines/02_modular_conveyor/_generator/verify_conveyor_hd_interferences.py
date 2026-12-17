@@ -36,6 +36,7 @@ Verifies mathematically via real OpenCASCADE B-Rep solid operations:
 
 from __future__ import annotations
 
+from conveyor_occt import common_volume as _intersection_volume
 import hashlib
 import json
 import math
@@ -109,19 +110,6 @@ from verify_conveyor_interferences import (
 )
 
 
-def _bbox_disjoint(a, b, tol: float = 1e-4) -> bool:
-    ba = a.bounding_box()
-    bb = b.bounding_box()
-    return (
-        ba.max.X < bb.min.X - tol
-        or bb.max.X < ba.min.X - tol
-        or ba.max.Y < bb.min.Y - tol
-        or bb.max.Y < ba.min.Y - tol
-        or ba.max.Z < bb.min.Z - tol
-        or bb.max.Z < ba.min.Z - tol
-    )
-
-
 def _solid_volume(s) -> float:
     if s is None:
         return 0.0
@@ -131,10 +119,6 @@ def _solid_volume(s) -> float:
     return float(s.volume)
 
 
-def _intersection_volume(a, b) -> float:
-    if _bbox_disjoint(a, b):
-        return 0.0
-    return _solid_volume(a.intersect(b))
 
 
 def _apply_ssot(part, entry: dict):
@@ -488,6 +472,25 @@ def main() -> int:
                     print(f"  [HD-Loop]     phase={phase_d:4.1f}° Link#{idx:02d} vs {tname}: {vt:.3f} mm³")
                     hd_loop_clash += vt
                     failures += 1
+    from build123d import Compound
+    from conveyor_rev_n_check import part, nylon_pin, wheel
+    wheels = [Compound(children=list(wheel(code).values())) for code in ("04","05")]
+    hd_nylon = part("HD_04_Heavy_Chain_Link_Nylon175").moved(Rot(180,0,90).inverse())
+    pin = nylon_pin()
+    peak = 0.
+    for phase in (0, 7.5, 15, 22.5, 30):
+        points, delta = solve_closed_chain_pins(N_LINKS, CENTER_DIST, phase_deg=phase, eye_radius_mm=3.40)
+        links, _, _ = place_chain_links_from_pins(hd_nylon, points)
+        targets = [obj for name,obj in hd_targets if "Sprocket" not in name]
+        for x, angle, sprocket in [(0,phase,wheels[0]),(CENTER_DIST,phase+delta,wheels[1])]:
+            targets.append(sprocket.moved(Pos(x,0,DECK_Z)*Rot(0,15+angle,0)))
+        for i,(x,z) in enumerate(points):
+            rod = pin.moved(Pos(x,0,z))
+            for a,b in [(links[i-1],links[i]),(rod,links[i-1]),(rod,links[i])] + [
+                    (a,b) for a in (links[i],rod) for b in targets]:
+                peak = max(peak,_intersection_volume(a,b))
+        print("HD nylon",phase,"max",repr(peak),"mm³",flush=True)
+    failures += int(peak >= .001)
     hd_loop_ok = (hd_loop_clash < 0.001) and (hd_mm_max < 1e-5)
     print(f"  [HD-Loop]     44x CONV_HD_04 vs All HD/Motor/Cover (0°&15°): {'PASS (0.000 mm³)' if hd_loop_ok else f'FAIL ({hd_loop_clash:.3f} mm³)'}")
     if not hd_loop_ok:

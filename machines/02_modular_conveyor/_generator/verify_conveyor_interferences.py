@@ -17,6 +17,7 @@ Verificerer matematisk i OpenCASCADE 8.0 & trimesh (inkl. samtlige Rev K krav):
           lukket M601 DIN 9021 puck-lomme, samt FULDHØJDE kablede COTS-elektronikmoduler i CONV_09!
 ==============================================================================
 """
+from conveyor_occt import common_volume as _intersection_volume
 import math
 import os
 import sys
@@ -64,11 +65,6 @@ STEP_DIR = os.path.join(HERE, "step")
 STL_DIR = os.path.join(HERE, "stl")
 
 
-def _intersection_volume(s1, s2) -> float:
-    inter = s1 & s2
-    if inter is None:
-        return 0.0
-    return float(inter.volume)
 
 
 def solve_closed_chain_pins(
@@ -272,6 +268,13 @@ def build_iso4032_m4_hex_nut():
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--variant", choices=("canonical","dfm-revn","nylon175-revn"), default="canonical")
+    variant = parser.parse_args().variant
+    if variant != "canonical":
+        from conveyor_rev_n_check import check
+        sys.exit(check(variant))
     failures = 0
     raw_parts = {
         "CONV_01_Frame_Side_L":            build_conveyor_side_rail(-1.0, "FULL", 0),
@@ -547,6 +550,7 @@ def main():
     )
 
     chain_clash_vol = 0.0
+    peak = 0.0
     max_mismatch_all = 0.0
     taut_z_min = 999.0
     slack_z_min = 999.0
@@ -595,6 +599,7 @@ def main():
         ] + [(f"M4_Nut_{ni}", n_s) for ni, n_s in enumerate(m4_nuts_list)] + cots_elec_targets
         for chk_name, chk_solid in targets:
             vp = _intersection_volume(pins_solid, chk_solid)
+            peak = max(peak, vp)
             if vp >= 0.001:
                 print(f"  [Pins-Clash] {state_lbl} 44xPins vs {chk_name}: FAIL ({vp:.3f} mm³)")
                 chain_clash_vol += vp
@@ -605,23 +610,27 @@ def main():
                 _intersection_volume(p_sol, link_solids[(p_idx - 1) % len(link_solids)])
                 + _intersection_volume(p_sol, link_solids[p_idx])
             )
+            peak = max(peak, v_own)
             if v_own >= 0.001:
                 print(f"  [Pin-vs-Own-Link] {state_lbl} Pin#{p_idx:02d} vs adjacent Links: FAIL ({v_own:.3f} mm³)")
                 chain_clash_vol += v_own
                 failures += 1
         for idx, lk_solid in enumerate(link_solids):
             v_nb = _intersection_volume(lk_solid, link_solids[(idx + 1) % len(link_solids)])
+            peak = max(peak, v_nb)
             if v_nb >= 0.001:
                 print(f"  [Loop-Neighbor] {state_lbl} Link#{idx} vs Link#{idx+1}: FAIL ({v_nb:.3f} mm³)")
                 chain_clash_vol += v_nb
                 failures += 1
             for chk_name, chk_solid in targets:
                 v = _intersection_volume(lk_solid, chk_solid)
+                peak = max(peak, v)
                 if v >= 0.001:
                     print(f"  [Chain-Clash] {state_lbl} Link#{idx:02d} vs {chk_name}: FAIL ({v:.3f} mm³)")
                     chain_clash_vol += v
                     failures += 1
 
+        print(state_lbl, "running peak", repr(peak), "mm³", flush=True)
     ok_loop300 = (chain_clash_vol < 0.001) and (max_mismatch_all < 1e-5)
     print(f"  [Closed-Loop]  44 Pins+Links (Z_taut={taut_z_min:.2f}, Z_slack={slack_z_min:.2f} mm, +2.5mm): {'PASS (0.000 mm³, err=' + f'{max_mismatch_all:.6f} mm)' if ok_loop300 else f'FAIL ({chain_clash_vol:.3f} mm³, err={max_mismatch_all:.4f})'}")
     if not ok_loop300:

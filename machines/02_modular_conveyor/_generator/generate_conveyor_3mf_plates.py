@@ -4,7 +4,7 @@ AAMS Pakke 2: Standard & Extension .3mf Build Plate Generator (Rev L1)
 Generates verified multi-plate .3mf packages (with embedded Slic3r_PE.config and
 Prusa M601 Z=17.20 pause XML for Plade 5) inside the common safe build envelope
 X in [5, 215] mm, Y in [5, 205] mm (fits Prusa MK4 250x210, Creality 220x220, Bambu 256x256).
-Copies identical validated .3mf files into standard/ under each slicer directory.
+Copies identical validated .3mf files into canonical/ under each slicer directory.
 """
 from __future__ import annotations
 
@@ -231,7 +231,7 @@ def _write_3mf(
         ET.SubElement(build, f"{{{ns}}}item", {"objectid": "1", "transform": "1 0 0 0 1 0 0 0 1 0 0 0"})
 
     xml_bytes = b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(model, encoding="utf-8")
-    out_path = PRINT_DIR / SLICER_DIRS[0] / "standard" / plate_name
+    out_path = PRINT_DIR / SLICER_DIRS[0] / "canonical" / plate_name
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
@@ -243,7 +243,7 @@ def _write_3mf(
             zf.writestr("Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml", custom_gcode_xml)
 
     for folder in SLICER_DIRS[1:]:
-        dst = PRINT_DIR / folder / "standard" / plate_name
+        dst = PRINT_DIR / folder / "canonical" / plate_name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(out_path, dst)
 
@@ -261,17 +261,6 @@ def generate_all_standard_plates() -> None:
     print("=" * 86)
     print("Generating Standard & Extension .3mf Build Plates (Rev L1, safe X[5,215] Y[5,205])")
     print("=" * 86)
-
-    # Remove superseded unsplit standard plates if still present
-    obsolete = (
-        "Pakke2_Plade1_Ramme_Venstre_Ben_og_Strammere_250x210.3mf",
-        "Pakke2_Plade3_Gantry_og_ElBoks.3mf",
-    )
-    for sd in SLICER_DIRS:
-        for old_fn in obsolete:
-            p = PRINT_DIR / sd / old_fn
-            if p.exists():
-                p.unlink()
 
     link_mesh, link_tris, link_area = _load_mesh(STL_DIR / "CONV_06_Chain_Link.stl", (180, 0, 90))
     puck_mesh, puck_tris, puck_area = _load_mesh(STL_DIR / "CONV_12_Workpiece_Puck_35mm.stl", (0, 0, 0))
@@ -374,21 +363,6 @@ def generate_all_standard_plates() -> None:
 
     specs[1:1] = [(name, items, PETG_BRIM_SLIC3R_CONFIG if any(item[0].startswith("CONV_04_") for item in items) else PETG_SLIC3R_CONFIG, None, 45.0)
                   for index, (name, items) in enumerate(zip(['Pakke2_Core1_Structural_PETG.3mf', 'Pakke2_Core2_Structural_PETG.3mf', 'Pakke2_Core3_Structural_PETG.3mf'], core_plates))]
-    expected = {spec[0] for spec in specs}
-    protected_prefixes = (
-        "Pakke2_0Support_",
-        "Pakke2_RammeSider_",
-        "Pakke2_Split_Kaedehjul_",
-        "Pakke2_Motorhus_1del_",
-        "Pakke2_2x_2020_Profil_",
-    )
-    for sd in SLICER_DIRS:
-        for old in (PRINT_DIR / sd / "standard").glob("Pakke2_*.3mf"):
-            if old.name not in expected and not (
-                old.name.startswith(protected_prefixes) or "0Support" in old.name
-            ):
-                old.unlink()
-
     for fname, items, cfg, m601, min_c in specs:
         sx, sy = _write_3mf(fname, items, cfg, custom_gcode_xml=m601, min_contact_mm2=min_c)
         print(f"  [3MF OK] {fname:<56} | {sx:5.1f} x {sy:5.1f} mm ({len(items):2d} parts) | 0 overlap")

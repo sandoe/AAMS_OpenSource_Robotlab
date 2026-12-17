@@ -2,19 +2,60 @@
 # AAMS Pakke 2: 300.0 / 450.0 / 600.0 mm Modulært Kæde-Transportbånd & Farvesortering
 # Single Source of Truth (SSOT) — Mekanisk, Kinematisk & Elektrisk Specifikation
 # ==============================================================================
-# Revision: Rev L1 (2026-11-30) — Unified Production Release (45 mm pins, captive M3 hex on 04/05/08, M3x16 tensioner [-1.0,+2.5], Ø20 idler washers, 59 screws, HD 3:1 & MG996R 25T alu disc)
-#           100% Real-COTS & OpenCASCADE 8.0 B-Rep Verificeret (Solids=1, watertight, 0 overlap på X[5,215] Y[5,205] plader)
-# ==============================================================================
+# Rev N — step_and_stl_parts og rev_l_reinforcements beskriver den klassiske CAD-reference.
 
 project:
   name: "AAMS Modulært Kæde-Transportbånd (300 / 450 / 600 mm System)"
   code: "AAMS-CONV-300-450-600"
-  revision: "L1"
-  date: "2026-11-30"
+  revision: "Rev N"
+  date: "2026-12-17"
   institution: "Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. semester"
   cad_engine: "OpenCASCADE 8.0 (build123d B-Rep STEP ISO 10303-21 + Watertight STL)"
+  # Antal forskellige modeller i den klassiske CAD-reference
   printable_unique_models: 25
-  printable_parts_total_assembled: 67  # Prusa MK4 300mm: 44x Chain_Link (+2 reserve = 46 på plader) + 5x Puck + 18x Struktur/Drivlinje (01A/01B/02A/02B, 03, 04, 05, 07, 08, 09, 10, 2x11, 13, 2x14, 2x15)
+  # Rev N, standard 300 mm med købte 2020-profiler, jf. 01_bom/stykliste.md.
+  # 25 vangedele + 12 tandhjulsdele + 44 led + 9 fra A + 16 fra B + 10 til fem pucke.
+  # Inkl. printede styrestifter. Ekskl. to reserveled, prøvepuck, værktøj og tilvalg.
+  # Skruer tælles separat (63 i basisudgaven, 67 med W5500).
+  printable_parts_total_assembled: 116
+
+nylon175:
+  pin_diameter_mm: 1.75
+  bore_diameter_mm: 2.15
+  stop_wall_mm: 1.50
+  stop_y_mm: 21.80
+  entry_y_mm: -23.30
+  bore_depth_mm: 45.10
+  recess_diameter_mm: 3.50
+  recess_depth_mm: 1.00
+  raw_pin_length_mm: 46.60  # forsøgsdimension
+  heat_stake_ends: 1
+  mk4_batch_300: [31, 15]
+  generic_batch_300: [26, 20]
+  generic_hd_batch_300: [24, 22]
+
+bearing_fits:
+  bearing: 608ZZ
+  od_mm: 22.00
+  bore_mm: 22.15
+  entry_chamfer_mm: 0.35
+  angle_deg: 45
+  straight_depth_mm: 6.65
+
+split_sprocket:
+  pieces_per_wheel: 3
+  split_y_mm: [-5.8, 5.8]
+  axle_bore_mm: 8.16
+  socket_diameter_mm: 3.10
+  socket_depth_mm: 2.80
+  socket_entry_chamfer_mm: 0.25
+  pin_circle_radius_mm: 8.20
+  pin_angles_deg: [0, 250, 300]
+  pin_diameter_mm: 3.00
+  pin_length_mm: 16.60
+  clamp_radius_mm: 16.20
+  clamp_angles_deg: [45, 225]
+  totals_two_wheels: {iso4762_M3x20: 4, iso7089_M3: 8, iso4032_M3: 4, printed_pins: 6}
 
 versions:
   version_s_300mm_compact:
@@ -153,7 +194,7 @@ step_and_stl_parts:
     id: "CONV_06_Chain_Link"
     qty: 44
     bbox_mm: [21.1, 48.0, 7.2]
-    role: "Forstærket Rev L kædeled (p=15.0 mm, W=48.0 mm; 46 stk. inkl. 2 reserve) m. Ø6.06 mm hængseløjer (>=1.85 mm øjevæg!), Ø2.36 mm friløb, Ø1.95 mm prespasning + integreret 0.8 mm blind endestop-læbe på +Y yderøje mod stiftvandring"
+    role: "Forstærket Rev L kædeled (p=15.0 mm, W=48.0 mm; 46 stk. inkl. 2 reserve) m. Ø6.06 mm hængseløjer (>=1.85 mm øjevæg!), Ø2.36 mm friløb, Ø1.95 mm prespasning + integreret 1.50 mm blind endestop-læbe på +Y yderøje mod stiftvandring"
   - pos: 7
     id: "CONV_07_Sensor_Gantry"
     qty: 1
@@ -220,10 +261,13 @@ electronics_zones_and_cots:
   zone_4_tmc2209: "Standard 42x42 mm TMC2209 Sokkel (35.5x35.5 mm) + 9x9x10 mm køleprofil @ (X=+46.5, Y=0.0, 4x M3x6 blind boring)"
   puck_steel_insert_m601_z_mm: 17.20
   fasteners_installed_300mm:
-    total_screws: 59
-    iso4762_shcs: { M4x10: 20, M4x12: 8, M3x16: 2, M3x10: 4, M3x8: 5, M3x6: 13, M2.5x6: 2 }
+    total_screws: 63  # limede hylder, uden W5500 og bordbeslag
+    optional_w5500: {M3x6: 4, total_with_module: 67}
+    extension_per_150mm: {M4x12: 8, M4x10: 4, hex_M4: 8, t_nuts_M4: 4}
+    iso4762_shcs: { M3x20: 4, M4x10: 20, M4x12: 12, M3x16: 2, M3x10: 4, M3x8: 5, M3x6: 9, M2.5x6: 2 }
     din916_grub: { M3x8: 4, M3x6: 1 }
-    hex_nuts_iso4032: { M4: 8, M3: 12 }
+    hex_nuts_iso4032: { M4: 12, M3: 16 }
+    iso7089_washers_m3: 8
     vslot_t_nuts_m4: 20
 
 bom_summary_dkk:
@@ -238,7 +282,7 @@ rev_l_reinforcements:
   zero_extra_bom_cost: true
   chain_link_eyelet_od_mm: 6.06
   chain_link_eyelet_wall_min_mm: 1.85
-  chain_link_blind_stop_wall_mm: 0.80
+  chain_link_blind_stop_wall_mm: 1.50
   chain_pin_dims_mm: [2.0, 45.0]
   sprocket_captive_m3_nut_af_mm: 5.65
   sprocket_captive_m3_nut_slot_mm: 2.60

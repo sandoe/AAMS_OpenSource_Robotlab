@@ -1086,18 +1086,18 @@ def verify_ssot_params():
         m = re.search(pattern, text, re.MULTILINE)
         return m.group(1) if m else None
 
-    rev = str(_get_val(pkg, ("revision",), r'^\s*revision:\s*["\']?([A-Za-z0-9]+)["\']?')).strip()
+    rev = str(_get_val(pkg, ("revision",), r'^\s*revision:\s*["\']?((?:Rev )?[A-Za-z0-9]+)["\']?')).strip()
     belt_len = float(_get_val(kin, ("overall_belt_length_mm",), r'^\s*overall_belt_length_mm:\s*([0-9.]+)'))
     cc_dist = float(_get_val(kin, ("shaft_center_distance_mm",), r'^\s*shaft_center_distance_mm:\s*([0-9.]+)'))
     deck_z = float(_get_val(kin, ("shaft_centerline_height_z_mm", "deck_z_mm"), r'^\s*(?:shaft_centerline_height_z_mm|deck_z_mm):\s*([0-9.]+)'))
     vslot_z = float(_get_val(kin, ("vslot_centerline_height_z_mm", "vslot_z_mm"), r'^\s*(?:vslot_centerline_height_z_mm|vslot_z_mm):\s*([0-9.]+)'))
 
-    assert rev in ("K", "K1", "K2", "L", "L1"), f"SSOT revision mismatch: {rev!r} not in ('K', 'K1', 'K2', 'L', 'L1')"
+    assert rev in ("K", "K1", "K2", "L", "L1", "Rev N"), f"SSOT revision mismatch: {rev!r}"
     assert abs(belt_len - 300.0) < 1e-6, f"SSOT overall_belt_length_mm={belt_len}"
     assert abs(cc_dist - CENTER_DIST) < 1e-6, f"SSOT shaft_center_distance_mm={cc_dist} != {CENTER_DIST}"
     assert abs(deck_z - DECK_Z) < 1e-6, f"SSOT deck_z_mm={deck_z} != {DECK_Z}"
     assert abs(vslot_z - VSLOT_Z) < 1e-6, f"SSOT vslot_z_mm={vslot_z} != {VSLOT_Z}"
-    print(f"  [SSOT] Verified ../conveyor_params.yaml Rev {rev}: L={belt_len}mm, CC={cc_dist}mm, DECK_Z={deck_z}mm, VSLOT_Z={vslot_z}mm")
+    print(f"  [SSOT] Verified ../conveyor_params.yaml Rev {rev.removeprefix('Rev ')}: L={belt_len}mm, CC={cc_dist}mm, DECK_Z={deck_z}mm, VSLOT_Z={vslot_z}mm")
 
 
 def main():

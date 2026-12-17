@@ -341,6 +341,7 @@ class AnimPart:
     roughness: float = 0.48
     specular: float = 0.35
     dynamic_fn: Callable[[int], np.ndarray] | None = None
+    seated_mesh: pv.PolyData | None = None
     actor: object = field(default=None, repr=False)
 
 
@@ -516,9 +517,9 @@ def build_parts() -> list[AnimPart]:
                 a = math.radians(ang_deg - phi)
                 bx = x0 + 16.2 * math.cos(a)
                 bz = DECK_Z + 16.2 * math.sin(a)
-                return make_tf(np.eye(3), (bx, -10.0, bz))
+                return make_tf(np.eye(3), (bx, -8.0, bz))
             return _fn
-        add_mesh(f"ClampBolt_Drv_{b_idx}", m3_20_y, C_ALU, make_tf(np.eye(3), (0.0, -10.0, DECK_Z)), 308, 322, (0, -35, 0), dynamic_fn=make_clamp_dyn(0.0, ang_b))
+        add_mesh(f"ClampBolt_Drv_{b_idx}", m3_20_y, C_ALU, make_tf(np.eye(3), (0.0, -8.0, DECK_Z)), 308, 322, (0, -35, 0), dynamic_fn=make_clamp_dyn(0.0, ang_b))
 
     # Drive shaft Ø8x95 + shim + DIN 705 A8 collar + coupler + CONV_03 + NEMA 17
     add_mesh("Shaft_Drive", shaft_mesh, C_STEEL, make_tf(np.eye(3), (0.0, 1.0, DECK_Z)), 314, 332, (0, 110, 0), metallic=0.85, roughness=0.2)
@@ -536,7 +537,7 @@ def build_parts() -> list[AnimPart]:
     add_stl("Sprocket_Idl_L", "split_sprockets_2pc/CONV_05_Idler_Sprocket_12T_ToothDisc_L.stl", C_SPROCKET, make_tf(ry(15) @ rx(90), (CENTER_DIST, -5.8, DECK_Z)), 362, 380, (0, -45, 50), dynamic_fn=make_spr_dyn(CENTER_DIST, rx(90), -5.8))
     add_stl("Sprocket_Idl_R", "split_sprockets_2pc/CONV_05_Idler_Sprocket_12T_ToothDisc_R.stl", C_SPROCKET, make_tf(ry(15) @ rx(-90), (CENTER_DIST, 5.8, DECK_Z)), 362, 380, (0, 45, 50), dynamic_fn=make_spr_dyn(CENTER_DIST, rx(-90), 5.8))
     for b_idx, ang_b in enumerate((45.0, 225.0)):
-        add_mesh(f"ClampBolt_Idl_{b_idx}", m3_20_y, C_ALU, make_tf(np.eye(3), (CENTER_DIST, -10.0, DECK_Z)), 374, 386, (0, -35, 0), dynamic_fn=make_clamp_dyn(CENTER_DIST, ang_b))
+        add_mesh(f"ClampBolt_Idl_{b_idx}", m3_20_y, C_ALU, make_tf(np.eye(3), (CENTER_DIST, -8.0, DECK_Z)), 374, 386, (0, -35, 0), dynamic_fn=make_clamp_dyn(CENTER_DIST, ang_b))
 
     add_mesh("Shaft_Idler", shaft_mesh, C_STEEL, make_tf(np.eye(3), (CENTER_DIST, 5.5, DECK_Z)), 376, 392, (0, -110, 0), metallic=0.85, roughness=0.2)
     add_mesh("Shim_Idl_L", shim_mesh, C_STEEL, make_tf(np.eye(3), (CENTER_DIST, -33.25, DECK_Z)), 384, 396, (0, -40, 0))
@@ -557,8 +558,16 @@ def build_parts() -> list[AnimPart]:
     # TRIN 4 (frames 420-570): 44x CONV_06_Chain_Link_Nylon175 + 44x Ø1.75 mm pins
     # ==========================================================================
     pins_t0, _ = solve_chain_loop_continuous(0.0)
-    # 46.6 mm pin spans Y in [-23.3, +23.3] flush with outer heat-stake flare cones
+    # Raw pin spans Y = -24.8..21.8 before one-sided staking at -Y.
     nylon_pin_mesh = make_cylinder_y(0.875, 46.6, resolution=16)
+    # Use the same nominal formed head as the OCCT assembly check. Keep the
+    # raw-stock origin so the stop stays fixed when the mesh is exchanged.
+    from conveyor_rev_n_check import nylon_pin
+    vertices, faces = nylon_pin().tessellate(.02, .15)
+    seated_pin = pv.PolyData(
+        np.array([tuple(v) for v in vertices]) + [0, 1.5, 0],
+        np.column_stack((np.full(len(faces), 3), faces)),
+    )
 
     # Precompute continuous chain trajectory cache for frames >= 530
     chain_cache: dict[int, list[tuple[float, float]]] = {}
@@ -602,14 +611,14 @@ def build_parts() -> list[AnimPart]:
             def _fn(frame: int) -> np.ndarray:
                 pins_now = get_pins(frame)
                 px, pz = pins_now[idx]
-                return make_tf(np.eye(3), (px, 0.0, pz))
+                return make_tf(np.eye(3), (px, -1.5, pz))
             return _fn
 
         add_mesh(
             f"NylonPin_{i:02d}",
             nylon_pin_mesh,
             C_NYLON_PIN,
-            make_tf(np.eye(3), (px0, 0.0, pz0)),
+            make_tf(np.eye(3), (px0, -1.5, pz0)),
             t_pn0,
             t_pn1,
             (0.0, -55.0, 0.0),
@@ -617,6 +626,7 @@ def build_parts() -> list[AnimPart]:
             roughness=0.55,
             dynamic_fn=make_pin_dyn(i),
         )
+        parts[-1].seated_mesh = seated_pin
 
     # ==========================================================================
     # TRIN 5 (frames 570-690): EBox (CONV_09 + CONV_13A/B), Gantry (CONV_07),
@@ -791,7 +801,7 @@ STEPS_HUD = [
     (270, 420, 3, "3. Drivlinje",       "Trin 3 · Drivlinje, 3-delte kædehjul & encoder",
      "CONV_03 + NEMA 17 · CONV_04/05 (M3×20) · Ø8×95 aksler · 4× 608ZZ · CONV_14 · CONV_08A/B"),
     (420, 570, 4, "4. Kædebånd",        "Trin 4 · Kædebånd & 1,75 mm nylontråd",
-     "44× CONV_06 kædeled langs solve_chain_loop() · låst med 44× Ø1,75 mm nylontråd"),
+     "44× CONV_06 kædeled langs solve_chain_loop() · Ø1,75 × 46,60 mm til stop · varmenit kun ved −Y"),
     (570, 690, 5, "5. Moduler & Pucks", "Trin 5 · Elektronikboks, portal, sliske & pucks",
      "CONV_09 + CONV_13A/B låg · CONV_07 sensorportal · CONV_10A/B/C · 5× CONV_12A/B pucks"),
     (690, 840, 6, "6. 360° Orbit",      "Trin 6 · Komplet samlet transportbånd (360° orbit)",
@@ -917,6 +927,10 @@ def render_video(out_web: Path, out_guide: Path, out_poster: Path) -> None:
             for p in parts:
                 if frame < p.t_start:
                     continue
+                if p.seated_mesh is not None and frame == p.t_end + 2:
+                    pl.remove_actor(p.actor, render=False)
+                    p.actor = None
+                    p.mesh = p.seated_mesh
                 if p.actor is None:
                     p.actor = pl.add_mesh(
                         p.mesh,

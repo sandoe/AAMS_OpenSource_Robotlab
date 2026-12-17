@@ -6,7 +6,7 @@ DFM Generator for all remaining Pakke 2 standard 3D parts.
 Generates watertight STLs in:
   machines/02_modular_conveyor/02_print_files/stl/dfm_0support/
 
-Packs 3 clean, ready-to-print .3mf plates using the official AAMS MK4 2026 PETG profile
+Packs ready-to-print .3mf plates using the official AAMS MK4 2026 PETG profile
 with `support_material = 0` in:
   machines/02_modular_conveyor/02_print_files/{bambu_orca,prusa,creality_generic}/standard/
 
@@ -14,6 +14,7 @@ with `support_material = 0` in:
       CONV_07_Sensor_Gantry (Ry=+90°, flat -X backplane down)
       CONV_09_Electronics_Box_ESP32 (floor down, 45° roofs & ramped snap-lips)
       CONV_13A_Lid_Plate + 2x CONV_13B_Glide_Runner (2-piece split, exterior down)
+  - Pakke2_0Support_PladeB_Motor_Sliske_Ben_Strammer_Encoder_PETG.3mf (standard with CONV_03)
   - Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf
       CONV_10A_Chute_Body + CONV_10B/C_Mount_Brackets (3-piece split)
       2x CONV_11_Support_Leg (Ry=90°, broad X side down, 45° roofs)
@@ -31,19 +32,14 @@ with `support_material = 0` in:
 from __future__ import annotations
 
 import math
-import shutil
-import sys
-import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
-import numpy as np
 import trimesh
+from conveyor_link_edges import finish_link
 from build123d import (
     Box,
     BuildPart,
     BuildSketch,
-    Circle,
     Cone,
     Cylinder,
     Locations,
@@ -59,13 +55,18 @@ from build123d import (
     extrude,
 )
 
+from conveyor_print_common import (
+    load_mk4_profile as _load_aams_mk4_config,
+    load_print_mesh as _load_mesh,
+    write_3mf as _write_3mf,
+)
+
 GEN_DIR = Path(__file__).resolve().parent
 BASE_DIR = GEN_DIR.parent
 PRINT_DIR = BASE_DIR / "02_print_files"
 OUT_STL_DIR = PRINT_DIR / "stl" / "dfm_0support"
 OPT_STL_DIR = PRINT_DIR / "stl" / "optional_addons"
 SLICER_DIRS = ("bambu_orca", "prusa", "creality_generic")
-AAMS_MK4_PROFILE_3MF = BASE_DIR.parent / "AAMS MK4 2026.3mf"
 
 # Poka-Yoke Ø3.0 mm alignment dowel pin constants
 SOCKET_DIA = 3.35
@@ -74,33 +75,6 @@ PIN_DIA = 3.00
 PIN_R = PIN_DIA / 2.0
 PIN_CHAMFER = 0.40
 PIN_LENGTH = 6.00
-
-# Prusa MK4 250 x 210 mm safe print bed bounds
-SAFE_X_MIN, SAFE_X_MAX = 4.0, 246.0
-SAFE_Y_MIN, SAFE_Y_MAX = 4.0, 206.0
-MIN_XY_GAP = 2.5
-
-CONTENT_TYPES_XML = (
-    '<?xml version="1.0" encoding="utf-8"?>\n'
-    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-    '<Default Extension="jpeg" ContentType="image/jpeg"/>'
-    '<Default Extension="jpg" ContentType="image/jpeg"/>'
-    '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
-    '<Default Extension="png" ContentType="image/png"/>'
-    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-    '<Default Extension="texture" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodeltexture"/>'
-    '<Default Extension="config" ContentType="text/x.gcode"/>'
-    '<Default Extension="xml" ContentType="application/xml"/>'
-    "</Types>"
-)
-
-RELS_XML = (
-    '<?xml version="1.0" encoding="utf-8"?>\n'
-    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    '<Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" '
-    'Target="/3D/3dmodel.model" Id="rel0"/>'
-    "</Relationships>"
-)
 
 
 # ---------------------------------------------------------------------------
@@ -651,6 +625,8 @@ def build_conv14_tensioner_slider_0support():
         # Vertical 608ZZ bore (Ø22.15 mm)
         with Locations((0.0, 0.0, 3.5)):
             Cylinder(radius=11.075, height=10.0, mode=Mode.SUBTRACT)
+        with Locations((0, 0, 6.85)):
+            Cone(11.075, 11.475, 0.40, mode=Mode.SUBTRACT)
         # Vertical coaxial captive M3 hex-nut pocket at x = +16.35
         with Locations((16.35, 0.0, 3.5)):
             Box(2.75, 5.75, 10.0, mode=Mode.SUBTRACT)
@@ -1038,7 +1014,7 @@ def build_conv06_chain_link_0support():
             with Locations(Pos(xh, 0.0, z_pin) * Rot(90, 0, 0)):
                 Cylinder(radius=1.18, height=34.4, mode=Mode.SUBTRACT)
 
-    return p.part.moved(Rot(180, 0, 90))
+    return finish_link(p.part, z_top)
 
 
 def build_conv15_cross_brace_0support():
@@ -1071,97 +1047,6 @@ def build_conv15_cross_brace_0support():
 # ---------------------------------------------------------------------------
 # Official AAMS MK4 2026 PETG Slicer Config (support_material = 0!)
 # ---------------------------------------------------------------------------
-
-def _load_aams_mk4_config(overrides: dict[str, str]) -> str:
-    if not AAMS_MK4_PROFILE_3MF.exists():
-        raise FileNotFoundError(f"Missing official AAMS MK4 profile: {AAMS_MK4_PROFILE_3MF}")
-    with zipfile.ZipFile(AAMS_MK4_PROFILE_3MF, "r") as zf:
-        raw = zf.read("Metadata/Slic3r_PE.config").decode("utf-8")
-    out_lines: list[str] = []
-    seen: set[str] = set()
-    for line in raw.splitlines():
-        if line.startswith("; ") and " = " in line:
-            k, _ = line[2:].split(" = ", 1)
-            k = k.strip()
-            if k in overrides:
-                out_lines.append(f"; {k} = {overrides[k]}")
-                seen.add(k)
-                continue
-        out_lines.append(line)
-    for k, v in overrides.items():
-        if k not in seen:
-            out_lines.append(f"; {k} = {v}")
-    return "\n".join(out_lines) + "\n"
-
-
-def _load_mesh(stl_path: Path, rot_z_deg: float = 0.0) -> trimesh.Trimesh:
-    m = trimesh.load(str(stl_path), force="mesh")
-    assert m.is_watertight, f"{stl_path.name} is NOT watertight!"
-    if rot_z_deg != 0.0:
-        rad = np.deg2rad(rot_z_deg)
-        tf = trimesh.transformations.rotation_matrix(rad, [0, 0, 1])
-        m.apply_transform(tf)
-    b = m.bounds
-    cx, cy = (b[0][0] + b[1][0]) * 0.5, (b[0][1] + b[1][1]) * 0.5
-    m.apply_translation([-cx, -cy, -b[0][2]])
-    return m
-
-
-def _write_3mf(filename: str, items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]], config_text: str):
-    ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
-    ET.register_namespace("", ns)
-    model = ET.Element(f"{{{ns}}}model", {"unit": "millimeter", "xml:lang": "en-US"})
-    resources = ET.SubElement(model, f"{{{ns}}}resources")
-    build = ET.SubElement(model, f"{{{ns}}}build")
-
-    placed_boxes: list[tuple[str, np.ndarray]] = []
-    for idx, (name, mesh, (tx, ty)) in enumerate(items, start=1):
-        obj = ET.SubElement(resources, f"{{{ns}}}object", {"id": str(idx), "type": "model", "name": name})
-        m_el = ET.SubElement(obj, f"{{{ns}}}mesh")
-        v_el = ET.SubElement(m_el, f"{{{ns}}}vertices")
-        for v in mesh.vertices:
-            ET.SubElement(v_el, f"{{{ns}}}vertex", {"x": f"{v[0]:.4f}", "y": f"{v[1]:.4f}", "z": f"{v[2]:.4f}"})
-        t_el = ET.SubElement(m_el, f"{{{ns}}}triangles")
-        for f in mesh.faces:
-            ET.SubElement(t_el, f"{{{ns}}}triangle", {"v1": str(int(f[0])), "v2": str(int(f[1])), "v3": str(int(f[2]))})
-        ET.SubElement(build, f"{{{ns}}}item", {
-            "objectid": str(idx),
-            "transform": f"1 0 0 0 1 0 0 0 1 {tx:.3f} {ty:.3f} 0.000",
-        })
-        b = mesh.bounds.copy()
-        b[:, 0] += tx
-        b[:, 1] += ty
-        assert b[0][0] >= SAFE_X_MIN - 0.1 and b[1][0] <= SAFE_X_MAX + 0.1, f"{filename}/{name} X out of bounds: {b[:,0]}"
-        assert b[0][1] >= SAFE_Y_MIN - 0.1 and b[1][1] <= SAFE_Y_MAX + 0.1, f"{filename}/{name} Y out of bounds: {b[:,1]}"
-        placed_boxes.append((name, b))
-
-    for i in range(len(placed_boxes)):
-        n1, b1 = placed_boxes[i]
-        for j in range(i + 1, len(placed_boxes)):
-            n2, b2 = placed_boxes[j]
-            dx = max(b1[0][0] - b2[1][0], b2[0][0] - b1[1][0])
-            dy = max(b1[0][1] - b2[1][1], b2[0][1] - b1[1][1])
-            if max(dx, dy) < MIN_XY_GAP - 0.05:
-                raise AssertionError(f"{filename}: {n1} and {n2} gap too small (dx={dx:.2f}, dy={dy:.2f})")
-
-    xml_bytes = ET.tostring(model, encoding="utf-8", xml_declaration=True)
-
-    primary = PRINT_DIR / SLICER_DIRS[0] / "standard" / filename
-    primary.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(primary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-        zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
-        zf.writestr("_rels/.rels", RELS_XML)
-        zf.writestr("3D/3dmodel.model", xml_bytes)
-        zf.writestr("Metadata/Slic3r_PE.config", config_text)
-
-    for sd in SLICER_DIRS[1:]:
-        dst = PRINT_DIR / sd / "standard" / filename
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(primary, dst)
-
-    all_min = np.min([b[0] for _, b in placed_boxes], axis=0)
-    all_max = np.max([b[1] for _, b in placed_boxes], axis=0)
-    return float(all_max[0] - all_min[0]), float(all_max[1] - all_min[1])
 
 
 def main():
@@ -1213,23 +1098,14 @@ def main():
     meshes: dict[str, trimesh.Trimesh] = {}
     for fname, part in stl_map.items():
         out_path = OUT_STL_DIR / fname
-        export_stl(part, str(out_path), tolerance=0.02, angular_tolerance=0.1)
+        export_stl(part, str(out_path), tolerance=0.02, angular_tolerance=0.08 if part is c06 else 0.1)
         export_step(part, str(out_path.with_suffix(".step")))
         m = _load_mesh(out_path)
         meshes[fname] = m
         ext = m.extents
         print(f"  [STL OK] {fname:<42} | {ext[0]:6.2f} x {ext[1]:6.2f} x {ext[2]:5.2f} mm | wt={m.is_watertight}")
 
-    cfg_base = _load_aams_mk4_config({
-        "support_material": "0",
-        "support_material_auto": "0",
-        "perimeters": "3",
-        "fill_density": "25%",
-        "fill_pattern": "gyroid",
-        "brim_width": "3",
-        "notes": "AAMS Pakke 2 0-Support DFM Plate (AAMS MK4 2026 PETG, support_material=0, 0 overhangs, 0 stability warnings).",
-    })
-
+    cfg_base = rev_n_profile()
     # --- Plate A: Portal + Electronics Box + 2-Piece Lid ---
     # Gantry is ~104.5 x 109.4 mm; Box is ~147.4 x 84.0 mm; Lid is ~147.4 x 62.0 mm; Runners are 112 x 4.4 mm
     # Wait: 104.5 + 147.4 = 251.9 (slightly > 242), so let's rotate Gantry 90° or place Box + Lid stacked in Y (84 + 62 = 146)
@@ -1262,29 +1138,7 @@ def main():
     print(f"  [3MF OK] Pakke2_0Support_PladeA_Portal_Boks_Laag_PETG.3mf | {sx:.1f} x {sy:.1f} mm ({len(plate_a_items)} parts)")
 
     # --- Plate B: Chute (3pc) + 2x Support Legs + 2x Tensioner Sliders + Encoder (2pc) + Puck (2pc) + 2x Cross Braces + Pins ---
-    leg_r = _load_mesh(OUT_STL_DIR / "CONV_11_Support_Leg_0Support.stl", rot_z_deg=90.0)
-    brace_r = _load_mesh(OUT_STL_DIR / "CONV_15_Cross_Brace.stl", rot_z_deg=90.0)
-    plate_b_items = [
-        ("CONV_11_Support_Leg_1", leg_r, (75.0, 40.0)),
-        ("CONV_11_Support_Leg_2", leg_r, (75.0, 112.0)),
-        ("CONV_10A_Chute_Body", meshes["CONV_10A_Chute_Body.stl"], (174.0, 44.0)),
-        ("CONV_10B_Mount_Bracket_L", meshes["CONV_10B_Mount_Bracket_L.stl"], (220.0, 22.0)),
-        ("CONV_10C_Mount_Bracket_R", meshes["CONV_10C_Mount_Bracket_R.stl"], (220.0, 38.0)),
-        ("CONV_14_Tensioner_Slider_1", meshes["CONV_14_Tensioner_Slider_0Support.stl"], (174.0, 100.0)),
-        ("CONV_14_Tensioner_Slider_2", meshes["CONV_14_Tensioner_Slider_0Support.stl"], (218.0, 100.0)),
-        ("CONV_08A_Encoder_Disc", meshes["CONV_08A_Encoder_Disc.stl"], (174.0, 140.0)),
-        ("CONV_08B_Clamping_Collar", meshes["CONV_08B_Clamping_Collar.stl"], (218.0, 140.0)),
-        ("CONV_12A_Puck_Body", meshes["CONV_12A_Puck_Body.stl"], (34.0, 174.0)),
-        ("CONV_12B_Puck_Cap", meshes["CONV_12B_Puck_Cap.stl"], (74.0, 174.0)),
-        ("CONV_15_Cross_Brace_1", brace_r, (190.0, 172.0)),
-        ("CONV_15_Cross_Brace_2", brace_r, (190.0, 194.0)),
-    ]
-    for i in range(4):
-        plate_b_items.append((f"CONV_Chute_Dowel_Pin_{i+1}", meshes["CONV_DFM_Dowel_Pin_3mm.stl"], (100.0 + i * 8.0, 174.0)))
-
-    sx, sy = _write_3mf("Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf", plate_b_items, cfg_base)
-    print(f"  [3MF OK] Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf | {sx:.1f} x {sy:.1f} mm ({len(plate_b_items)} parts)")
-
+    write_rev_n_plates(meshes, cfg_base)
     # --- Plate C: Optional Sensor Mounts OPT01-04 (0-Support) + Pins ---
     plate_c_items = [
         ("CONV_OPT_01_Inductive_M12_0Support", meshes["CONV_OPT_01_Inductive_M12_0Support.stl"], (40.0, 50.0)),
@@ -1301,29 +1155,7 @@ def main():
     sx, sy = _write_3mf("Pakke2_0Support_PladeC_Sensorbeslag_OPT01-04_PETG.3mf", plate_c_items, cfg_base)
     print(f"  [3MF OK] Pakke2_0Support_PladeC_Sensorbeslag_OPT01-04_PETG.3mf | {sx:.1f} x {sy:.1f} mm ({len(plate_c_items)} parts)")
 
-    # --- Plate 4A: 26x CONV_06_Chain_Link_0Support (Batch 1, support_material=0, brim_width=3) ---
-    plade4a_items = []
-    for idx in range(26):
-        r, c = divmod(idx, 4)
-        plade4a_items.append((
-            f"CONV_06_Chain_Link_0Support_{idx + 1:02d}",
-            meshes["CONV_06_Chain_Link_0Support.stl"],
-            (33.0 + c * 56.0, 20.0 + r * 27.5),
-        ))
-    sx, sy = _write_3mf("Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf", plade4a_items, cfg_base)
-    print(f"  [3MF OK] Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf | {sx:.1f} x {sy:.1f} mm ({len(plade4a_items)} parts)")
-
-    # --- Plate 4B: 20x CONV_06_Chain_Link_0Support (Batch 2, support_material=0, brim_width=3) ---
-    plade4b_items = []
-    for idx in range(20):
-        r, c = divmod(idx, 4)
-        plade4b_items.append((
-            f"CONV_06_Chain_Link_0Support_{idx + 27:02d}",
-            meshes["CONV_06_Chain_Link_0Support.stl"],
-            (33.0 + c * 56.0, 35.0 + r * 32.0),
-        ))
-    sx, sy = _write_3mf("Pakke2_Plade4B_20x_Kaedeled_Batch2.3mf", plade4b_items, cfg_base)
-    print(f"  [3MF OK] Pakke2_Plade4B_20x_Kaedeled_Batch2.3mf | {sx:.1f} x {sy:.1f} mm ({len(plade4b_items)} parts)")
+    write_link_batches(meshes, cfg_base)
 
     # --- Plate 5: 5x 2-Piece Keyed 0-Support Pucks (CONV_12A_Puck_Body + CONV_12B_Puck_Cap, 0 support, 0 warnings) ---
     cfg_puck = _load_aams_mk4_config({
@@ -1344,6 +1176,77 @@ def main():
     sx, sy = _write_3mf("Pakke2_Plade5_5x_Pucks_M601_Z17_2mm.3mf", plade5_items, cfg_puck)
     print(f"  [3MF OK] Pakke2_Plade5_5x_Pucks_M601_Z17_2mm.3mf | {sx:.1f} x {sy:.1f} mm ({len(plade5_items)} parts)")
 
+
+def rev_n_profile():
+    return _load_aams_mk4_config({
+        "support_material": "0",
+        "support_material_auto": "0",
+        "perimeters": "3",
+        "fill_density": "25%",
+        "fill_pattern": "gyroid",
+        "brim_width": "3",
+        "notes": "AAMS Pakke 2 0-Support DFM Plate (AAMS MK4 2026 PETG, support_material=0, 0 overhangs, 0 stability warnings).",
+    })
+
+def write_link_batches(meshes, cfg_base):
+    mesh = meshes["CONV_06_Chain_Link_0Support.stl"]
+    for plate, batch, start, count, y0, dy in [
+        ("4A", 1, 1, 26, 20, 27.5), ("4B", 2, 27, 20, 35, 32)
+    ]:
+        filename = f"Pakke2_Plade{plate}_{count}x_Kaedeled_Batch{batch}.3mf"
+        for printers, x0, dx, brim in [
+            (("prusa", "bambu_orca"), 33, 56, 3),
+            (("creality_generic",), 30, 52, 1.5),
+        ]:
+            items = [(f"CONV_06_Chain_Link_0Support_{start+i:02d}", mesh,
+                      (x0 + (i % 4)*dx, y0 + (i // 4)*dy)) for i in range(count)]
+            cfg = cfg_base.replace("; brim_width = 3", f"; brim_width = {brim}")
+            _write_3mf(filename, items, cfg, printers=printers, gap=2*brim)
+
+
+def regenerate_rev_n():
+    link = build_conv06_chain_link_0support()
+    path = OUT_STL_DIR / "CONV_06_Chain_Link_0Support.stl"
+    export_stl(link, str(path), tolerance=0.02, angular_tolerance=0.08)
+    export_step(link, str(path.with_suffix(".step")))
+    path = OUT_STL_DIR / "CONV_14_Tensioner_Slider_0Support.stl"
+    part = build_conv14_tensioner_slider_0support()
+    export_stl(part, str(path), tolerance=.02, angular_tolerance=.1)
+    export_step(part, str(path.with_suffix(".step")))
+    meshes = {p.name: _load_mesh(p) for p in OUT_STL_DIR.glob("*.stl")}
+    write_link_batches(meshes, rev_n_profile())
+    write_rev_n_plates(meshes, rev_n_profile())
+
+
+def write_rev_n_plates(meshes, cfg_base):
+    leg_r = _load_mesh(OUT_STL_DIR / "CONV_11_Support_Leg_0Support.stl", rot_z_deg=90.0)
+    brace_r = _load_mesh(OUT_STL_DIR / "CONV_15_Cross_Brace.stl", rot_z_deg=90.0)
+    plate_b_items = [
+        ("CONV_11_Support_Leg_1", leg_r, (75.0, 40.0)),
+        ("CONV_11_Support_Leg_2", leg_r, (75.0, 112.0)),
+        ("CONV_10A_Chute_Body", meshes["CONV_10A_Chute_Body.stl"], (174.0, 44.0)),
+        ("CONV_10B_Mount_Bracket_L", meshes["CONV_10B_Mount_Bracket_L.stl"], (220.0, 22.0)),
+        ("CONV_10C_Mount_Bracket_R", meshes["CONV_10C_Mount_Bracket_R.stl"], (220.0, 40.0)),
+        ("CONV_14_Tensioner_Slider_1", meshes["CONV_14_Tensioner_Slider_0Support.stl"], (174.0, 100.0)),
+        ("CONV_14_Tensioner_Slider_2", meshes["CONV_14_Tensioner_Slider_0Support.stl"], (218.0, 100.0)),
+        ("CONV_08A_Encoder_Disc", meshes["CONV_08A_Encoder_Disc.stl"], (174.0, 140.0)),
+        ("CONV_08B_Clamping_Collar", meshes["CONV_08B_Clamping_Collar.stl"], (218.0, 140.0)),
+        ("CONV_12A_Puck_Body", meshes["CONV_12A_Puck_Body.stl"], (96.0, 176.0)),
+        ("CONV_12B_Puck_Cap", meshes["CONV_12B_Puck_Cap.stl"], (134.0, 176.0)),
+        ("CONV_15_Cross_Brace_1", brace_r, (190.0, 172.0)),
+        ("CONV_15_Cross_Brace_2", brace_r, (190.0, 194.0)),
+    ]
+    for i in range(4):
+        plate_b_items.append((f"CONV_Chute_Dowel_Pin_{i+1}", meshes["CONV_DFM_Dowel_Pin_3mm.stl"], (205.0 + i * 10.0, 61.0)))
+
+    sx, sy = _write_3mf("Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf", plate_b_items, cfg_base)
+    print(f"  [3MF OK] Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf | {sx:.1f} x {sy:.1f} mm ({len(plate_b_items)} parts)")
+
+    motor = "CONV_03_Motor_Mount_0Support"
+    motor_mesh = _load_mesh(PRINT_DIR / "stl" / "motor_mount_1pc" / (motor + ".stl"))
+    combined = plate_b_items + [(motor, motor_mesh, (41.0, 176.0))]
+    _write_3mf("Pakke2_0Support_PladeB_Motor_Sliske_Ben_Strammer_Encoder_PETG.3mf", combined, cfg_base, gap=7)
+
     # --- Testplade 0: 0-Support Tolerance & Fit Test (2x CONV_06_0Support + CONV_08A/B + CONV_14_0Support + 2x Dowel Pins) ---
     testplade0_items = [
         ("CONV_06_Chain_Link_Test1", meshes["CONV_06_Chain_Link_0Support.stl"], (45.0, 50.0)),
@@ -1359,4 +1262,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rev-n-only", action="store_true", help="Write only the affected Rev N plates")
+    args = parser.parse_args()
+    regenerate_rev_n() if args.rev_n_only else main()

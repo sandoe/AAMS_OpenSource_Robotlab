@@ -306,7 +306,7 @@ export const MACHINES: MachineSpec[] = [
   {
     id: "conveyor",
     education: {"courses": ["PLC", "Sensorik", "Sortering"], "difficulty": "Begynder", "buildTime": "6–10 t", "printTime": "35–55 t", "filamentKg": "1,0–1,5 kg"},
-    badge: "Pakke 2 · Rev M · 0-Support & FEM Verificeret",
+    badge: "Pakke 2 · Rev N · 0-Support & FEM Verificeret",
     shortName: "Transportbånd",
     title: "Modulært Transportbånd (300–600 mm)",
     tagline:
@@ -1336,6 +1336,7 @@ export function computeMachineDetails(
       tips.push("Vælg 3,3 V-kompatibel HC-SR04P / RCWL-1601, så den kobles direkte på ESP32 uden løse spændingsdeler-modstande.");
     }
 
+    const nylonPrusa = printer === "prusa";
     const downloads: DownloadItem[] = [
       {
         label: "Testplade 0 (Tolerance, 0-Support & Akselpasning)",
@@ -1343,6 +1344,22 @@ export function computeMachineDetails(
         kind: "plate",
         download: true,
       },
+      {
+        label: "Rev N Pasningstest (0-Support PETG · print før hovedpladerne)",
+        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_0Support_RevN_Pasningstest_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      ...(printer === "prusa"
+        ? [
+            {
+              label: "Rev N Pasningstest (Prusa .bgcode · MK4/MK4S/Core One)",
+              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/bgcode/Pakke2_0Support_RevN_Pasningstest_PETG.bgcode`,
+              kind: "plate" as const,
+              download: true,
+            },
+          ]
+        : []),
       {
         label: "Rammesider Venstre (0-Support · Svalehale + Laske)",
         url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_RammeSider_Venstre_0Support_PETG.3mf`,
@@ -1373,12 +1390,19 @@ export function computeMachineDetails(
         kind: "plate",
         download: true,
       },
-      {
-        label: "0-Support Plade B (Sliske, Ben, Strammer, Encoder & Tværstivere)",
-        url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf`,
-        kind: "plate",
-        download: true,
-      },
+      isHD
+        ? {
+            label: "0-Support Plade B (Sliske, Ben, Strammer, Encoder & Tværstivere · motorfri HD)",
+            url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf`,
+            kind: "plate" as const,
+            download: true,
+          }
+        : {
+            label: "0-Support Plade B (Motor, Sliske, Ben, Strammer & Encoder · samlet Rev N)",
+            url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_0Support_PladeB_Motor_Sliske_Ben_Strammer_Encoder_PETG.3mf`,
+            kind: "plate" as const,
+            download: true,
+          },
       {
         label: "2× 2020 Profiler 188 mm (PETG · Stående 0-Support)",
         url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/standard/Pakke2_2x_2020_Profil_188mm_PETG.3mf`,
@@ -1406,14 +1430,22 @@ export function computeMachineDetails(
               download: true,
             },
             {
-              label: "Nylon 1,75 mm Plade 4A (26× Kædeled Batch 1)",
-              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Plade4A_26x_Kaedeled_Batch1_PETG.3mf`,
+              label: nylonPrusa
+                ? "Nylon 1,75 mm Plade 4A (31× Kædeled Batch 1 · Prusa)"
+                : "Nylon 1,75 mm Plade 4A (26× Kædeled Batch 1)",
+              url: nylonPrusa
+                ? `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Plade4A_31x_Kaedeled_Batch1_PETG.3mf`
+                : `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Plade4A_26x_Kaedeled_Batch1_PETG.3mf`,
               kind: "addon" as const,
               download: true,
             },
             {
-              label: "Nylon 1,75 mm Plade 4B (20× Kædeled Batch 2)",
-              url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Plade4B_20x_Kaedeled_Batch2_PETG.3mf`,
+              label: nylonPrusa
+                ? "Nylon 1,75 mm Plade 4B (15× Kædeled Batch 2 · Prusa)"
+                : "Nylon 1,75 mm Plade 4B (20× Kædeled Batch 2)",
+              url: nylonPrusa
+                ? `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Plade4B_15x_Kaedeled_Batch2_PETG.3mf`
+                : `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_Plade4B_20x_Kaedeled_Batch2_PETG.3mf`,
               kind: "addon" as const,
               download: true,
             },
@@ -1470,8 +1502,22 @@ export function computeMachineDetails(
           download: true,
         },
         {
-          label: "Nylon 1,75 mm HD Bånd (24 + 22 HD led · Ingen metalstifter)",
-          url: `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_HD_Plade3A_24x_HD_Kaedeled_Batch1_PETG.3mf`,
+          label: nylonPrusa
+            ? "Nylon 1,75 mm HD Plade 3A (31× HD led Batch 1 · Prusa · Ingen metalstifter)"
+            : "Nylon 1,75 mm HD Plade 3A (24× HD led Batch 1 · Ingen metalstifter)",
+          url: nylonPrusa
+            ? `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_HD_Plade3A_31x_HD_Kaedeled_Batch1_PETG.3mf`
+            : `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_HD_Plade3A_24x_HD_Kaedeled_Batch1_PETG.3mf`,
+          kind: "addon",
+          download: true,
+        },
+        {
+          label: nylonPrusa
+            ? "Nylon 1,75 mm HD Plade 3B (15× HD led Batch 2 · Prusa · Ingen metalstifter)"
+            : "Nylon 1,75 mm HD Plade 3B (22× HD led Batch 2 · Ingen metalstifter)",
+          url: nylonPrusa
+            ? `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_HD_Plade3B_15x_HD_Kaedeled_Batch2_PETG.3mf`
+            : `${RAW}/machines/02_modular_conveyor/02_print_files/${printer}/nylon_175_belt/Pakke2_Nylon175_HD_Plade3B_22x_HD_Kaedeled_Batch2_PETG.3mf`,
           kind: "addon",
           download: true,
         }

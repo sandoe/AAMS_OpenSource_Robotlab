@@ -1,47 +1,63 @@
-# Stykliste & Komponentoversigt — AAMS Modulært Kæde-Transportbånd (Rev L1)
+# Stykliste & Komponentoversigt — AAMS Modulært Kæde-Transportbånd (Rev N)
 
-Komplet pris- og leverandørliste ligger i [`bom_priser_dkk.csv`](./bom_priser_dkk.csv) *(300 mm basis-kit klassesæt-andel: **329,60 kr. ekskl. moms / 412,00 kr. inkl. moms**; studenter-genbrug: **136,00 kr. ekskl. moms / 170,00 kr. inkl. moms**)*.
+Det tidligere Rev L1-budget uden særskilt pris på nylon og ekstra tandhjulsbefæstelse ligger i [`bom_priser_dkk.csv`](./bom_priser_dkk.csv) *(300 mm basis-kit klassesæt-andel: **329,60 kr. ekskl. moms / 412,00 kr. inkl. moms**; studenter-genbrug: **136,00 kr. ekskl. moms / 170,00 kr. inkl. moms**)*.
 
 ## 1. 3D-Printede dele (`300 mm` MK4/Bambu/Creality basis-kit)
 
 | Pos | Filnavn (`STL` / `STEP`) | Antal | Materiale | Funktion |
 | :---: | :--- | :---: | :--- | :--- |
-| `01A/B` | `CONV_01A` + `CONV_01B_Frame_Side_L` | `1 + 1` | **PETG** | Venstre for-/bagvange m. dyb Z-halvlaske (`|Y| ≥ 24,65 mm`) & M4-lommer |
-| `02A/B` | `CONV_02A` + `CONV_02B_Frame_Side_R` | `1 + 1` | **PETG** | Højre for-/bagvange m. `FC-03` konsol & ydre lejeholdere |
-| `01M/02M` | `CONV_01M` + `CONV_02M_Mid_150mm` | `0 / 1 / 2 sæt` | **PETG** | +150 mm forlængermoduler til `450` / `600 mm` (`Plade 6`) |
-| `03` | `CONV_03_Motor_Mount` | `1` | **PETG** | NEMA 17 hus (`6,5 mm` flange, `608ZZ`-rand, `41,0 mm` standoff) |
-| `04` | `CONV_04_Drive_Sprocket_12T` | `1` | **PETG** | 12T drivhjul (`Ø8,16`, `2× DIN 916 M3×8` + koaksiale indstøbte `M3` møtrikker) |
-| `05` | `CONV_05_Idler_Sprocket_12T` | `1` | **PETG** | 12T medløberhjul (`2× DIN 916 M3×8` + koaksiale indstøbte `M3` møtrikker) |
-| `06` | `CONV_06_Chain_Link` | `44 (+2)` | **PETG** | Kædeled (`p = 15,0 mm`, `Ø6,06` øje, `Ø1,95`/`Ø2,36` rund boring, `+Y` endestop; `64` v. 450 / `84` v. 600) |
-| `07` | `CONV_07_Sensor_Gantry` | `1` | **PETG** | Støtteløs sensorportal (`Z ∈ [-43,5, +64,0]`, tvillinge side-ribber, `25,0 mm C-C`, `37,5 mm` styr) |
-| `08` | `CONV_08_Encoder_Wheel_20Slot` | `1` | **PETG** | 20-slids encoderskive (`9,0 mm/spalte`, `1× DIN 916 M3×6` + indstøbt `M3` møtrik) |
-| `09` | `CONV_09_Electronics_Box_ESP32` | `1` | **PETG** | 4-zone styreboks under `2020 V-Slot` (ESP32, W5500, LM2596S, TMC2209) |
-| `10` | `CONV_10_Sorting_Chute_End` | `1` | **PETG** | `22°` udløbssliske (`45,6 mm` lysning, `>1,45 mm` fri af kæde) |
-| `11` | `CONV_11_Support_Leg_x2` | `2` | **PETG** | Støtteben (`VSLOT_Z = 56,0`, `DECK_Z = 82,0`, `4× M4` bordhuller) |
-| `12` | `CONV_12_Workpiece_Puck_35mm` | `5` | **Mat PLA** | Ø35×18 mm puck m. `M601 Z=17,20` kulstofstål-skive |
-| `13` | `CONV_13_Electronics_Box_Lid` | `1` | **PETG** | Ventileret styreboks-låg m. integrerede returkæde-glideskinner |
-| `14` | `CONV_14_Tensioner_Slider_x2` | `2` | **PETG** | `608ZZ` trækslæder (`Ø22,15`, `3,425 mm` væg, `M3×16` trækskrue `[-1,0, +2,5] mm`) |
-| `15` | `CONV_15_Cross_Brace_x2` | `2` | **PETG** | Hex-låsende tværstivere mellem sidevanger `CONV_01/02` (`X = 65 & 176 mm`, `Z = 82,0 mm`, `14,0 × 63,6 × 9,8 mm`, `0` skruer i std.-kit; `2× M4`-lommer til `HD_05`) |
+| 01/02 | Frame Side Flat A/B, VSlot Shelf | 4 + 4 | PETG | To vanger med puslesamlinger og limede hylder. Fjern museørerne efter print. |
+| 01/02 | Drive Bearing Retainer, Idler Tensioner Retainer, Lap Splice Plate, FC03 Bracket, Frame Dowel Pin | 2 + 2 + 2 + 1 + 10 | PETG | Indvendige holdere, samleplader, konsol og styrestifter |
+| 01M/02M | Mid 150mm Flat og tilbehør | 0 / 1 / 2 sæt | PETG | Plade 6 til 300 / 450 / 600 mm |
+| 03 | Motor Mount 0Support | 1 | PETG | Kun standard |
+| 04/05 | ToothDisc L, CenterHub, ToothDisc R | 2 af hver | PETG | Tre dele pr. tandhjul |
+| 04/05 | Sprocket Alignment Pin | 6 | PETG | Ø3,00 × 16,60 mm i Ø3,10 med 0,25 mm fas |
+| 06 | Chain Link 0Support eller Nylon175 | 44 + 2 | PETG | Vælg led efter stifttype. 64 eller 84 monteret ved forlængelse |
+| 07/09 | Sensor Gantry og Electronics Box | 1 + 1 | PETG | Portal og styreboks |
+| 08 | Encoder Disc og Clamping Collar | 1 + 1 | PETG | 20 slidser |
+| 10 | Chute Body og Mount Bracket L/R | 1 + 2 | PETG | Udløbssliske |
+| 10/13 | DFM Dowel Pin | 4 + 4 | PETG | Sliske og låg |
+| 11 | Support Leg | 2 | PETG | Støtteben |
+| 12 | Puck Body og Puck Cap | 5 par + 1 prøvepar | PLA / PETG | Plade 5 giver fem par. Plade B giver ét ekstra prøvepar. Læg stålskiven i før lukning. |
+| 13 | Lid Plate og Glide Runner | 1 + 2 | PETG | Låg med glideskinner |
+| 14 | Tensioner Slider 0Support | 2 | PETG | Før 608ZZ ind fra siden med fas, printets overside |
+| 15 | Cross Brace | 2 | PETG | Tværstivere |
 
-## 2. Standard-befæstelse (`300 mm` basis-kit: `59` skruer · `20` møtrikker · `20` T-møtrikker)
+### Printvalg for 300 mm
 
+Brug én af hver angivet plade i `02_print_files/prusa`. Filnavnene nedenfor er uden `.3mf`. Se [produktionsmanifestet](../_generator/conveyor_rev_n_manifest.yaml) for Rev N-filer, printervalg og inputmodeller.
+
+- Begge udgaver bruger `Pakke2_RammeSider_Venstre_0Support_PETG`, `Pakke2_RammeSider_Hoejre_0Support_PETG`, `Pakke2_Split_Kaedehjul_3del_0Support_PETG`, `Pakke2_0Support_PladeA_Portal_Boks_Laag_PETG` og `Pakke2_Plade5_5x_Pucks_M601_Z17_2mm`. Brug eventuelt `Pakke2_2x_2020_Profil_188mm_PETG` i stedet for købte profiler.
+- Standard bruger `Pakke2_0Support_PladeB_Motor_Sliske_Ben_Strammer_Encoder_PETG`. `Pakke2_Motorhus_1del_0Support_PETG` er en reservedelsplade.
+- HD bruger `Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG` samt HeavyDuty Plade 1 og 2. Brug kun to tværstivere i maskinen.
+- Metal bruger standard Plade 4A/4B (26 + 20) eller HeavyDuty Plade 3A–3D (12 + 12 + 11 + 11).
+- Nylon erstatter metalstifterne og de tilhørende led. Vælg Nylon175 Plade 4A/4B eller Nylon175 HD Plade 3A/3B (31 + 15 på MK4, 26 + 20 eller HD 24 + 22 på de mindre plader).
+- Print først `Pakke2_0Support_RevN_Pasningstest_PETG` og den relevante Nylon175-testplade med to led og afkortningslære. Testplade 0 er den udvidede funktionstest med metalstiftled. Værktøjerne indgår ikke i maskinen.
+
+**Nylonmontage** — Skær 46 stifter af Ø1,75 mm nylon i længden 46,60 mm (2,144 m før spild). Prøv først 46,00 / 46,60 / 47,00 mm. Før stiften ind fra −Y til det 1,50 mm blinde stop ved +21,80 mm. Ved 46,60 mm rager 1,50 mm ud. Varmenit kun indgangsenden i Ø3,50 × 1,00 mm forsænkningen før montering i rammen. Kontrollér, at hovedet ligger plant, og at leddet drejer frit. Rålængden afventer prøveprint. Montér drivlejerne udefra gennem 0,35 × 45° fasen.
+
+## 2. Standard-befæstelse (`300 mm` basis-kit: `63` skruer · `28` møtrikker · `20` T-møtrikker)
+
+Basisoptællingen forudsætter limede hylder med styrestifter. Eventuelle ekstra M3-klemmeskruer til hylderne, bordbefæstelse og netværksmodulet W5500 er ikke medregnet.
+
+- **Tredelte tandhjul, begge hjul tilsammen** — 4× ISO 4762 M3×20, 8× ISO 7089 M3-skiver og 4× ISO 4032 M3-møtrikker. Læg én skive under hvert hoved og én under hver møtrik.
 - **V-Slot:** `20× ISO 4762 M4×10` (`8×` vange-skinner + `4×` el-boks + `4×` ben + `4×` sensorportal `CONV_07`) + `20× Series-20 M4 T-møtrikker`
-- **Struktur / Halvlasker / Motor / Sliske:** `8× ISO 4762 M4×12` + `8× ISO 4032 M4` møtrikker
+- **Struktur / Samleplader / Motor / Sliske:** `12× ISO 4762 M4×12` + `12× ISO 4032 M4` møtrikker (8 til samlepladerne, 2 til motorhuset og 2 til slisken)
 - **Strammere:** `2× ISO 4762 M3×16` + `2× ISO 4032 M3` møtrikker *(vandring `[-1,0, +2,5] mm`, ingen fjedre)*
 - **NEMA 17:** `4× ISO 4762 M3×10`
 - **FC-03 & Låg:** `5× ISO 4762 M3×8` + `5× ISO 4032 M3` møtrikker
-- **PCB-boringer & 608ZZ-sikring:** `13× ISO 4762 M3×6` + `1× Ø12×0,8 mm` skive *(Drive R)* + `2× M4 fender-skiver (4,3×20×1,25 mm)` *(Idler L/R v. `z=+18,0 mm`)*
+- **PCB-boringer & 608ZZ-sikring:** `9× ISO 4762 M3×6` (2 til LM2596S, 4 til TMC2209 og 3 til lejesikring) + `1× Ø12×0,8 mm` skive *(Drive R)* + `2× M4 fender-skiver (4,3×20×1,25 mm)` *(Idler L/R v. `z=+18,0 mm`)*
 - **Pinolskruer (metal-gevind):** `4× DIN 916 M3×8` (`2× CONV_04` + `2× CONV_05`) + `1× DIN 916 M3×6` (`CONV_08`) + `5× ISO 4032 M3` indstøbte møtrikker
 - **RGB-sensor:** `2× ISO 4762 M2,5×6`
-- **Aksler, lejer & stifter:** `2× Ø8,0×95,0 mm` AISI 304 aksler, `44 (+2) × Ø2,0×45,0 mm` AISI 304 stifter, `4× 608ZZ`, `2× DIN 705 A8`, `2× Ø8×11×1,5 mm` shims, `5× DIN 9021 M6` kulstofstål-skiver.
+- **Aksler, lejer og stifter (metaludgave)** — `2× Ø8,0×95,0 mm` AISI 304 aksler, `44 (+2) × Ø2,0×45,0 mm` AISI 304 stifter, `4× 608ZZ`, `2× DIN 705 A8`, `2× Ø8×11×1,5 mm` shims, `5× DIN 9021 M6` kulstofstål-skiver.
 
-*(Ved **450 mm** tilføjes `+4× M4×12`, `+4× M4 møt.`, `+4× M4×10`, `+4× M4 T-møt.` $\rightarrow$ **67 skruer / 24 møt. / 24 T**; ved **600 mm** det dobbelte $\rightarrow$ **75 skruer / 28 møt. / 28 T**. Angivelsen `44 (+2)` betyder **44 monterede** + **2 reservedele**.)*
+*(Ved **450 mm** tilføjes `+8× M4×12`, `+8× M4 møt.`, `+4× M4×10`, `+4× M4 T-møt.` $\rightarrow$ **75 skruer / 36 møt. / 24 T**; ved **600 mm** det dobbelte $\rightarrow$ **87 skruer / 44 møt. / 28 T**. Angivelsen `44 (+2)` betyder **44 monterede** + **2 reservedele**.)*
 
 ## 3. Valgfrie Udvidelser (`Heavy-Duty 3:1` · `MG996R Diverter` · `W5500 LAN`)
 
-- **Heavy-Duty 3:1 Geared Kit (`3–5 kg`, nettotillæg `+145,00 kr.` komplet / `+99,00 kr.` studenter inkl. moms):** `CONV_HD_01..06` (PETG, `Pakke2_HeavyDuty_Plade1/2/3A/3B`, 100 % lukket 2-delt gearkasse ved `X = 0`: `HD_01` inderskal + `HD_06` yderskal/motorplade, `m = 1,25`, `17T : 51T = 3,00 : 1`, `C = 42,50 mm`, `Bull OD = 66,25 mm` under båndhøjde), `1× Ø8,0×125,0 mm` AISI 304 drivaksel (med **`0,50 mm` filet D-flade / `7,50 mm` tværmål** over `Y ∈ [-56, -44] mm` under `HD_03`), `1× ekstra 608ZZ` yderleje (i `HD_06` — dobbelt-lejret drivaksel på begge sider af `51T`-hjulet!), `44 (+2) × Ø3,0×45,0 mm` AISI 304 kædestifter (`64+2` v. 450 / `84+2` v. 600; `+1/2× HD Plade 3B`, FDM-kompenseret `Ø3,04 mm` CAD yderøje $\rightarrow$ ca. `Ø2,95 mm` printet klemgreb + `0,80 mm` blindt `+Y` endestop), `2× ISO 4762 M4×20` (`HD_01` $\rightarrow$ `CONV_01` vange), `4× ISO 4762 M3×10` (`HD_06` `6,0 mm` flange $\rightarrow$ NEMA 17, genbruger standard M3×10!), `4× ISO 4762 M3×16` + `4× ISO 4032 M3` møtrikker (`HD_06` $\rightarrow$ `HD_01` lukket gearkassehus), `1× DIN 916 M3×6` + `1× ISO 4032 M3` møtrik (`HD_02` 17T pinion midt på `15,0 mm` NEMA 17 D-flade), `2× DIN 916 M3×8` + `2× ISO 4032 M3` møtrikker (`HD_03` 51T bull gear mod `0,50 mm` D-flade), `4× ISO 4762 M4×20` + `4× ISO 4032 M4` møtrikker (`HD_05` $\rightarrow$ `CONV_15`). *(Bemærk: ved HD monteres standard `CONV_03 + 2× M4×12`, `5×8 mm` kobling, `1× Ø8×95 mm` foraksel, `44× CONV_06` og `Ø2×45 mm` stifter **ikke** — se `samleguide_heavy_duty.pdf`.)*
+- **Heavy-Duty 3:1 Geared Kit (`3–5 kg`, nettotillæg `+145,00 kr.` komplet / `+99,00 kr.` studenter inkl. moms):** `CONV_HD_01..06` (PETG, `Pakke2_HeavyDuty_Plade1/2/3A–3D`, 100 % lukket 2-delt gearkasse ved `X = 0`: `HD_01` inderskal + `HD_06` yderskal/motorplade, `m = 1,25`, `17T : 51T = 3,00 : 1`, `C = 42,50 mm`, `Bull OD = 66,25 mm` under båndhøjde), `1× Ø8,0×125,0 mm` AISI 304 drivaksel (med **`0,50 mm` filet D-flade / `7,50 mm` tværmål** over `Y ∈ [-56, -44] mm` under `HD_03`), `1× ekstra 608ZZ` yderleje (i `HD_06` — dobbelt-lejret drivaksel på begge sider af `51T`-hjulet!), `44 (+2) × Ø3,0×45,0 mm` AISI 304 kædestifter (`64+2` v. 450 / `84+2` v. 600; `tilføj 20/40 led`, FDM-kompenseret `Ø3,04 mm` CAD yderøje $\rightarrow$ ca. `Ø2,95 mm` printet klemgreb + `0,80 mm` blindt `+Y` endestop), `2× ISO 4762 M4×20` (`HD_01` $\rightarrow$ `CONV_01` vange), `4× ISO 4762 M3×10` (`HD_06` `6,0 mm` flange $\rightarrow$ NEMA 17, genbruger standard M3×10!), `4× ISO 4762 M3×16` + `4× ISO 4032 M3` møtrikker (`HD_06` $\rightarrow$ `HD_01` lukket gearkassehus), `1× DIN 916 M3×6` + `1× ISO 4032 M3` møtrik (`HD_02` 17T pinion midt på `15,0 mm` NEMA 17 D-flade), `2× DIN 916 M3×8` + `2× ISO 4032 M3` møtrikker (`HD_03` 51T bull gear mod `0,50 mm` D-flade), `4× ISO 4762 M4×20` + `4× ISO 4032 M4` møtrikker (`HD_05` $\rightarrow$ `CONV_15`). *(Bemærk: ved HD monteres standard `CONV_03 + 2× M4×12`, `5×8 mm` kobling, `1× Ø8×95 mm` foraksel, `44× CONV_06` og `Ø2×45 mm` stifter **ikke** — se `samleguide_heavy_duty.pdf`.)*
 - **MG996R Aktiv Sorterings-Diverter (`CONV_OPT_05a/b/c`, `+109,00 kr.` komplet / `+85,00 kr.` studenter inkl. moms):** `MG996R` metalgears-servo (forsynet fra **separat `6,0 V / 3 A` DC-DC buck converter** m. fælles `GND` + `2× ekstra WAGO 221-415` klemmer ved HD+Diverter) + standard **25T aluminium skivehorn (`Ø25 × 3,0 mm`, BCD `r = 7,0 mm`)** boltet gennem armens top med `2× ISO 4762 M3×20`, `4× ISO 4762 M3×12` + `4× ISO 4032 M3` møtrikker (`MG996R` $\rightarrow$ `OPT_05a`, møtrikker på undersiden af servoørerne holdes m. `5,5 mm` nøgle), `2× ISO 4762 M4×8` (`05a`, forsænket bag servo) + `2× ISO 4762 M4×10` (`05c`) + `4× M4 T-nuts` (til `2020 V-Slot`).
-- **W5500 SPI-LAN (v1.1 / 3. sem. Ethernet):** Valgfrit modul (`+49,00 kr.` komplet / `+35,00 kr.` studenter inkl. moms) monteret i `Zone 2` med `4× M3×6`.
+- **W5500 SPI-LAN (v1.1 / 3. sem. Ethernet):** Valgfrit modul (`+49,00 kr.` komplet / `+35,00 kr.` studenter inkl. moms) monteret i `Zone 2` med `4× M3×6`. Det giver 67 skruer ved 300 mm.
 
 ## 4. Samlet Indkøbsstrategi (1–2 pakker — minimal fragt!)
 

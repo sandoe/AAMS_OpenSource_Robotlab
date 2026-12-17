@@ -1,0 +1,211 @@
+profile: AAMS MK4 2026.3mf
+material: PETG
+support: 0
+outputs:
+  prusa:
+  - .3mf
+  - bgcode/.bgcode
+  creality_generic:
+  - .3mf
+  bambu_orca:
+  - .3mf
+plates:
+  nylon_175_belt/Pakke2_Nylon175_HD_Plade3A_24x_HD_Kaedeled_Batch1_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      bambu_orca: 1.5
+      creality_generic: 1.5
+    inputs:
+      nylon_175_belt/CONV_HD_04_Heavy_Chain_Link_Nylon175.stl: 24
+  nylon_175_belt/Pakke2_Nylon175_HD_Plade3B_22x_HD_Kaedeled_Batch2_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      bambu_orca: 1.5
+      creality_generic: 1.5
+    inputs:
+      nylon_175_belt/CONV_HD_04_Heavy_Chain_Link_Nylon175.stl: 22
+  nylon_175_belt/Pakke2_Nylon175_Plade4A_26x_Kaedeled_Batch1_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      bambu_orca: 1.5
+      creality_generic: 1.5
+    inputs:
+      nylon_175_belt/CONV_06_Chain_Link_Nylon175.stl: 26
+  nylon_175_belt/Pakke2_Nylon175_Plade4B_20x_Kaedeled_Batch2_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      bambu_orca: 1.5
+      creality_generic: 1.5
+    inputs:
+      nylon_175_belt/CONV_06_Chain_Link_Nylon175.stl: 20
+  nylon_175_belt/Pakke2_Nylon175_HD_Plade3A_31x_HD_Kaedeled_Batch1_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      prusa: 1.5
+    inputs:
+      nylon_175_belt/CONV_HD_04_Heavy_Chain_Link_Nylon175.stl: 31
+  nylon_175_belt/Pakke2_Nylon175_HD_Plade3B_15x_HD_Kaedeled_Batch2_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      prusa: 1.5
+    inputs:
+      nylon_175_belt/CONV_HD_04_Heavy_Chain_Link_Nylon175.stl: 15
+  nylon_175_belt/Pakke2_Nylon175_HD_Testplade_2x_HD_Kaedeled_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 3.0
+    inputs:
+      nylon_175_belt/CONV_HD_04_Heavy_Chain_Link_Nylon175.stl: 2
+      nylon_175_belt/CONV_TOOL_01_Nylon175_Cutting_Jig.stl: 1
+  nylon_175_belt/Pakke2_Nylon175_Plade4A_31x_Kaedeled_Batch1_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      prusa: 1.5
+    inputs:
+      nylon_175_belt/CONV_06_Chain_Link_Nylon175.stl: 31
+  nylon_175_belt/Pakke2_Nylon175_Plade4B_15x_Kaedeled_Batch2_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      prusa: 1.5
+    inputs:
+      nylon_175_belt/CONV_06_Chain_Link_Nylon175.stl: 15
+  nylon_175_belt/Pakke2_Nylon175_Testplade_2x_Kaedeled_PETG.3mf:
+    generator: generate_conveyor_nylon175_belt.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 3.0
+    inputs:
+      nylon_175_belt/CONV_06_Chain_Link_Nylon175.stl: 2
+      nylon_175_belt/CONV_TOOL_01_Nylon175_Cutting_Jig.stl: 1
+  standard/Pakke2_0Support_PladeB_Motor_Sliske_Ben_Strammer_Encoder_PETG.3mf:
+    generator: generate_conveyor_dfm_0support.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 1.5
+    inputs:
+      dfm_0support/CONV_11_Support_Leg_0Support.stl: 2
+      dfm_0support/CONV_10A_Chute_Body.stl: 1
+      dfm_0support/CONV_10B_Mount_Bracket_L.stl: 1
+      dfm_0support/CONV_10C_Mount_Bracket_R.stl: 1
+      dfm_0support/CONV_14_Tensioner_Slider_0Support.stl: 2
+      dfm_0support/CONV_08A_Encoder_Disc.stl: 1
+      dfm_0support/CONV_08B_Clamping_Collar.stl: 1
+      dfm_0support/CONV_12A_Puck_Body.stl: 1
+      dfm_0support/CONV_12B_Puck_Cap.stl: 1
+      dfm_0support/CONV_15_Cross_Brace.stl: 2
+      dfm_0support/CONV_DFM_Dowel_Pin_3mm.stl: 4
+      motor_mount_1pc/CONV_03_Motor_Mount_0Support.stl: 1
+  standard/Pakke2_0Support_PladeB_Sliske_Ben_Strammer_Encoder_PETG.3mf:
+    generator: generate_conveyor_dfm_0support.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 1.5
+    inputs:
+      dfm_0support/CONV_11_Support_Leg_0Support.stl: 2
+      dfm_0support/CONV_10A_Chute_Body.stl: 1
+      dfm_0support/CONV_10B_Mount_Bracket_L.stl: 1
+      dfm_0support/CONV_10C_Mount_Bracket_R.stl: 1
+      dfm_0support/CONV_14_Tensioner_Slider_0Support.stl: 2
+      dfm_0support/CONV_08A_Encoder_Disc.stl: 1
+      dfm_0support/CONV_08B_Clamping_Collar.stl: 1
+      dfm_0support/CONV_12A_Puck_Body.stl: 1
+      dfm_0support/CONV_12B_Puck_Cap.stl: 1
+      dfm_0support/CONV_15_Cross_Brace.stl: 2
+      dfm_0support/CONV_DFM_Dowel_Pin_3mm.stl: 4
+  standard/Pakke2_0Support_RevN_Pasningstest_PETG.3mf:
+    generator: generate_conveyor_fit_test_rev_n.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 3.0
+    inputs:
+      dfm_0support/CONV_TOOL_02_Fit_Test_608_Axle.stl: 1
+      dfm_0support/CONV_TOOL_03_Fit_Test_Nylon175.stl: 1
+      dfm_0support/CONV_TOOL_04_Fit_Test_Sprocket_Pins.stl: 1
+      split_sprockets_2pc/CONV_Sprocket_Alignment_Pin_3mm.stl: 1
+  standard/Pakke2_2x_2020_Profil_188mm_PETG.3mf:
+    generator: generate_conveyor_2020_profiles.py
+    brim_mm:
+      prusa: 7.0
+      bambu_orca: 7.0
+      creality_generic: 7.0
+    inputs:
+      profiles_2020/CONV_2020_Profile_188mm.stl: 2
+  standard/Pakke2_RammeSider_Hoejre_0Support_PETG.3mf:
+    generator: generate_conveyor_flat_frames.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 1.5
+    inputs:
+      flat_frames_0support/CONV_02A_Frame_Side_R_Front_Flat.stl: 1
+      flat_frames_0support/CONV_02B_Frame_Side_R_Rear_Flat.stl: 1
+      flat_frames_0support/CONV_02A_VSlot_Shelf.stl: 1
+      flat_frames_0support/CONV_02B_VSlot_Shelf.stl: 1
+      flat_frames_0support/CONV_Drive_Bearing_Retainer.stl: 1
+      flat_frames_0support/CONV_Idler_Tensioner_Retainer.stl: 1
+      flat_frames_0support/CONV_Lap_Splice_Plate.stl: 1
+      flat_frames_0support/CONV_02B_FC03_Bracket.stl: 1
+      flat_frames_0support/CONV_Frame_Dowel_Pin_3mm.stl: 6
+  standard/Pakke2_RammeSider_Venstre_0Support_PETG.3mf:
+    generator: generate_conveyor_flat_frames.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 1.5
+    inputs:
+      flat_frames_0support/CONV_01A_Frame_Side_L_Front_Flat.stl: 1
+      flat_frames_0support/CONV_01B_Frame_Side_L_Rear_Flat.stl: 1
+      flat_frames_0support/CONV_01A_VSlot_Shelf.stl: 1
+      flat_frames_0support/CONV_01B_VSlot_Shelf.stl: 1
+      flat_frames_0support/CONV_Drive_Bearing_Retainer.stl: 1
+      flat_frames_0support/CONV_Idler_Tensioner_Retainer.stl: 1
+      flat_frames_0support/CONV_Lap_Splice_Plate.stl: 1
+      flat_frames_0support/CONV_Frame_Dowel_Pin_3mm.stl: 4
+  standard/Pakke2_Split_Kaedehjul_3del_0Support_PETG.3mf:
+    generator: generate_conveyor_split_sprockets.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 3.0
+    inputs:
+      split_sprockets_2pc/CONV_04_Drive_Sprocket_12T_ToothDisc_L.stl: 1
+      split_sprockets_2pc/CONV_04_Drive_Sprocket_12T_CenterHub.stl: 1
+      split_sprockets_2pc/CONV_04_Drive_Sprocket_12T_ToothDisc_R.stl: 1
+      split_sprockets_2pc/CONV_05_Idler_Sprocket_12T_ToothDisc_L.stl: 1
+      split_sprockets_2pc/CONV_05_Idler_Sprocket_12T_CenterHub.stl: 1
+      split_sprockets_2pc/CONV_05_Idler_Sprocket_12T_ToothDisc_R.stl: 1
+      split_sprockets_2pc/CONV_Sprocket_Alignment_Pin_3mm.stl: 6
+  standard/Pakke2_Testplade0_Tolerance_og_Akselslip_250x210.3mf:
+    generator: generate_conveyor_dfm_0support.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 3.0
+    inputs:
+      dfm_0support/CONV_06_Chain_Link_0Support.stl: 2
+      dfm_0support/CONV_08A_Encoder_Disc.stl: 1
+      dfm_0support/CONV_08B_Clamping_Collar.stl: 1
+      dfm_0support/CONV_14_Tensioner_Slider_0Support.stl: 1
+      dfm_0support/CONV_DFM_Dowel_Pin_3mm.stl: 2
+  standard/Pakke2_Plade4A_26x_Kaedeled_Batch1.3mf:
+    generator: generate_conveyor_dfm_0support.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 1.5
+    inputs:
+      dfm_0support/CONV_06_Chain_Link_0Support.stl: 26
+  standard/Pakke2_Plade4B_20x_Kaedeled_Batch2.3mf:
+    generator: generate_conveyor_dfm_0support.py
+    brim_mm:
+      prusa: 3.0
+      bambu_orca: 3.0
+      creality_generic: 1.5
+    inputs:
+      dfm_0support/CONV_06_Chain_Link_0Support.stl: 20

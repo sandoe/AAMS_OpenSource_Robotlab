@@ -15,18 +15,14 @@ Redesigns CONV_03_Motor_Mount into a monolithic 1-piece 0-support motor-face-dow
   - Integral AntiRotLip (Y in [+20.5, +26.5]) sits inside the rail flange outline (0 overhang).
 
 Exports watertight `.stl` + `.step` (in Z = 0 print orientation) to `02_print_files/stl/motor_mount_1pc/`
-and generates `Pakke2_Motorhus_1del_0Support_PETG.3mf` in `02_print_files/{bambu_orca,prusa,creality_generic}/standard/`.
+and optionally (--spare-plate) generates `Pakke2_Motorhus_1del_0Support_PETG.3mf` in `02_print_files/{bambu_orca,prusa,creality_generic}/standard/`.
 """
 from __future__ import annotations
 
 import math
-import shutil
 import sys
-import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
-import numpy as np
 import trimesh
 from build123d import (
     Box,
@@ -39,20 +35,23 @@ from build123d import (
     Plane,
     Polygon,
     Pos,
-    RectangleRounded,
     Rot,
     export_step,
     export_stl,
     extrude,
 )
 
+from conveyor_print_common import (
+    load_mk4_profile as _load_aams_mk4_config,
+    load_print_mesh as _load_mesh,
+    write_3mf as _write_3mf,
+)
+
 GEN_DIR = Path(__file__).resolve().parent
 BASE_DIR = GEN_DIR.parent
 PRINT_DIR = BASE_DIR / "02_print_files"
 MOTOR_1PC_DIR = PRINT_DIR / "stl" / "motor_mount_1pc"
-LEGACY_SPLIT_DIR = PRINT_DIR / "stl" / "split_motor_mount_2pc"
 SLICER_DIRS = ("bambu_orca", "prusa", "creality_generic")
-AAMS_MK4_PROFILE_3MF = BASE_DIR.parent / "AAMS MK4 2026.3mf"
 
 if str(GEN_DIR) not in sys.path:
     sys.path.insert(0, str(GEN_DIR))
@@ -62,33 +61,6 @@ from generate_conveyor_300mm_occt_cad import _rounded_box, build_conveyor_motor_
 MOTOR_FACE_Y = -20.5     # mm
 EAR_COL_R = 5.20         # mm (1.40 mm radial wall around Ø7.6 mm M4 key channel)
 LAYER_H = 0.20           # mm sacrificial bridge layer height (matches AAMS MK4 2026 profile)
-
-SAFE_X_MIN, SAFE_X_MAX = 5.0, 215.0
-SAFE_Y_MIN, SAFE_Y_MAX = 5.0, 205.0
-MIN_XY_GAP = 3.0
-
-CONTENT_TYPES_XML = (
-    '<?xml version="1.0" encoding="utf-8"?>\n'
-    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-    '<Default Extension="jpeg" ContentType="image/jpeg"/>'
-    '<Default Extension="jpg" ContentType="image/jpeg"/>'
-    '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
-    '<Default Extension="png" ContentType="image/png"/>'
-    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-    '<Default Extension="texture" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodeltexture"/>'
-    '<Default Extension="config" ContentType="text/x.gcode"/>'
-    '<Default Extension="xml" ContentType="application/xml"/>'
-    "</Types>"
-)
-
-RELS_XML = (
-    '<?xml version="1.0" encoding="utf-8"?>\n'
-    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    '<Relationship Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" '
-    'Target="/3D/3dmodel.model" Id="rel0"/>'
-    "</Relationships>"
-)
-
 
 def build_motor_mount_0support():
     """
@@ -184,29 +156,6 @@ def _check_overhang_area(mesh: trimesh.Trimesh, max_deg_from_vertical: float = 4
     return float(mesh.area_faces[mask].sum())
 
 
-def _load_aams_mk4_config(overrides: dict[str, str] | None = None) -> str:
-    with zipfile.ZipFile(AAMS_MK4_PROFILE_3MF, "r") as zf:
-        raw = zf.read("Metadata/Slic3r_PE.config").decode("utf-8")
-    if not overrides:
-        return raw
-    lines: list[str] = []
-    applied: set[str] = set()
-    for line in raw.splitlines():
-        replaced = False
-        if line.startswith("; ") and " = " in line:
-            key = line[2:].split(" = ", 1)[0]
-            if key in overrides:
-                lines.append(f"; {key} = {overrides[key]}")
-                applied.add(key)
-                replaced = True
-        if not replaced:
-            lines.append(line)
-    for key, val in overrides.items():
-        if key not in applied:
-            lines.append(f"; {key} = {val}")
-    return "\n".join(lines) + "\n"
-
-
 MOTOR_MOUNT_SLIC3R_CONFIG = _load_aams_mk4_config({
     "support_material": "0",
     "support_material_auto": "0",
@@ -221,73 +170,7 @@ MOTOR_MOUNT_SLIC3R_CONFIG = _load_aams_mk4_config({
 })
 
 
-def _load_mesh(stl_path: Path) -> trimesh.Trimesh:
-    m = trimesh.load(str(stl_path), force="mesh")
-    assert m.is_watertight, f"{stl_path.name} is NOT watertight!"
-    b = m.bounds
-    cx, cy = (b[0][0] + b[1][0]) * 0.5, (b[0][1] + b[1][1]) * 0.5
-    m.apply_translation([-cx, -cy, -b[0][2]])
-    return m
-
-
-def _write_3mf(filename: str, items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]], config_text: str):
-    ns = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
-    ET.register_namespace("", ns)
-    model = ET.Element(f"{{{ns}}}model", {"unit": "millimeter", "xml:lang": "en-US"})
-    resources = ET.SubElement(model, f"{{{ns}}}resources")
-    build = ET.SubElement(model, f"{{{ns}}}build")
-
-    placed_boxes: list[tuple[str, np.ndarray]] = []
-    for idx, (name, mesh, (tx, ty)) in enumerate(items, start=1):
-        obj = ET.SubElement(resources, f"{{{ns}}}object", {"id": str(idx), "type": "model", "name": name})
-        m_el = ET.SubElement(obj, f"{{{ns}}}mesh")
-        v_el = ET.SubElement(m_el, f"{{{ns}}}vertices")
-        for v in mesh.vertices:
-            ET.SubElement(v_el, f"{{{ns}}}vertex", {"x": f"{v[0]:.4f}", "y": f"{v[1]:.4f}", "z": f"{v[2]:.4f}"})
-        t_el = ET.SubElement(m_el, f"{{{ns}}}triangles")
-        for f in mesh.faces:
-            ET.SubElement(t_el, f"{{{ns}}}triangle", {"v1": str(int(f[0])), "v2": str(int(f[1])), "v3": str(int(f[2]))})
-        ET.SubElement(build, f"{{{ns}}}item", {
-            "objectid": str(idx),
-            "transform": f"1 0 0 0 1 0 0 0 1 {tx:.3f} {ty:.3f} 0.000",
-        })
-        b = mesh.bounds.copy()
-        b[:, 0] += tx
-        b[:, 1] += ty
-        assert b[0][0] >= SAFE_X_MIN - 0.1 and b[1][0] <= SAFE_X_MAX + 0.1, f"{filename}/{name} X out of bounds: {b[:,0]}"
-        assert b[0][1] >= SAFE_Y_MIN - 0.1 and b[1][1] <= SAFE_Y_MAX + 0.1, f"{filename}/{name} Y out of bounds: {b[:,1]}"
-        placed_boxes.append((name, b))
-
-    for i in range(len(placed_boxes)):
-        n1, b1 = placed_boxes[i]
-        for j in range(i + 1, len(placed_boxes)):
-            n2, b2 = placed_boxes[j]
-            dx = max(b1[0][0] - b2[1][0], b2[0][0] - b1[1][0])
-            dy = max(b1[0][1] - b2[1][1], b2[0][1] - b1[1][1])
-            if max(dx, dy) < MIN_XY_GAP - 0.05:
-                raise AssertionError(f"{filename}: {n1} and {n2} gap too small (dx={dx:.2f}, dy={dy:.2f})")
-
-    xml_bytes = ET.tostring(model, encoding="utf-8", xml_declaration=True)
-
-    primary = PRINT_DIR / SLICER_DIRS[0] / "standard" / filename
-    primary.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(primary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-        zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
-        zf.writestr("_rels/.rels", RELS_XML)
-        zf.writestr("3D/3dmodel.model", xml_bytes)
-        zf.writestr("Metadata/Slic3r_PE.config", config_text)
-
-    for sd in SLICER_DIRS[1:]:
-        dst = PRINT_DIR / sd / "standard" / filename
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(primary, dst)
-
-    all_min = np.min([b[0] for _, b in placed_boxes], axis=0)
-    all_max = np.max([b[1] for _, b in placed_boxes], axis=0)
-    return float(all_max[0] - all_min[0]), float(all_max[1] - all_min[1])
-
-
-def main():
+def main(spare_plate=False):
     MOTOR_1PC_DIR.mkdir(parents=True, exist_ok=True)
 
     print("Building 1-piece 0-support CONV_03_Motor_Mount_0Support (motor-face-down, Z = 0..47.0 mm)...")
@@ -314,6 +197,8 @@ def main():
         f"| watertight={m.is_watertight} | ovh(>46°)={ovh:.2f} mm² | vol={m.volume:.1f} mm³"
     )
 
+    if not spare_plate:
+        return
     plate_name = "Pakke2_Motorhus_1del_0Support_PETG.3mf"
     items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]] = [
         ("CONV_03_Motor_Mount_0Support", m, (110.0, 105.0)),
@@ -321,18 +206,9 @@ def main():
     sx, sy = _write_3mf(plate_name, items, MOTOR_MOUNT_SLIC3R_CONFIG)
     print(f"  [3MF OK] {plate_name} | {sx:.1f} x {sy:.1f} mm ({len(items)} part) | saved to {len(SLICER_DIRS)} slicer dirs")
 
-    # Remove obsolete 2-piece split motor mount plates/bgcode/STLs replaced by 1-piece 0-support
-    legacy_plate = "Pakke2_Split_Motorhus_2del_Til_Limning_PETG.3mf"
-    for sd in SLICER_DIRS:
-        old_3mf = PRINT_DIR / sd / "standard" / legacy_plate
-        if old_3mf.exists():
-            old_3mf.unlink()
-    old_bg = PRINT_DIR / "prusa" / "standard" / "bgcode" / "Pakke2_Split_Motorhus_2del_Til_Limning_PETG.bgcode"
-    if old_bg.exists():
-        old_bg.unlink()
-    if LEGACY_SPLIT_DIR.exists():
-        shutil.rmtree(LEGACY_SPLIT_DIR)
-
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--spare-plate", action="store_true", help="Also generate the separate motor plate")
+    main(spare_plate=parser.parse_args().spare_plate)

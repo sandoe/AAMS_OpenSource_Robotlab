@@ -3,6 +3,11 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
   Cable,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Layers,
   Maximize2,
   Moon,
   Orbit,
@@ -26,6 +31,7 @@ import {
   buildHouseScene,
   buildScaraScene,
   buildStewartScene,
+  CONVEYOR_PART_GROUPS,
   type ConveyorHandle,
   type ConveyorSensorStatus,
   type DeltaHandle,
@@ -59,6 +65,16 @@ export default function Interactive3DViewer({
   const [showCables, setShowCables] = useState(true);
   const [dragHint, setDragHint] = useState<string | null>(null);
   const [loadingStl, setLoadingStl] = useState(true);
+
+  // Conveyor assembly guide (step slider, explode, hide/show parts, click-to-select)
+  const [guideOn, setGuideOn] = useState(false);
+  const [guideStep, setGuideStep] = useState(6);
+  const [explodePct, setExplodePct] = useState(0);
+  const [hiddenGroups, setHiddenGroups] = useState<ReadonlySet<string>>(new Set());
+  const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
+  const convHRef = useRef<ConveyorHandle | null>(null);
+  const guideOnRef = useRef(false);
+  guideOnRef.current = guideOn;
 
   // Delta state (starts at Z_eff = 135 mm, reaches all the way down to Z_eff = 55 mm -> Z_tcp = 17 mm on floor pucks!)
   const [deltaPos, setDeltaPos] = useState<[number, number, number]>([0, 0, 135]);
@@ -182,9 +198,32 @@ export default function Interactive3DViewer({
 
   useEffect(() => {
     sceneRef.current?.traverse((obj) => {
-      if (obj.userData?.isCable) obj.visible = showCables;
+      if (obj.userData?.isCable) {
+        obj.userData.cablesOn = showCables;
+        obj.visible = showCables && !obj.userData.assemblyHidden;
+      }
     });
   }, [showCables, loadingStl]);
+
+  // Apply assembly-guide state to the conveyor (no-op reset to full/assembled view when guide is off)
+  useEffect(() => {
+    if (machineId !== "conveyor") return;
+    convHRef.current?.setAssemblyView(
+      guideOn
+        ? {
+            maxStep: guideStep,
+            hiddenGroups,
+            explode: explodePct / 100,
+            selectedGroup:
+              selectedGroup &&
+              !hiddenGroups.has(selectedGroup) &&
+              (CONVEYOR_PART_GROUPS.find((g) => g.id === selectedGroup)?.step ?? 99) <= guideStep
+                ? selectedGroup
+                : null,
+          }
+        : { maxStep: 6, hiddenGroups: new Set<string>(), explode: 0, selectedGroup: null }
+    );
+  }, [machineId, guideOn, guideStep, explodePct, hiddenGroups, selectedGroup, loadingStl]);
 
   // Rebuild 3D scene ONLY when machineId or physical config changes
   const configKey = JSON.stringify(
@@ -319,6 +358,7 @@ export default function Interactive3DViewer({
       dof6H.ready.then(() => alive && setLoadingStl(false));
     } else if (machineId === "conveyor") {
       convH = buildConveyorScene(config.conveyor);
+      convHRef.current = convH;
       scene.add(convH.root);
       convH.ready.then(() => alive && setLoadingStl(false));
     } else {
@@ -466,6 +506,50 @@ export default function Interactive3DViewer({
         setDragHint(null);
       }
     };
+
+    // Click-to-select conveyor part: only counts as a click if the pointer barely moved (so orbit/pan doesn't select)
+    setSelectedGroup(null);
+    let clickDown: { x: number; y: number; id: number } | null = null;
+    const activePointers = new Set<number>();
+    const onClickDown = (ev: PointerEvent) => {
+      activePointers.add(ev.pointerId);
+      // Only a lone primary-button/finger press can become a click (multi-touch pinch/rotate never selects)
+      clickDown =
+        activePointers.size === 1 && ev.isPrimary && ev.button === 0
+          ? { x: ev.clientX, y: ev.clientY, id: ev.pointerId }
+          : null;
+    };
+    const onClickCancel = (ev: PointerEvent) => {
+      activePointers.delete(ev.pointerId);
+      clickDown = null;
+    };
+    const isDeepVisible = (o: THREE.Object3D) => {
+      for (let n: THREE.Object3D | null = o; n; n = n.parent) if (!n.visible) return false;
+      return true;
+    };
+    const onClickUp = (ev: PointerEvent) => {
+      const d = clickDown;
+      clickDown = null;
+      activePointers.delete(ev.pointerId);
+      if (!d || d.id !== ev.pointerId || !convH || !guideOnRef.current) return;
+      if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) >= 5) return;
+      updatePointer(ev);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(convH.pickables, false);
+      for (const h of hits) {
+        if (!isDeepVisible(h.object)) continue;
+        let n: THREE.Object3D | null = h.object;
+        while (n && !n.userData.partGroup) n = n.parent;
+        if (n) {
+          setSelectedGroup(n.userData.partGroup as string);
+          return;
+        }
+      }
+      setSelectedGroup(null);
+    };
+    renderer.domElement.addEventListener("pointerdown", onClickDown);
+    renderer.domElement.addEventListener("pointerup", onClickUp);
+    renderer.domElement.addEventListener("pointercancel", onClickCancel);
 
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
@@ -663,6 +747,12 @@ export default function Interactive3DViewer({
       cancelAnimationFrame(raf);
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      renderer.domElement.removeEventListener("pointerdown", onClickDown);
+      renderer.domElement.removeEventListener("pointerup", onClickUp);
+      renderer.domElement.removeEventListener("pointercancel", onClickCancel);
+      convH?.dispose();
+      convHRef.current = null;
+      setSelectedGroup(null);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       workbenchEnv.dispose();
@@ -752,6 +842,7 @@ export default function Interactive3DViewer({
           )}
           {machineId === "stewart" && (
             <button
+              type="button"
               onClick={() => setStewartWave((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
                 stewartWave
@@ -765,6 +856,7 @@ export default function Interactive3DViewer({
           )}
           {machineId === "hexapod" && (
             <button
+              type="button"
               onClick={() => setHexWalk((w) => ({ ...w, walking: !w.walking }))}
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
                 hexWalk.walking
@@ -778,6 +870,7 @@ export default function Interactive3DViewer({
           )}
           {(machineId === "delta" || machineId === "scara" || machineId === "dof6" || machineId === "asrs") && (
             <button
+              type="button"
               onClick={() => setAutoDemo((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
                 autoDemo
@@ -791,6 +884,7 @@ export default function Interactive3DViewer({
           )}
 
           <button
+            type="button"
             onClick={() => setHudOpen((o) => !o)}
             className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
               hudOpen
@@ -803,6 +897,7 @@ export default function Interactive3DViewer({
           </button>
 
           <button
+            type="button"
             onClick={() => setShowcaseOrbit((v) => !v)}
             title="Showcase auto-orbit (360° drejebord)"
             className={`inline-flex items-center justify-center rounded-xl border p-1.5 backdrop-blur-md transition cursor-pointer ${
@@ -814,7 +909,26 @@ export default function Interactive3DViewer({
             <Orbit className="h-3.5 w-3.5" />
           </button>
 
+          {machineId === "conveyor" && (
+            <button
+              type="button"
+              onClick={() => setGuideOn((v) => !v)}
+              title="Interaktiv samle-guide (trin, eksplosion, klik dele af/på)"
+              aria-label="Samle-guide"
+              aria-pressed={guideOn}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
+                guideOn
+                  ? "border-sky-400/60 bg-sky-500/25 text-sky-200"
+                  : "border-white/15 bg-slate-950/80 text-slate-200 hover:border-sky-400/50"
+              }`}
+            >
+              <Layers className="h-3 w-3" />
+              Samle-guide
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={() => setShowCables((v) => !v)}
             title={showCables ? "Skjul kabler" : "Vis kabler"}
             className={`inline-flex items-center justify-center rounded-xl border p-1.5 backdrop-blur-md transition cursor-pointer ${
@@ -827,6 +941,7 @@ export default function Interactive3DViewer({
           </button>
 
           <button
+            type="button"
             onClick={() => setDarkLab((v) => !v)}
             title={darkLab ? "Tænd værkstedslys" : "Sluk værkstedslys (nat-tilstand)"}
             className={`inline-flex items-center justify-center rounded-xl border p-1.5 backdrop-blur-md transition cursor-pointer ${
@@ -839,6 +954,7 @@ export default function Interactive3DViewer({
           </button>
 
           <button
+            type="button"
             onClick={() => resetCamRef.current()}
             title="Nulstil kamera"
             className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-slate-950/80 p-1.5 text-slate-200 backdrop-blur-md transition hover:border-sky-400/50 cursor-pointer"
@@ -848,6 +964,7 @@ export default function Interactive3DViewer({
 
           {!fullscreen && onOpenNewWindow && (
             <button
+              type="button"
               onClick={onOpenNewWindow}
               title="Åbn 3D-simulering i nyt fuldskærmsvindue"
               className="inline-flex items-center gap-1 rounded-xl border border-sky-400/50 bg-sky-500/20 px-2.5 py-1 text-[11px] font-bold text-sky-200 backdrop-blur-md transition hover:bg-sky-500/35 cursor-pointer"
@@ -858,6 +975,182 @@ export default function Interactive3DViewer({
           )}
         </div>
       </div>
+
+      {/* Conveyor Assembly Guide Panel (left side, clear of model centre) */}
+      {machineId === "conveyor" && guideOn && (() => {
+        const stepGroups = CONVEYOR_PART_GROUPS.filter((g) => g.step === guideStep);
+        const sel = CONVEYOR_PART_GROUPS.find((g) => g.id === selectedGroup) ?? null;
+        const toggleGroup = (id: string) =>
+          setHiddenGroups((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+          });
+        return (
+          <>
+            <div className="absolute top-14 left-3 z-20 max-h-[70%] w-60 overflow-y-auto rounded-2xl border border-white/15 bg-slate-950/90 p-3 text-xs text-slate-100 shadow-2xl backdrop-blur-xl">
+              <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-1.5">
+                <span className="font-bold text-sky-300">Samle-guide</span>
+                <button
+                  type="button"
+                  onClick={() => setGuideOn(false)}
+                  title="Luk"
+                  aria-label="Luk samle-guide"
+                  className="rounded p-0.5 text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold">Trin</span>
+                <span className="font-mono text-sky-300">{guideStep} / 6</span>
+              </div>
+              <div className="mt-1 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setGuideStep((s) => Math.max(1, s - 1))}
+                  disabled={guideStep <= 1}
+                  title="Forrige trin"
+                  aria-label="Forrige trin"
+                  className="rounded-lg border border-white/15 bg-slate-800 p-1 text-slate-100 hover:border-sky-400/60 disabled:opacity-35 cursor-pointer"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <input
+                  type="range"
+                  min={1}
+                  max={6}
+                  step={1}
+                  value={guideStep}
+                  onChange={(e) => setGuideStep(Number(e.target.value))}
+                  aria-label="Samletrin"
+                  className="h-1.5 min-w-0 flex-1 accent-sky-400 cursor-pointer"
+                />
+                <button
+                  type="button"
+                  onClick={() => setGuideStep((s) => Math.min(6, s + 1))}
+                  disabled={guideStep >= 6}
+                  title="Næste trin"
+                  aria-label="Næste trin"
+                  className="rounded-lg border border-white/15 bg-slate-800 p-1 text-slate-100 hover:border-sky-400/60 disabled:opacity-35 cursor-pointer"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <p className="mt-1.5 leading-snug text-slate-300">
+                {stepGroups.map((g) => (
+                  <span key={g.id} className="block">
+                    <b className="text-slate-100">{g.label}:</b> {g.desc}
+                  </span>
+                ))}
+              </p>
+              <button
+                type="button"
+                onClick={() => setGuideStep(6)}
+                className={`mt-1.5 w-full rounded-lg border px-2 py-1 text-[11px] font-bold cursor-pointer ${
+                  guideStep === 6
+                    ? "border-sky-400/60 bg-sky-500/25 text-sky-200"
+                    : "border-white/15 bg-slate-800 text-slate-100 hover:border-sky-400/60"
+                }`}
+              >
+                Vis alle (Komplet)
+              </button>
+
+              <div className="mt-3 flex items-center justify-between text-[11px]">
+                <span className="font-semibold">Eksplosion</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="font-mono text-sky-300">{explodePct} %</span>
+                  <button
+                    type="button"
+                    onClick={() => setExplodePct(0)}
+                    disabled={explodePct === 0}
+                    title="Nulstil eksplosion (0 %)"
+                  aria-label="Nulstil eksplosion"
+                    className="rounded border border-white/15 bg-slate-800 px-1 py-0.5 text-[10px] hover:border-sky-400/60 disabled:opacity-35 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                  </button>
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={explodePct}
+                onChange={(e) => setExplodePct(Number(e.target.value))}
+                aria-label="Eksplosion"
+                className="mt-1 h-1.5 w-full accent-sky-400 cursor-pointer"
+              />
+
+              <div className="mt-3 flex items-center justify-between text-[11px]">
+                <span className="font-semibold">Klik dele af/på</span>
+                {hiddenGroups.size > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setHiddenGroups(new Set())}
+                    className="rounded border border-sky-400/50 bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold text-sky-200 cursor-pointer"
+                  >
+                    Vis alle
+                  </button>
+                )}
+              </div>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {CONVEYOR_PART_GROUPS.map((g) => {
+                  const hidden = hiddenGroups.has(g.id);
+                  const future = g.step > guideStep;
+                  return (
+                    <button
+                      type="button"
+                      key={g.id}
+                      onClick={() => toggleGroup(g.id)}
+                      title={`Trin ${g.step}: ${g.label}${future ? " (endnu ikke samlet)" : ""}`}
+                      aria-pressed={!hidden}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold cursor-pointer ${
+                        hidden
+                          ? "border-white/10 bg-slate-900 text-slate-500 line-through"
+                          : selectedGroup === g.id
+                          ? "border-sky-300 bg-sky-500/30 text-sky-100"
+                          : "border-white/20 bg-slate-800 text-slate-100 hover:border-sky-400/60"
+                      } ${future && !hidden ? "opacity-55" : ""}`}
+                    >
+                      {hidden || future ? <EyeOff className="h-2.5 w-2.5" /> : <Eye className="h-2.5 w-2.5" />}
+                      {g.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {sel && (
+              <div className="absolute bottom-14 left-1/2 z-20 flex max-w-[92%] -translate-x-1/2 items-center gap-2 rounded-full border border-sky-400/50 bg-slate-950/92 py-1 pr-1.5 pl-3 text-[11px] text-slate-100 shadow-xl backdrop-blur-xl">
+                <span className="truncate font-bold text-sky-200">{sel.label}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleGroup(sel.id);
+                    setSelectedGroup(null);
+                  }}
+                  className="rounded-full border border-white/20 bg-slate-800 px-2 py-0.5 text-[10px] font-bold hover:border-sky-400/60 cursor-pointer"
+                >
+                  Skjul denne del
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGroup(null)}
+                  title="Fjern markering"
+                  aria-label="Fjern markering"
+                  className="rounded-full p-0.5 text-slate-300 hover:text-white cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </>
+        );
+      })()}
 
       {/* Live Conveyor Sensor Readout Bar (Bottom Left) */}
       {machineId === "conveyor" && (
@@ -909,6 +1202,7 @@ export default function Interactive3DViewer({
           <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2">
             <span className="font-bold text-sky-300">Aktuator-styring</span>
             <button
+              type="button"
               onClick={() => setHudOpen(false)}
               className="rounded p-0.5 text-slate-400 hover:text-white cursor-pointer"
             >
@@ -964,6 +1258,7 @@ export default function Interactive3DViewer({
                 toolButtonLabel && (
                   <div className="flex gap-1.5">
                     <button
+                      type="button"
                       onClick={() => setToolActive((a) => !a)}
                       className={`flex-1 rounded-xl py-1.5 font-bold transition cursor-pointer ${
                         toolActive
@@ -975,6 +1270,7 @@ export default function Interactive3DViewer({
                     </button>
                     {config.delta.tool === "pen" && (
                       <button
+                        type="button"
                         onClick={() => clearTrailRef.current()}
                         className="rounded-xl bg-slate-800 px-2.5 py-1.5 text-[11px] hover:bg-slate-700 cursor-pointer"
                       >
@@ -1039,6 +1335,7 @@ export default function Interactive3DViewer({
               </div>
 
               <button
+                type="button"
                 onClick={() => setScaraElbowRight((r) => !r)}
                 className="flex w-full items-center justify-between rounded-xl border border-violet-400/35 bg-violet-500/15 px-2.5 py-1.5 text-[11px] font-bold text-violet-200 transition hover:bg-violet-500/25 cursor-pointer"
               >
@@ -1067,6 +1364,7 @@ export default function Interactive3DViewer({
                 toolButtonLabel && (
                   <div className="flex gap-1.5">
                     <button
+                      type="button"
                       onClick={() => setToolActive((a) => !a)}
                       className={`flex-1 rounded-xl py-1.5 font-bold transition cursor-pointer ${
                         toolActive
@@ -1078,6 +1376,7 @@ export default function Interactive3DViewer({
                     </button>
                     {config.scara.tool === "pen" && (
                       <button
+                        type="button"
                         onClick={() => clearTrailRef.current()}
                         className="rounded-xl bg-slate-800 px-2.5 py-1.5 text-[11px] hover:bg-slate-700 cursor-pointer"
                       >
@@ -1093,6 +1392,7 @@ export default function Interactive3DViewer({
           {machineId === "stewart" && (
             <div className="space-y-2.5">
               <button
+                type="button"
                 onClick={() => setStewartWave((v) => !v)}
                 className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-1.5 font-bold transition cursor-pointer ${
                   stewartWave
@@ -1137,6 +1437,7 @@ export default function Interactive3DViewer({
               ))}
 
               <button
+                type="button"
                 onClick={() => {
                   setStewartWave(false);
                   setStewartPose({ x: 0, y: 0, z: 0, roll: 0, pitch: 0, yaw: 0 });
@@ -1151,6 +1452,7 @@ export default function Interactive3DViewer({
           {machineId === "hexapod" && (
             <div className="space-y-2.5">
               <button
+                type="button"
                 onClick={() => setHexWalk((w) => ({ ...w, walking: !w.walking }))}
                 className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-1.5 font-bold transition cursor-pointer ${
                   hexWalk.walking
@@ -1173,6 +1475,7 @@ export default function Interactive3DViewer({
                     ] as const
                   ).map(([gaitId, label]) => (
                     <button
+                      type="button"
                       key={gaitId}
                       onClick={() => setHexWalk((w) => ({ ...w, gait: gaitId }))}
                       className={`rounded-lg border px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
@@ -1244,6 +1547,7 @@ export default function Interactive3DViewer({
               </div>
 
               <button
+                type="button"
                 onClick={() =>
                   setHexWalk((w) => ({ ...w, bodyHeight: 1.0, pitchDeg: 0, rollDeg: 0 }))
                 }
@@ -1303,6 +1607,7 @@ export default function Interactive3DViewer({
               ) : (
                 toolButtonLabel && (
                   <button
+                    type="button"
                     onClick={() => setToolActive((a) => !a)}
                     className={`w-full rounded-xl py-1.5 font-bold transition cursor-pointer ${
                       toolActive ? "bg-sky-400 text-slate-950" : "bg-slate-800 text-slate-200"
@@ -1319,6 +1624,7 @@ export default function Interactive3DViewer({
             <div className="space-y-2.5">
               <div className="flex gap-1.5">
                 <button
+                  type="button"
                   onClick={() => setConvRunning((r) => !r)}
                   className={`flex-1 rounded-xl py-1.5 font-bold cursor-pointer ${
                     convRunning ? "bg-rose-500/80 text-white" : "bg-emerald-500 text-slate-950"
@@ -1327,6 +1633,7 @@ export default function Interactive3DViewer({
                   {convRunning ? "Stop Bånd" : "Start Bånd"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setConvSpeed((s) => -s)}
                   className="rounded-xl bg-slate-800 px-3 py-1.5 font-semibold hover:bg-slate-700 cursor-pointer"
                 >
@@ -1362,6 +1669,7 @@ export default function Interactive3DViewer({
                 ] as const
               ).map(([key, label]) => (
                 <button
+                  type="button"
                   key={key}
                   onClick={() =>
                     setHouseState((h) => ({ ...h, [key]: !h[key] }))
@@ -1397,6 +1705,7 @@ export default function Interactive3DViewer({
                 <div className="flex gap-1.5">
                   {[0x38bdf8, 0x22c55e, 0xf59e0b, 0xf43f5e, 0xa855f7].map((hex) => (
                     <button
+                      type="button"
                       key={hex}
                       onClick={() => setHouseState((h) => ({ ...h, rgbHex: hex, lightsOn: true }))}
                       style={{ backgroundColor: `#${hex.toString(16).padStart(6, "0")}` }}
