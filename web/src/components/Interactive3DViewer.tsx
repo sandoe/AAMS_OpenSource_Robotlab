@@ -17,6 +17,7 @@ import {
   Sliders,
   Sparkles,
   Sun,
+  Wrench,
   X,
 } from "lucide-react";
 import type { ConfigState, MachineId } from "../data/machines";
@@ -63,6 +64,7 @@ export default function Interactive3DViewer({
   const [showcaseOrbit, setShowcaseOrbit] = useState(false);
   const [darkLab, setDarkLab] = useState(false);
   const [showCables, setShowCables] = useState(true);
+  const [showFasteners, setShowFasteners] = useState(true);
   const [dragHint, setDragHint] = useState<string | null>(null);
   const [loadingStl, setLoadingStl] = useState(true);
 
@@ -214,6 +216,7 @@ export default function Interactive3DViewer({
             maxStep: guideStep,
             hiddenGroups,
             explode: explodePct / 100,
+            showFasteners,
             selectedGroup:
               selectedGroup &&
               !hiddenGroups.has(selectedGroup) &&
@@ -221,9 +224,9 @@ export default function Interactive3DViewer({
                 ? selectedGroup
                 : null,
           }
-        : { maxStep: 6, hiddenGroups: new Set<string>(), explode: 0, selectedGroup: null }
+        : { maxStep: 6, hiddenGroups: new Set<string>(), explode: 0, selectedGroup: null, showFasteners }
     );
-  }, [machineId, guideOn, guideStep, explodePct, hiddenGroups, selectedGroup, loadingStl]);
+  }, [machineId, guideOn, guideStep, explodePct, hiddenGroups, selectedGroup, showFasteners, loadingStl]);
 
   // Rebuild 3D scene ONLY when machineId or physical config changes
   const configKey = JSON.stringify(
@@ -924,6 +927,24 @@ export default function Interactive3DViewer({
             >
               <Layers className="h-3 w-3" />
               Samle-guide
+            </button>
+          )}
+
+          {machineId === "conveyor" && (
+            <button
+              type="button"
+              onClick={() => setShowFasteners((v) => !v)}
+              title={showFasteners ? "Skjul skruer, møtrikker, T-nuts og skiver" : "Vis skruer, møtrikker, T-nuts og skiver"}
+              aria-label="Skruer"
+              aria-pressed={showFasteners}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
+                showFasteners
+                  ? "border-amber-400/60 bg-amber-500/20 text-amber-200"
+                  : "border-white/15 bg-slate-950/80 text-slate-400 hover:border-sky-400/50"
+              }`}
+            >
+              <Wrench className="h-3 w-3" />
+              Skruer
             </button>
           )}
 

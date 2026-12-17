@@ -22,6 +22,7 @@ import {
   type HexapodGait,
 } from "./kinematics";
 import { loadSTL, makeMesh } from "./stlCache";
+import { createHardwareKit, makeVSlot2020Geometry, type AxisDir } from "./conveyorHardware";
 
 const DEG2RAD = Math.PI / 180;
 
@@ -687,6 +688,8 @@ export interface ConveyorAssemblyView {
   hiddenGroups: ReadonlySet<string>;
   explode: number;
   selectedGroup: string | null;
+  /** Show screws, nuts, washers and T-nuts (default true). */
+  showFasteners?: boolean;
 }
 
 export interface ConveyorHandle {
@@ -696,7 +699,7 @@ export interface ConveyorHandle {
   /** Meshes that may be picked (filled in when `ready` resolves). Check parents' visibility before use. */
   pickables: THREE.Object3D[];
   setAssemblyView: (opts: ConveyorAssemblyView) => void;
-  /** Frees the cloned highlight materials (call when the scene is torn down). */
+  /** Frees highlight clones, procedural hardware/V-slot geometries and scene-owned materials (call on teardown). */
   dispose: () => void;
 }
 
@@ -758,6 +761,47 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   };
 
   const DECK_Z = 82;
+
+  // --- Procedural COTS hardware (shared cached geometries, freed in dispose()) ---
+  const kit = createHardwareKit(m);
+  const ownedGeos: THREE.BufferGeometry[] = [];
+  const ownedMats: THREE.Material[] = [];
+  const stlGeos = new Set<THREE.BufferGeometry>(); // shared via stlCache -> must NEVER be disposed here
+  let disposed = false;
+  const loadSharedSTL = async (url: string) => {
+    const g = await loadSTL(url);
+    stlGeos.add(g);
+    return g;
+  };
+  const nestedFasteners: THREE.Object3D[] = []; // fasteners parented to rotating sprocket groups
+  let showFast = true;
+  type V3 = [number, number, number];
+  const DIRV: Record<AxisDir, V3> = { "+X": [1, 0, 0], "-X": [-1, 0, 0], "+Y": [0, 1, 0], "-Y": [0, -1, 0], "+Z": [0, 0, 1], "-Z": [0, 0, -1] };
+  const opposite = (d: AxisDir): AxisDir => (d[0] === "+" ? "-" : "+") + d[1] as AxisDir;
+  const WASHER: Record<"M3" | "M4", [number, number, number]> = { M3: [3.2, 7, 0.5], M4: [4.3, 9, 0.8] }; // ISO 7089 id, od, t
+  /** Add a top-level fastener part: own step group + explode vector, positioned at `pos`. */
+  const fast = <T extends THREE.Object3D>(o: T, g: ConveyorPartGroupId, pos: V3, vec: V3): T => {
+    o.position.set(pos[0], pos[1], pos[2]);
+    o.userData.isFastener = true;
+    tagPart(o, g, new THREE.Vector3(vec[0], vec[1], vec[2]));
+    asm.add(o);
+    return o;
+  };
+  /** SHCS whose head seats at `pos` (optionally on an ISO 7089 washer), shank along `dir`. */
+  const screw = (size: "M3" | "M4", len: number, dir: AxisDir, pos: V3, g: ConveyorPartGroupId, vec: V3, washer = false) => {
+    let t = 0;
+    if (washer) {
+      const [id, od, th] = WASHER[size];
+      t = th;
+      fast(kit.makeWasher(id, od, th, opposite(dir)), g, pos, [vec[0], vec[1] * 0.9, vec[2]]);
+    }
+    const d = DIRV[dir];
+    return fast(kit.makeSHCS(size, len, dir), g, [pos[0] - d[0] * t, pos[1] - d[1] * t, pos[2] - d[2] * t], vec);
+  };
+  const nutAt = (size: "M3" | "M4", outward: AxisDir, pos: V3, g: ConveyorPartGroupId, vec: V3) =>
+    fast(kit.makeHexNut(size, outward), g, pos, vec);
+  const tnutAt = (outward: AxisDir, pos: V3, g: ConveyorPartGroupId, vec: V3) => fast(kit.makeTNutM4(outward), g, pos, vec);
+
   const PITCH_MM = 15;
   const Z_TEETH = 12;
   const R_POLY = PITCH_MM / (2 * Math.sin(15 * DEG2RAD)); // 28.977775 mm
@@ -903,14 +947,14 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
 
   const tryLoadSTL = async (url: string): Promise<THREE.BufferGeometry | null> => {
     try {
-      return await loadSTL(url);
+      return await loadSharedSTL(url);
     } catch {
       return null;
     }
   };
 
   // --- Assembly view (step slider, hide/show, explode, highlight) ---
-  let view: ConveyorAssemblyView = { maxStep: 6, hiddenGroups: new Set<string>(), explode: 0, selectedGroup: null };
+  let view: ConveyorAssemblyView = { maxStep: 6, hiddenGroups: new Set<string>(), explode: 0, selectedGroup: null, showFasteners: true };
   let explodeAmt = 0;
   let beltHidden = false;
   let motion = 1; // soft pause factor for belt movement
@@ -946,7 +990,9 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   function applyView() {
     const o = view;
     explodeAmt = o.explode;
+    showFast = o.showFasteners !== false;
     beltHidden = false;
+    for (const f of nestedFasteners) f.visible = showFast;
     for (const part of parts) {
       const g = part.userData.partGroup as string;
       const visible = (CONVEYOR_GROUP_STEP[g] ?? 99) <= o.maxStep && !o.hiddenGroups.has(g);
@@ -957,7 +1003,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       part.userData.assemblyHidden = !visible || cableExploded;
       part.visible = part.userData.isCable
         ? visible && !cableExploded && part.userData.cablesOn !== false
-        : visible;
+        : visible && (showFast || !part.userData.isFastener);
       // Exact reset: explode 0 -> copy basePos verbatim (no accumulated float drift)
       part.position.copy(part.userData.basePos as THREE.Vector3);
       if (o.explode !== 0) part.position.addScaledVector(part.userData.explodeVec as THREE.Vector3, o.explode);
@@ -971,6 +1017,34 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   function disposeHighlights() {
     for (const hi of highlightMats.values()) hi.dispose();
     highlightMats.clear();
+  }
+
+  function disposeAll() {
+    disposed = true;
+    disposeHighlights();
+    kit.dispose();
+    for (const g of ownedGeos) g.dispose();
+    ownedGeos.length = 0;
+    const stdMats = new Set<THREE.Material>(Object.values(m) as THREE.Material[]);
+    const seenMats = new Set<THREE.Material>();
+    const killMat = (mt: THREE.Material | THREE.Material[]) => {
+      for (const x of Array.isArray(mt) ? mt : [mt]) {
+        if (stdMats.has(x) || seenMats.has(x)) continue;
+        seenMats.add(x);
+        x.dispose();
+      }
+    };
+    for (const mt of ownedMats) killMat(mt);
+    ownedMats.length = 0;
+    // Every procedural mesh / line / cable owns its geometry + (non-shared) material. STL geometries come from the
+    // shared stlCache and must NOT be freed; the shared palette `m` is freed below, exactly once.
+    root.traverse((o) => {
+      const r = o as THREE.Mesh | THREE.LineSegments;
+      if (!(r as THREE.Mesh).isMesh && !(r as THREE.LineSegments).isLineSegments) return;
+      if (r.geometry && !stlGeos.has(r.geometry)) r.geometry.dispose();
+      killMat(r.material);
+    });
+    for (const mt of stdMats) mt.dispose();
   }
 
   function setAssemblyView(opts: ConveyorAssemblyView) {
@@ -1003,15 +1077,21 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       "CONV_14_Tensioner_Slider_x2",
       "CONV_15_Cross_Brace_x2",
     ];
-    const geos = await Promise.all(names.map((n) => loadSTL(`${base}/${n}.stl`)));
+    const geos = await Promise.all(names.map((n) => loadSharedSTL(`${base}/${n}.stl`)));
     const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
 
     curG = "frame_base";
     // 2x 2020 V-Slot Alu Rails (SSOT: 188 / 338 / 488 mm length, centered at MID_X)
+    // Real 20x20 V-slot extrusion (4 slots, Ø5 bore) + crisp edge lines
+    const railGeo = makeVSlot2020Geometry(VSLOT_LEN);
+    const railEdges = new THREE.EdgesGeometry(railGeo, 32);
+    const railEdgeMat = kit.makeEdgeMaterial();
+    ownedGeos.push(railGeo, railEdges);
     for (const sy of [-36, 36]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(VSLOT_LEN, 20, 20), m.alu);
+      const rail = new THREE.Mesh(railGeo, m.alu);
       rail.position.set(MID_X, sy, 56);
       rail.castShadow = true;
+      rail.add(new THREE.LineSegments(railEdges, railEdgeMat));
       put(rail);
     }
 
@@ -1047,6 +1127,18 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
 
     let chainLinkGeo = map["CONV_06_Chain_Link"];
 
+    // Ø8 shim (Ø8.2x11x1.5) + DIN 705 A8 stop collar retaining the drive shaft on the +Y side
+    const addDriveRCollar = () => {
+      const prevG = curG;
+      curG = "bearings_axes";
+      fast(kit.makeWasher(8.2, 11, 1.5, "+Y"), "bearings_axes", [0, 32.5, DECK_Z], [0, 165, 0]);
+      const collar = kit.makeStopCollar();
+      collar.position.set(0, 38.0, DECK_Z);
+      withVec(collar, 0, 185, 0);
+      put(collar);
+      curG = prevG;
+    };
+
     if (isHD) {
       // Heavy-Duty 3:1 Enclosed Gearbox (Rev L1) — 100% Real OpenCASCADE STLs at exact hd_assembly_transforms.json SSOT!
       const [hdHousingGeo, hdPinionGeo, hdBullGeo, hdChainGeo, hdSlideBedGeo, hdCoverGeo] = await Promise.all([
@@ -1065,10 +1157,9 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       if (hdHousingGeo) {
         place(hdHousingGeo, m.petgCharcoal, [0.0, -32.5, DECK_Z]);
       }
+      // 2x ISO 4762 M4x20 + ISO 7089 washers into CONV_01 captive M4 nuts at X=+-25, Z=82 (head seat Y=-45.0, STL counterbore floor)
       for (const ex of [-25.0, 25.0]) {
-        const m4Head = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 4.0, 16), m.chrome);
-        m4Head.position.set(ex, -47.2, DECK_Z);
-        put(m4Head);
+        screw("M4", 20, "+Y", [ex, -45.0, DECK_Z], "motor_mount", [0, -150, 0], true);
       }
 
       // Outer protective cover CONV_HD_06 (SSOT: (0, -80.5, 82)) in smoked semi-translucent industrial PETG
@@ -1080,6 +1171,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
         roughness: 0.24,
         metalness: 0.1,
       });
+      ownedMats.push(hdCoverMat);
       if (hdCoverGeo) {
         place(hdCoverGeo, hdCoverMat, [0.0, -80.5, DECK_Z]);
       }
@@ -1089,9 +1181,14 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
         [-15.0, -68.0],
         [15.0, -68.0],
       ] as [number, number][]) {
-        const m3CoverBolt = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 3.0, 14), m.chrome);
-        m3CoverBolt.position.set(bx, -67.0, DECK_Z + bz);
-        put(m3CoverBolt);
+        // 4x ISO 4762 M3x16 (HD_06 -> HD_01 captive M3 nuts), head seat Y=-65.5 in the cover counterbore
+        screw("M3", 16, "+Y", [bx, -65.3, DECK_Z + bz], "motor_mount", [0, -150, 0]);
+      }
+      // 4x ISO 4762 M3x10 NEMA 17 -> HD_06 flange on the 31x31 mm pattern (6.0 mm flange + 4.0 mm tap grip)
+      for (const nx of [-15.5, 15.5]) {
+        for (const nz of [-15.5, 15.5]) {
+          screw("M3", 10, "-Y", [nx, -74.5, 39.5 + nz], "motor_mount", [0, -70, 0], true);
+        }
       }
 
       // Vertical NEMA 17 on -Y face of CONV_HD_06 (SSOT: flange (0, -80.5, 39.5), body Y in [-120.5, -80.5], Ø5×24 shaft +Y to -56.5)
@@ -1127,14 +1224,12 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       // Straddle-mounted Ø8×125 mm chrome drive shaft (Y in [-78.5, +46.5], center Y = -16.0) + 5th 608ZZ outboard bearing at Y = -75.3
       const driveShaftHD = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 125.0, 16), m.chrome);
       driveShaftHD.position.set(0, -16.0, DECK_Z);
-      const outboard608 = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 7, 18), m.chrome);
+      const outboard608 = kit.makeBearing608ZZ();
       outboard608.position.set(0, -75.3, DECK_Z);
-      const collarDriveR = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 8, 18), m.servoDark);
-      collarDriveR.position.set(0, 38.0, DECK_Z);
       withVec(driveShaftHD, 0, -50, 0);
       withVec(outboard608, 0, -150, 0);
-      withVec(collarDriveR, 0, 150, 0);
-      put(driveShaftHD, outboard608, collarDriveR);
+      put(driveShaftHD, outboard608);
+      addDriveRCollar();
       curG = "frame_sides";
 
       // Real STL Full-Width Primary Load Slide Bed (SSOT: single CONV_HD_05 at X = 120.5, Y = 0, Z = 107.15, rot [180, 0, 0];
@@ -1151,22 +1246,38 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       curG = "motor_mount";
       place(map["CONV_03_Motor_Mount"], m.petgNavy, [0, -53, DECK_Z]);
       // Realistic 2-tone NEMA 17 Motor (black stator + silver endcaps + 5x8 mm flex coupler)
+      // NEMA 17 front face seated flush on the CONV_03 flange face (Y=-73.5): flange Y in [-73.5, -67] -> motor centre Y=-93.5 (matches assembly video)
       const nemaStator = new THREE.Mesh(new THREE.BoxGeometry(42, 24, 42), m.servoDark);
-      nemaStator.position.set(0, -84, DECK_Z);
+      nemaStator.position.set(0, -93.5, DECK_Z);
       const nemaCapFront = new THREE.Mesh(new THREE.BoxGeometry(42, 8, 42), m.alu);
-      nemaCapFront.position.set(0, -68, DECK_Z);
+      nemaCapFront.position.set(0, -77.5, DECK_Z);
       const nemaCapBack = new THREE.Mesh(new THREE.BoxGeometry(42, 8, 42), m.alu);
-      nemaCapBack.position.set(0, -100, DECK_Z);
-      const coupler = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 9.5, 25, 20), m.alu);
+      nemaCapBack.position.set(0, -109.5, DECK_Z);
+      const motorShaftStd = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 22, 16), m.chrome);
+      motorShaftStd.position.set(0, -62.5, DECK_Z); // Ø5 motor shaft Y in [-73.5, -51.5] into the coupler
+      const coupler = kit.makeCoupler5x8();
       coupler.position.set(0, -49, DECK_Z);
-      put(nemaStator, nemaCapFront, nemaCapBack, coupler);
-      const driveShaftStd = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 96, 16), m.chrome);
-      driveShaftStd.position.set(0, -4, DECK_Z);
+      put(nemaStator, nemaCapFront, nemaCapBack, motorShaftStd, coupler);
+      // 4x ISO 4762 M3x10 + washers on the 31x31 mm NEMA 17 pattern (heads on the flange cavity face Y=-67)
+      for (const mx of [-15.5, 15.5]) {
+        for (const mz of [-15.5, 15.5]) {
+          screw("M3", 10, "-Y", [mx, -67.0, DECK_Z + mz], "motor_mount", [0, -70, 0], true);
+        }
+      }
+      // 2x ISO 4762 M4x20 + washers: CONV_03 motor ears -> CONV_01/02 captive M4 nuts at X=+-25
+      // (CONV_03 ear outer face at world Y = -37.5)
+      for (const ex of [-25.0, 25.0]) {
+        screw("M4", 20, "+Y", [ex, -37.5, DECK_Z], "motor_mount", [0, -150, 0], true);
+      }
+      // Ø8 drive shaft Y in [-48.5, +44]: stops at the Ø8 bore bottom of the coupler (Y = -49), no overlap with the Ø5 motor shaft
+      const driveShaftStd = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 92.5, 16), m.chrome);
+      driveShaftStd.position.set(0, -2.25, DECK_Z);
       curG = "bearings_axes";
       put(withVec(driveShaftStd, 0, -50, 0));
+      addDriveRCollar();
       curG = "motor_mount";
       put(
-        makeCable([[0, -82, 60], [18, -76, 38], [55, -56, 24], [85, -38, 18]], 2.2, 0x111827)
+        makeCable([[0, -92, 60], [18, -80, 38], [55, -56, 24], [85, -38, 18]], 2.2, 0x111827)
       );
     }
 
@@ -1177,10 +1288,20 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
     put(withVec(idlerShaft, 0, 50, 0));
     for (const sx of [0, CENTER_DIST]) {
       for (const by of [-29, 29]) {
-        const b608 = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 7, 18), m.chrome);
+        const b608 = kit.makeBearing608ZZ();
         b608.position.set(sx, by, DECK_Z);
         put(b608);
       }
+    }
+    // Idler-side Ø8 shim + DIN 705 A8 stop collar (-Y)
+    fast(kit.makeWasher(8.2, 11, 1.5, "-Y"), "bearings_axes", [CENTER_DIST, -32.5, DECK_Z], [0, -165, 0]);
+    const collarIdl = kit.makeStopCollar();
+    collarIdl.position.set(CENTER_DIST, -38.0, DECK_Z);
+    withVec(collarIdl, 0, -185, 0);
+    put(collarIdl);
+    // CONV_14 tensioner: M3x16 pull screw + ISO 7089 washer through the rear end-wall (spotface boss face X = C + 30, Z = 0)
+    for (const sy of [-1, 1]) {
+      screw("M3", 16, "-X", [CENTER_DIST + 30, sy * 29, DECK_Z], "bearings_axes", [60, sy * 105, 0], true);
     }
 
     curG = "gantry_elec";
@@ -1217,6 +1338,22 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       servoSpline.rotation.x = Math.PI / 2;
       servoSpline.position.set(diverterX, -62.5, 82.0 + 19.2);
       put(servoBody, servoFlange, servoSpline);
+      // 4x ISO 4762 M3x12: MG996R flange (49.5 mm hole pitch) -> CONV_OPT_05a
+      for (const hx of [-24.5, 24.5]) {
+        for (const hy of [-5, 5]) {
+          screw("M3", 12, "-Z", [diverterX - 10.0 + hx, -62.5 + hy, 84.5], "gantry_elec", [0, -90, 40]);
+        }
+      }
+      // CONV_OPT_05a (-Y, 2x M4x8) / CONV_OPT_05c (+Y, 2x M4x10) -> 2020 outer slots with Series-20 M4 T-nuts
+      // STL holes: 05a at X = 175 +-14 (counterbore floor |Y| = 48.3), 05c at X = 175 +-12 (outer wall face |Y| = 52)
+      for (const hx of [-14.0, 14.0]) {
+        screw("M4", 8, "+Y", [diverterX + hx, -48.3, 56], "gantry_elec", [0, -120, 0]);
+        tnutAt("-Y", [diverterX + hx, -46, 56], "gantry_elec", [0, -37, -60]);
+      }
+      for (const hx of [-12.0, 12.0]) {
+        screw("M4", 10, "-Y", [diverterX + hx, 52, 56], "gantry_elec", [0, 120, 0]);
+        tnutAt("+Y", [diverterX + hx, 46, 56], "gantry_elec", [0, 37, -60]);
+      }
 
       // 25T CNC Aluminium Disc Horn (Ø25.0 × 3.0 mm at Z in [104.0, 107.0] -> z_rel = -28.5 from pivot Z=134.0)
       // + 2× M3×20 socket cap bolts on BCD r = 7.0 mm rotating rigidly with CONV_OPT_05b_Diverter_Arm!
@@ -1292,6 +1429,98 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
 
     driveGrp.add(makeMesh(map["CONV_04_Drive_Sprocket_12T"], m.petgSky));
     idlerGrp.add(makeMesh(map["CONV_05_Idler_Sprocket_12T"], m.petgSky));
+    // 2x DIN 916 M3x8 radial cup-point grub screws per sprocket + captive M3 nut in the hub trap (STL-verified:
+    // axis (sin a, 0, cos a) at Y = -13.5 / a = -15 deg and Y = +13.5 / a = -105 deg; hub OD r = 12, nut trap r = 6.4..8.8).
+    // Children of the sprocket group -> they rotate with it.
+    const addClampSet = (grp: THREE.Group) => {
+      for (const [gy, angDeg] of [[-13.5, -15], [13.5, -105]] as [number, number][]) {
+        const a = angDeg * DEG2RAD;
+        const d = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+        const parts3 = [
+          { o: kit.makeGrubM3(8, "+Z"), r: 12.0, flip: true },
+          { o: kit.makeHexNut("M3", "+Z"), r: 6.4, flip: false },
+        ];
+        for (const { o, r, flip } of parts3) {
+          // grub: insertion direction = inwards (-d); nut: seating-face normal outwards (+d)
+          o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), flip ? d.clone().negate() : d);
+          o.position.set(d.x * r, gy, d.z * r);
+          grp.add(o);
+          nestedFasteners.push(o);
+        }
+      }
+    };
+    addClampSet(driveGrp);
+    addClampSet(idlerGrp);
+
+    // ===================== COTS fasteners matching CAD hole coordinates =====================
+    const legX = [35, CENTER_DIST - 35];
+    for (const lx of legX) {
+      for (const sy of [-1, 1]) {
+        const inward: AxisDir = sy < 0 ? "+Y" : "-Y";
+        const outward: AxisDir = sy < 0 ? "-Y" : "+Y";
+        // Step 1: CONV_11 clamp screw (head on leg wall at |Y|=50.8) + M4 T-nut in the outer 2020 slot (|Y|=46)
+        screw("M4", 10, inward, [lx, sy * 50.8, 56], "frame_base", [0, sy * 55, -120]);
+        tnutAt(outward, [lx, sy * 46, 56], "frame_base", [0, sy * 37, -60]);
+        // bench-mount screws in the foot flanges (|Y|=58)
+        screw("M4", 10, "-Z", [lx, sy * 58, 10], "frame_base", [0, 0, -80]);
+      }
+    }
+
+    // Step 2: top-slot shelf screws (M4x10) + T-nuts (extension adds 2 per side per 150 mm)
+    // CAD (vslot_xs in the generator, verified on the STL meshes): 64/96 (front), 144+150j / 246+150j (mid), C-96 / C-64 (rear)
+    const shelfX = [64, 96, ...Array.from({ length: midCount }, (_, j) => [144 + 150 * j, 246 + 150 * j]).flat(), CENTER_DIST - 96, CENTER_DIST - 64];
+    for (const x of shelfX) {
+      for (const sy of [-1, 1]) {
+        // head seats on the Ø8 spotface floor (shelf local z = -11.2 -> world 70.8); T-nut under the 2020 top lip (z = 66)
+        screw("M4", 10, "-Z", [x, sy * 36, 70.8], "frame_sides", [0, sy * 100, 40]);
+        tnutAt("+Z", [x, sy * 36, 66], "frame_sides", [0, sy * 40, -63]);
+      }
+    }
+    // Step-lap splice joints (X = 120 + 150 j, STL-verified single M4 hole per level at local z = +11.5 / -2.0):
+    // head in the Ø7.8 counterbore on the outer face (|Y| = 31.4), nut in the hex pocket on the inner face
+    // (z = 93.5: pocket floor |Y| = 25.8, z = 80: floor |Y| = 27.85).
+    for (let j = 0; j <= midCount; j++) {
+      const jx = 120 + 150 * j;
+      for (const [sz, nutY] of [[80, 27.85], [93.5, 25.8]] as [number, number][]) {
+        for (const sy of [-1, 1]) {
+          screw("M4", 12, sy < 0 ? "+Y" : "-Y", [jx, sy * 31.4, sz], "frame_sides", [0, sy * 150, 0]);
+          nutAt("M4", sy < 0 ? "+Y" : "-Y", [jx, sy * nutY, sz], "frame_sides", [0, sy * 60, 0]);
+        }
+      }
+    }
+    // CONV_15 cross-braces are hex-locked into the rail windows (no side bolt holes in the CAD) -> no M3 screws here.
+    if (isHD) {
+      // HD_05 slide bed -> CONV_15: M4x20 + M4 nuts under the brace. Bed holes (STL) sit at X = 120.5 -/+ 55.5 = 65 / 176,
+      // Y = +-12; counterbore floor at z = 94.05, brace underside z = 76.2. 176 only coincides with a brace on the 300 mm frame.
+      for (const bx of lenMm === 300 ? [65.0, 176.0] : [65.0]) {
+        for (const sy of [-1, 1]) {
+          screw("M4", 20, "-Z", [bx, sy * 12, 94.05], "frame_sides", [0, 0, 85]);
+          nutAt("M4", "-Z", [bx, sy * 12, 76.2], "frame_sides", [0, 0, 20]);
+        }
+      }
+    }
+
+    // Step 6: electronics box CONV_09 (4x M4x10 up from below into bottom-slot T-nuts), lid CONV_13 (4x M3x8), sensor gantry CONV_07
+    for (const dx of [-65, 65]) {
+      for (const sy of [-1, 1]) {
+        screw("M4", 10, "+Z", [GANTRY_X + dx, sy * 36, 41.2], "gantry_elec", [0, 0, -110], true);
+        tnutAt("-Z", [GANTRY_X + dx, sy * 36, 46], "gantry_elec", [0, sy * 40, -58]);
+      }
+    }
+    // CONV_13 lid: 4x M3x8 in the counterbores at (+-66.5, +-22), floor z = 32.7
+    for (const dx of [-66.5, 66.5]) {
+      for (const sy of [-1, 1]) {
+        screw("M3", 8, "-Z", [GANTRY_X + dx, sy * 22, 32.7], "gantry_elec", [0, 0, 10]);
+      }
+    }
+    // CONV_07 gantry: legs bolt SIDEWAYS (Y) through the 4.8 mm walls (|Y| 46.2..51) at X = -11.5 / +7.5, Z = 56 into 2020 outer-slot T-nuts
+    for (const gx of [GANTRY_X - 11.5, GANTRY_X + 7.5]) {
+      for (const sy of [-1, 1]) {
+        screw("M4", 10, sy < 0 ? "+Y" : "-Y", [gx, sy * 51, 56], "gantry_elec", [0, sy * 130, 60]);
+        tnutAt(sy < 0 ? "-Y" : "+Y", [gx, sy * 46, 56], "gantry_elec", [0, sy * 37, -60]);
+      }
+    }
+
     encGrp.add(makeMesh(map["CONV_08_Encoder_Wheel_20Slot"], m.brass));
 
     for (const lg of linkGroups) {
@@ -1381,7 +1610,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       const riser = new THREE.Mesh(new THREE.BoxGeometry(16, 12, 74), m.petgCharcoal);
       riser.position.set(tofX, 46, 86);
       put(riser);
-      const g = await loadSTL(`${base}/CONV_OPT_03_VL53L0X_ToF_Laser_Mount.stl`);
+      const g = await loadSharedSTL(`${base}/CONV_OPT_03_VL53L0X_ToF_Laser_Mount.stl`);
       place(g, m.petgNavy, [tofX, 46, 112], [0, 0, Math.PI]);
       const pcb = new THREE.Mesh(new THREE.BoxGeometry(18, 3.5, 14), m.violet);
       pcb.position.set(tofX, 34, 123);
@@ -1413,7 +1642,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       const riser = new THREE.Mesh(new THREE.BoxGeometry(18, 12, 74), m.petgCharcoal);
       riser.position.set(usX, -46, 86);
       put(riser);
-      const g = await loadSTL(`${base}/CONV_OPT_04_HCSR04_Ultrasonic_Mount.stl`);
+      const g = await loadSharedSTL(`${base}/CONV_OPT_04_HCSR04_Ultrasonic_Mount.stl`);
       place(g, m.petgNavy, [usX, -46, 110], [0, 0, 0]);
       const pcb = new THREE.Mesh(
         new THREE.BoxGeometry(45, 3, 20),
@@ -1455,6 +1684,8 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
       });
     }
     applyView();
+    // teardown happened while STLs were still loading: free what was just built
+    if (disposed) disposeAll();
   })();
 
   // Exact analytical shared-hinge closed-chain kinematics solver ported 1:1 from verify_conveyor_interferences.py!
@@ -1747,7 +1978,7 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
   }
 
   step(0, 0);
-  return { root, ready, step, pickables, setAssemblyView, dispose: disposeHighlights };
+  return { root, ready, step, pickables, setAssemblyView, dispose: disposeAll };
 }
 
 // ============================================================================
