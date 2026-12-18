@@ -1,0 +1,279 @@
+"""Additional export-only B-Rep evidence. Missing dimensions remain explicit gates.
+Nominal dimensional reconstructions are not purchased-vendor geometry certificates.
+"""
+import math
+import numpy as np
+from build123d import Axis, Pos, Solid, Plane
+from v2_cad_lib import bx, cyl, prism, cone_y
+
+
+def audit(v, placed, world):
+    P=v.P; C=P['cots_components']; SP=P['sprocket']; A=P['axles']
+    hardware={}
+    # Closed chamfered section revolved about Y: no rectangular bearing envelope.
+    for tag, loc in C['bearing_608zz']['placements'].items():
+        x,z=loc['x_mm'],loc['z_mm']; b=C['bearing_608zz']
+        r=b['od_mm']/2; ri=b['bore_mm']/2; ch=b['outer_ring_chamfer_mm']
+        for i,(lo,hi) in enumerate(loc['y_ranges_mm']):
+            outer=cyl('y',x,z,r,lo+ch,hi-ch)
+            outer+=cone_y(r-ch,r,lo,lo+ch).moved(Pos(x,0,z))
+            outer+=cone_y(r,r-ch,hi-ch,hi).moved(Pos(x,0,z))
+            hardware[f'608ZZ_{tag}_{i}']=outer-cyl('y',x,z,ri,lo-1,hi+1)
+    for name in ('esp32_30pin','w5500_ethernet','tmc2209','lm2596s','wago_221_415'):
+        d=C[name]; dims=d.get('board_mm',d.get('body_mm'))
+        for i,p in enumerate(d.get('placements',[d.get('placement')])):
+            x0,x1=p['x_range_mm']; y=p['y_centre_mm']; z=p['z0_mm']
+            hardware[f'{name}_{i}']=bx(x0,x1,y-dims[1]/2,y+dims[1]/2,z,z+dims[2])
+    sensor=C['lj12a3_m12']; x,y=sensor['centre_xy_mm']; lo,hi=sensor['body_z_range_mm']
+    hardware['LJ12A3_body']=cyl('z',x,y,sensor['thread_mm']/2,lo,hi)
+    for tag,nut in sensor['jam_nuts'].items():
+        pts=[(x+nut['af_mm']/math.sqrt(3)*math.cos(math.radians(a)),y+nut['af_mm']/math.sqrt(3)*math.sin(math.radians(a))) for a in range(0,360,60)]
+        lo,hi=nut['z_range_mm']
+        hardware['LJ12A3_nut_'+tag]=prism('z',pts,lo,hi)-cyl('z',x,y,sensor['thread_mm']/2,lo-1,hi+1)
+    pcb=C['tcs34725']; lo,hi=pcb['pcb_z_range_mm']
+    board=bx(*pcb['board_x_range_mm'],*pcb['board_y_range_mm'],lo,hi)
+    for x,y in pcb['hole_xy_mm']:board=board-cyl('z',x,y,pcb['hole_dia_mm']/2,lo-1,hi+1)
+    hardware['TCS34725_PCB']=board
+    # Washers are seated outside the actual annular pocket floors, not recessed into plastic.
+    washer_count=0
+    manifest={d['id']:d for d in P['fastener_schedule']}
+    W=manifest['M3_washer_ISO7089']; wr=W['od_mm']/2; wb=W['bore_mm']/2; wt=W['thickness_mm']
+    for x0 in A['x_mm']:
+        for angle in SP['clamp_angles_deg']:
+            th=math.radians(angle); x=x0+SP['clamp_radius_mm']*math.cos(th); z=A['z_mm']+SP['clamp_radius_mm']*math.sin(th)
+            for sign in (1,):
+                lo,hi=sorted((sign*SP['pocket_floor_y_mm'], sign*(SP['pocket_floor_y_mm']+wt)))
+                w=cyl('y',x,z,wr,lo,hi)-cyl('y',x,z,wb,lo-1,hi+1)
+                name=f'M3_washer_{x0}_{angle}_{sign}';hardware[name]=w;washer_count+=1
+                # Support area is measured using the exact washer footprint and a 1 micron slice INTO the seat.
+                a,b=sorted((sign*SP['pocket_floor_y_mm'],sign*(SP['pocket_floor_y_mm']-.001)))
+                probe=cyl('y',x,z,3.5,a,b)-cyl('y',x,z,1.7,a-1,b+1)
+                supported=sum(v.common(probe,o) for n,o in placed if n.startswith(('V2_04','V2_05')))
+                v.check(abs(supported-probe.volume)<1e-6,name+' full planar support',f'{supported:.9f}/{probe.volume:.9f} mm³ seat slice')
+            # Nuts seat directly in the -Y captive hex pockets.
+            y=-SP['pocket_floor_y_mm']
+            pts=[(x+5.5/math.sqrt(3)*math.cos(math.radians(angle+30+a)),z+5.5/math.sqrt(3)*math.sin(math.radians(angle+30+a))) for a in range(0,360,60)]
+            nut=prism('y',pts,y-2.4,y)-cyl('y',x,z,1.5,y-3,y+1)
+            hardware[f'M3_clamp_nut_{x0}_{angle}']=nut
+    manifest={d['id']:d for d in P['fastener_schedule']}
+    v.check(washer_count==manifest['M3_washer_ISO7089']['qty']==P['fastener_totals']['M3_washer_ISO7089'],'M3 washer manifest and seated B-Rep count',str(washer_count))
+    v.check('fc03_speed_sensor' not in C,'FC03 absent from V2 manifest','stationary axle; no encoder mount in V2')
+    for x in A['x_mm']:
+        seat=A['bolt_head_y_mm']-A['washer_thk_mm']; tip=seat+A['bolt_length_mm']
+        pts=[(x+13/math.sqrt(3)*math.cos(math.radians(a)),A['z_mm']+13/math.sqrt(3)*math.sin(math.radians(a))) for a in range(0,360,60)]
+        hardware[f'M8_head_{x}']=prism('y',pts,seat-5.3,seat)
+        hardware[f'M8_shank_{x}']=cyl('y',x,A['z_mm'],4,seat,tip)
+        for sign in (-1,1):
+            lo,hi=sorted((sign*A['support_outer_span_mm']/2,sign*(A['support_outer_span_mm']/2+A['washer_thk_mm'])))
+            hardware[f'M8_washer_{x}_{sign}']=cyl('y',x,A['z_mm'],A['washer_od_mm']/2,lo,hi)-cyl('y',x,A['z_mm'],4.2,lo-1,hi+1)
+        ny=A['support_outer_span_mm']/2+A['washer_thk_mm']
+        hardware[f'M8_nyloc_{x}']=prism('y',pts,ny,ny+A['nut_height_mm'])-cyl('y',x,A['z_mm'],4,ny-1,ny+A['nut_height_mm']+1)
+        v.check(abs(tip-(ny+A['nut_height_mm'])-6.8)<1e-7,f'M8 {x} nominal protrusion',f'{tip-(ny+A["nut_height_mm"]):.9f} mm')
+    # One representation per component; every pair is tested.
+    generated=v.gen.cots_items()
+    for name in ('nema17','pinion_20T','gt2_belt','mg996r','horn_25T'):
+        hardware[name]=generated[name]
+    for name,shape in v.CURRENT_COTS.items():
+        if name.startswith('rail_slotted_'):hardware[name]=shape
+    hardware.update(v.RAIL_NUTS)
+    v.matrix(list(hardware.items()),'full nominal COTS/hardware internal B-Rep matrix')
+    hits=0
+    for n,s in hardware.items():
+        for pn,o in placed:hits+=v.pair(n,s,pn,o)>v.EPS
+    v.check(hits==0,'full nominal COTS/hardware versus every printed instance',f'{len(hardware)*len(placed)} pairs; {hits} clashes')
+    # Exact continuous straight puck swept volume from SSOT, including radius beyond path endpoints.
+    pu=P['puck'];path=pu['path'];x0,x1=path['x_range_mm'];y=path['centre_y_mm'];z=path['chain_top_z_mm'];r=pu['diameter_mm']/2;h=pu['height_mm']
+    swept=cyl('z',x0,y,r,z,z+h)+bx(x0,x1,y-r,y+r,z,z+h)+cyl('z',x1,y,r,z,z+h)
+    hits=0
+    for n,o in placed:hits+=v.pair('SSOT puck continuous straight sweep',swept,n,o)>v.EPS
+    v.check(hits==0,'SSOT puck continuous passage through gantry',f'{hits} nonzero intersections')
+    # Directional B-Rep rays in both handed nut-to-slot webs; avoid the intentional pull-screw bore.
+    for name in ('V2_03L_Idler_Tensioner_Block','V2_03R_Idler_Tensioner_Block'):
+        sign=-1 if '03L' in name else 1
+        vals=[]
+        for dz in (-3.5,-3.,3.,3.5):
+            seg=v.material_intervals(world[name],(P['tensioner']['nut_x_mm'][1],sign*46,A['z_mm']+dz),(1,0,0),10)
+            vals.append(seg[0][1]-seg[0][0] if seg and seg[0][0]<1e-6 else 0)
+        v.check(min(vals)>=P['fasteners']['min_wall_mm']-v.EPS,name+' nut-to-slot directional material rays',f'measured {vals} mm')
+    # Retaining ring measured radially at 0.25 mm from each flush bearing outer face.
+    for tag, loc in C['bearing_608zz']['placements'].items():
+        x,z=loc['x_mm'],loc['z_mm']
+        for i,(lo,hi) in enumerate(loc['y_ranges_mm']):
+            sign=-1 if lo<0 else 1; face=lo if sign<0 else hi
+            face+=sign*P['bearing_fits']['collar_stop_gap_mm']
+            # Just inside the lip avoids ambiguous coincident surface classification.
+            widths=[]
+            for angle in range(0,360,30):
+                th=math.radians(angle);d=(math.cos(th),0,math.sin(th))
+                origin=(x+9.5*d[0],face+sign*1e-5,z+9.5*d[2])
+                spans=[]
+                for n,o in placed:
+                    if n.startswith(('V2_02','V2_16')):spans+=v.material_intervals(o,origin,d,1.1)
+                widths.append(sum(b-a for a,b in spans))
+            v.check(all(abs(w-1.1)<=v.EPS for w in widths),f'{tag} bearing {i} flat lip radial sections at nominal 0.25 gap',f'min overlap {min(widths):.9f} mm; angles 0:30:330 deg = {widths}')
+    for tag, loc in C['bearing_608zz']['placements'].items():
+        x,z=loc['x_mm'],loc['z_mm']
+        pieces=[o for n,o in placed if n.startswith('V2_04' if tag.startswith('drive') else 'V2_05')]
+        for i,(lo,hi) in enumerate(loc['y_ranges_mm']):
+            sign=-1 if lo<0 else 1
+            inward=(hi if sign<0 else lo)-sign*1e-5
+            shoulder=[];walls=[]
+            for angle in range(0,360,15):
+                th=math.radians(angle);d=(math.cos(th),0,math.sin(th))
+                origin=(x+10*d[0],inward,z+10*d[2])
+                shoulder.append(sum(b-a for o in pieces for a,b in v.material_intervals(o,origin,d,1.0)))
+                rseat=P['bearing_fits']['bore_mm']/2
+                origin=(x+rseat*d[0],(lo+hi)/2,z+rseat*d[2])
+                intervals=[seg for o in pieces for seg in v.material_intervals(o,origin,d,5)]
+                walls.append(sum(b-a for a,b in intervals if a<1e-6))
+            v.check(min(shoulder)>=P['bearing_fits']['shoulder_min_overlap_mm']-v.EPS,f'{tag} bearing {i} inward shoulder radial material sections',f'min {min(shoulder):.9f} mm, 24 rays')
+            v.check(min(walls)>=P['fasteners']['min_wall_mm']-v.EPS,f'{tag} bearing {i} seat radial wall material sections',f'min {min(walls):.9f} mm, 24 rays')
+    # Do not silently turn absent nominal dimensions or unproved motion into PASS.
+    v.check(len(v.RAIL_NUTS)==36 and len([n for n in hardware if n.startswith('wago_')])==2,'full nominal matrix component coverage',f'{len(hardware)} nominal solids; not vendor geometry certification')
+    motion_audit(v,placed,world,hardware)
+    pocket_wall_audit(v,placed,world)
+
+
+def motion_audit(v,placed,world,hardware):
+    """Sweep boundary faces continuously, including both endpoint solids.
+
+    A moving solid's swept set is its start solid plus the swept boundary.
+    Test each member of this union: zero common for all members proves zero
+    common for the union, without an expensive and lossy Boolean fusion.
+    """
+    from build123d import Vector, GeomType
+    def prove(label,shape,obstacles,delta=None,pivot=None,angle=None):
+        members=[shape]
+        if delta is not None:
+            members.append(shape.moved(Pos(*delta)))
+        else:
+            members.append(shape.rotate(pivot,angle))
+        errors=0
+        faces=shape.faces()
+        if pivot is not None:
+            px,py,_=pivot.position
+            halves=[shape & bx(px-200,px+200,py,py+200,100,200),
+                    shape & bx(px-200,px+200,py-200,py,100,200)]
+            faces=[f for half in halves for f in half.faces()]
+        for i,face in enumerate(faces):
+            try:
+                if delta is not None:
+                    # Tangential planar faces have zero swept volume.
+                    if face.geom_type==GeomType.PLANE and abs(face.normal_at().dot(Vector(*delta)))<1e-9:continue
+                    swept=Solid.extrude(face,delta)
+                else:
+                    if face.geom_type==GeomType.PLANE:
+                        n=face.normal_at();c=face.center()
+                        if abs(n.Z)>1-1e-6:continue
+                        if abs(c.Y-py)<1e-5 and abs(n.Y)>1-1e-5:continue
+                    swept=Solid.revolve(face,angle,pivot)
+                if abs(swept.volume)>v.EPS:
+                    if not swept.is_valid:raise RuntimeError('invalid swept boundary solid')
+                    members.append(swept)
+            except Exception as exc:
+                errors+=1
+                v.emit('ERROR',label+f' boundary face {i}',repr(exc))
+        hits=0
+        for n,o in obstacles:
+            # Every swept union member is checked, no sampled pose approximation.
+            for i,member in enumerate(members):
+                hits+=v.pair(label+f' union member {i}',member,n,o)>v.EPS
+        v.check(hits==0 and errors==0,label+' continuous B-Rep union',
+                f'{len(members)} union members; {hits} intersections; {errors} construction errors')
+    D=v.P['puck']['diverter_sweep'];x,y=D['pivot_xy_mm']
+    arm=world['V2_13_Diverter_Arm']
+    prove('arm 0..-65 degrees',arm,
+          [(n,o) for n,o in placed if not n.startswith('V2_13')],
+          pivot=Axis((x,y,0),(0,0,1)),angle=D['angle_range_deg'][1])
+    service=v.P['service_clearances']
+    # Horn and arm are installed after the servo: explicit staged assembly.
+    prove('servo insertion',hardware['mg996r'],
+          [(n,o) for n,o in placed if not n.startswith('V2_13')],
+          delta=(0,0,service['servo_insertion']['insertion_travel_mm']))
+    # Box, lid and electronics travel together after rail screws are removed.
+    prove('ebox bottom drop',world['V2_09_Electronics_Box'],
+          [(n,o) for n,o in placed if not n.startswith(('V2_09','V2_10'))],
+          delta=(0,0,-service['ebox_drop']['drop_travel_mm']))
+    pu=v.P['puck'];T=D['deflection_trajectory']
+    r=pu['diameter_mm']/2;h=pu['height_mm'];cx=T['trough_centre_x_mm']
+    def capsule(y0,y1,z):
+        return (cyl('z',cx,y0,r,z,z+h)+bx(cx-r,cx+r,y0,y1,z,z+h)
+                +cyl('z',cx,y1,r,z,z+h))
+    seg1=capsule(*T['belt_push_y_range_mm'],T['belt_push_z_bottom_mm'])
+    sy,sz=T['chute_slide_start_yz_mm']
+    seg2=capsule(0,T['chute_slide_length_mm'],0).rotate(
+        Axis((cx,0,0),(1,0,0)),T['chute_slope_deg']).moved(Pos(0,sy,sz))
+    obstacles=list(placed)+[(n,o) for n,o in hardware.items() if n.startswith('rail_slotted_')]
+    hits=sum(v.pair('puck deflection segment '+str(i),s,n,o)>v.EPS
+             for i,s in enumerate((seg1,seg2)) for n,o in obstacles)
+    v.check(seg1.is_valid and seg2.is_valid and hits==0,
+            'puck deflection + chute slide continuous B-Rep union',f'2 exact capsules; {hits} intersections')
+    drop=service['sprocket_axial_dropin']
+    for tag,label,removable,is_mine in (
+        ('V2_04','drive','V2_07',lambda obj:obj.center().X<200.0),
+        ('V2_05','idler','V2_16',lambda obj:obj.center().X>200.0),
+    ):
+        moving=[(n,o) for n,o in placed if n.startswith(tag) or (n.startswith('V2_15') and is_mine(o))]
+        moving_objs={id(o) for _,o in moving}
+        obs=[(n,o) for n,o in placed if id(o) not in moving_objs and not n.startswith(removable)]
+        for n,o in moving:
+            prove(label+' sprocket vertical drop-in '+n,o,obs,
+                  delta=(0,0,drop['vertical_travel_mm']))
+    stage=drop['v2_16_insertion_mm'];plate=world['V2_16_Idler_Retainer_Plate']
+    for side,sign in (('L',1),('R',-1)):
+        part=plate if side=='L' else plate.rotate(Axis((480,0,0),(0,0,1)),180)
+        shift=(0,sign*stage['lateral_unlock_shift_mm'],0)
+        obs=[(n,o) for n,o in obstacles if n.startswith(('V2_03','rail_slotted_'))]
+        shifted=[(n,o.moved(Pos(0,sign*5.0,0))) for n,o in placed if n.startswith('V2_05')]
+        prove('V2_16 staged unlock '+side,part,obs+shifted,delta=shift)
+        prove('V2_16 staged unlock + lift '+side,part.moved(Pos(*shift)),obs+shifted,
+              delta=(0,0,stage['vertical_drop_travel_mm']))
+
+
+
+def pocket_wall_audit(v,placed,world):
+    """Hex-flat material rays, independent of generator wall assertions."""
+    def measure(label,pieces,centre,u,w,af,phase):
+        c=np.array(centre,float);u=np.array(u,float);w=np.array(w,float)
+        values=[]
+        for deg in range(0,360,5):
+            theta=math.radians(deg+phase)
+            d=u*math.cos(theta)+w*math.sin(theta)
+            # Hex radial boundary; flat normals separated by 60 degrees.
+            relative=math.radians((deg+30)%60-30)
+            radius=af/2/math.cos(relative)
+            origin=c+(radius+1e-6)*d
+            spans=[seg for o in pieces for seg in v.material_intervals(o,origin,d,20)]
+            values.append(max((b for a,b in spans if a<1e-6),default=0))
+        v.check(min(values)>=1.6-v.EPS,label+' hex-pocket directional walls',
+                f'72 rays; min {min(values):.9f} mm; required 1.600000000')
+    P=v.P;SP=P['sprocket'];hx=SP['nut_pocket']
+    for tag,x0 in zip(('V2_04','V2_05'),P['axles']['x_mm']):
+        pieces=[o for n,o in placed if n.startswith(tag)]
+        for angle in SP['clamp_angles_deg']:
+            a=math.radians(angle)
+            measure(f'{tag} clamp {angle}',pieces,
+                    (x0+SP['clamp_radius_mm']*math.cos(a),-SP['pocket_floor_y_mm']-hx['depth_mm']/2,
+                     P['axles']['z_mm']+SP['clamp_radius_mm']*math.sin(a)),
+                    (1,0,0),(0,0,1),hx['af_mm'],angle)
+    E=v.gen.EB
+    for x in (E['x0']+E['t']+3,E['x1']-E['t']-3):
+        for y in (-E['post_y'],E['post_y']):
+            measure(f'ebox post {x},{y}',[world['V2_09_Electronics_Box']],
+                    (x,y,E['z1']-E['nut_depth']/2),(1,0,0),(0,1,0),E['nut_af'],0)
+    for name,sign in (('V2_03L_Idler_Tensioner_Block',-1),('V2_03R_Idler_Tensioner_Block',1)):
+        values=[]
+        for x in (469.8,470.95,472.1):
+            for deg in range(0,360,5):
+                th=math.radians(deg)
+                if sign*math.cos(th)<-0.45:continue
+                d=(0,math.cos(th),math.sin(th))
+                # Hex vertices along Y: flat normals offset by 30 degrees.
+                relative=math.radians((deg%60)-30)
+                radius=P['tensioner']['nut_across_flats_mm']/2/math.cos(relative)
+                origin=(x,sign*v.gen.RAIL_Y+(radius+1e-6)*d[1],
+                        P['axles']['z_mm']+(radius+1e-6)*d[2])
+                spans=v.material_intervals(world[name],origin,d,20)
+                values.append(max((b for a,b in spans if a<1e-6),default=0))
+        v.check(min(values)>=1.6-v.EPS,name+' M4 captive-pocket directional retained walls',
+                f'{len(values)} rays; min {min(values):.9f} mm; required 1.600000000')

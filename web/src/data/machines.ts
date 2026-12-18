@@ -13,7 +13,7 @@ export interface ConfigState {
     plc24v: boolean;
   };
   conveyor: {
-    variant: "standard" | "heavy_duty";
+    variant: "v2_gt2" | "standard" | "heavy_duty";
     length: "300" | "450" | "600";
     diverter: boolean;
     plc24v: boolean;
@@ -68,15 +68,15 @@ export interface ConfigState {
 export const INITIAL_CONFIG: ConfigState = {
   dof6: { mimic: true, tool: "gripper", plc24v: false },
   conveyor: {
-    variant: "standard",
-    length: "300",
-    diverter: false,
+    variant: "v2_gt2",
+    length: "600",
+    diverter: true,
     plc24v: false,
     psu12v: false,
-    w5500: false,
+    w5500: true,
     sensors: {
-      inductiveM12: false,
-      colorTcs: false,
+      inductiveM12: true,
+      colorTcs: true,
       tofVl53: false,
       ultrasonic: false,
     },
@@ -305,22 +305,32 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "conveyor",
-    education: {"courses": ["PLC", "Sensorik", "Sortering"], "difficulty": "Begynder", "buildTime": "6–10 t", "printTime": "35–55 t", "filamentKg": "1,0–1,5 kg"},
-    badge: "Pakke 2 · Rev N · 0-Support & FEM Verificeret",
+    education: {"courses": ["PLC", "Sensorik", "Sortering"], "difficulty": "Begynder", "buildTime": "4–6 t", "printTime": "41 t 06 m", "filamentKg": "0,88 kg"},
+    badge: "Pakke 2 · v2 (500 mm V-Slot + GT2 3:1) & Rev N",
     shortName: "Transportbånd",
-    title: "Modulært Transportbånd (300–600 mm)",
+    title: "Modulært Transportbånd (v2 500 mm + Rev N)",
     tagline:
-      "Byg i 0-support PETG med 1,75 mm nylontråd / metalstift og styrke verificeret i CalculiX FEM. Vælg Heavy Duty 3:1 til emner på 3–5 kg.",
+      "Ny v2-udgave uden oversavning: 2× usavede 500 mm 20×20 V-Slot skinner, stationære M8×130 bolte m. 608ZZ, GT2 3:1 paralleldrev, integreret MG996R diverter & 387/387 OCCT-verificeret.",
     accent: "from-emerald-500 to-teal-400",
     specs: [
-      { label: "Drivlinje", value: "1:1 (1 kg) / 3:1 (5 kg)" },
-      { label: "3D-Print", value: "0-Support (27 plader)" },
-      { label: "FEM Styrke", value: "CalculiX FoS 3,6–64,8" },
-      { label: "Tilvalg", value: "Nylon 1,75 · Birk Laser · Diverter" },
+      { label: "Drivlinje", value: "v2 GT2 3:1 (SF_min 3,37)" },
+      { label: "Alu & Aksler", value: "2×500 mm (0 sav) · M8×130" },
+      { label: "3D-Print", value: "0-Support MK4 (879 g)" },
+      { label: "Tilvalg", value: "v2 Komplett · Rev N 1:1 / HD" },
     ],
     media: [
       {
-        label: "Video Showcase",
+        label: "v2 Samlet + Drev Nærskud (GT2 3:1)",
+        src: "/renders/conveyor_v2_assembly.png",
+        type: "image",
+      },
+      {
+        label: "v2 Eksploderet Samling (22 V2-dele)",
+        src: "/renders/conveyor_v2_exploded.png",
+        type: "image",
+      },
+      {
+        label: "Video Showcase (Rev N)",
         src: "/videos/conveyor_showcase.mp4",
         type: "video",
         poster: "/renders/conveyor_base.png",
@@ -336,7 +346,7 @@ export const MACHINES: MachineSpec[] = [
         type: "video",
         poster: "/renders/conveyor_assembly_poster.png",
       },
-      { label: "Kun 3D-print", src: `${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/conveyor_all_stls_knolling.png?v=20261129v4`, type: "image" },
+      { label: "Kun 3D-print (Rev N)", src: `${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/conveyor_all_stls_knolling.png?v=20261129v4`, type: "image" },
       { label: "HD & Diverter Print", src: `${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/conveyor_hd_all_stls_knolling.png?v=20261201`, type: "image" },
       { label: "Alle komponenter", src: `${RAW}/machines/02_modular_conveyor/05_assembly_guide/images/conveyor_all_components_knolling.png?v=20261129v4`, type: "image" },
     ],
@@ -1279,8 +1289,88 @@ export function computeMachineDetails(
   if (id === "conveyor") {
     const c = config.conveyor;
     const s = c.sensors;
+    const isV2 = c.variant === "v2_gt2";
     const isHD = c.variant === "heavy_duty";
     const sMode = priceMode === "student";
+
+    if (isV2) {
+      // BOM v2 (100% danske butikker, ekskl. PETG): 958 kr. WiFi basis (+49 kr. W5500 LAN = 1.007 kr.; +119 kr. 12V PSU; +59 kr. 24V PLC).
+      const priceIncVat = 958 + (c.w5500 ? 49 : 0) + (c.psu12v ? 119 : 0) + (c.plc24v ? 59 : 0);
+      const priceExVat = priceIncVat / 1.25;
+      const summaryTags = [
+        "v2 · GT2 3:1 Paralleldrev (20T → 60T)",
+        "2× 500 mm 20×20 V-Slot (0 savning)",
+        "2× M8×130 + 4× 608ZZ",
+        "Fast MG996R Diverter + M12 + TCS34725",
+        c.w5500 ? "ESP32 + W5500 LAN + TMC2209" : "ESP32 WiFi + TMC2209",
+      ];
+      const v2Tips: string[] = [
+        "v2 erstatter 5×8 mm kobling, Ø8 mm afskårne akselstænger, DIN 705 stopringe, FC-03 og savning af 20×20-profiler med 2× usavede 500 mm profiler, gennemgående M8×130 bolte og GT2-210 remtræk (3,00 : 1).",
+        "NEMA 17 sidder beskyttet under -Y vangen (X=2, Z=28,28) med ±2,0 mm lodret remstrammer-slids. Brug separat 6,0 V / 3 A LM2596S buck til MG996R diverteren med fælles GND.",
+        "LJ12A3-4-Z/BX M12 NPN sensor (X=222) og TCS34725 RGB (X=198) monteres direkte i V2_11 sensorportal; V2_14 sideskakt har kanalcenter ved X=368 mm.",
+      ];
+      const plateNames = [
+        ["Plade 1 · Stel, Drevblokke, Strammere & Holdere", "Plate_01_Frame_And_Mounts.3mf", "Plate_01_Frame_And_Mounts.bgcode"],
+        ["Plade 2 · Drev- & Strammertandhjul (60T GT2)", "Plate_02_Drive_Sprockets_GT2.3mf", "Plate_02_Drive_Sprockets_GT2.bgcode"],
+        ["Plade 3 · 6× Ø3 mm Tandhjulsstifter (3 mm Brim)", "Plate_03_Sprocket_Pins_Brim.3mf", "Plate_03_Sprocket_Pins_Brim.bgcode"],
+        ["Plade 4 · 2× Glidebund Halvdel (V2_08)", "Plate_04_Glide_Deck.3mf", "Plate_04_Glide_Deck.bgcode"],
+        ["Plade 5 · Elektronikboks, Låg & Diverterarm", "Plate_05_Electronics_Sensors_Diverter.3mf", "Plate_05_Electronics_Sensors_Diverter.bgcode"],
+        ["Plade 6 · Sensorportal, MG996R Beslag & Skakt", "Plate_06_Electronics_Sensors_Diverter_Del2.3mf", "Plate_06_Electronics_Sensors_Diverter_Del2.bgcode"],
+        ["Plade 7 · 26× Kædeled Batch 1", "Plate_07_Chain_Links_x26_Batch1.3mf", "Plate_07_Chain_Links_x26_Batch1.bgcode"],
+        ["Plade 8 · 26× Kædeled Batch 2", "Plate_08_Chain_Links_x26_Batch2.3mf", "Plate_08_Chain_Links_x26_Batch2.bgcode"],
+        ["Plade 9 · 26× Kædeled Batch 3 (76 + 2 reserve)", "Plate_09_Chain_Links_x26_Batch3.3mf", "Plate_09_Chain_Links_x26_Batch3.bgcode"],
+      ];
+      const v2Downloads: DownloadItem[] = [
+        ...plateNames.map(([label, mf]) => ({
+          label,
+          url: `/downloads/conveyor_v2/${printer}/${mf}`,
+          kind: "plate" as const,
+          download: true,
+        })),
+        ...(printer === "prusa"
+          ? plateNames.map(([label, , bg]) => ({
+              label: `${label} (Prusa .bgcode)`,
+              url: `/downloads/conveyor_v2/prusa/bgcode/${bg}`,
+              kind: "plate" as const,
+              download: true,
+            }))
+          : []),
+        {
+          label: "2D Arbejdstegninger v2 Komplett (23 ark A3 PDF)",
+          url: `/downloads/conveyor_v2/AAMS_Pakke2_v2_Tekniske_Tegninger.pdf`,
+          kind: "doc",
+        },
+        {
+          label: "Styrkeberegning v2 (43/43 kontroller, SF_min = 3,37)",
+          url: `/downloads/conveyor_v2/styrkeberegning_v2.md`,
+          kind: "doc",
+        },
+        {
+          label: "Stykliste v2 (100% Danske butikker · MD & CSV)",
+          url: `/downloads/conveyor_v2/stykliste_v2.md`,
+          kind: "doc",
+        },
+        {
+          label: "BOM Prisoversigt CSV (bom_v2_dkk.csv)",
+          url: `/downloads/conveyor_v2/bom_v2_dkk.csv`,
+          kind: "doc",
+          download: true,
+        },
+      ];
+      const v2Fw = [
+        `// AAMS Pakke 2 v2 — 500 mm 20x20 V-Slot + GT2 3:1 (C=480 mm, 76 led)`,
+        `#define CONVEYOR_V2_GT2_3TO1     1      // GT2 20T -> 60T (i = 3.00:1, C_GT2 = 63.75 mm)`,
+        `#define CONVEYOR_C_DIST_MM       480.0f // 32 x 15.0 mm = 480.0 mm`,
+        `#define GEAR_RATIO               3.0f`,
+        `#define TMC2209_UART_NATIVE      1      // StealthChop2 + StallGuard4 (ingen FC-03)`,
+        `#define PIN_INDUCTIVE_M12        35     // LJ12A3-4-Z/BX @ X=222 (10k + BAT85!)`,
+        `#define TCS34725_I2C_ADDR        0x29   // @ X=198 i V2_11`,
+        `#define PIN_DIVERTER_SERVO       13     // MG996R @ X=322 (0..-65 deg mod sliske X=368)`,
+        `#define ENABLE_W5500_LAN         ${c.w5500 ? 1 : 0}`,
+        `#define ENABLE_24V_PLC_IO        ${c.plc24v ? 1 : 0}`,
+      ].join("\n");
+      return { priceExVat, priceIncVat, summaryTags, tips: v2Tips, downloads: v2Downloads, firmware: v2Fw };
+    }
 
     const baseInc = sMode ? 412 : 759;
     const lenInc = c.length === "300" ? 0 : c.length === "450" ? (sMode ? 32.5 : 55) : (sMode ? 65 : 110);

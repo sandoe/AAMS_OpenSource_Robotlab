@@ -1222,6 +1222,152 @@ export function buildBomLines(
 
   if (machineId === "conveyor") {
     const c = config.conveyor;
+    if (c.variant === "v2_gt2") {
+      const v2Lines: BomLine[] = [
+        {
+          id: "cv2-nema",
+          cartItems: [{ label: "NEMA 17 JK42HS40-1704", qty: 1, productId: "86753", productUrl: "https://bitbyg.dk/shop/jk42hs40-1704-stepmotor-nema-17/" }],
+          name: "NEMA 17 Steppermotor (17HS4401 / JK42HS40-1704, Ø5×24 mm)",
+          spec: "Pos 1 · monteres parallelt under -Y vange på V2_06 (4× M3×10, ±2 mm remstrammer)",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "NEMA 17",
+          priceIncVat: 108,
+        },
+        {
+          id: "cv2-gt2",
+          name: "GT2-20T Alu Tandremshjul (Ø5 mm) + GT2-210 Lukket Tandrem (6 mm)",
+          spec: "Pos 2+3 · C=63,75 mm → 3,00:1 nedgiring direkte ind på V2_04A 60T-krans (erstatter 5×8 kobling!)",
+          qty: "1 sæt",
+          supplier: "3deksperten",
+          searchQuery: "GT2 20T",
+          links: [
+            { label: "GT2-20T", query: "20T GT2" },
+            { label: "GT2-210 rem", query: "GT2 210" },
+          ],
+          priceIncVat: 60,
+        },
+        {
+          id: "cv2-rails-axles",
+          cartItems: [
+            { label: "RS PRO 20×20 mm Stiverprofil (1 m)", qty: 1, rsStockNo: "850-8476", productUrl: "https://dk.rs-online.com/web/p/aluminium-strut-profiles/8508476" },
+            { label: "RS PRO 608-2RS Kugleleje (8×22×7 mm)", qty: 4, rsStockNo: "618-9957", productUrl: "https://dk.rs-online.com/web/c/?searchTerm=618-9957" },
+            { label: "RS PRO M4 T-glidemøtrik (20 mm)", qty: 36, rsStockNo: "180-9103", productUrl: "https://dk.rs-online.com/web/p/products/1809103/" },
+            { label: "WAGO 221-415 5-polet Klemme (10 stk.)", qty: 1, rsStockNo: "883-7557", productUrl: "https://dk.rs-online.com/web/c/?searchTerm=883-7557" },
+          ],
+          name: "2× 500 mm 20×20 V-Slot (0 savning), 2× M8×130 (8.8) + 4× 608ZZ + 78× Ø2×45 stifter & 60 skruer/T-nuts",
+          spec: "Pos 4–10 · 2× ISO 4014 M8×130 + 4× DIN 125 + 2× M8 nyloc, 38× M4×10, 36× T-nuts, 12× M3×10, 6× M3×20, 8× M3 møt., 4× M3 skive, 2× M2,5×6",
+          qty: "1 sæt",
+          supplier: "rs-dk",
+          searchQuery: "ISO 4014 M8 130",
+          links: [
+            { label: "M8×130 bolt", query: "ISO 4014 M8 130" },
+            { label: "608ZZ", query: "608-2RS" },
+            { label: "Ø2×45 stifter", query: "2mm 45mm dowel pin" },
+          ],
+          priceIncVat: 351,
+        },
+        {
+          id: "cv2-tmc2209",
+          cartItems: [{ label: "BTT TMC2209 V1.3", qty: 1, variantId: "43649603207388", productUrl: "https://3deksperten.dk/products/bigtreetech-tmc2209-v1-3" }],
+          name: "BigTreeTech TMC2209 V1.3 Stepperdriver (UART2 + StallGuard4)",
+          spec: "Pos 12 · sensorløs blokeringsovervågning i V2_09 (erstatter FC-03 gaffel!)",
+          qty: "1 stk.",
+          supplier: "3deksperten",
+          searchQuery: "TMC2209",
+          priceIncVat: 79,
+        },
+        {
+          id: "cv2-ctrl",
+          cartItems: [
+            { label: "DOIT ESP32 30P", qty: 1, productId: "84454", productUrl: "https://bitbyg.dk/shop/doit-esp32-30p-iot-mainboard-cp2102/" },
+            { label: "LM2596S Buck #1 (5V)", qty: 1, productId: "515", productUrl: "https://bitbyg.dk/shop/dc-step-down-adjustable-regulator-lm2596-low-ripple/" },
+          ],
+          name: "ESP32 DevKit V1 + LM2596S 5,00 V Buck + 2× WAGO 221-415, sikring & BAT85",
+          spec: "Pos 11 · monteret i Zone 1–4 i V2_09 elektronikboks",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "ESP32",
+          priceIncVat: 130,
+        },
+        {
+          id: "cv2-sensors",
+          cartItems: [
+            { label: "LJ12A3-4-Z/BX M12 NPN", qty: 1, productId: "23417", productUrl: "https://bitbyg.dk/shop/lj12a3-4-zbx-inductive-proximity-sensor-detection-switch-npn-dc6-36v-normally-open/" },
+            { label: "TCS34725 RGB", qty: 1, productId: "47599", productUrl: "https://bitbyg.dk/shop/rgb-color-sensor-module-tcs34725/" },
+          ],
+          name: "LJ12A3-4-Z/BX M12 NPN + TCS34725 RGB + 5× DIN 9021 M6 kulstofstålskiver",
+          spec: "Pos 14 · monteret direkte i V2_11 sensorportal (TCS @ X=198, M12 @ X=222)",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "LJ12A3",
+          priceIncVat: 110,
+        },
+        {
+          id: "cv2-diverter",
+          cartItems: [
+            { label: "MG996R 180° Servo", qty: 1, productId: "2211", productUrl: "https://bitbyg.dk/shop/digital-servo-mg996r-180-degrees/" },
+            { label: "LM2596S Buck #2 (6V Servo)", qty: 1, productId: "515", productUrl: "https://bitbyg.dk/shop/dc-step-down-adjustable-regulator-lm2596-low-ripple/" },
+          ],
+          name: "MG996R Metal-Gear Servo + 25T Alu Skivehorn (Ø25×3) + Separat 6V LM2596S Buck #2",
+          spec: "Pos 15 · fast integreret i V2_12/13/14 (sliske X=368). Separat 6 V buck m. fælles GND!",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "MG996R",
+          priceIncVat: 120,
+        },
+        {
+          id: "cv2-fil",
+          cartItems: [{ label: "3DE Basic PETG 1kg (Sort)", qty: 1, variantId: "43307249533148" }],
+          name: "PETG Filament (879 g slicet over 9 MK4-plader · tilkøb ~149 kr.)",
+          spec: "Pos 16 · ikke medregnet i hardwarepris (1.007 kr. er ren mekanik + elektronik)",
+          qty: "879 g (egen)",
+          supplier: "3deksperten",
+          searchQuery: "PETG",
+          priceIncVat: 0,
+          isAddon: true,
+        },
+      ];
+      if (c.w5500) {
+        v2Lines.push({
+          id: "cv2-w5500",
+          cartItems: [{ label: "W5500 SPI-LAN", qty: 1, productId: "84868", productUrl: "https://bitbyg.dk/shop/w5500-spi-to-lan-ethernet-network-module/" }],
+          name: "W5500 SPI Ethernet LAN-modul (Modbus TCP port 502)",
+          spec: "Pos 13 · fast plads i V2_09 Zone 2 (+49 kr.)",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "W5500",
+          priceIncVat: 49,
+          isAddon: true,
+        });
+      }
+      if (c.psu12v) {
+        v2Lines.push({
+          id: "cv2-psu",
+          name: "12 V / 3 A (36 W) Ekstern CE SELV Strømforsyning",
+          spec: "Valgfrit tilkøb (udelades ved lab-PSU)",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "strømforsyning 12V",
+          priceIncVat: 119,
+          isAddon: true,
+        });
+      }
+      if (c.plc24v) {
+        v2Lines.push({
+          id: "cv2-plc",
+          name: "24 V PLC Side-Udvidelse (4-ch PC817 optokobler)",
+          spec: "Valgfrit tilkøb til Siemens/WAGO 24 V styring",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "optocoupler",
+          priceIncVat: 59,
+          isAddon: true,
+        });
+      }
+      return v2Lines;
+    }
+
     const isHD = c.variant === "heavy_duty";
     const vslotMm = c.length === "300" ? 188 : c.length === "450" ? 338 : 488;
     const chainLinks = c.length === "300" ? 44 : c.length === "450" ? 64 : 84;

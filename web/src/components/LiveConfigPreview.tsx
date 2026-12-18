@@ -140,6 +140,7 @@ function Dof6LivePreview({ config }: { config: ConfigState["dof6"] }) {
 
 function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
   const s = config.sensors;
+  const isV2 = config.variant === "v2_gt2";
   const isHD = config.variant === "heavy_duty";
   const activeCount =
     Number(s.inductiveM12) +
@@ -147,8 +148,10 @@ function ConveyorLivePreview({ config }: { config: ConfigState["conveyor"] }) {
     Number(s.tofVl53) +
     Number(s.ultrasonic);
 
-  let renderSrc = `/renders/conveyor_base.png`;
-  if (isHD && config.diverter) {
+  let renderSrc = isV2 ? `/renders/conveyor_v2_assembly.png` : `/renders/conveyor_base.png`;
+  if (isV2) {
+    renderSrc = `/renders/conveyor_v2_assembly.png`;
+  } else if (isHD && config.diverter) {
     renderSrc = `/renders/conveyor_hd_diverter.png`;
   } else if (isHD) {
     renderSrc = `/renders/conveyor_hd_base.png`;

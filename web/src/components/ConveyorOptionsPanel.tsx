@@ -15,11 +15,16 @@ const base: ConveyorConfig = {
   psu12v: false, w5500: false,
   sensors: { inductiveM12: false, colorTcs: false, tofVl53: false, ultrasonic: false },
 };
+const v2Base: ConveyorConfig = {
+  variant: "v2_gt2", length: "600", diverter: true, plc24v: false,
+  psu12v: false, w5500: true,
+  sensors: { inductiveM12: true, colorTcs: true, tofVl53: false, ultrasonic: false },
+};
 const presets: { title: string; subtitle: string; config: ConveyorConfig }[] = [
-  { title: "Simpel Basis", subtitle: "Billigst · hurtigst i gang", config: base },
-  { title: "Sorteringscelle", subtitle: "Aktiv udskydning + højde", config: { ...base, diverter: true, sensors: { ...base.sensors, tofVl53: true } } },
-  { title: "PLC & Industri", subtitle: "24 V I/O & Modbus TCP", config: { ...base, length: "450", plc24v: true, w5500: true } },
-  { title: "Heavy Duty 5 kg", subtitle: "3:1 gear til tunge emner", config: { ...base, variant: "heavy_duty", length: "450", diverter: true } },
+  { title: "v2 · 500 mm GT2 3:1", subtitle: "Anbefalet · ingen savning af skinner/aksler", config: v2Base },
+  { title: "Rev N Simpel Basis", subtitle: "Billigst · 300 mm 1:1 drev", config: base },
+  { title: "Rev N PLC & Industri", subtitle: "24 V I/O & Modbus TCP", config: { ...base, length: "450", plc24v: true, w5500: true } },
+  { title: "Rev N Heavy Duty 5 kg", subtitle: "3:1 tandhjul til tunge emner", config: { ...base, variant: "heavy_duty", length: "450", diverter: true } },
 ];
 const lengths = {
   "300": { links: 44, alu: 188 },
@@ -84,25 +89,40 @@ export function ConveyorOptionsPanel({ config, priceMode, onChange }: ConveyorOp
 
     <div>
       <dl className="grid grid-cols-3 gap-2 rounded-xl bg-slate-100/80 p-2 dark:bg-slate-800/60">
-        {[
+        {(config.variant === "v2_gt2" ? [
+          ["Drivlinje", "3:1 GT2 (SF_min 3,37)"],
+          ["Kæde & alu", "76+2 led · 2×500 mm usavet"],
+          ["Print & aksler", "0-support MK4 · 879 g / M8×130"],
+        ] : [
           ["Nyttelast", config.variant === "heavy_duty" ? "3–5 kg (3:1 gear)" : "Op til 1 kg (1:1)"],
           ["Kæde & alu", `${spec.links} led · ${spec.alu} mm alu`],
           ["Print & styrke", "0-support MK4 · FEM OK"],
-        ].map(([label, value]) => <div key={label} className="rounded-lg bg-white p-2 dark:bg-slate-900/60">
+        ]).map(([label, value]) => <div key={label} className="rounded-lg bg-white p-2 dark:bg-slate-900/60">
           <dt className="text-[10px] text-slate-500 dark:text-slate-400">{label}</dt>
           <dd className="mt-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200">{value}</dd>
         </div>)}
       </dl>
-      <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Skole-genbrug (genbrugt NEMA 17 + 2020-alu/mekaniksæt): ~{reusePrice.toLocaleString("da-DK")} kr. inkl. moms.</p>
+      {config.variant === "v2_gt2" ? (
+        <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">v2-komplet (100 % danske butikker): ~1.007 kr. ekskl. filament (~1.156 kr. inkl. 1 kg PETG).</p>
+      ) : (
+        <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Skole-genbrug (genbrugt NEMA 17 + 2020-alu/mekaniksæt): ~{reusePrice.toLocaleString("da-DK")} kr. inkl. moms.</p>
+      )}
     </div>
 
-    <section aria-label="Drivlinje">
-      <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Drivlinje</h3>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Choice selected={config.variant === "standard"} onClick={() => onChange({ ...config, variant: "standard" })} title="Standard 0-Support (1:1)" subtitle="Op til 1 kg · støttefri PETG · hurtigst at bygge" badge="Basis" green />
-        <Choice selected={config.variant === "heavy_duty"} onClick={() => onChange({ ...config, variant: "heavy_duty" })} title="Heavy Duty 3:1 Gear" subtitle="3–5 kg · lukket 17T:51T gearkasse & fuld glidebund" badge={price("+145 kr.", "+218 kr.")} />
+    <section aria-label="Drivlinje & Revision">
+      <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Drivlinje &amp; Revision</h3>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <Choice selected={config.variant === "v2_gt2"} onClick={() => onChange({ ...v2Base })} title="v2 · GT2 3:1 (500 mm)" subtitle="Usavede 2020, M8×130 & fast diverter" badge="Ny v2 · Anbefalet" green />
+        <Choice selected={config.variant === "standard"} onClick={() => onChange({ ...config, variant: "standard" })} title="Rev N · Standard (1:1)" subtitle="Op til 1 kg · støttefri PETG" badge="Legacy Rev N" />
+        <Choice selected={config.variant === "heavy_duty"} onClick={() => onChange({ ...config, variant: "heavy_duty" })} title="Rev N · Heavy Duty 3:1" subtitle="3–5 kg · 17T:51T gearkasse" badge={price("+145 kr.", "+218 kr.")} />
       </div>
     </section>
+    {config.variant === "v2_gt2" ? (
+      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs leading-relaxed text-emerald-900 dark:text-emerald-200">
+        <strong>v2 Standardpakke (fast integreret):</strong> 2× usavede 500 mm 20×20 V-Slot (C=480 mm), 2× stationære ISO 4014 M8×130 bolte m. 4× 608ZZ, GT2-20T → GT2-210 → 60T remdrev, MG996R diverter m. 22° skakt, LJ12A3 M12 og TCS34725 RGB. Ingen 5×8 kobling eller FC-03.
+      </div>
+    ) : (
+      <>
     <section aria-label="Båndlængde">
       <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Båndlængde</h3>
       <div className="grid grid-cols-3 gap-2">
@@ -113,6 +133,8 @@ export function ConveyorOptionsPanel({ config, priceMode, onChange }: ConveyorOp
       <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Aktiv sortering</h3>
       <Choice toggle selected={config.diverter} onClick={() => onChange({ ...config, diverter: !config.diverter })} title="MG996R Sorterings-arm" subtitle="Aktiv udskydning & 22° sidesliske" badge={price("+109 kr.", "+165 kr.")} />
     </section>
+      </>
+    )}
 
     <section className="rounded-xl border border-slate-200 dark:border-slate-700">
       <button type="button" aria-expanded={extrasOpen} aria-controls={extrasId} onClick={() => setExtrasOpen(open => !open)} className="flex w-full items-center gap-2 rounded-xl p-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-slate-800/50">

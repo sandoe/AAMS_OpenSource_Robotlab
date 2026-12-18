@@ -1,0 +1,340 @@
+{
+ "bed_mm": [
+  250.0,
+  210.0
+ ],
+ "usable_xy_mm": [
+  5.0,
+  5.0,
+  215.05,
+  204.98
+ ],
+ "gap_mm": 6.0,
+ "profile": "AAMS MK4 2026 PETG",
+ "plates": [
+  {
+   "plate": "Plate_01_Frame_And_Mounts.3mf",
+   "parts": [
+    "V2_01_Support_Foot_1",
+    "V2_01_Support_Foot_2",
+    "V2_06_Motor_Bracket_NEMA17",
+    "V2_03L_Idler_Tensioner_Block",
+    "V2_03R_Idler_Tensioner_Block",
+    "V2_02_Drive_Pillow_Block_L",
+    "V2_02_Drive_Pillow_Block_R",
+    "V2_07_GT2_Belt_Guard",
+    "V2_16_Idler_Retainer_Plate_1",
+    "V2_16_Idler_Retainer_Plate_2"
+   ]
+  },
+  {
+   "plate": "Plate_02_Drive_Sprockets_GT2.3mf",
+   "parts": [
+    "V2_04A_Drive_Sprocket_ToothDisc_L",
+    "V2_04C_Drive_Sprocket_ToothDisc_R",
+    "V2_05A_Idler_Sprocket_ToothDisc_L",
+    "V2_05C_Idler_Sprocket_ToothDisc_R",
+    "V2_04B_Drive_Sprocket_CenterHub",
+    "V2_05B_Idler_Sprocket_CenterHub"
+   ]
+  },
+  {
+   "plate": "Plate_03_Sprocket_Pins_Brim.3mf",
+   "parts": [
+    "V2_15_Sprocket_Pin_3mm_1",
+    "V2_15_Sprocket_Pin_3mm_2",
+    "V2_15_Sprocket_Pin_3mm_3",
+    "V2_15_Sprocket_Pin_3mm_4",
+    "V2_15_Sprocket_Pin_3mm_5",
+    "V2_15_Sprocket_Pin_3mm_6"
+   ]
+  },
+  {
+   "plate": "Plate_04_Glide_Deck.3mf",
+   "parts": [
+    "V2_08_Glide_Deck_Half_1",
+    "V2_08_Glide_Deck_Half_2"
+   ]
+  },
+  {
+   "plate": "Plate_05_Electronics_Sensors_Diverter.3mf",
+   "parts": [
+    "V2_09_Electronics_Box",
+    "V2_10_Electronics_Lid",
+    "V2_13_Diverter_Arm"
+   ]
+  },
+  {
+   "plate": "Plate_06_Electronics_Sensors_Diverter_Del2.3mf",
+   "parts": [
+    "V2_11_Sensor_Gantry",
+    "V2_14_Side_Chute",
+    "V2_12_Diverter_Mount_MG996R"
+   ]
+  },
+  {
+   "plate": "Plate_07_Chain_Links_x26_Batch1.3mf",
+   "parts": [
+    "CONV_06_Chain_Link_0Support_01",
+    "CONV_06_Chain_Link_0Support_02",
+    "CONV_06_Chain_Link_0Support_03",
+    "CONV_06_Chain_Link_0Support_04",
+    "CONV_06_Chain_Link_0Support_05",
+    "CONV_06_Chain_Link_0Support_06",
+    "CONV_06_Chain_Link_0Support_07",
+    "CONV_06_Chain_Link_0Support_08",
+    "CONV_06_Chain_Link_0Support_09",
+    "CONV_06_Chain_Link_0Support_10",
+    "CONV_06_Chain_Link_0Support_11",
+    "CONV_06_Chain_Link_0Support_12",
+    "CONV_06_Chain_Link_0Support_13",
+    "CONV_06_Chain_Link_0Support_14",
+    "CONV_06_Chain_Link_0Support_15",
+    "CONV_06_Chain_Link_0Support_16",
+    "CONV_06_Chain_Link_0Support_17",
+    "CONV_06_Chain_Link_0Support_18",
+    "CONV_06_Chain_Link_0Support_19",
+    "CONV_06_Chain_Link_0Support_20",
+    "CONV_06_Chain_Link_0Support_21",
+    "CONV_06_Chain_Link_0Support_22",
+    "CONV_06_Chain_Link_0Support_23",
+    "CONV_06_Chain_Link_0Support_24",
+    "CONV_06_Chain_Link_0Support_25",
+    "CONV_06_Chain_Link_0Support_26"
+   ]
+  },
+  {
+   "plate": "Plate_08_Chain_Links_x26_Batch2.3mf",
+   "parts": [
+    "CONV_06_Chain_Link_0Support_27",
+    "CONV_06_Chain_Link_0Support_28",
+    "CONV_06_Chain_Link_0Support_29",
+    "CONV_06_Chain_Link_0Support_30",
+    "CONV_06_Chain_Link_0Support_31",
+    "CONV_06_Chain_Link_0Support_32",
+    "CONV_06_Chain_Link_0Support_33",
+    "CONV_06_Chain_Link_0Support_34",
+    "CONV_06_Chain_Link_0Support_35",
+    "CONV_06_Chain_Link_0Support_36",
+    "CONV_06_Chain_Link_0Support_37",
+    "CONV_06_Chain_Link_0Support_38",
+    "CONV_06_Chain_Link_0Support_39",
+    "CONV_06_Chain_Link_0Support_40",
+    "CONV_06_Chain_Link_0Support_41",
+    "CONV_06_Chain_Link_0Support_42",
+    "CONV_06_Chain_Link_0Support_43",
+    "CONV_06_Chain_Link_0Support_44",
+    "CONV_06_Chain_Link_0Support_45",
+    "CONV_06_Chain_Link_0Support_46",
+    "CONV_06_Chain_Link_0Support_47",
+    "CONV_06_Chain_Link_0Support_48",
+    "CONV_06_Chain_Link_0Support_49",
+    "CONV_06_Chain_Link_0Support_50",
+    "CONV_06_Chain_Link_0Support_51",
+    "CONV_06_Chain_Link_0Support_52"
+   ]
+  },
+  {
+   "plate": "Plate_09_Chain_Links_x26_Batch3.3mf",
+   "parts": [
+    "CONV_06_Chain_Link_0Support_53",
+    "CONV_06_Chain_Link_0Support_54",
+    "CONV_06_Chain_Link_0Support_55",
+    "CONV_06_Chain_Link_0Support_56",
+    "CONV_06_Chain_Link_0Support_57",
+    "CONV_06_Chain_Link_0Support_58",
+    "CONV_06_Chain_Link_0Support_59",
+    "CONV_06_Chain_Link_0Support_60",
+    "CONV_06_Chain_Link_0Support_61",
+    "CONV_06_Chain_Link_0Support_62",
+    "CONV_06_Chain_Link_0Support_63",
+    "CONV_06_Chain_Link_0Support_64",
+    "CONV_06_Chain_Link_0Support_65",
+    "CONV_06_Chain_Link_0Support_66",
+    "CONV_06_Chain_Link_0Support_67",
+    "CONV_06_Chain_Link_0Support_68",
+    "CONV_06_Chain_Link_0Support_69",
+    "CONV_06_Chain_Link_0Support_70",
+    "CONV_06_Chain_Link_0Support_71",
+    "CONV_06_Chain_Link_0Support_72",
+    "CONV_06_Chain_Link_0Support_73",
+    "CONV_06_Chain_Link_0Support_74",
+    "CONV_06_Chain_Link_0Support_75",
+    "CONV_06_Chain_Link_0Support_76",
+    "CONV_06_Chain_Link_0Support_77",
+    "CONV_06_Chain_Link_0Support_78"
+   ]
+  }
+ ],
+ "slicer": {
+  "Plate_01_Frame_And_Mounts.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_01_Frame_And_Mounts.bgcode",
+   "bytes": 3326856,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 210,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.245,
+    5.245,
+    206.99,
+    199.965
+   ],
+   "in_bounds": true,
+   "ok": true
+  },
+  "Plate_02_Drive_Sprockets_GT2.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_02_Drive_Sprockets_GT2.bgcode",
+   "bytes": 4905601,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 142,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.245,
+    5.245,
+    185.184,
+    196.795
+   ],
+   "in_bounds": true,
+   "ok": true
+  },
+  "Plate_03_Sprocket_Pins_Brim.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_03_Sprocket_Pins_Brim.bgcode",
+   "bytes": 174669,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 83,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.247,
+    2.863,
+    7.787,
+    52.794
+   ],
+   "in_bounds": true,
+   "ok": true
+  },
+  "Plate_04_Glide_Deck.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_04_Glide_Deck.bgcode",
+   "bytes": 1447540,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 328,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.245,
+    5.245,
+    153.995,
+    200.795
+   ],
+   "in_bounds": true,
+   "ok": true
+  },
+  "Plate_05_Electronics_Sensors_Diverter.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_05_Electronics_Sensors_Diverter.bgcode",
+   "bytes": 2395184,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 301,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.245,
+    5.245,
+    208.395,
+    199.414
+   ],
+   "in_bounds": true,
+   "ok": true
+  },
+  "Plate_06_Electronics_Sensors_Diverter_Del2.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_06_Electronics_Sensors_Diverter_Del2.bgcode",
+   "bytes": 1656227,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 315,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.245,
+    5.245,
+    203.723,
+    201.195
+   ],
+   "in_bounds": true,
+   "ok": true
+  },
+  "Plate_07_Chain_Links_x26_Batch1.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_07_Chain_Links_x26_Batch1.bgcode",
+   "bytes": 4972126,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 36,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.245,
+    5.245,
+    214.795,
+    188.215
+   ],
+   "in_bounds": true,
+   "ok": true
+  },
+  "Plate_08_Chain_Links_x26_Batch2.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_08_Chain_Links_x26_Batch2.bgcode",
+   "bytes": 4971809,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 36,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.245,
+    5.245,
+    214.795,
+    188.215
+   ],
+   "in_bounds": true,
+   "ok": true
+  },
+  "Plate_09_Chain_Links_x26_Batch3.3mf": {
+   "bgcode": "02_print_files/prusa/bgcode/Plate_09_Chain_Links_x26_Batch3.bgcode",
+   "bytes": 4972329,
+   "returncode": 0,
+   "warnings": [],
+   "layers": 36,
+   "support_moves": 0,
+   "extrusion_bbox": [
+    5.245,
+    5.245,
+    214.795,
+    188.215
+   ],
+   "in_bounds": true,
+   "ok": true
+  }
+ },
+ "totals": {
+  "V2_01_Support_Foot": 2,
+  "V2_06_Motor_Bracket_NEMA17": 1,
+  "V2_03L_Idler_Tensioner_Block": 1,
+  "V2_03R_Idler_Tensioner_Block": 1,
+  "V2_02_Drive_Pillow_Block_L": 1,
+  "V2_02_Drive_Pillow_Block_R": 1,
+  "V2_07_GT2_Belt_Guard": 1,
+  "V2_16_Idler_Retainer_Plate": 2,
+  "V2_04A_Drive_Sprocket_ToothDisc_L": 1,
+  "V2_04C_Drive_Sprocket_ToothDisc_R": 1,
+  "V2_05A_Idler_Sprocket_ToothDisc_L": 1,
+  "V2_05C_Idler_Sprocket_ToothDisc_R": 1,
+  "V2_04B_Drive_Sprocket_CenterHub": 1,
+  "V2_05B_Idler_Sprocket_CenterHub": 1,
+  "V2_15_Sprocket_Pin_3mm": 6,
+  "V2_08_Glide_Deck_Half": 2,
+  "V2_09_Electronics_Box": 1,
+  "V2_10_Electronics_Lid": 1,
+  "V2_13_Diverter_Arm": 1,
+  "V2_11_Sensor_Gantry": 1,
+  "V2_14_Side_Chute": 1,
+  "V2_12_Diverter_Mount_MG996R": 1,
+  "CONV_06_Chain_Link_0Support": 78
+ }
+}

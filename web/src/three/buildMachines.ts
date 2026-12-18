@@ -704,6 +704,9 @@ export interface ConveyorHandle {
 }
 
 export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle {
+  if (cfg.variant === "v2_gt2") {
+    return buildConveyorV2Scene(cfg);
+  }
   const m = createMaterials();
   const { root, cad } = createCadRoot();
   const isHD = cfg.variant === "heavy_duty";
@@ -2122,6 +2125,402 @@ export function buildConveyorScene(cfg: ConfigState["conveyor"]): ConveyorHandle
 
   step(0, 0);
   return { root, ready, step, pickables, setAssemblyView, dispose: disposeAll };
+}
+
+function buildConveyorV2Scene(cfg: ConfigState["conveyor"]): ConveyorHandle {
+  const m = createMaterials();
+  const { root, cad } = createCadRoot();
+  const asm = new THREE.Group();
+  asm.position.set(-240, 0, 0);
+  cad.add(asm);
+
+  const parts: THREE.Object3D[] = [];
+  const pickables: THREE.Object3D[] = [];
+  const kit = createHardwareKit(m);
+  const ownedGeos: THREE.BufferGeometry[] = [];
+  const ownedMats: THREE.Material[] = [];
+  const stlGeos = new Set<THREE.BufferGeometry>();
+  const highlightMats = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+  let disposed = false;
+
+  let view: ConveyorAssemblyView = {
+    maxStep: 6,
+    hiddenGroups: new Set(),
+    explode: 0,
+    selectedGroup: null,
+    showFasteners: true,
+  };
+
+  const groupOfV2 = (name: string): { g: ConveyorPartGroupId; vec: THREE.Vector3 } => {
+    if (name.startsWith("V2_01")) return { g: "frame_base", vec: new THREE.Vector3(0, 0, -55) };
+    if (name.startsWith("V2_08")) return { g: "frame_sides", vec: new THREE.Vector3(0, 0, 35) };
+    if (name.startsWith("V2_02") || name.startsWith("V2_03") || name.startsWith("V2_16")) {
+      const sy = name.includes("_L") || name.includes("03L") ? -1 : 1;
+      return { g: "bearings_axes", vec: new THREE.Vector3(name.includes("02") ? -35 : 35, sy * 45, 20) };
+    }
+    if (name.startsWith("V2_04") || name.startsWith("V2_05") || name.startsWith("V2_15")) {
+      const dx = name.startsWith("V2_04") ? -25 : 25;
+      return { g: "sprockets", vec: new THREE.Vector3(dx, 0, 55) };
+    }
+    if (name.startsWith("V2_06") || name.startsWith("V2_07")) {
+      return { g: "motor_mount", vec: new THREE.Vector3(-35, -65, -25) };
+    }
+    if (name.startsWith("V2_09") || name.startsWith("V2_10")) {
+      return { g: "gantry_elec", vec: new THREE.Vector3(0, 0, -70) };
+    }
+    return { g: "gantry_elec", vec: new THREE.Vector3(0, name.startsWith("V2_14") ? 65 : 0, 85) };
+  };
+
+  const matOfV2 = (name: string): THREE.Material => {
+    if (name.startsWith(("V2_04" as unknown) as string)) return m.amber;
+    if (name.startsWith("V2_04") || name.startsWith("V2_05") || name.startsWith("V2_15")) return m.amber;
+    if (name.startsWith("V2_06") || name.startsWith("V2_07") || name.startsWith("V2_16")) return m.petgSky;
+    if (name.startsWith("V2_08")) return m.petgSlate;
+    if (name.startsWith("V2_11") || name.startsWith("V2_12") || name.startsWith("V2_13") || name.startsWith("V2_14")) return m.petgNavy;
+    return m.petgCharcoal;
+  };
+
+  const tagObj = <T extends THREE.Object3D>(o: T, g: ConveyorPartGroupId, vec: THREE.Vector3, isFastener = false): T => {
+    o.userData.partGroup = g;
+    o.userData.basePos = o.position.clone();
+    o.userData.explodeVec = vec.clone();
+    if (isFastener) o.userData.isFastener = true;
+    parts.push(o);
+    asm.add(o);
+    return o;
+  };
+
+  const toMat4 = (rows: number[][]): THREE.Matrix4 => {
+    const f = rows.flat();
+    return new THREE.Matrix4().set(
+      f[0], f[1], f[2], f[3],
+      f[4], f[5], f[6], f[7],
+      f[8], f[9], f[10], f[11],
+      f[12], f[13], f[14], f[15]
+    );
+  };
+
+  // Animated groups
+  const linkGroups: THREE.Group[] = Array.from({ length: 76 }, () => {
+    const g = new THREE.Group();
+    tagObj(g, "belt", new THREE.Vector3(0, 0, 50));
+    return g;
+  });
+  const armPivotGrp = new THREE.Group();
+  armPivotGrp.position.set(322.0, 74.2, 0);
+  tagObj(armPivotGrp, "gantry_elec", new THREE.Vector3(0, 55, 75));
+
+  const puckDefs: { color: THREE.Material; metal: boolean }[] = [
+    { color: m.chrome, metal: true },
+    { color: m.redPuck, metal: false },
+    { color: m.bluePuck, metal: false },
+  ];
+  const pucks = puckDefs.map((d, idx) => {
+    const grp = new THREE.Group();
+    tagObj(grp, "belt", new THREE.Vector3(0, 0, 90));
+    return {
+      grp,
+      mat: d.color,
+      metal: d.metal,
+      streamX: 60 + idx * 145,
+      x: 60 + idx * 145,
+      y: 0,
+      chuteProgress: -1,
+    };
+  });
+
+  const applyView = () => {
+    const o = view;
+    const showFast = o.showFasteners ?? true;
+    for (const part of parts) {
+      const g = part.userData.partGroup as string;
+      const visible = (CONVEYOR_GROUP_STEP[g] ?? 99) <= o.maxStep && !o.hiddenGroups.has(g);
+      part.visible = visible && (showFast || !part.userData.isFastener);
+      part.position.copy(part.userData.basePos as THREE.Vector3);
+      if (o.explode !== 0) part.position.addScaledVector(part.userData.explodeVec as THREE.Vector3, o.explode);
+      const sel = o.selectedGroup === g;
+      part.traverse((c) => {
+        const mesh = c as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const orig = (mesh.userData.origMat as THREE.Material) ?? mesh.material;
+        mesh.userData.origMat = orig;
+        if (!sel) {
+          mesh.material = orig;
+        } else {
+          let hi = highlightMats.get(orig);
+          if (!hi) {
+            hi = (orig as THREE.MeshStandardMaterial).clone();
+            hi.emissive = new THREE.Color(0x38bdf8);
+            hi.emissiveIntensity = 0.45;
+            highlightMats.set(orig, hi);
+          }
+          mesh.material = hi;
+        }
+      });
+    }
+  };
+
+  const ready = (async () => {
+    const resp = await fetch("/models/conveyor_v2/assembly_transforms_v2.json");
+    const tfJson = (await resp.json()) as {
+      parts: Record<
+        string,
+        {
+          print_to_world: number[][];
+          instances: { type: string; matrix: number[][] }[];
+        }
+      >;
+    };
+
+    const partNames = Object.keys(tfJson.parts);
+    const [v2Stls, chainG, puckG] = await Promise.all([
+      Promise.all(
+        partNames.map(async (n) => {
+          const g = await loadSTL(`/models/conveyor_v2/${n}.stl`);
+          stlGeos.add(g);
+          return [n, g] as const;
+        })
+      ),
+      loadSTL("/models/conveyor/CONV_06_Chain_Link.stl").then((g) => {
+        stlGeos.add(g);
+        return g;
+      }),
+      loadSTL("/models/conveyor/CONV_12_Workpiece_Puck_35mm.stl").then((g) => {
+        stlGeos.add(g);
+        return g;
+      }),
+    ]);
+
+    const v2Map = Object.fromEntries(v2Stls);
+    const armWorldMat = toMat4(tfJson.parts["V2_13_Diverter_Arm"].print_to_world);
+    const armInvPivot = new THREE.Matrix4().makeTranslation(-322.0, -74.2, 0).multiply(armWorldMat);
+
+    for (const [name, info] of Object.entries(tfJson.parts)) {
+      const baseGeo = v2Map[name];
+      const { g, vec } = groupOfV2(name);
+      const baseMat = matOfV2(name);
+      const wMat = toMat4(info.print_to_world);
+      if (name === "V2_13_Diverter_Arm") {
+        const gArm = baseGeo.clone().applyMatrix4(armInvPivot);
+        ownedGeos.push(gArm);
+        armPivotGrp.add(makeMesh(gArm, baseMat));
+        continue;
+      }
+      for (const inst of info.instances) {
+        const totalMat = toMat4(inst.matrix).multiply(wMat);
+        const cloned = baseGeo.clone().applyMatrix4(totalMat);
+        if (totalMat.determinant() < 0) {
+          // Reverse face winding after mirror_y reflection
+          const idxAttr = cloned.getIndex();
+          if (idxAttr) {
+            const arr = idxAttr.array;
+            for (let i = 0; i < arr.length; i += 3) {
+              const tmp = arr[i + 1];
+              arr[i + 1] = arr[i + 2];
+              arr[i + 2] = tmp;
+            }
+            idxAttr.needsUpdate = true;
+          } else {
+            const pos = cloned.getAttribute("position");
+            for (let i = 0; i < pos.count; i += 3) {
+              for (let k = 0; k < 3; k++) {
+                const a = pos.array[(i + 1) * 3 + k];
+                pos.array[(i + 1) * 3 + k] = pos.array[(i + 2) * 3 + k];
+                pos.array[(i + 2) * 3 + k] = a;
+              }
+            }
+            pos.needsUpdate = true;
+          }
+          cloned.computeVertexNormals();
+        }
+        ownedGeos.push(cloned);
+        const mesh = makeMesh(cloned, baseMat);
+        tagObj(mesh, g, vec);
+      }
+    }
+
+    // 2x 500 mm 20x20 V-Slot rails (X in [-10, 490], |Y|=46, Z=60)
+    const railGeo = makeVSlot2020Geometry(500);
+    const railEdges = new THREE.EdgesGeometry(railGeo, 32);
+    const railEdgeMat = kit.makeEdgeMaterial();
+    ownedGeos.push(railGeo, railEdges);
+    for (const sy of [-46, 46]) {
+      const rail = new THREE.Mesh(railGeo, m.alu);
+      rail.position.set(240, sy, 60);
+      rail.add(new THREE.LineSegments(railEdges, railEdgeMat));
+      tagObj(rail, "frame_base", new THREE.Vector3(0, sy * 0.6, 0));
+    }
+
+    // 2x Stationary M8x130 axles (X=0 and X=480, Z=92) + 4x 608ZZ bearings
+    for (const ax of [0, 480]) {
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 130, 18), m.chrome);
+      bolt.position.set(ax, 7.4, 92);
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 5.3, 6), m.chrome);
+      head.position.set(ax, -60.25, 92);
+      const nyloc = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 8.0, 6), m.brass);
+      nyloc.position.set(ax, 61.6, 92);
+      tagObj(bolt, "bearings_axes", new THREE.Vector3(0, -55, 25), true);
+      tagObj(head, "bearings_axes", new THREE.Vector3(0, -55, 25), true);
+      tagObj(nyloc, "bearings_axes", new THREE.Vector3(0, 55, 25), true);
+    }
+    for (const [bx, by] of [
+      [0, -30.7],
+      [0, 21.7],
+      [480, -21.7],
+      [480, 21.7],
+    ] as [number, number][]) {
+      const brg = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 7, 22), m.chrome);
+      brg.position.set(bx, by, 92);
+      tagObj(brg, "bearings_axes", new THREE.Vector3(0, by < 0 ? -40 : 40, 25));
+    }
+
+    // Parallel NEMA 17 + GT2-20T pulley + GT2-210 belt loop (X=2, Z=28.28, Y_face=-13, belt Y=-28.45)
+    const nemaBody = new THREE.Mesh(new THREE.BoxGeometry(42.3, 40, 42.3), m.servoDark);
+    nemaBody.position.set(2.0, 7.0, 28.28);
+    const nemaShaft = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 24, 16), m.chrome);
+    nemaShaft.position.set(2.0, -25.0, 28.28);
+    const pinion = new THREE.Mesh(new THREE.CylinderGeometry(8.0, 8.0, 14, 24), m.alu);
+    pinion.position.set(2.0, -24.5, 28.28);
+    const beltMat = new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.75 });
+    ownedMats.push(beltMat);
+    const beltRun1 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 6.0, 64.0), beltMat);
+    beltRun1.position.set(13.8, -28.45, 60.5);
+    beltRun1.rotation.y = 11.5 * DEG2RAD;
+    const beltRun2 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 6.0, 64.0), beltMat);
+    beltRun2.position.set(-11.8, -28.45, 60.5);
+    beltRun2.rotation.y = -11.5 * DEG2RAD;
+    tagObj(nemaBody, "motor_mount", new THREE.Vector3(-25, 25, -45));
+    tagObj(nemaShaft, "motor_mount", new THREE.Vector3(-25, 25, -45));
+    tagObj(pinion, "motor_mount", new THREE.Vector3(-30, -45, -25));
+    tagObj(beltRun1, "motor_mount", new THREE.Vector3(-30, -45, -15));
+    tagObj(beltRun2, "motor_mount", new THREE.Vector3(-30, -45, -15));
+
+    // MG996R servo + LJ12A3 M12 + TCS34725 RGB sensors
+    const servo = new THREE.Mesh(new THREE.BoxGeometry(40.7, 19.7, 42.9), m.servoDark);
+    servo.position.set(312.0, 74.2, 86.95);
+    const m12Body = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 60, 18), m.brass);
+    m12Body.rotation.x = Math.PI / 2;
+    m12Body.position.set(222.0, 0.0, 175.2);
+    const tcsMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.45 });
+    ownedMats.push(tcsMat);
+    const tcsBoard = new THREE.Mesh(new THREE.BoxGeometry(20.32, 20.32, 3.2), tcsMat);
+    tcsBoard.position.set(198.0, 0.0, 147.6);
+    tagObj(servo, "gantry_elec", new THREE.Vector3(0, 55, 45));
+    tagObj(m12Body, "gantry_elec", new THREE.Vector3(0, 0, 110));
+    tagObj(tcsBoard, "gantry_elec", new THREE.Vector3(0, 0, 95));
+
+    for (const lg of linkGroups) lg.add(makeMesh(chainG, m.amber));
+    for (const p of pucks) p.grp.add(makeMesh(puckG, p.mat));
+
+    asm.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) pickables.push(o);
+    });
+    applyView();
+  })();
+
+  // Closed-chain placement matching C_DIST=480, Z=92, N_LINKS=76 (15 mm pitch, ~28.98 mm pitch radius)
+  let offsetMm = 0;
+  let diverterDeg = 0;
+  const R_POLY = 28.9778;
+  const C_DIST = 480.0;
+  const AXLE_Z = 92.0;
+
+  function sampleTrack(sMm: number): { x: number; z: number; rotY: number } {
+    const straight = 480.0;
+    const arc = Math.PI * R_POLY;
+    const perim = 2 * straight + 2 * arc;
+    let s = ((sMm % perim) + perim) % perim;
+    if (s < straight) return { x: s, z: AXLE_Z + R_POLY, rotY: 0 };
+    s -= straight;
+    if (s < arc) {
+      const a = Math.PI / 2 - s / R_POLY;
+      return { x: C_DIST + R_POLY * Math.cos(a), z: AXLE_Z + R_POLY * Math.sin(a), rotY: Math.PI / 2 - a };
+    }
+    s -= arc;
+    if (s < straight) return { x: C_DIST - s, z: AXLE_Z - R_POLY, rotY: Math.PI };
+    s -= straight;
+    const a = -Math.PI / 2 - s / R_POLY;
+    return { x: R_POLY * Math.cos(a), z: AXLE_Z + R_POLY * Math.sin(a), rotY: Math.PI / 2 - a };
+  }
+
+  function step(dt: number, speedMmPerSec: number): ConveyorSensorStatus {
+    const dx = speedMmPerSec * dt;
+    offsetMm += dx;
+    const stepPerim = 76 * 15.0;
+    for (let i = 0; i < 76; i++) {
+      const pose = sampleTrack((i * stepPerim) / 76 + offsetMm);
+      linkGroups[i].position.set(pose.x, 0, pose.z);
+      linkGroups[i].rotation.set(0, pose.rotY, 0);
+    }
+
+    let metalDetected = false;
+    let colorDetected = "Ingen";
+    let irBlocked = false;
+    let gateTrigger = false;
+
+    for (const p of pucks) {
+      p.streamX = ((p.streamX + dx + 20) % 520) - 20;
+      if (p.chuteProgress >= 0) {
+        p.chuteProgress += Math.abs(dx) * 0.015;
+        p.y = 26 + Math.min(72, p.chuteProgress * 64);
+        const dropZ = 124.5 - Math.min(28, p.chuteProgress * 26);
+        p.grp.position.set(368, p.y, dropZ);
+        p.grp.rotation.set(-22 * DEG2RAD, 0, 0);
+        if (p.chuteProgress >= 1.2) {
+          p.chuteProgress = -1;
+          p.y = 0;
+        }
+      } else {
+        p.x = p.streamX;
+        p.grp.position.set(p.x, 0, 124.7);
+        p.grp.rotation.set(0, 0, 0);
+        if (Math.abs(p.x - 198) < 16) colorDetected = p.metal ? "Sølv (Metal)" : p.mat === m.redPuck ? "Rød" : "Blå";
+        if (Math.abs(p.x - 222) < 16) {
+          irBlocked = true;
+          if (p.metal) metalDetected = true;
+        }
+        if (p.metal && p.x >= 325 && p.x <= 385) {
+          gateTrigger = true;
+          if (p.x >= 362 && dx > 0) p.chuteProgress = 0;
+        }
+      }
+      p.grp.visible = !view.hiddenGroups.has("belt") && (view.maxStep >= 5);
+    }
+
+    diverterDeg += ((gateTrigger ? -65 : 0) - diverterDeg) * Math.min(1, Math.max(0.05, dt * 8));
+    armPivotGrp.rotation.set(0, 0, diverterDeg * DEG2RAD);
+
+    return {
+      encoderPulses: Math.floor(Math.abs(offsetMm) / 2.2),
+      irBlocked,
+      metalDetected,
+      colorDetected,
+      tofHeightMm: 0,
+      ultrasonicDetected: false,
+    };
+  }
+
+  step(0, 0);
+  return {
+    root,
+    ready,
+    step,
+    pickables,
+    setAssemblyView(opts) {
+      view = { ...opts, hiddenGroups: new Set(opts.hiddenGroups) };
+      applyView();
+    },
+    dispose() {
+      disposed = true;
+      for (const hi of highlightMats.values()) hi.dispose();
+      highlightMats.clear();
+      kit.dispose();
+      for (const g of ownedGeos) g.dispose();
+      for (const mt of ownedMats) mt.dispose();
+      for (const mt of Object.values(m) as THREE.Material[]) mt.dispose();
+      void disposed;
+    },
+  };
 }
 
 // ============================================================================

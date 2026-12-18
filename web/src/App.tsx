@@ -55,7 +55,7 @@ const SPRING = { type: "spring" as const, stiffness: 380, damping: 32 };
 // Tilladte værdier for alle string-union-felter i ConfigState (ukendte værdier fra URL falder tilbage til default).
 const ALLOWED_STRINGS: Record<string, readonly string[]> = {
   "dof6.tool": ["gripper", "suction", "pen"],
-  "conveyor.variant": ["standard", "heavy_duty"],
+  "conveyor.variant": ["v2_gt2", "standard", "heavy_duty"],
   "conveyor.length": ["300", "450", "600"],
   "delta.mount": ["alu2020", "overhead"],
   "delta.tool": ["gripper", "suction", "magnet", "pen"],
@@ -504,7 +504,9 @@ function ConfiguratorApp() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <a
                     href={
-                      activeId === "conveyor" && config.conveyor.variant === "heavy_duty"
+                      activeId === "conveyor" && config.conveyor.variant === "v2_gt2"
+                        ? `/downloads/conveyor_v2/README.md`
+                        : activeId === "conveyor" && config.conveyor.variant === "heavy_duty"
                         ? `${BLOB}/machines/02_modular_conveyor/05_assembly_guide/samleguide_heavy_duty.pdf`
                         : activeMachine.guideUrl
                     }
@@ -514,21 +516,29 @@ function ConfiguratorApp() {
                   >
                     <span className="flex items-center gap-2">
                       <FileText className="h-4 w-4" />
-                      {activeId === "conveyor" && config.conveyor.variant === "heavy_duty"
+                      {activeId === "conveyor" && config.conveyor.variant === "v2_gt2"
+                        ? "v2 Dokumentation & Build-guide"
+                        : activeId === "conveyor" && config.conveyor.variant === "heavy_duty"
                         ? "Samleguide Heavy-Duty (PDF)"
                         : "Samleguide (IKEA PDF)"}
                     </span>
                     <ExternalLink className="h-4 w-4" />
                   </a>
                   <a
-                    href={activeMachine.drawingsUrl}
+                    href={
+                      activeId === "conveyor" && config.conveyor.variant === "v2_gt2"
+                        ? `/downloads/conveyor_v2/AAMS_Pakke2_v2_Tekniske_Tegninger.pdf`
+                        : activeMachine.drawingsUrl
+                    }
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-between rounded-2xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:text-sky-300"
                   >
                     <span className="flex items-center gap-2">
                       <Wrench className="h-4 w-4" />
-                      {activeMachine.drawingsLabel}
+                      {activeId === "conveyor" && config.conveyor.variant === "v2_gt2"
+                        ? "2D A3 Tegninger v2 (23 ark)"
+                        : activeMachine.drawingsLabel}
                     </span>
                     <ExternalLink className="h-4 w-4" />
                   </a>
