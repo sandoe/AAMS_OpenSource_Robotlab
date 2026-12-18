@@ -142,13 +142,34 @@ for i,t in enumerate(import_step(C/'upstream_esp32.step').solids()):
  a.append(Pos(-25.75,-14.15,0)*t)
 save('esp32',a,source=upstream+'/Computing/SingleBoardComputers/ESP32/ESP32_DOIT_DevKit_v1 (header orientation adapted)')
 save('lm2596s',Pos(-21.6,-10.5,0)*import_step(C/'upstream_lm2596s.step'),source=upstream+'/Electrical%20Parts/DCDC/LM2596S_Buck_Module_43x21')
+# Remaining ISO fasteners (18 pieces): nuts ISO 4032 (chamfered hex, bore = nominal thread dia, no overlap with the screw shank),
+# washer ISO 7089 M3 (7.0 OD x 3.2 ID x 0.5) and ISO 4762 M2.5x6. Frame: base Z=0, +Z toward the head side.
+def nut(af,h,d):
+ e=af/math.sqrt(3);s=hexa(af,h)&chamfer(cyl(e,h).edges().filter_by(GeomType.CIRCLE),length=e-.475*af)
+ return s-cyl(d/2,h+2,-1)
+src='Local nominal ISO dimensions (B-Rep)'
+save('nut_m4',nut(7.0,3.2,4.0),'Nut base Z=0, +Z up; corners on local X',src)
+save('nut_m3',nut(5.5,2.4,3.0),'Nut base Z=0, +Z up; corners on local X',src)
+save('nut_m25',nut(5.0,2.0,2.5),'Nut base Z=0, +Z up; corners on local X',src)
+save('washer_m3',ring(3.5,1.6,.5),'Washer base Z=0, +Z up',src)
+save('m25x6',(cyl(2.25,2.5)-cyl(1.0,1.3,1.2))+cyl(1.25,6,-6),'Screw: head seat Z=0, shaft -Z',src)
+# M4 nuts: captive in V2_03L/R pull-screw pockets (x 469.3..472.6, y = -/+46, z = 92); hex corners along Y.
+for y in [-46,46]:place('nut_m4',[469.3,y,92],[0,90,30],'frame_base',True)
+# M3 nuts: 4 sprocket-clamp pockets (V2_04A/V2_05A, seat Y=-7.8, nut Y -10.2..-7.8, flats radial) + 4 e-box lid posts (nut Z 24.7..27.1).
+for x,z in [(11.455,103.455),(-11.455,80.545),(491.455,103.455),(468.545,80.545)]:place('nut_m3',[x,-7.8,z],[90,0,15],'bearings_axes',True)
+for x in [140.4,289.6]:
+ for y in [-18,18]:place('nut_m3',[x,y,24.7],[0,0,30],'gantry_elec',True)
+# M3 washers under the 4 sprocket-clamp M3x20 heads (seat Y=+7.8, 0.5 thick -> head seat Y=8.3)
+for x,z in [(11.455,103.455),(-11.455,80.545),(491.455,103.455),(468.545,80.545)]:place('washer_m3',[x,7.8,z],[-90,0,0],'bearings_axes',True)
+# M2.5 captive nuts below the TCS34725 PCB (Z 145.6..147.6)
+for x in [190.38,205.62]:place('nut_m25',[x,7.62,145.6],[0,0,0],'gantry_elec',True)
 # Euler XYZ to map screw local -Z onto schedule axis.
 def rotation(axis):return {(0,0,-1):(0,0,0),(0,0,1):(180,0,0),(0,1,0):(90,0,0),(0,-1,0):(-90,0,0),(1,0,0):(0,-90,0)}[tuple(axis)]
 for row in p['fastener_schedule']:
- n={'M4x10':'m4x10','M3x10':'m3x10','M3x20':'m3x20'}.get(row['id'])
+ n={'M4x10':'m4x10','M3x10':'m3x10','M3x20':'m3x20','M2.5x6':'m25x6'}.get(row['id'])
  if not n:continue
  for q in row['positions_mm']:
-  group='motor_mount' if q['use'] in ['NEMA17','motor_bracket','guard'] else 'gantry_elec' if q['use'] in ['servo_flange','lid','horn','ebox_ear','gantry','diverter_chute'] else 'frame_base'
+  group='motor_mount' if q['use'] in ['NEMA17','motor_bracket','guard'] else 'gantry_elec' if q['use'] in ['servo_flange','lid','horn','ebox_ear','gantry','diverter_chute','TCS'] else 'frame_base'
   place(n,q['origin'],rotation(q['axis']),group,True)
   if n=='m4x10' and q['use']!='tension_pull':
    # collar top at rail-face depth .3; local top Z=4.5 toward head.

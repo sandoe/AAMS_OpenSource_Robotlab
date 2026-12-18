@@ -129,8 +129,8 @@ TITLES = {
     "V2_10_Electronics_Lid": ("Elektroniklåg", ["4 × M3x10 i boksens stolper", "Låget printes med planside ned"]),
     "V2_11_Sensor_Gantry": ("Sensorportal", ["LJ12A3-4-Z/BX i Ø12,4 hul (sensorflade X=222)", "TCS34725 på 2 × M2,5x6 + M2,5-møtrik (X=198); 4 × M4x10"]),
     "V2_12_Diverter_Mount_MG996R": ("Diverterbeslag MG996R", ["4 × M3x10 til servo-flange", "2 × M4x10 + T-møtrik i skinne"]),
-    "V2_13_Diverter_Arm": ("Diverterarm", ["25T alu-horn med 2 × M3x20 på delcirkel R7", "Port ned til -65° mod sideskakt (X=368)"]),
-    "V2_14_Side_Chute": ("Sideskakt", ["2 × M4x10 + T-møtrik i skinne", "Rendevæg 1,6 mm under diverterarmens sweep"]),
+    "V2_13_Diverter_Arm": ("Diverterarm", ["25T alu-horn med 2 × M3x20 på delcirkel R7", "Port ned til -65° mod sideskakt på -Y (indløb X=347)"]),
+    "V2_14_Side_Chute": ("Sideskakt", ["2 × M4x10 + T-møtrik i -Y skinne", "Rendevæg 1,6 mm under diverterarmens sweep"]),
 }
 
 
@@ -208,10 +208,19 @@ def part_sheet(num: int, group: tuple, name: str) -> SheetSpec:
         *specifics,
         "Tegningsnr. AAMS-P2V2-" + code_of(name) + f" · gruppe {gl}: {gname.lower()}.",
     ]
+    dims = auto_dims(shape)
+    if name == "V2_13_Diverter_Arm":
+        # Ø25.4 at 40 degrees overlaps another diameter label in Z2.
+        # Its existing 140 degree alternative passes the same text QA.
+        indices = [i for i,d in enumerate(dims) if isinstance(d, DiaDim)
+                   and d.label == "Ø25,4"]
+        if len(indices) >= 2:
+            i,j = indices[:2]
+            dims[i],dims[j] = dims[j],dims[i]
     spec = SheetSpec(
         num, code_of(name), name, title, f"{name} · {ext}", name,
         qty_str=f"{qty} stk.", material="PETG", print_info="Uden støtte · MK4",
-        dims=auto_dims(shape), notes=notes[:5],
+        dims=dims, notes=notes[:5],
     )
     return spec
 
@@ -262,7 +271,7 @@ def assembly_sheet(shape: bd.Shape) -> SheetSpec:
     req(LinDim("Z1", (-10.0, -56.0, 50.0), (490.0, -56.0, 50.0), "H", -25.0))                      # 500 rails
     # Z2 top view: diverter pivot / chute trough datums
     req(LinDim("Z2", (0.0, -56.0, 70.0), (322.0, -56.0, 70.0), "H", -9.0, label="322"))
-    req(LinDim("Z2", (0.0, -56.0, 70.0), (368.0, -56.0, 70.0), "H", -17.0, label="368"))
+    req(LinDim("Z2", (0.0, -56.0, 70.0), (347.0, -56.0, 70.0), "H", -17.0, label="347"))
     # callouts on bearings / M8 / GT2 pinion
     req(DiaDim("Z1", Ax(480.0, -22.0, ax_z, 11.0, (0.0, 1.0, 0.0), pos_tol=4.0), angle_deg=50.0, leader_len=8.0,
                shelf_dir=1, label="608ZZ Ø22"))
@@ -300,7 +309,7 @@ def assembly_sheet(shape: bd.Shape) -> SheetSpec:
         canvas.add_text("Remtræk GT2 3:1 (20T → 60T) · C=63,75 · omslutning 156,96°", 125.0, 8.0, font_size=2.4, tag="asm_gt2")
         canvas.add_text("Kæde: 76 aktive led + 2 reserve · tandhjul 12T · C=480", 125.0, 1.0, font_size=2.4, tag="asm_belt")
         canvas.add_text("Sensorer: TCS34725 X=198 · LJ12A3-4-Z/BX X=222", 125.0, -6.0, font_size=2.4, tag="asm_sens")
-        canvas.add_text("Diverter-pivot X=322 · sideskakt X=368", 125.0, -13.0, font_size=2.4, tag="asm_div")
+        canvas.add_text("Diverter-pivot X=322 · sideskakt X=347 (indløb -Y, 322…409)", 125.0, -13.0, font_size=2.4, tag="asm_div")
 
     return SheetSpec(
         1, "ASM-V2", "AAMS_P2V2_ASM_Samling", "Samlet transportbånd 500 mm",
@@ -311,7 +320,7 @@ def assembly_sheet(shape: bd.Shape) -> SheetSpec:
             "Alle mål i mm. Skinner 2 × 500 mm 20x20 V-Slot; akselafstand C=480.",
             "Aksler 2 × M8x130 ISO 4014 (stationære) på 4 × 608ZZ; ingen koblinger eller kraver.",
             "Motor NEMA 17 + GT2-20T → GT2-210 lukket rem → 60T-krans på drev-tandhjul (3:1).",
-            "Sensor-datum X=198 (TCS34725) og X=222 (LJ12A3); diverter X=322, skakt X=368.",
+            "Sensor-datum X=198 (TCS34725) og X=222 (LJ12A3); diverter X=322, skakt X=347 (indløb -Y, 322…409).",
             "Alle skruer: M4x10 i Series-20 T-møtrik; antal og momenter se styklisten.",
         ],
     )

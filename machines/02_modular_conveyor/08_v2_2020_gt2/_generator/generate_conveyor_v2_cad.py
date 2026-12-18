@@ -790,29 +790,32 @@ def _wedge(origin_yz, n, dv, pts_xh, length):
     return sol
 
 
+CHUTE_X0, CHUTE_X1 = 322.0, 409.0                 # inner -X wall at 325.5 <= 327.0 (puck Xmin 329.5 -> 4.0 mm clear)
+CHUTE_SCREW_X = (358.0, 397.0)
 CHUTE_WALL_Z_MAX = ARM_BLADE_Z0 - 1.6            # 125.4 -> 1.6 mm below the swept blade everywhere in 0..-65 deg
 
 
 def build_chute():
+    """Side chute on the -Y rail (opposite the +Y MG996R mount): the V2_13 arm pushes pucks over the belt towards -Y into this trough."""
     up = (1, 0, 0)
     d = Drill(up)
-    x0, x1 = 346.0, 409.0
+    x0, x1 = CHUTE_X0, CHUTE_X1
     ang = math.radians(22.0)
     ca, sa = math.cos(ang), math.sin(ang)
-    y0, z0, L, T, H = 26.0, 124.4, 82.0, 3.6, 15.0
-    y1, z1 = y0 + L * ca, z0 - L * sa
-    floor = [(y0, z0), (y1, z1), (y1 - T * sa, z1 - T * ca), (y0 - T * sa, z0 - T * ca)]
+    y0, z0, L, T, H = -26.0, 124.4, 82.0, 3.6, 15.0
+    y1, z1 = y0 - L * ca, z0 - L * sa
+    floor = [(y0, z0), (y1, z1), (y1 + T * sa, z1 - T * ca), (y0 + T * sa, z0 - T * ca)]
     part = prism("x", floor, x0, x1)
-    part = part + bx(x0, x1, RAIL_OUT, HFACE_OUT, 50.0, 108.0)
-    n, dv = (sa, ca), (ca, -sa)
+    part = part + bx(x0, x1, -HFACE_OUT, -RAIL_OUT, 50.0, 108.0)
+    n, dv = (-sa, ca), (-ca, -sa)
     ramp = H * ROOF_SLOPE                       # 40 deg-from-vertical rib ramp
     walls = _wedge((y0, z0), n, dv, [(x0, -1.0), (x0 + 3.5, -1.0), (x0 + 3.5, H), (x0, H)], L)
     walls = walls + _wedge((y0, z0), n, dv, [(x1 - 3.5 - ramp, -1.0), (x1, -1.0), (x1, H), (x1 - 3.5, H), (x1 - 3.5 - ramp, 0.0)], L)
     # walls are clipped below the diverter-arm blade bottom (127.0) with >= 1.5 mm vertical clearance
-    part = part + (walls & bx(x0 - 1, x1 + 1, -10, 200, 0, CHUTE_WALL_Z_MAX))
-    for x in (358.0, 397.0):
-        part = part - d.tool((0, 1, 0), (x, RAIL_OUT + 5.0, 60.0), M4_R, 12.0)
-        part = part - d.tool((0, 1, 0), (x, HSEAT_OUT + 3.0, 60.0), M4_CB_R, 6.0)
+    part = part + (walls & bx(x0 - 1, x1 + 1, -200, 10, 0, CHUTE_WALL_Z_MAX))
+    for x in CHUTE_SCREW_X:
+        part = part - d.tool((0, 1, 0), (x, -(RAIL_OUT + 5.0), 60.0), M4_R, 12.0)
+        part = part - d.tool((0, 1, 0), (x, -(HSEAT_OUT + 3.0), 60.0), M4_CB_R, 6.0)
     wall("V2_14", "floor", T)
     wall("V2_14", "end wall", 3.5)
     wall("V2_14", "stem", HFACE_OUT - RAIL_OUT - 4.0)

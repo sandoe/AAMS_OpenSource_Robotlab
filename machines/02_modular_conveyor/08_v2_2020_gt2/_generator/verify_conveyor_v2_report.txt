@@ -1,9 +1,13 @@
 Independent v2 Gate Audit: actual exported print solids; strict no exclusions
-INPUT assembly_transforms_v2.json a7324dd50dc3cac9b8852db176e018b19467dacdd68bdc0134b4dd5e102f9151
-INPUT conveyor_v2_params.yaml c05e59d040ec8670973c4334b2cc4671faa22c786731a644eb3a8d498fc22183
-INPUT generate_conveyor_v2_cad.py be8ec2de9156c13d71317b7c0c89c93feb73ce9017e77ce1084744fa47501e64
+INPUT assembly_transforms_v2.json 11f7f83991db8867cff1992c370bb8269097ff87f30616b8262d5f275f1940b8
+INPUT build_cots_v2.py 87192749a7792afb98175658fb76a1c73b8ec16135173e7853135f683c0a26f4
+INPUT check_cots_v2.py caa36f0f59f28ba0fba99153a29a7927cfc55a029a434974c1c639dd86bdfd2f
+INPUT conveyor_v2_params.yaml d8e0816b07d24fda462e32c3e94f606537aeddbc6d598176a7f21d6e967919f3
+INPUT generate_conveyor_v2_cad.py fbfc93f3dff240b1c017c1e02209780a798462e54ed6a1fa7296e176b27959bd
+INPUT generate_conveyor_v2_drawings.py fefdb225e3c6385b3553b0e8b9164508076d4e3d7752471449c3e60df99872c9
+INPUT generate_conveyor_v2_plates.py d644fe2b1c93d599b6716db70ef87c7f36ef8dfd3afa743c7880d72215dbbfb1
 INPUT v2_cad_lib.py d90d2dd55a7545aa744e65d283bdb6d14df2e6a41af5f5e1cc508948735b2b59
-INPUT v2_final_audit.py 70db3867eca40543807157c9f8b797f700f4549c6c4ea6984de75b53e54f1946
+INPUT v2_final_audit.py 56ac688a4d1ebba36d413a2fbd490250ae0f51caa9b4ee565e01a94356061f5a
 PASS | positive Boolean overlap self-test | expected 500 mm³
 PASS | negative Boolean self-test | 
 PASS | V2_01_Support_Foot STEP | solids=1; valid=True
@@ -159,7 +163,7 @@ PASS | V2_13_Diverter_Arm overhang >44° (STL discretisation margin) | 0 downwar
 PASS | V2_13_Diverter_Arm transform inverse | 
 PASS | V2_14_Side_Chute STEP | solids=1; valid=True
 PASS | V2_14_Side_Chute STL | watertight=True; winding=True
-PASS | V2_14_Side_Chute parity | volume error=0.000006%; bbox error=0.000001%
+PASS | V2_14_Side_Chute parity | volume error=0.000007%; bbox error=0.000001%
 PASS | V2_14_Side_Chute print Z=0 | STEP=-3.41035429e-15; STL=0
 PASS | V2_14_Side_Chute overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
 PASS | V2_14_Side_Chute overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
@@ -386,7 +390,14 @@ PASS | full nominal matrix component coverage | 75 nominal solids; not vendor ge
 PASS | arm 0..-65 degrees continuous B-Rep union | 12 union members; 0 intersections; 0 construction errors
 PASS | servo insertion continuous B-Rep union | 8 union members; 0 intersections; 0 construction errors
 PASS | ebox bottom drop continuous B-Rep union | 464 union members; 0 intersections; 0 construction errors
-PASS | puck deflection + chute slide continuous B-Rep union | 2 exact capsules; 0 intersections
+PASS | puck trajectory solid 0 | exact continuous B-Rep capsule
+PASS | puck trajectory solid 1 | exact continuous B-Rep capsule
+PASS | puck trajectory solid 2 | exact continuous B-Rep capsule
+PASS | puck deflection + chute slide continuous B-Rep union | 3 exact capsules; 0 intersections; maximum 0.000000000 mm³
+FAIL | chute settled slide floor footprint with 1 mm margin | 27.216021061/27.217100857 mm³ floor slice; excludes mouth transfer
+FAIL | chute mouth full floor footprint with 1 mm margin | 5.355259794/10.752100857 mm³; partial support at open mouth
+PASS | puck mouth pitch continuous B-Rep union | 4 union members; 0 intersections; 0 construction errors
+PASS | puck mouth release continuous B-Rep union | 4 union members; 0 intersections; 0 construction errors
 PASS | drive sprocket vertical drop-in V2_04A_Drive_Sprocket_ToothDisc_L#0 continuous B-Rep union | 740 union members; 0 intersections; 0 construction errors
 PASS | drive sprocket vertical drop-in V2_04B_Drive_Sprocket_CenterHub#0 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
 PASS | drive sprocket vertical drop-in V2_04C_Drive_Sprocket_ToothDisc_R#0 continuous B-Rep union | 66 union members; 0 intersections; 0 construction errors
@@ -414,4 +425,4 @@ PASS | ebox post 289.6,18.0 hex-pocket directional walls | 72 rays; min 1.799999
 PASS | V2_03L_Idler_Tensioner_Block M4 captive-pocket directional retained walls | 141 rays; min 5.843077062 mm; required 1.600000000
 PASS | V2_03R_Idler_Tensioner_Block M4 captive-pocket directional retained walls | 141 rays; min 5.843077062 mm; required 1.600000000
 PASS | GT2 nominal pitch loop | analytic length=210.054223 mm; C=63.751380 (SSOT motor x,z); small-pulley wrap=156.959°; V2_06 vertical slots give +/-2.0 mm of motor travel = 4.00 mm of centre-distance adjustment
-SUMMARY {'PASS': 387, 'MEASURE': 12}
+SUMMARY {'PASS': 392, 'MEASURE': 12, 'FAIL': 2}

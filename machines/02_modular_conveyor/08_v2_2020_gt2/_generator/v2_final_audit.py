@@ -196,18 +196,86 @@ def motion_audit(v,placed,world,hardware):
           delta=(0,0,-service['ebox_drop']['drop_travel_mm']))
     pu=v.P['puck'];T=D['deflection_trajectory']
     r=pu['diameter_mm']/2;h=pu['height_mm'];cx=T['trough_centre_x_mm']
-    def capsule(y0,y1,z):
-        return (cyl('z',cx,y0,r,z,z+h)+bx(cx-r,cx+r,y0,y1,z,z+h)
-                +cyl('z',cx,y1,r,z,z+h))
-    seg1=capsule(*T['belt_push_y_range_mm'],T['belt_push_z_bottom_mm'])
-    sy,sz=T['chute_slide_start_yz_mm']
-    seg2=capsule(0,T['chute_slide_length_mm'],0).rotate(
-        Axis((cx,0,0),(1,0,0)),T['chute_slope_deg']).moved(Pos(0,sy,sz))
-    obstacles=list(placed)+[(n,o) for n,o in hardware.items() if n.startswith('rail_slotted_')]
-    hits=sum(v.pair('puck deflection segment '+str(i),s,n,o)>v.EPS
-             for i,s in enumerate((seg1,seg2)) for n,o in obstacles)
-    v.check(seg1.is_valid and seg2.is_valid and hits==0,
-            'puck deflection + chute slide continuous B-Rep union',f'2 exact capsules; {hits} intersections')
+    def capsule_xy(a,b,z):
+        # Exact Minkowski sum of a line segment and the circular puck footprint.
+        dx,dy=b[0]-a[0],b[1]-a[1]
+        length=math.hypot(dx,dy); nx,ny=-dy*r/length,dx*r/length
+        return (cyl('z',*a,r,z,z+h)+cyl('z',*b,r,z,z+h)+
+                prism('z',[(a[0]+nx,a[1]+ny),(b[0]+nx,b[1]+ny),
+                           (b[0]-nx,b[1]-ny),(a[0]-nx,a[1]-ny)],z,z+h))
+    path=T['puck_path_xy_mm']; sy,sz=T['chute_slide_start_yz_mm']
+    slope=abs(T['chute_slope_deg']); length=T['chute_slide_length_mm']
+    segments=[capsule_xy(a,b,T['belt_push_z_bottom_mm']) for a,b in zip(path,path[1:])]
+    slide=capsule_xy((cx,0),(cx,-length),0).rotate(
+        Axis((cx,0,0),(1,0,0)),slope).moved(Pos(0,sy,sz))
+    segments.append(slide)
+    obstacles=[(n,o.rotate(Axis((x,y,0),(0,0,1)),D['angle_range_deg'][1])
+                if n.startswith('V2_13') else o) for n,o in placed]
+    hits=0; maximum=0.0
+    for i,shape in enumerate(segments):
+        v.check(shape.is_valid,'puck trajectory solid '+str(i),'exact continuous B-Rep capsule')
+        for n,o in obstacles:
+            volume=v.pair('puck deflection segment '+str(i),shape,n,o)
+            maximum=max(maximum,volume); hits+=volume>v.EPS
+    v.check(hits==0,'puck deflection + chute slide continuous B-Rep union',
+            f'{len(segments)} exact capsules; {hits} intersections; maximum {maximum:.9f} mm³')
+    # Measure floor containment in the actual STEP B-Rep, with a 1 mm
+    # expanded footprint. No bounding-box inference can prove floor support.
+    chute=world['V2_14_Side_Chute']
+    floor_z=T['chute_floor_start_z_mm']
+    saved_r,saved_h=r,h
+    r+=T['support_margin_mm']; h=0.01
+    # Anchor support to the floor edge, independently of collision clearance.
+    probe=capsule_xy((cx,-r-0.1),(cx,-length),-h).rotate(
+        Axis((cx,0,0),(1,0,0)),slope).moved(Pos(0,sy,floor_z))
+    supported=v.common(probe,chute)
+    v.check(abs(supported-probe.volume)<1e-6,
+            'chute settled slide floor footprint with 1 mm margin',
+            f'{supported:.9f}/{probe.volume:.9f} mm³; '
+            f'missing {abs(supported-probe.volume):.9f} mm³; continuous centres {-r-0.1:g}..{-length:g}')
+    # Vertical projection of the ACTUAL exported floor measures available
+    # footprint support while the puck pitches/settles, not coplanar contact.
+    theta=math.radians(slope)
+    floor_faces=[]
+    for face in chute.faces():
+        if face.geom_type!=GeomType.PLANE:continue
+        n=face.normal_at(); c=face.center()
+        on_floor=abs(-(c.Y-sy)*math.sin(theta)+(c.Z-floor_z)*math.cos(theta))<1e-6
+        if on_floor and n.Z>0 and abs(n.Y+math.sin(theta))<1e-6:
+            floor_faces.append(face)
+    v.check(len(floor_faces)==1,'chute actual inclined support face',
+            f'{len(floor_faces)} exported planar floor faces')
+    if len(floor_faces)!=1:raise RuntimeError('Cannot establish unique floor face')
+    belt_top=pu['path']['chain_top_z_mm']
+    floor_column=Solid.extrude(floor_faces[0],(0,0,50))
+    belt=bx(cx-r-1,cx+r+1,-25,25,belt_top-h,belt_top)
+    support=belt+floor_column
+    # Continuous transfer: outside the gap the entire swept footprint must
+    # be supported. Any circular pose then loses at most area 2*r*gap.
+    transfer=capsule_xy((cx,sy+saved_r),(cx,sy-saved_r),belt_top-h)
+    gap=bx(cx-r-1,cx+r+1,sy,-25,belt_top-h-1,belt_top+1)
+    required=transfer-gap
+    missing=abs(required.volume-v.common(required,support))
+    gap_width=-25-sy
+    lower_bound=1-2*r*gap_width/(math.pi*r*r)
+    v.check(missing<1e-6 and 0<=gap_width and lower_bound>=0.9,
+            'belt to chute continuous transition footprint support',
+            f'missing outside gap {missing:.9f} mm³; every pose >= '
+            f'{100*lower_bound:.6f}% including 1 mm margin')
+    mouth=cyl('z',cx,sy,r,belt_top-h,belt_top)
+    supported=v.common(mouth,support)
+    v.check(supported/mouth.volume>=0.9,
+            'belt plus chute mouth footprint support',
+            f'{supported:.9f}/{mouth.volume:.9f} mm³; '
+            f'{100*supported/mouth.volume:.6f}% at Y={sy:g}')
+    r,h=saved_r,saved_h
+    # Also check the continuous pitch and release at the mouth, not just
+    # the disconnected horizontal and inclined translation envelopes.
+    mouth_puck=cyl('z',cx,sy,r,T['belt_push_z_bottom_mm'],T['belt_push_z_bottom_mm']+h)
+    pivot=Axis((cx,sy,T['belt_push_z_bottom_mm']),(1,0,0))
+    prove('puck mouth pitch',mouth_puck,obstacles,pivot=pivot,angle=slope)
+    prove('puck mouth release',mouth_puck.rotate(pivot,slope),obstacles,
+          delta=(0,0,sz-T['belt_push_z_bottom_mm']))
     drop=service['sprocket_axial_dropin']
     for tag,label,removable,is_mine in (
         ('V2_04','drive','V2_07',lambda obj:obj.center().X<200.0),
