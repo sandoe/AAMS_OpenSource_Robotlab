@@ -1,0 +1,49 @@
+{
+  "kind": "maker_cots",
+  "maker_part_id": "bearing_608",
+  "catalog": "maker_cots",
+  "part_number": "bearing_608",
+  "mpn": "BEARING_608",
+  "title": "608-2RS / 608ZZ Deep Groove Ball Bearing (8x22x7mm)",
+  "manufacturer": "ISO 15 / DIN 625-1 (608)",
+  "category": "bearing",
+  "clearance_mm": 0.0,
+  "length_mm": null,
+  "cutout_mode": false,
+  "maker_cots_script": "\"\"\"Auto-generated Build123d parametric model via maker_cots.\"\"\"\nimport math\nfrom build123d import (\n    Align, Axis, Box, BuildPart, BuildSketch, Circle, Cylinder,\n    Locations, Mode, Rectangle, RectangleRounded, SlotOverall,\n    export_step, extrude,\n)\n\nPART_ID = 'bearing_608'\nCLEARANCE_MM = 0.0000\nCUTOUT_MODE = False\n\nOUTPUT_STEP_PATH = None\n\ndef build():\n    with BuildPart() as bp:\n        Cylinder(11.0000, 7.0000, align=(Align.CENTER, Align.CENTER, Align.MIN))\n        if not CUTOUT_MODE:\n            Cylinder(4.0000, 9.0000, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)\n    return bp.part\n\npart = build()\nif OUTPUT_STEP_PATH:\n    export_step(part, OUTPUT_STEP_PATH)\n",
+  "distributor_url": "https://www.skf.com/",
+  "specs": {
+    "part_id": "bearing_608",
+    "mass_g": 12.0,
+    "bbox_mm": {
+      "min_x_mm": -11.0,
+      "max_x_mm": 11.0,
+      "min_y_mm": -11.0,
+      "max_y_mm": 11.0,
+      "min_z_mm": 0.0,
+      "max_z_mm": 7.0,
+      "size_x_mm": 22.0,
+      "size_y_mm": 22.0,
+      "size_z_mm": 7.0
+    },
+    "id_mm": 8.0,
+    "od_mm": 22.0,
+    "width_mm": 7.0,
+    "chamfer_min_mm": 0.3,
+    "shaft_shoulder_min_mm": 10.0,
+    "housing_shoulder_max_mm": 19.6,
+    "dynamic_load_cr_n": 3450.0,
+    "static_load_c0r_n": 1370.0,
+    "limiting_speed_rpm": 34000
+  },
+  "mating_specs": {
+    "mounting_holes": [],
+    "clearances_mm": {
+      "fdm_housing_press_fit_od_mm": 22.15,
+      "fdm_shaft_sliding_fit_id_mm": 7.9
+    },
+    "notes": [
+      "Standard ISO 15 Series 60 deep groove ball bearing."
+    ]
+  }
+}

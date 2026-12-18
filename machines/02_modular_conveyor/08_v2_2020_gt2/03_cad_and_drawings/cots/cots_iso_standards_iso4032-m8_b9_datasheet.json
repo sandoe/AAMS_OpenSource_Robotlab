@@ -1,0 +1,80 @@
+{
+  "catalog": "iso_standards",
+  "part_number": "ISO4032-M8",
+  "mpn": "ISO4032-M8-A2",
+  "title": "ISO4032-M8 \u2014 M8x1.25 18-8 Stainless Steel Hex Nut (ISO 4032)",
+  "manufacturer": "ISO 4032 / DIN 934 Standard",
+  "category": "fastener",
+  "cad_source_mode": "parametric_brep_bd_warehouse",
+  "step_path": "/home/aso/Dokumenter/github/aams/04_Udvikling/AAMS_OpenSource_Robotlab/machines/02_modular_conveyor/08_v2_2020_gt2/03_cad_and_drawings/cots/cots_iso_standards_iso4032-m8_b9.step",
+  "stl_path": "/home/aso/Dokumenter/github/aams/04_Udvikling/AAMS_OpenSource_Robotlab/machines/02_modular_conveyor/08_v2_2020_gt2/03_cad_and_drawings/cots/cots_iso_standards_iso4032-m8_b9.stl",
+  "kicad_mod_path": "",
+  "datasheet_pdf_path": "/home/aso/Dokumenter/github/aams/04_Udvikling/AAMS_OpenSource_Robotlab/machines/02_modular_conveyor/08_v2_2020_gt2/03_cad_and_drawings/cots/cots_iso_standards_iso4032-m8_b9_datasheet.pdf",
+  "downloaded_manufacturer_pdf": false,
+  "specifications": {
+    "standard_designation": "ISO4032-M8",
+    "thread_size": "M8-1.25",
+    "across_flats_mm": 13.0,
+    "nut_height_mm": 6.8,
+    "standard": "ISO 4032 / DIN 934",
+    "material": "18-8 Stainless Steel"
+  },
+  "mating_and_integration_specs": {
+    "mating_bolt_thread": "M8-1.25",
+    "seating_torque_nm": 24.5,
+    "proof_load_n": 21960.0
+  },
+  "viewport_png": "",
+  "brep_metrology": {
+    "volume_mm3": 651.2152,
+    "area_mm2": 661.9258,
+    "bbox_min_mm": [
+      -7.5046,
+      -6.5,
+      -0.0
+    ],
+    "bbox_max_mm": [
+      7.5046,
+      6.5,
+      6.8
+    ],
+    "bbox_mm": [
+      15.0091,
+      13.0,
+      6.8
+    ],
+    "bbox_size_mm": [
+      15.0091,
+      13.0,
+      6.8
+    ],
+    "solid_count": 1,
+    "face_count": 27,
+    "edge_count": 63,
+    "vertex_count": 38
+  },
+  "mesh_metrology": {
+    "stl_format": "binary",
+    "triangle_count": 1392,
+    "unique_vertex_count": 696,
+    "volume_mm3": 651.339222,
+    "surface_area_mm2": 661.868617,
+    "bounding_box_mm": {
+      "x_min": -7.504553,
+      "y_min": -6.5,
+      "z_min": 0.0,
+      "x_max": 7.504553,
+      "y_max": 6.5,
+      "z_max": 6.8,
+      "size_xyz": [
+        15.009107,
+        13.0,
+        6.8
+      ]
+    },
+    "boundary_half_edges": 0,
+    "non_manifold_half_edges": 0,
+    "is_watertight": true,
+    "is_manifold": true
+  }
+}

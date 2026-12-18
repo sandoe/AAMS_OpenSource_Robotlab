@@ -1,0 +1,4 @@
+{
+  "method": "OCCT STEP intersection, print_to_world + instance matrix; positive volume threshold 0.01 mm3",
+  "collisions": []
+}

@@ -1,0 +1,3792 @@
+{
+  "units": "mm",
+  "euler_order": "XYZ",
+  "rotation_units": "degrees",
+  "world_frame": "X conveyor length; Y transverse; Z up, before viewer assembly offset -240X",
+  "models": {
+    "608zz": {
+      "file": "cots_608zz.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -11.0,
+        -11.0,
+        0.0
+      ],
+      "bbox_max": [
+        11.0,
+        11.0,
+        7.0
+      ],
+      "faces": 24,
+      "color_regions": [],
+      "revision": "0ac5f2e8aa14"
+    },
+    "m4x10": {
+      "file": "cots_m4x10.stl",
+      "frame": "Screws: head seat Z=0, shaft -Z; NEMA: mounting face Z=0, shaft +Z",
+      "source": "Existing cots_search_and_fetch_part STEP",
+      "bbox_min": [
+        -3.61,
+        -3.61,
+        -10.0
+      ],
+      "bbox_max": [
+        3.61,
+        3.61,
+        4.0000001
+      ],
+      "faces": 13,
+      "color_regions": [],
+      "revision": "815bae944e7b"
+    },
+    "m3x10": {
+      "file": "cots_m3x10.stl",
+      "frame": "Screws: head seat Z=0, shaft -Z; NEMA: mounting face Z=0, shaft +Z",
+      "source": "Existing cots_search_and_fetch_part STEP",
+      "bbox_min": [
+        -2.84,
+        -2.84,
+        -10.0
+      ],
+      "bbox_max": [
+        2.8400001,
+        2.84,
+        3.0000001
+      ],
+      "faces": 13,
+      "color_regions": [],
+      "revision": "96bbac4f595a"
+    },
+    "m3x20": {
+      "file": "cots_m3x20.stl",
+      "frame": "Screws: head seat Z=0, shaft -Z; NEMA: mounting face Z=0, shaft +Z",
+      "source": "Existing cots_search_and_fetch_part STEP",
+      "bbox_min": [
+        -2.84,
+        -2.84,
+        -20.0
+      ],
+      "bbox_max": [
+        2.8400001,
+        2.84,
+        3.0000001
+      ],
+      "faces": 15,
+      "color_regions": [],
+      "revision": "232f7067e365"
+    },
+    "nema17": {
+      "file": "cots_nema17.stl",
+      "frame": "Screws: head seat Z=0, shaft -Z; NEMA: mounting face Z=0, shaft +Z",
+      "source": "Existing cots_search_and_fetch_part STEP",
+      "bbox_min": [
+        -21.209000000001303,
+        -21.2090000000013,
+        -40.0
+      ],
+      "bbox_max": [
+        21.2090000000013,
+        21.209000000001662,
+        24.0
+      ],
+      "faces": 51,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 6120,
+          "color": 6382955
+        },
+        {
+          "start": 6120,
+          "count": 660,
+          "color": 13357269
+        }
+      ],
+      "revision": "af11d92a2319"
+    },
+    "washer_m8": {
+      "file": "cots_washer_m8.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -8.0,
+        -8.0,
+        0.0
+      ],
+      "bbox_max": [
+        8.0,
+        8.0,
+        1.6
+      ],
+      "faces": 4,
+      "color_regions": [],
+      "revision": "5ed5e6d1b8b0"
+    },
+    "nyloc_m8": {
+      "file": "cots_nyloc_m8.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -7.505553499465135,
+        -6.5,
+        0.0
+      ],
+      "bbox_max": [
+        7.505553499465135,
+        6.500000000000001,
+        8.0
+      ],
+      "faces": 13,
+      "color_regions": [],
+      "revision": "0e3760a9b331"
+    },
+    "axle_m8x130": {
+      "file": "cots_axle_m8x130.stl",
+      "frame": "Head seat Z=0; shaft -Z",
+      "source": "Local ISO4014 nominal unthreaded-shank visualization",
+      "bbox_min": [
+        -7.505553499465135,
+        -6.5,
+        -130.0
+      ],
+      "bbox_max": [
+        7.505553499465135,
+        6.500000000000001,
+        5.3
+      ],
+      "faces": 13,
+      "color_regions": [],
+      "revision": "f055954c8a4c"
+    },
+    "gt2_20t": {
+      "file": "cots_gt2_20t.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -8.0,
+        -8.0,
+        -1e-07
+      ],
+      "bbox_max": [
+        8.0,
+        8.0,
+        13.0000001
+      ],
+      "faces": 51,
+      "color_regions": [],
+      "revision": "74ab4515df0b"
+    },
+    "mg996r": {
+      "file": "cots_mg996r.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -27.0,
+        -9.85,
+        0.0
+      ],
+      "bbox_max": [
+        27.0,
+        9.85,
+        49.3
+      ],
+      "faces": 190,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 36,
+          "color": 3487289
+        },
+        {
+          "start": 36,
+          "count": 36,
+          "color": 3487289
+        },
+        {
+          "start": 72,
+          "count": 36,
+          "color": 3487289
+        },
+        {
+          "start": 108,
+          "count": 2532,
+          "color": 3487289
+        },
+        {
+          "start": 2640,
+          "count": 600,
+          "color": 3487289
+        },
+        {
+          "start": 3240,
+          "count": 600,
+          "color": 12825214
+        },
+        {
+          "start": 3840,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 3876,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 3912,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 3948,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 3984,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4020,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4056,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4092,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4128,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4164,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4200,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4236,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4272,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4308,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4344,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4380,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4416,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4452,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4488,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4524,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4560,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4596,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4632,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4668,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4704,
+          "count": 36,
+          "color": 12825214
+        },
+        {
+          "start": 4740,
+          "count": 36,
+          "color": 12825214
+        }
+      ],
+      "revision": "211bca60312e"
+    },
+    "horn25t": {
+      "file": "cots_horn25t.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -12.5,
+        -12.5,
+        0.0
+      ],
+      "bbox_max": [
+        12.5,
+        12.5,
+        3.0
+      ],
+      "faces": 10,
+      "color_regions": [],
+      "revision": "c614b1898be6"
+    },
+    "tnut_m4": {
+      "file": "cots_tnut_m4.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -5.0,
+        -5.0,
+        -3.3306690738754696e-16
+      ],
+      "bbox_max": [
+        5.0,
+        5.0,
+        4.5
+      ],
+      "faces": 14,
+      "color_regions": [],
+      "revision": "856ecb248b5f"
+    },
+    "lj12a3": {
+      "file": "cots_lj12a3.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -10.96965511460289,
+        -9.5,
+        0.0
+      ],
+      "bbox_max": [
+        10.96965511460289,
+        9.500000000000002,
+        87.0
+      ],
+      "faces": 272,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 600,
+          "color": 12239043
+        },
+        {
+          "start": 600,
+          "count": 600,
+          "color": 12881204
+        },
+        {
+          "start": 1200,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 2424,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 3648,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 4872,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 6096,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 7320,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 8544,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 9768,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 10992,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 12216,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 13440,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 14664,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 15888,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 17112,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 18336,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 19560,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 20784,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 22008,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 23232,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 24456,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 25680,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 26904,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 28128,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 29352,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 30576,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 31800,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 33024,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 34248,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 35472,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 36696,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 37920,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 39144,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 40368,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 41592,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 42816,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 44040,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 45264,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 46488,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 47712,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 48936,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 50160,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 51384,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 52608,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 53832,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 55056,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 56280,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 57504,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 58728,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 59952,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 61176,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 62400,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 63624,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 64848,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 66072,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 67296,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 68520,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 69744,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 70968,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 72192,
+          "count": 1224,
+          "color": 12239043
+        },
+        {
+          "start": 73416,
+          "count": 684,
+          "color": 12239043
+        },
+        {
+          "start": 74100,
+          "count": 684,
+          "color": 12239043
+        },
+        {
+          "start": 74784,
+          "count": 600,
+          "color": 2237738
+        },
+        {
+          "start": 75384,
+          "count": 600,
+          "color": 2237738
+        },
+        {
+          "start": 75984,
+          "count": 600,
+          "color": 2237738
+        },
+        {
+          "start": 76584,
+          "count": 600,
+          "color": 2237738
+        }
+      ],
+      "revision": "fbbcff710096"
+    },
+    "esp32": {
+      "file": "cots_esp32.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "https://github.com/FreeCAD/FreeCAD-library/tree/abe9eaf5243196137c68b25dda740b30dae6a423/Computing/SingleBoardComputers/ESP32/ESP32_DOIT_DevKit_v1 (header orientation adapted)",
+      "bbox_min": [
+        -25.85,
+        -14.15,
+        0.0
+      ],
+      "bbox_max": [
+        25.75,
+        14.15,
+        10.9
+      ],
+      "faces": 270,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 36,
+          "color": 1653554
+        },
+        {
+          "start": 36,
+          "count": 18756,
+          "color": 1653554
+        },
+        {
+          "start": 18792,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 18828,
+          "count": 36,
+          "color": 12699598
+        },
+        {
+          "start": 18864,
+          "count": 36,
+          "color": 12699598
+        },
+        {
+          "start": 18900,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 18936,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 18972,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 19008,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 19044,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 19080,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19116,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19152,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19188,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19224,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19260,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19296,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19332,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19368,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19404,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19440,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19476,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19512,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19548,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19584,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19620,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 19656,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19692,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19728,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19764,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19800,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19836,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19872,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19908,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19944,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 19980,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 20016,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 20052,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 20088,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 20124,
+          "count": 36,
+          "color": 12891770
+        }
+      ],
+      "revision": "8ba42fa3cc8a"
+    },
+    "w5500": {
+      "file": "cots_w5500.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -27.7,
+        -14.2,
+        0.0
+      ],
+      "bbox_max": [
+        27.7,
+        14.2,
+        14.6
+      ],
+      "faces": 441,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 2532,
+          "color": 2118790
+        },
+        {
+          "start": 2532,
+          "count": 84,
+          "color": 12891770
+        },
+        {
+          "start": 2616,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 2652,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 2688,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2724,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2760,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2796,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2832,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2868,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2904,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2940,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2976,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3012,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3048,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3084,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3120,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3156,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3192,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3228,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3264,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3300,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3336,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3372,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3408,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3444,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3480,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3516,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3552,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3588,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3624,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3660,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3696,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3732,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3768,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3804,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3840,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3876,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3912,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3948,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3984,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4020,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4056,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4092,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4128,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4164,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4200,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4236,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4272,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4308,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4344,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4380,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4416,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4452,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4488,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4524,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4560,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4596,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4632,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4668,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4704,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4740,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4776,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4812,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4848,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4884,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4920,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4956,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4992,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 5028,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 5064,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 5100,
+          "count": 36,
+          "color": 12891770
+        }
+      ],
+      "revision": "df55a24c89de"
+    },
+    "tmc2209": {
+      "file": "cots_tmc2209.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -10.35,
+        -7.95,
+        0.0
+      ],
+      "bbox_max": [
+        10.35,
+        7.95,
+        7.8
+      ],
+      "faces": 415,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 2532,
+          "color": 9315382
+        },
+        {
+          "start": 2532,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 2568,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2604,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2640,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2676,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2712,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2748,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2784,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2820,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2856,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2892,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2928,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2964,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3000,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3036,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3072,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3108,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3144,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3180,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3216,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3252,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3288,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3324,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3360,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3396,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3432,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3468,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3504,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3540,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3576,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 3612,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3648,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 3684,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3720,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 3756,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3792,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 3828,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3864,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 3900,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3936,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 3972,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4008,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4044,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4080,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4116,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4152,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4188,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4224,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4260,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4296,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4332,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4368,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4404,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4440,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4476,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4512,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4548,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4584,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4620,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4656,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 4692,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 4728,
+          "count": 600,
+          "color": 2698032
+        },
+        {
+          "start": 5328,
+          "count": 36,
+          "color": 3292489
+        },
+        {
+          "start": 5364,
+          "count": 36,
+          "color": 3292489
+        },
+        {
+          "start": 5400,
+          "count": 36,
+          "color": 3292489
+        },
+        {
+          "start": 5436,
+          "count": 36,
+          "color": 3292489
+        },
+        {
+          "start": 5472,
+          "count": 36,
+          "color": 3292489
+        },
+        {
+          "start": 5508,
+          "count": 36,
+          "color": 3292489
+        }
+      ],
+      "revision": "444b3c254262"
+    },
+    "lm2596s": {
+      "file": "cots_lm2596s.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "https://github.com/FreeCAD/FreeCAD-library/tree/abe9eaf5243196137c68b25dda740b30dae6a423/Electrical%20Parts/DCDC/LM2596S_Buck_Module_43x21",
+      "bbox_min": [
+        -21.6,
+        -10.5,
+        0.0
+      ],
+      "bbox_max": [
+        21.6,
+        10.5,
+        13.6
+      ],
+      "faces": 146,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 3780,
+          "color": 2644362
+        },
+        {
+          "start": 3780,
+          "count": 660,
+          "color": 2698032
+        },
+        {
+          "start": 4440,
+          "count": 660,
+          "color": 2698032
+        },
+        {
+          "start": 5100,
+          "count": 660,
+          "color": 2698032
+        },
+        {
+          "start": 5760,
+          "count": 660,
+          "color": 2698032
+        },
+        {
+          "start": 6420,
+          "count": 1224,
+          "color": 2698032
+        },
+        {
+          "start": 7644,
+          "count": 1224,
+          "color": 2698032
+        },
+        {
+          "start": 8868,
+          "count": 60,
+          "color": 12891770
+        },
+        {
+          "start": 8928,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 8964,
+          "count": 60,
+          "color": 12891770
+        },
+        {
+          "start": 9024,
+          "count": 60,
+          "color": 12891770
+        },
+        {
+          "start": 9084,
+          "count": 60,
+          "color": 12891770
+        },
+        {
+          "start": 9144,
+          "count": 60,
+          "color": 12891770
+        },
+        {
+          "start": 9204,
+          "count": 60,
+          "color": 12891770
+        },
+        {
+          "start": 9264,
+          "count": 1272,
+          "color": 12891770
+        },
+        {
+          "start": 10536,
+          "count": 10392,
+          "color": 12891770
+        },
+        {
+          "start": 20928,
+          "count": 10392,
+          "color": 12891770
+        },
+        {
+          "start": 31320,
+          "count": 678,
+          "color": 12891770
+        },
+        {
+          "start": 31998,
+          "count": 36,
+          "color": 2698032
+        }
+      ],
+      "revision": "1c2cec93fab0"
+    },
+    "wago221": {
+      "file": "cots_wago221.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -15.2,
+        -10.7,
+        0.0
+      ],
+      "bbox_max": [
+        15.2,
+        10.7,
+        10.0
+      ],
+      "faces": 62,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 3156,
+          "color": 13686232
+        },
+        {
+          "start": 3156,
+          "count": 36,
+          "color": 12156484
+        },
+        {
+          "start": 3192,
+          "count": 36,
+          "color": 16221203
+        },
+        {
+          "start": 3228,
+          "count": 600,
+          "color": 16221203
+        },
+        {
+          "start": 3828,
+          "count": 36,
+          "color": 16221203
+        },
+        {
+          "start": 3864,
+          "count": 600,
+          "color": 16221203
+        },
+        {
+          "start": 4464,
+          "count": 36,
+          "color": 16221203
+        },
+        {
+          "start": 4500,
+          "count": 600,
+          "color": 16221203
+        },
+        {
+          "start": 5100,
+          "count": 36,
+          "color": 16221203
+        },
+        {
+          "start": 5136,
+          "count": 600,
+          "color": 16221203
+        },
+        {
+          "start": 5736,
+          "count": 36,
+          "color": 16221203
+        },
+        {
+          "start": 5772,
+          "count": 600,
+          "color": 16221203
+        }
+      ],
+      "revision": "8e7a97acd177"
+    },
+    "tcs34725": {
+      "file": "cots_tcs34725.stl",
+      "frame": "XY centred; Z=0 base; +Z component side",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -10.16,
+        -10.16,
+        0.0
+      ],
+      "bbox_max": [
+        10.16,
+        10.16,
+        2.8
+      ],
+      "faces": 106,
+      "color_regions": [
+        {
+          "start": 0,
+          "count": 2532,
+          "color": 6636696
+        },
+        {
+          "start": 2532,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 2568,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2604,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2640,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2676,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2712,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2748,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2784,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2820,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2856,
+          "count": 36,
+          "color": 2698032
+        },
+        {
+          "start": 2892,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2928,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 2964,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3000,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3036,
+          "count": 36,
+          "color": 12891770
+        },
+        {
+          "start": 3072,
+          "count": 36,
+          "color": 12891770
+        }
+      ],
+      "revision": "21d25f5a920c"
+    },
+    "gt2_210": {
+      "file": "cots_gt2_210.stl",
+      "frame": "World-aligned belt: centres XZ (2,28.28),(0,92); Y=-28.45 centre",
+      "source": "Local nominal detailed B-Rep",
+      "bbox_min": [
+        -20.098077435730374,
+        -31.449999999999996,
+        20.914391046641263
+      ],
+      "bbox_max": [
+        20.098148890377615,
+        -25.449999999999974,
+        112.09854792442457
+      ],
+      "faces": 1368,
+      "color_regions": [],
+      "revision": "24c17395154d"
+    }
+  },
+  "instances": [
+    {
+      "model": "608zz",
+      "position": [
+        0,
+        -34.2,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": false
+    },
+    {
+      "model": "608zz",
+      "position": [
+        0,
+        18.2,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": false
+    },
+    {
+      "model": "608zz",
+      "position": [
+        480,
+        -25.2,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": false
+    },
+    {
+      "model": "608zz",
+      "position": [
+        480,
+        18.2,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": false
+    },
+    {
+      "model": "nema17",
+      "position": [
+        2,
+        -13,
+        28.28
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": false
+    },
+    {
+      "model": "axle_m8x130",
+      "position": [
+        0,
+        -57.6,
+        92
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": true
+    },
+    {
+      "model": "washer_m8",
+      "position": [
+        0,
+        -57.6,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": true
+    },
+    {
+      "model": "washer_m8",
+      "position": [
+        0,
+        56,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": true
+    },
+    {
+      "model": "nyloc_m8",
+      "position": [
+        0,
+        57.6,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": true
+    },
+    {
+      "model": "axle_m8x130",
+      "position": [
+        480,
+        -57.6,
+        92
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": true
+    },
+    {
+      "model": "washer_m8",
+      "position": [
+        480,
+        -57.6,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": true
+    },
+    {
+      "model": "washer_m8",
+      "position": [
+        480,
+        56,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": true
+    },
+    {
+      "model": "nyloc_m8",
+      "position": [
+        480,
+        57.6,
+        92
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "bearings_axes",
+      "isFastener": true
+    },
+    {
+      "model": "gt2_20t",
+      "position": [
+        2,
+        -20,
+        28.28
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": false
+    },
+    {
+      "model": "mg996r",
+      "position": [
+        312,
+        74.2,
+        65.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "horn25t",
+      "position": [
+        322,
+        74.2,
+        114
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "lj12a3",
+      "position": [
+        222,
+        0,
+        145.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "tcs34725",
+      "position": [
+        198,
+        0,
+        149.2
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "esp32",
+      "position": [
+        171.95,
+        -15.5,
+        10.4
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "w5500",
+      "position": [
+        229.2,
+        -15.5,
+        10.4
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "tmc2209",
+      "position": [
+        156.35,
+        15.5,
+        10.4
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "lm2596s",
+      "position": [
+        192.10000000000002,
+        15.5,
+        10.4
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "wago221",
+      "position": [
+        232.7,
+        15.5,
+        10.4
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "wago221",
+      "position": [
+        266.7,
+        15.5,
+        10.4
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": false
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        100,
+        -46,
+        44.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        100.0,
+        -46.0,
+        54.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        100,
+        46,
+        44.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        100.0,
+        46.0,
+        54.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        380,
+        -46,
+        44.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        380.0,
+        -46.0,
+        54.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        380,
+        46,
+        44.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        380.0,
+        46.0,
+        54.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        21,
+        -46,
+        75.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        21.0,
+        -46.0,
+        65.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        21,
+        46,
+        75.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        21.0,
+        46.0,
+        65.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        34,
+        -46,
+        75.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        34.0,
+        -46.0,
+        65.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        34,
+        46,
+        75.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        34.0,
+        46.0,
+        65.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        446,
+        -46,
+        75.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        446.0,
+        -46.0,
+        65.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        446,
+        46,
+        75.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        446.0,
+        46.0,
+        65.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        458,
+        -46,
+        75.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        458.0,
+        -46.0,
+        65.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        458,
+        46,
+        75.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        458.0,
+        46.0,
+        65.2
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        4,
+        -46,
+        44.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        4.0,
+        -46.0,
+        54.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        31,
+        -46,
+        44.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        31.0,
+        -46.0,
+        54.8
+      ],
+      "rotation_deg": [
+        180,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        60,
+        30.6,
+        60
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        60.0,
+        40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        420,
+        -30.6,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        420.0,
+        -40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        150,
+        30.6,
+        60
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        150.0,
+        40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        330,
+        -30.6,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        330.0,
+        -40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        105,
+        -30.6,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        105.0,
+        -40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        375,
+        30.6,
+        60
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        375.0,
+        40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        200,
+        -30.6,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        200.0,
+        -40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        280,
+        30.6,
+        60
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        280.0,
+        40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        150,
+        -61.2,
+        60
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        150.0,
+        -51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        150,
+        61.2,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        150.0,
+        51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        258,
+        -61.2,
+        60
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        258.0,
+        -51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        258,
+        61.2,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        258.0,
+        51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        195,
+        -61.2,
+        60
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        195.0,
+        -51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        195,
+        61.2,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        195.0,
+        51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        225,
+        -61.2,
+        60
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        225.0,
+        -51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        225,
+        61.2,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        225.0,
+        51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        294,
+        61.2,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        294.0,
+        51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        330,
+        61.2,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        330.0,
+        51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        358,
+        61.2,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        358.0,
+        51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        397,
+        61.2,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        397.0,
+        51.2,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        -1,
+        -30.7,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        -1.0,
+        -40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        25.395,
+        -30.7,
+        60
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "tnut_m4",
+      "position": [
+        25.395,
+        -40.8,
+        60.0
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        469.3,
+        -46,
+        92
+      ],
+      "rotation_deg": [
+        0,
+        -90,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m4x10",
+      "position": [
+        469.3,
+        46,
+        92
+      ],
+      "rotation_deg": [
+        0,
+        -90,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        -13.5,
+        -18.5,
+        12.78
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        -13.5,
+        -18.5,
+        43.78
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        17.5,
+        -18.5,
+        12.78
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        17.5,
+        -18.5,
+        43.78
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        287.75,
+        69.2,
+        93.3
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        287.75,
+        79.2,
+        93.3
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        336.25,
+        69.2,
+        93.3
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        336.25,
+        79.2,
+        93.3
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        140.4,
+        -18,
+        29.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        140.4,
+        18,
+        29.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        289.6,
+        -18,
+        29.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x10",
+      "position": [
+        289.6,
+        18,
+        29.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x20",
+      "position": [
+        11.455,
+        8.3,
+        103.455
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m3x20",
+      "position": [
+        -11.455,
+        8.3,
+        80.545
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m3x20",
+      "position": [
+        491.455,
+        8.3,
+        103.455
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m3x20",
+      "position": [
+        468.545,
+        8.3,
+        80.545
+      ],
+      "rotation_deg": [
+        -90,
+        0,
+        0
+      ],
+      "group": "frame_base",
+      "isFastener": true
+    },
+    {
+      "model": "m3x20",
+      "position": [
+        315,
+        74.2,
+        133.8
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "m3x20",
+      "position": [
+        329,
+        74.2,
+        133.8
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "gantry_elec",
+      "isFastener": true
+    },
+    {
+      "model": "gt2_210",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "group": "motor_mount",
+      "isFastener": false
+    }
+  ],
+  "belt_pitch_path_length_mm": 210.0539526644493,
+  "belt_tooth_count": 105,
+  "limitations": [
+    "Nominal locally constructed visualization CAD, not supplier-certified models.",
+    "See collision_audit_v2.json for measured world-space printed-part intersections.",
+    "LJ12 thread crests are annular approximation.",
+    "Electronics header solder tails trimmed flush to PCB underside to fit the solid SSOT nests."
+  ]
+}

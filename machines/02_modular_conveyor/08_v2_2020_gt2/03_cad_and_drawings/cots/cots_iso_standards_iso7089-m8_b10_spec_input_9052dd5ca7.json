@@ -1,0 +1,29 @@
+{
+  "kind": "washer",
+  "catalog": "iso_standards",
+  "part_number": "ISO7089-M8",
+  "mpn": "ISO7089-M8-A2",
+  "title": "ISO7089-M8 \u2014 M8 18-8 Stainless Steel Flat Washer (ISO 7089)",
+  "manufacturer": "ISO 7089 / DIN 125 Standard",
+  "category": "fastener",
+  "metric_key": "M8",
+  "bd_size": "M8",
+  "inner_diam_mm": 8.4,
+  "washer_od_mm": 16.0,
+  "washer_t_mm": 1.6,
+  "material": "18-8 Stainless Steel",
+  "youngs_modulus_mpa": 193000.0,
+  "density_kg_m3": 7930.0,
+  "specs": {
+    "standard_designation": "ISO7089-M8",
+    "screw_size": "M8",
+    "inner_diameter_mm": 8.4,
+    "outer_diameter_mm": 16.0,
+    "thickness_mm": 1.6,
+    "standard": "ISO 7089 / DIN 125"
+  },
+  "mating_specs": {
+    "mating_screw_size": "M8-1.25",
+    "counterbore_clearance_diameter_mm": 15.5
+  }
+}
