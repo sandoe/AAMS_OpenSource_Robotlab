@@ -114,7 +114,7 @@ TITLES = {
     "V2_02_Drive_Pillow_Block_R": ("Drev-lejeblok højre", ["608ZZ presses i lejesæde; M8x130 aksel fast (ingen glidning)", "2 × M4x10 + T-møtrik i skinne"]),
     "V2_03L_Idler_Tensioner_Block": ("Idler-spænderblok venstre", ["Slidsen styrer M8x130 aksel: spændevej -1,5 til +3,0", "M4x10 trækskrue i indstøbt M4-møtrik spænder remmen"]),
     "V2_03R_Idler_Tensioner_Block": ("Idler-spænderblok højre", ["Slidsen styrer M8x130 aksel: spændevej -1,5 til +3,0", "M4x10 trækskrue i indstøbt M4-møtrik spænder remmen"]),
-    "V2_06_Motor_Bracket_NEMA17": ("Motorbeslag NEMA 17", ["4 × M3x10 til motor; lodret spændeslids ±2,0", "2 × M4x10 + T-møtrik i skinne"]),
+    "V2_06_Motor_Bracket_NEMA17": ("Motorhus NEMA 17", ["4 × M3x10 til motor; lodret spændeslids ±2,0", "4 × M4x10 + T-møtrik under begge skinner"]),
     "V2_04A_Drive_Sprocket_ToothDisc_L": ("Drev-tandhjul tandskive venstre", ["12 tænder, 15 mm deling; M3x20 spændebolte + M3-møtrik i sekskantlomme", "3 × Ø3 stifter (V2_15) låser skiverne til navet"]),
     "V2_04B_Drive_Sprocket_CenterHub": ("Drev-tandhjul centernav", ["Hul Ø9 frit mellem to 608ZZ", "Skiver monteres med 3 stifter Ø3 og 2 × M3x20"]),
     "V2_04C_Drive_Sprocket_ToothDisc_R": ("Drev-tandhjul tandskive højre", ["GT2 60T-krans (6,5 mm bånd) til GT2-210 rem", "3 × Ø3 stifter (V2_15) låser skiverne til navet"]),

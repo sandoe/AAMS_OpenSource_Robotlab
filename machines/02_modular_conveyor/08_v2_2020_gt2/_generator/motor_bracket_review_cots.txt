@@ -1,0 +1,18 @@
+608zz
+608zz
+608zz
+608zz
+nema17
+mg996r
+lj12a3
+tcs34725
+esp32
+w5500
+tmc2209
+lm2596s
+wago221
+wago221
+{
+  "method": "OCCT STEP intersection, print_to_world + instance matrix; positive volume threshold 0.01 mm3",
+  "collisions": []
+}

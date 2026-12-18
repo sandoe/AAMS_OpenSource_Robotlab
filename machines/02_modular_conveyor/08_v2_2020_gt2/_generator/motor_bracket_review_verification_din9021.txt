@@ -1,0 +1,488 @@
+Independent v2 Gate Audit: actual exported print solids; strict no exclusions
+INPUT assembly_transforms_v2.json 372a642fa89c90a4c8512abcefe02273ff16cd411b745aa18af593566efe8b2b
+INPUT build_cots_v2.py 1e599d20bf34f283100acfdf39cc9be8567a3fe27aae3a2026d8e8ca41dd7c17
+INPUT check_cots_v2.py caa36f0f59f28ba0fba99153a29a7927cfc55a029a434974c1c639dd86bdfd2f
+INPUT conveyor_v2_params.yaml 757568d7859f9e9bfe63b4d2c027ccb26647cc16c0754e5e51dbbc145667bc8e
+INPUT generate_conveyor_v2_cad.py 59a1be8f0087ff9f60c4e92da09e33315b0cdf96b35abef5b44692080ce36c63
+INPUT generate_conveyor_v2_drawings.py 0de8ffaaec44a4ec70b321ce58c1b7de474ca2f9cdb1c6675226a9800878a542
+INPUT generate_conveyor_v2_plates.py d644fe2b1c93d599b6716db70ef87c7f36ef8dfd3afa743c7880d72215dbbfb1
+INPUT motor_bracket_review.md 3c42716a55f881dc834b341eb0ff101904e757630b73ccfb931eeca36092848d
+INPUT motor_bracket_review_cots.txt e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+INPUT motor_bracket_review_verification.txt 487911002a3f3b11f1618fae6728ec3c862d7d58161d7cddd3c30321a5727e8b
+INPUT motor_bracket_review_verification_din9021.txt 1dff1241e39c167fa74e4caa9ebec1d24bbf562813508dda86dad51dc6241ff8
+INPUT motor_bracket_review_verification_final.txt 57a97d950beee63fbe2b898d44c4684a6b3a923aa767807e957aac62f8508177
+INPUT v2_cad_lib.py d90d2dd55a7545aa744e65d283bdb6d14df2e6a41af5f5e1cc508948735b2b59
+INPUT v2_final_audit.py f5c270131d771d70a331a5c7c303133a8e78bb32d85ea8a807ce179c75bb2bbc
+PASS | positive Boolean overlap self-test | expected 500 mm³
+PASS | negative Boolean self-test | 
+PASS | V2_01_Support_Foot STEP | solids=1; valid=True
+PASS | V2_01_Support_Foot STL | watertight=True; winding=True
+PASS | V2_01_Support_Foot parity | volume error=0.000001%; bbox error=0.000000%
+PASS | V2_01_Support_Foot print Z=0 | STEP=-5.55111512e-15; STL=0
+PASS | V2_01_Support_Foot overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_01_Support_Foot overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_01_Support_Foot transform inverse | 
+PASS | V2_02_Drive_Pillow_Block_L STEP | solids=1; valid=True
+PASS | V2_02_Drive_Pillow_Block_L STL | watertight=True; winding=True
+PASS | V2_02_Drive_Pillow_Block_L parity | volume error=0.009157%; bbox error=0.011759%
+PASS | V2_02_Drive_Pillow_Block_L print Z=0 | STEP=5.55111512e-15; STL=0
+PASS | V2_02_Drive_Pillow_Block_L overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_02_Drive_Pillow_Block_L overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_02_Drive_Pillow_Block_L transform inverse | 
+PASS | V2_02_Drive_Pillow_Block_R STEP | solids=1; valid=True
+PASS | V2_02_Drive_Pillow_Block_R STL | watertight=True; winding=True
+PASS | V2_02_Drive_Pillow_Block_R parity | volume error=0.014877%; bbox error=0.011759%
+PASS | V2_02_Drive_Pillow_Block_R print Z=0 | STEP=0; STL=0
+PASS | V2_02_Drive_Pillow_Block_R overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_02_Drive_Pillow_Block_R overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.3° from vertical
+PASS | V2_02_Drive_Pillow_Block_R transform inverse | 
+PASS | V2_03L_Idler_Tensioner_Block STEP | solids=1; valid=True
+PASS | V2_03L_Idler_Tensioner_Block STL | watertight=True; winding=True
+PASS | V2_03L_Idler_Tensioner_Block parity | volume error=0.001499%; bbox error=0.000000%
+PASS | V2_03L_Idler_Tensioner_Block print Z=0 | STEP=6.63913369e-15; STL=0
+PASS | V2_03L_Idler_Tensioner_Block overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_03L_Idler_Tensioner_Block overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_03L_Idler_Tensioner_Block transform inverse | 
+PASS | V2_03R_Idler_Tensioner_Block STEP | solids=1; valid=True
+PASS | V2_03R_Idler_Tensioner_Block STL | watertight=True; winding=True
+PASS | V2_03R_Idler_Tensioner_Block parity | volume error=0.001499%; bbox error=0.000000%
+PASS | V2_03R_Idler_Tensioner_Block print Z=0 | STEP=6.63913369e-15; STL=0
+PASS | V2_03R_Idler_Tensioner_Block overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_03R_Idler_Tensioner_Block overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_03R_Idler_Tensioner_Block transform inverse | 
+PASS | V2_16_Idler_Retainer_Plate STEP | solids=1; valid=True
+PASS | V2_16_Idler_Retainer_Plate STL | watertight=True; winding=True
+PASS | V2_16_Idler_Retainer_Plate parity | volume error=0.059683%; bbox error=0.015540%
+PASS | V2_16_Idler_Retainer_Plate print Z=0 | STEP=6.6446848e-15; STL=0
+PASS | V2_16_Idler_Retainer_Plate overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_16_Idler_Retainer_Plate overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.3° from vertical
+PASS | V2_16_Idler_Retainer_Plate transform inverse | 
+PASS | V2_04A_Drive_Sprocket_ToothDisc_L STEP | solids=1; valid=True
+PASS | V2_04A_Drive_Sprocket_ToothDisc_L STL | watertight=True; winding=True
+PASS | V2_04A_Drive_Sprocket_ToothDisc_L parity | volume error=0.040700%; bbox error=0.000001%
+PASS | V2_04A_Drive_Sprocket_ToothDisc_L print Z=0 | STEP=-8.29436915e-15; STL=0
+OVERHANG_DETAIL V2_04A_Drive_Sprocket_ToothDisc_L area >46deg 1.4995804122897027e-06 max angle 90.0
+PASS | V2_04A_Drive_Sprocket_ToothDisc_L overhang >45° | 6 downward triangles; 0.000001500 mm² above first 0.05 mm
+PASS | V2_04A_Drive_Sprocket_ToothDisc_L overhang >44° (STL discretisation margin) | 6 downward triangles; 0.000001500 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 90.0° from vertical
+PASS | V2_04A_Drive_Sprocket_ToothDisc_L transform inverse | 
+PASS | V2_04B_Drive_Sprocket_CenterHub STEP | solids=1; valid=True
+PASS | V2_04B_Drive_Sprocket_CenterHub STL | watertight=True; winding=True
+PASS | V2_04B_Drive_Sprocket_CenterHub parity | volume error=0.041479%; bbox error=0.015541%
+PASS | V2_04B_Drive_Sprocket_CenterHub print Z=0 | STEP=-2.70894418e-15; STL=0
+PASS | V2_04B_Drive_Sprocket_CenterHub overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_04B_Drive_Sprocket_CenterHub overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.7° from vertical
+PASS | V2_04B_Drive_Sprocket_CenterHub transform inverse | 
+PASS | V2_04C_Drive_Sprocket_ToothDisc_R STEP | solids=1; valid=True
+PASS | V2_04C_Drive_Sprocket_ToothDisc_R STL | watertight=True; winding=True
+PASS | V2_04C_Drive_Sprocket_ToothDisc_R parity | volume error=0.018974%; bbox error=0.000002%
+PASS | V2_04C_Drive_Sprocket_ToothDisc_R print Z=0 | STEP=-3.74145159e-15; STL=-8.8817842e-16
+OVERHANG_DETAIL V2_04C_Drive_Sprocket_ToothDisc_R area >46deg 1.4995804122897027e-06 max angle 90.0
+PASS | V2_04C_Drive_Sprocket_ToothDisc_R overhang >45° | 6 downward triangles; 0.000001500 mm² above first 0.05 mm
+PASS | V2_04C_Drive_Sprocket_ToothDisc_R overhang >44° (STL discretisation margin) | 6 downward triangles; 0.000001500 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 90.0° from vertical
+PASS | V2_04C_Drive_Sprocket_ToothDisc_R transform inverse | 
+PASS | V2_05A_Idler_Sprocket_ToothDisc_L STEP | solids=1; valid=True
+PASS | V2_05A_Idler_Sprocket_ToothDisc_L STL | watertight=True; winding=True
+PASS | V2_05A_Idler_Sprocket_ToothDisc_L parity | volume error=0.019283%; bbox error=0.000002%
+PASS | V2_05A_Idler_Sprocket_ToothDisc_L print Z=0 | STEP=-8.29436915e-15; STL=0
+OVERHANG_DETAIL V2_05A_Idler_Sprocket_ToothDisc_L area >46deg 1.4995804122897027e-06 max angle 90.0
+PASS | V2_05A_Idler_Sprocket_ToothDisc_L overhang >45° | 6 downward triangles; 0.000001500 mm² above first 0.05 mm
+PASS | V2_05A_Idler_Sprocket_ToothDisc_L overhang >44° (STL discretisation margin) | 6 downward triangles; 0.000001500 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 90.0° from vertical
+PASS | V2_05A_Idler_Sprocket_ToothDisc_L transform inverse | 
+PASS | V2_05B_Idler_Sprocket_CenterHub STEP | solids=1; valid=True
+PASS | V2_05B_Idler_Sprocket_CenterHub STL | watertight=True; winding=True
+PASS | V2_05B_Idler_Sprocket_CenterHub parity | volume error=0.041479%; bbox error=0.015541%
+PASS | V2_05B_Idler_Sprocket_CenterHub print Z=0 | STEP=-2.70894418e-15; STL=0
+PASS | V2_05B_Idler_Sprocket_CenterHub overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_05B_Idler_Sprocket_CenterHub overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.7° from vertical
+PASS | V2_05B_Idler_Sprocket_CenterHub transform inverse | 
+PASS | V2_05C_Idler_Sprocket_ToothDisc_R STEP | solids=1; valid=True
+PASS | V2_05C_Idler_Sprocket_ToothDisc_R STL | watertight=True; winding=True
+PASS | V2_05C_Idler_Sprocket_ToothDisc_R parity | volume error=0.018974%; bbox error=0.000002%
+PASS | V2_05C_Idler_Sprocket_ToothDisc_R print Z=0 | STEP=-3.74145159e-15; STL=-8.8817842e-16
+OVERHANG_DETAIL V2_05C_Idler_Sprocket_ToothDisc_R area >46deg 1.4995804122897027e-06 max angle 90.0
+PASS | V2_05C_Idler_Sprocket_ToothDisc_R overhang >45° | 6 downward triangles; 0.000001500 mm² above first 0.05 mm
+PASS | V2_05C_Idler_Sprocket_ToothDisc_R overhang >44° (STL discretisation margin) | 6 downward triangles; 0.000001500 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 90.0° from vertical
+PASS | V2_05C_Idler_Sprocket_ToothDisc_R transform inverse | 
+PASS | V2_15_Sprocket_Pin_3mm STEP | solids=1; valid=True
+PASS | V2_15_Sprocket_Pin_3mm STL | watertight=True; winding=True
+PASS | V2_15_Sprocket_Pin_3mm parity | volume error=0.044215%; bbox error=0.015541%
+PASS | V2_15_Sprocket_Pin_3mm print Z=0 | STEP=2.77555756e-17; STL=2.77555756e-17
+PASS | V2_15_Sprocket_Pin_3mm overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_15_Sprocket_Pin_3mm overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.4° from vertical
+PASS | V2_15_Sprocket_Pin_3mm transform inverse | 
+PASS | V2_06_Motor_Bracket_NEMA17 STEP | solids=1; valid=True
+PASS | V2_06_Motor_Bracket_NEMA17 STL | watertight=True; winding=True
+PASS | V2_06_Motor_Bracket_NEMA17 parity | volume error=0.000010%; bbox error=0.000001%
+PASS | V2_06_Motor_Bracket_NEMA17 print Z=0 | STEP=0; STL=0
+PASS | V2_06_Motor_Bracket_NEMA17 overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_06_Motor_Bracket_NEMA17 overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_06_Motor_Bracket_NEMA17 transform inverse | 
+PASS | V2_07_GT2_Belt_Guard STEP | solids=1; valid=True
+PASS | V2_07_GT2_Belt_Guard STL | watertight=True; winding=True
+PASS | V2_07_GT2_Belt_Guard parity | volume error=0.003595%; bbox error=0.000004%
+PASS | V2_07_GT2_Belt_Guard print Z=0 | STEP=5.3956839e-15; STL=0
+PASS | V2_07_GT2_Belt_Guard overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_07_GT2_Belt_Guard overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 0.0° from vertical
+PASS | V2_07_GT2_Belt_Guard transform inverse | 
+PASS | V2_08_Glide_Deck_Half STEP | solids=1; valid=True
+PASS | V2_08_Glide_Deck_Half STL | watertight=True; winding=True
+PASS | V2_08_Glide_Deck_Half parity | volume error=0.000004%; bbox error=0.000005%
+PASS | V2_08_Glide_Deck_Half print Z=0 | STEP=0; STL=0
+PASS | V2_08_Glide_Deck_Half overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_08_Glide_Deck_Half overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_08_Glide_Deck_Half transform inverse | 
+PASS | V2_09_Electronics_Box STEP | solids=1; valid=True
+PASS | V2_09_Electronics_Box STL | watertight=True; winding=True
+PASS | V2_09_Electronics_Box parity | volume error=0.000081%; bbox error=0.000002%
+PASS | V2_09_Electronics_Box print Z=0 | STEP=0; STL=0
+PASS | V2_09_Electronics_Box overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_09_Electronics_Box overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_09_Electronics_Box transform inverse | 
+PASS | V2_10_Electronics_Lid STEP | solids=1; valid=True
+PASS | V2_10_Electronics_Lid STL | watertight=True; winding=True
+PASS | V2_10_Electronics_Lid parity | volume error=0.000438%; bbox error=0.000002%
+PASS | V2_10_Electronics_Lid print Z=0 | STEP=0; STL=0
+PASS | V2_10_Electronics_Lid overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_10_Electronics_Lid overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 0.0° from vertical
+PASS | V2_10_Electronics_Lid transform inverse | 
+PASS | V2_11_Sensor_Gantry STEP | solids=1; valid=True
+PASS | V2_11_Sensor_Gantry STL | watertight=True; winding=True
+PASS | V2_11_Sensor_Gantry parity | volume error=0.000022%; bbox error=0.000002%
+PASS | V2_11_Sensor_Gantry print Z=0 | STEP=0; STL=0
+PASS | V2_11_Sensor_Gantry overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_11_Sensor_Gantry overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_11_Sensor_Gantry transform inverse | 
+PASS | V2_12_Diverter_Mount_MG996R STEP | solids=1; valid=True
+PASS | V2_12_Diverter_Mount_MG996R STL | watertight=True; winding=True
+PASS | V2_12_Diverter_Mount_MG996R parity | volume error=0.000277%; bbox error=0.000002%
+PASS | V2_12_Diverter_Mount_MG996R print Z=0 | STEP=-1.00470556e-14; STL=1.42108547e-14
+PASS | V2_12_Diverter_Mount_MG996R overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_12_Diverter_Mount_MG996R overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_12_Diverter_Mount_MG996R transform inverse | 
+PASS | V2_13_Diverter_Arm STEP | solids=1; valid=True
+PASS | V2_13_Diverter_Arm STL | watertight=True; winding=True
+PASS | V2_13_Diverter_Arm parity | volume error=0.020907%; bbox error=0.000167%
+PASS | V2_13_Diverter_Arm print Z=0 | STEP=-1.81247726e-15; STL=0
+PASS | V2_13_Diverter_Arm overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_13_Diverter_Arm overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 0.0° from vertical
+PASS | V2_13_Diverter_Arm transform inverse | 
+PASS | V2_14_Side_Chute STEP | solids=1; valid=True
+PASS | V2_14_Side_Chute STL | watertight=True; winding=True
+PASS | V2_14_Side_Chute parity | volume error=0.000007%; bbox error=0.000001%
+PASS | V2_14_Side_Chute print Z=0 | STEP=-3.41035429e-15; STL=0
+PASS | V2_14_Side_Chute overhang >45° | 0 downward triangles; 0.000000000 mm² above first 0.05 mm
+PASS | V2_14_Side_Chute overhang >44° (STL discretisation margin) | 0 downward triangles; 0.000000000 mm² above first 0.05 mm; steepest downward-facing triangle above the bed 40.0° from vertical
+PASS | V2_14_Side_Chute transform inverse | 
+PASS | assembly coverage | 30 placed
+PASS | exported printable static matrix | 30 items; 435 pairs; 0 nonzero/error; floor 1e-07 mm³
+PASS | static matrix including reconstructed COTS (diagnostic) | 41 items; 820 pairs; 0 nonzero/error; floor 1e-07 mm³
+PASS | legacy solver glide datum = v2 deck top | datum 117.5 mm (SSOT glide_deck.top_z_mm); worst pin lift onto the deck 0.943 mm (solver limit 1.0); chain pins above the deck are NOT lifted; no other solver line altered
+CHAIN SOURCE bbox [[-10.530000000000001, -24.0, -4.23], [10.530000000000001, 24.0, 3.0]]
+POSE dc=-1.5 phase=0 sprocket clocking=15+phase degrees (legacy tooth handoff)
+PASS | chain closure dc=-1.5 phase=0 | links=76 pin exceed=0.000000 play=0.000000; idler correction=2.967171°
+PASS | chain all-obstacle geometry dc=-1.5 phase=0 | 0 collisions; includes sprockets, deck, return motor/feet
+PASS | deck support dc=-1.5 phase=0 | link bbox-bottom minus deck top range 0.412568..0.442919 mm; BRep clashes above resolve local interference
+PASS | return-chain clearance V2_06_Motor_Bracket_NEMA17#0 dc=-1.5 phase=0 | min distance 4.788 mm (> 2.000 required)
+PASS | return-chain clearance V2_09_Electronics_Box#0 dc=-1.5 phase=0 | min distance 9.015 mm (> 2.000 required)
+PASS | return-chain clearance V2_10_Electronics_Lid#0 dc=-1.5 phase=0 | min distance 3.148 mm (> 2.000 required)
+PASS | return-chain clearance nema17 dc=-1.5 phase=0 | min distance 4.956 mm (> 2.000 required)
+PASS | return-chain clearance nema17 +slot dc=-1.5 phase=0 | min distance 2.986 mm (> 2.000 required)
+POSE dc=-1.5 phase=15 sprocket clocking=15+phase degrees (legacy tooth handoff)
+PASS | chain closure dc=-1.5 phase=15 | links=76 pin exceed=0.000000 play=0.030514; idler correction=3.093929°
+PASS | chain all-obstacle geometry dc=-1.5 phase=15 | 0 collisions; includes sprockets, deck, return motor/feet
+PASS | deck support dc=-1.5 phase=15 | link bbox-bottom minus deck top range 0.000000..0.000000 mm; BRep clashes above resolve local interference
+PASS | return-chain clearance V2_06_Motor_Bracket_NEMA17#0 dc=-1.5 phase=15 | min distance 4.497 mm (> 2.000 required)
+PASS | return-chain clearance V2_09_Electronics_Box#0 dc=-1.5 phase=15 | min distance 10.000 mm (> 2.000 required)
+PASS | return-chain clearance V2_10_Electronics_Lid#0 dc=-1.5 phase=15 | min distance 4.339 mm (> 2.000 required)
+PASS | return-chain clearance nema17 dc=-1.5 phase=15 | min distance 4.678 mm (> 2.000 required)
+PASS | return-chain clearance nema17 +slot dc=-1.5 phase=15 | min distance 2.704 mm (> 2.000 required)
+POSE dc=+0 phase=0 sprocket clocking=15+phase degrees (legacy tooth handoff)
+PASS | chain closure dc=+0 phase=0 | links=76 pin exceed=0.000000 play=0.000000; idler correction=0.000000°
+PASS | chain all-obstacle geometry dc=+0 phase=0 | 0 collisions; includes sprockets, deck, return motor/feet
+PASS | deck support dc=+0 phase=0 | link bbox-bottom minus deck top range 0.447775..0.447775 mm; BRep clashes above resolve local interference
+POSE dc=+0 phase=15 sprocket clocking=15+phase degrees (legacy tooth handoff)
+PASS | chain closure dc=+0 phase=15 | links=76 pin exceed=0.000000 play=0.009703; idler correction=0.000000°
+PASS | chain all-obstacle geometry dc=+0 phase=15 | 0 collisions; includes sprockets, deck, return motor/feet
+PASS | deck support dc=+0 phase=15 | link bbox-bottom minus deck top range 0.000000..0.000000 mm; BRep clashes above resolve local interference
+POSE dc=+3.1 phase=0 sprocket clocking=15+phase degrees (legacy tooth handoff)
+PASS | chain closure dc=+3.1 phase=0 | links=76 pin exceed=0.000000 play=0.096875; idler correction=0.000000°
+PASS | chain all-obstacle geometry dc=+3.1 phase=0 | 0 collisions; includes sprockets, deck, return motor/feet
+PASS | deck support dc=+3.1 phase=0 | link bbox-bottom minus deck top range 0.447775..0.447775 mm; BRep clashes above resolve local interference
+POSE dc=+3.1 phase=15 sprocket clocking=15+phase degrees (legacy tooth handoff)
+PASS | chain closure dc=+3.1 phase=15 | links=76 pin exceed=0.000000 play=0.106516; idler correction=0.000000°
+PASS | chain all-obstacle geometry dc=+3.1 phase=15 | 0 collisions; includes sprockets, deck, return motor/feet
+PASS | deck support dc=+3.1 phase=15 | link bbox-bottom minus deck top range 0.000000..0.000000 mm; BRep clashes above resolve local interference
+PASS | arm sampled sweep 0..-65° | 0 hits; 1° samples are not a continuous swept-volume proof
+PASS | lid recess floors directional B-Rep rays | 96/96 rays; minimum 2.000000000 mm; required 1.60
+PASS | ebox floor world datum | measured STEP bounding-box bottom must be Z=8.000
+PASS | V2_03L_Idler_Tensioner_Block clearance | nominal Ø4 shank common 0.000000000 mm³
+PASS | V2_03R_Idler_Tensioner_Block clearance | nominal Ø4 shank common 0.000000000 mm³
+PASS | puck exact continuous top-deck passage (nominal height) | 0 clashes against all printed instances including gantry; diversion dynamics and moving-chain contact are separate unresolved coverage
+PASS | M4x10 SSOT position coverage | 
+PASS | M3x10 SSOT position coverage | 
+PASS | M3x20 SSOT position coverage | 
+PASS | M8x130 SSOT position coverage | 
+PASS | M2.5x6 SSOT position coverage | 
+PASS | pillow/tensioner bolt_x and position schedule agree | [np.float64(21.0), np.float64(34.0), np.float64(446.0), np.float64(458.0)]
+PASS | nominal screw schedule | Counter({4.0: 40, 3.0: 18, 8.0: 2, 2.5: 2})
+PASS | M4x10 0 V2_01 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_0_V2_01 rail end margin | X [95.000000, 105.000000]; margin 105.000000 mm
+PASS | Series20_M4_0_V2_01 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 1 V2_01 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_1_V2_01 rail end margin | X [95.000000, 105.000000]; margin 105.000000 mm
+PASS | Series20_M4_1_V2_01 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 2 V2_01 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_2_V2_01 rail end margin | X [375.000000, 385.000000]; margin 105.000000 mm
+PASS | Series20_M4_2_V2_01 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 3 V2_01 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_3_V2_01 rail end margin | X [375.000000, 385.000000]; margin 105.000000 mm
+PASS | Series20_M4_3_V2_01 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 4 V2_02 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_4_V2_02 rail end margin | X [16.000000, 26.000000]; margin 26.000000 mm
+PASS | Series20_M4_4_V2_02 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 5 V2_02 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_5_V2_02 rail end margin | X [16.000000, 26.000000]; margin 26.000000 mm
+PASS | Series20_M4_5_V2_02 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 6 V2_02 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_6_V2_02 rail end margin | X [29.000000, 39.000000]; margin 39.000000 mm
+PASS | Series20_M4_6_V2_02 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 7 V2_02 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_7_V2_02 rail end margin | X [29.000000, 39.000000]; margin 39.000000 mm
+PASS | Series20_M4_7_V2_02 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 8 V2_03 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_8_V2_03 rail end margin | X [441.000000, 451.000000]; margin 39.000000 mm
+PASS | Series20_M4_8_V2_03 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 9 V2_03 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_9_V2_03 rail end margin | X [441.000000, 451.000000]; margin 39.000000 mm
+PASS | Series20_M4_9_V2_03 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 10 V2_03 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_10_V2_03 rail end margin | X [453.000000, 463.000000]; margin 27.000000 mm
+PASS | Series20_M4_10_V2_03 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 11 V2_03 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_11_V2_03 rail end margin | X [453.000000, 463.000000]; margin 27.000000 mm
+PASS | Series20_M4_11_V2_03 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 12 V2_06 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_12_V2_06 rail end margin | X [-1.000000, 9.000000]; margin 9.000000 mm
+PASS | Series20_M4_12_V2_06 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 13 V2_06 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_13_V2_06 rail end margin | X [26.000000, 36.000000]; margin 36.000000 mm
+PASS | Series20_M4_13_V2_06 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 14 V2_06 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_14_V2_06 rail end margin | X [-1.000000, 9.000000]; margin 9.000000 mm
+PASS | Series20_M4_14_V2_06 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 15 V2_06 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_15_V2_06 rail end margin | X [26.000000, 36.000000]; margin 36.000000 mm
+PASS | Series20_M4_15_V2_06 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 16 V2_08 slot-floor tip gap | 0.900000000 mm; stack 5.400; tip depth 4.600 mm
+PASS | Series20_M4_16_V2_08 rail end margin | X [55.000000, 65.000000]; margin 65.000000 mm
+PASS | Series20_M4_16_V2_08 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 17 V2_08 slot-floor tip gap | 0.900000000 mm; stack 5.400; tip depth 4.600 mm
+PASS | Series20_M4_17_V2_08 rail end margin | X [415.000000, 425.000000]; margin 65.000000 mm
+PASS | Series20_M4_17_V2_08 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 18 V2_08 slot-floor tip gap | 0.900000000 mm; stack 5.400; tip depth 4.600 mm
+PASS | Series20_M4_18_V2_08 rail end margin | X [145.000000, 155.000000]; margin 155.000000 mm
+PASS | Series20_M4_18_V2_08 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 19 V2_08 slot-floor tip gap | 0.900000000 mm; stack 5.400; tip depth 4.600 mm
+PASS | Series20_M4_19_V2_08 rail end margin | X [325.000000, 335.000000]; margin 155.000000 mm
+PASS | Series20_M4_19_V2_08 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 20 V2_08 slot-floor tip gap | 0.900000000 mm; stack 5.400; tip depth 4.600 mm
+PASS | Series20_M4_20_V2_08 rail end margin | X [100.000000, 110.000000]; margin 110.000000 mm
+PASS | Series20_M4_20_V2_08 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 21 V2_08 slot-floor tip gap | 0.900000000 mm; stack 5.400; tip depth 4.600 mm
+PASS | Series20_M4_21_V2_08 rail end margin | X [370.000000, 380.000000]; margin 110.000000 mm
+PASS | Series20_M4_21_V2_08 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 22 V2_08 slot-floor tip gap | 0.900000000 mm; stack 5.400; tip depth 4.600 mm
+PASS | Series20_M4_22_V2_08 rail end margin | X [195.000000, 205.000000]; margin 205.000000 mm
+PASS | Series20_M4_22_V2_08 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 23 V2_08 slot-floor tip gap | 0.900000000 mm; stack 5.400; tip depth 4.600 mm
+PASS | Series20_M4_23_V2_08 rail end margin | X [275.000000, 285.000000]; margin 205.000000 mm
+PASS | Series20_M4_23_V2_08 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 24 V2_09 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_24_V2_09 rail end margin | X [145.000000, 155.000000]; margin 155.000000 mm
+PASS | Series20_M4_24_V2_09 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 25 V2_09 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_25_V2_09 rail end margin | X [145.000000, 155.000000]; margin 155.000000 mm
+PASS | Series20_M4_25_V2_09 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 26 V2_09 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_26_V2_09 rail end margin | X [253.000000, 263.000000]; margin 227.000000 mm
+PASS | Series20_M4_26_V2_09 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 27 V2_09 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_27_V2_09 rail end margin | X [253.000000, 263.000000]; margin 227.000000 mm
+PASS | Series20_M4_27_V2_09 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 28 V2_11 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_28_V2_11 rail end margin | X [190.000000, 200.000000]; margin 200.000000 mm
+PASS | Series20_M4_28_V2_11 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 29 V2_11 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_29_V2_11 rail end margin | X [190.000000, 200.000000]; margin 200.000000 mm
+PASS | Series20_M4_29_V2_11 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 30 V2_11 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_30_V2_11 rail end margin | X [220.000000, 230.000000]; margin 230.000000 mm
+PASS | Series20_M4_30_V2_11 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 31 V2_11 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_31_V2_11 rail end margin | X [220.000000, 230.000000]; margin 230.000000 mm
+PASS | Series20_M4_31_V2_11 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 32 V2_12 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_32_V2_12 rail end margin | X [289.000000, 299.000000]; margin 191.000000 mm
+PASS | Series20_M4_32_V2_12 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 33 V2_12 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_33_V2_12 rail end margin | X [325.000000, 335.000000]; margin 155.000000 mm
+PASS | Series20_M4_33_V2_12 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 34 V2_14 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_34_V2_14 rail end margin | X [353.000000, 363.000000]; margin 127.000000 mm
+PASS | Series20_M4_34_V2_14 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 35 V2_14 slot-floor tip gap | 0.700000000 mm; stack 5.200; tip depth 4.800 mm
+PASS | Series20_M4_35_V2_14 rail end margin | X [392.000000, 402.000000]; margin 88.000000 mm
+PASS | Series20_M4_35_V2_14 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 36 V2_07 slot-floor tip gap | 0.800000000 mm; stack 5.300; tip depth 4.700 mm
+PASS | Series20_M4_36_V2_07 rail end margin | X [-6.000000, 4.000000]; margin 4.000000 mm
+PASS | Series20_M4_36_V2_07 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | M4x10 37 V2_07 slot-floor tip gap | 0.800000000 mm; stack 5.300; tip depth 4.700 mm
+PASS | Series20_M4_37_V2_07 rail end margin | X [20.395000, 30.395000]; margin 30.395000 mm
+PASS | Series20_M4_37_V2_07 nominal solid fit | 0 rail/printed clashes; reconstructed profile, 45 degree bottom wing chamfers
+PASS | Series20 T-nut schedule coverage | 38/38
+PASS | Series20 T-nut internal matrix | 38 items; 703 pairs; 0 nonzero/error; floor 1e-07 mm³
+PASS | flat head seat foot | 4/4 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat pillow/tensioner | 8/8 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat motor bracket | 4/4 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat deck | 8/8 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat ebox ear | 4/4 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat gantry | 4/4 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat diverter/chute | 4/4 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat guard | 2/2 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat lid | 4/4 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat horn | 2/2 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+PASS | flat head seat TCS | 2/2 seats have a planar face normal to the axis in the seat plane; 0 coaxial conical faces within 6 mm
+MEASURE | V2_02_Drive_Pillow_Block_L coaxial BRep face separations | min=1.800000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_02_Drive_Pillow_Block_R coaxial BRep face separations | min=1.800000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_16_Idler_Retainer_Plate coaxial BRep face separations | min=1.850000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_04A_Drive_Sprocket_ToothDisc_L coaxial BRep face separations | min=1.075000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_04B_Drive_Sprocket_CenterHub coaxial BRep face separations | min=19.900000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_04C_Drive_Sprocket_ToothDisc_R coaxial BRep face separations | min=1.075000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_05A_Idler_Sprocket_ToothDisc_L coaxial BRep face separations | min=1.075000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_05B_Idler_Sprocket_CenterHub coaxial BRep face separations | min=19.900000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_05C_Idler_Sprocket_ToothDisc_R coaxial BRep face separations | min=1.075000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_07_GT2_Belt_Guard coaxial BRep face separations | min=3.300000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_10_Electronics_Lid coaxial BRep face separations | min=1.850000 mm (face separation alone does not certify material continuity)
+MEASURE | V2_13_Diverter_Arm coaxial BRep face separations | min=2.100000 mm (face separation alone does not certify material continuity)
+PASS | DFM explicit V2_03L / V2_03R | files=['V2_03L_Idler_Tensioner_Block', 'V2_03R_Idler_Tensioner_Block']; qty=1 each; mirror_y instances=[]; R == CAD mirror of L: common 25112.566 of 25112.566 mm³
+PASS | tension range = pull-screw reach | measured slot centres 478.500..483.000 (travel -1.50..+3.00 mm); M4x10 reach +3.30 mm; nut wall 1.70 mm
+PASS | M8 stack protrusion | measured support span 112.000 + 2 DIN125 3.2 + nyloc 8.0 = 123.20 mm; M8x130 -> 6.80 mm thread protrusion (4.0..8.0 required)
+PASS | 608ZZ outer-race positive axial stop 608ZZ_drive_0 | stationary retaining collar 0.250 mm from the outer-race face (inward shoulder in V2_04/05 holds the other side); bore fit 22.15/22.00
+PASS | 608ZZ outer-race positive axial stop 608ZZ_drive_1 | stationary retaining collar 0.250 mm from the outer-race face (inward shoulder in V2_04/05 holds the other side); bore fit 22.15/22.00
+PASS | 608ZZ outer-race positive axial stop 608ZZ_idler_0 | stationary retaining collar 0.250 mm from the outer-race face (inward shoulder in V2_04/05 holds the other side); bore fit 22.15/22.00
+PASS | 608ZZ outer-race positive axial stop 608ZZ_idler_1 | stationary retaining collar 0.250 mm from the outer-race face (inward shoulder in V2_04/05 holds the other side); bore fit 22.15/22.00
+PASS | GT2 60T tooth profile (measured) | 60 circular R0.75 grooves; tip r=18.845 (OD 37.69); root r=18.095; pitch 2.0000 mm on r=19.099; tooth angle spread 6.00..6.00° (6.00 nominal)
+PASS | M3_washer_0.0_45_1 full planar support | 0.029405307/0.029405307 mm³ seat slice
+PASS | M3_washer_0.0_225_1 full planar support | 0.029405307/0.029405307 mm³ seat slice
+PASS | M3_washer_480.0_45_1 full planar support | 0.029405307/0.029405307 mm³ seat slice
+PASS | M3_washer_480.0_225_1 full planar support | 0.029405307/0.029405307 mm³ seat slice
+PASS | ISO7089 washer count | 4
+PASS | DIN9021 hardware / COTS manifest / fastener count | 4
+PASS | FC03 absent from V2 manifest | stationary axle; no encoder mount in V2
+PASS | M8 0.0 nominal protrusion | 6.800000000 mm
+PASS | M8 480.0 nominal protrusion | 6.800000000 mm
+PASS | full nominal COTS/hardware internal B-Rep matrix | 81 items; 3240 pairs; 0 nonzero/error; floor 1e-07 mm³
+PASS | full nominal COTS/hardware versus every printed instance | 2430 pairs; 0 clashes
+PASS | SSOT puck continuous passage through gantry | 0 nonzero intersections
+PASS | V2_03L_Idler_Tensioner_Block nut-to-slot directional material rays | measured [3.5783626467477454, 2.9606123086574367, 2.9606123086574367, 3.5783626467477454] mm
+PASS | V2_03R_Idler_Tensioner_Block nut-to-slot directional material rays | measured [3.5783626467477454, 2.9606123086574367, 2.9606123086574367, 3.5783626467477454] mm
+PASS | drive_x0 bearing 0 flat lip radial sections at nominal 0.25 gap | min overlap 1.100000000 mm; angles 0:30:330 deg = [1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1]
+PASS | drive_x0 bearing 1 flat lip radial sections at nominal 0.25 gap | min overlap 1.100000000 mm; angles 0:30:330 deg = [1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1]
+PASS | idler_x480 bearing 0 flat lip radial sections at nominal 0.25 gap | min overlap 1.100000000 mm; angles 0:30:330 deg = [1.099999999999341, 1.099999999999342, 1.0999999999993406, 1.099999999999341, 1.0999999999993406, 1.1, 1.099999999999341, 1.1, 1.099999999999342, 1.099999999999341, 1.0999999999993406, 1.099999999999342]
+PASS | idler_x480 bearing 1 flat lip radial sections at nominal 0.25 gap | min overlap 1.100000000 mm; angles 0:30:330 deg = [1.0999999999993415, 1.0999999999993422, 1.0999999999993408, 1.099999999999341, 1.0999999999993404, 1.1, 1.0999999999993406, 1.1, 1.099999999999342, 1.099999999999341, 1.0999999999993408, 1.0999999999993422]
+PASS | drive_x0 bearing 0 inward shoulder radial material sections | min 1.000000000 mm, 24 rays
+PASS | drive_x0 bearing 0 seat radial wall material sections | min 5.000000000 mm, 24 rays
+PASS | drive_x0 bearing 1 inward shoulder radial material sections | min 1.000000000 mm, 24 rays
+PASS | drive_x0 bearing 1 seat radial wall material sections | min 1.625000000 mm, 24 rays
+PASS | idler_x480 bearing 0 inward shoulder radial material sections | min 1.000000000 mm, 24 rays
+PASS | idler_x480 bearing 0 seat radial wall material sections | min 1.625000000 mm, 24 rays
+PASS | idler_x480 bearing 1 inward shoulder radial material sections | min 1.000000000 mm, 24 rays
+PASS | idler_x480 bearing 1 seat radial wall material sections | min 1.625000000 mm, 24 rays
+PASS | full nominal matrix component coverage | 81 nominal solids; not vendor geometry certification
+PASS | exported NEMA17 tension -2..+2 mm continuous B-Rep union | 22 union members; 0 intersections; 0 construction errors
+PASS | exported NEMA17 / entire dual-rail housing dz=-2 | 0.000000000 mm³; table Z_min=5.071000 mm
+PASS | exported NEMA17 dz=-2 clearance V2_02 | 24.243455220 mm
+PASS | exported NEMA17 dz=-2 clearance V2_07 | 18.538099174 mm
+PASS | exported NEMA17 / entire dual-rail housing dz=0 | 0.000000000 mm³; table Z_min=7.071000 mm
+PASS | exported NEMA17 dz=0 clearance V2_02 | 22.398685698 mm
+PASS | exported NEMA17 dz=0 clearance V2_07 | 18.044864117 mm
+PASS | exported NEMA17 / entire dual-rail housing dz=2 | 0.000000000 mm³; table Z_min=9.071000 mm
+PASS | exported NEMA17 dz=2 clearance V2_02 | 20.582932760 mm
+PASS | exported NEMA17 dz=2 clearance V2_07 | 17.764377867 mm
+PASS | NEMA17 DIN 9021 washer count | 4
+PASS | NEMA17 DIN 9021 exported washer x=-13.5 z=12.78 | OD 9.0 / ID 3.2 / thickness 0.8; volume 44.459819234 mm³
+FAIL | NEMA17 washer seat symmetric contact x=-13.5 z=10.78 dz=-2 | 69.211625%; left/right 10.568052886/16.343862141 mm²
+PASS | NEMA17 washer full-depth symmetric support x=-13.5 z=10.78 dz=-2 | 63.590338% depth-averaged material coverage; left/right 13.216324575/16.343862141 mm²; balance 0.808641462; depth 5.5 mm
+FAIL | NEMA17 washer seat symmetric contact x=-13.5 z=12.78 dz=0 | 69.191125%; left/right 11.681768956/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=-13.5 z=12.78 dz=0 | 61.880966% depth-averaged material coverage; left/right 12.813725334/16.880769373 mm²; balance 0.759072353; depth 5.5 mm
+PASS | NEMA17 washer seat symmetric contact x=-13.5 z=14.78 dz=2 | 77.203868%; left/right 12.459291642/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=-13.5 z=14.78 dz=2 | 71.582581% depth-averaged material coverage; left/right 13.753231840/16.880769373 mm²; balance 0.814727785; depth 5.5 mm
+PASS | NEMA17 DIN 9021 exported washer x=-13.5 z=43.78 | OD 9.0 / ID 3.2 / thickness 0.8; volume 44.459819234 mm³
+FAIL | NEMA17 washer seat symmetric contact x=-13.5 z=41.78 dz=-2 | 77.203868%; left/right 11.238673323/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=-13.5 z=41.78 dz=-2 | 71.582581% depth-averaged material coverage; left/right 13.753231808/16.880769373 mm²; balance 0.814727783; depth 5.5 mm
+FAIL | NEMA17 washer seat symmetric contact x=-13.5 z=43.78 dz=0 | 69.191125%; left/right 11.681768956/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=-13.5 z=43.78 dz=0 | 61.880966% depth-averaged material coverage; left/right 12.813725334/16.880769373 mm²; balance 0.759072353; depth 5.5 mm
+PASS | NEMA17 washer seat symmetric contact x=-13.5 z=45.78 dz=2 | 76.147479%; left/right 12.459291642/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=-13.5 z=45.78 dz=2 | 70.526192% depth-averaged material coverage; left/right 13.753231840/16.880769373 mm²; balance 0.814727785; depth 5.5 mm
+PASS | NEMA17 DIN 9021 exported washer x=17.5 z=12.78 | OD 9.0 / ID 3.2 / thickness 0.8; volume 44.459819234 mm³
+FAIL | NEMA17 washer seat symmetric contact x=17.5 z=10.78 dz=-2 | 69.211625%; left/right 10.568052886/16.343862141 mm²
+PASS | NEMA17 washer full-depth symmetric support x=17.5 z=10.78 dz=-2 | 63.590338% depth-averaged material coverage; left/right 13.216324575/16.343862141 mm²; balance 0.808641462; depth 5.5 mm
+FAIL | NEMA17 washer seat symmetric contact x=17.5 z=12.78 dz=0 | 69.191125%; left/right 11.681768956/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=17.5 z=12.78 dz=0 | 61.880966% depth-averaged material coverage; left/right 12.813725334/16.880769373 mm²; balance 0.759072353; depth 5.5 mm
+PASS | NEMA17 washer seat symmetric contact x=17.5 z=14.78 dz=2 | 77.203868%; left/right 12.459291642/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=17.5 z=14.78 dz=2 | 71.582581% depth-averaged material coverage; left/right 13.753231840/16.880769373 mm²; balance 0.814727785; depth 5.5 mm
+PASS | NEMA17 DIN 9021 exported washer x=17.5 z=43.78 | OD 9.0 / ID 3.2 / thickness 0.8; volume 44.459819234 mm³
+FAIL | NEMA17 washer seat symmetric contact x=17.5 z=41.78 dz=-2 | 77.203868%; left/right 11.238673323/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=17.5 z=41.78 dz=-2 | 71.582581% depth-averaged material coverage; left/right 13.753231808/16.880769373 mm²; balance 0.814727783; depth 5.5 mm
+FAIL | NEMA17 washer seat symmetric contact x=17.5 z=43.78 dz=0 | 69.191125%; left/right 11.681768956/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=17.5 z=43.78 dz=0 | 61.880966% depth-averaged material coverage; left/right 12.813725334/16.880769373 mm²; balance 0.759072353; depth 5.5 mm
+PASS | NEMA17 washer seat symmetric contact x=17.5 z=45.78 dz=2 | 76.147479%; left/right 12.459291642/16.880769373 mm²
+PASS | NEMA17 washer full-depth symmetric support x=17.5 z=45.78 dz=2 | 70.526192% depth-averaged material coverage; left/right 13.753231840/16.880769373 mm²; balance 0.814727785; depth 5.5 mm
+PASS | NEMA17 M3x10 thread engagement x=-13.5 z=12.78 | head seat -19.3; tip -9.3; engagement 3.700000 mm
+PASS | NEMA17 M3x10 thread engagement x=-13.5 z=43.78 | head seat -19.3; tip -9.3; engagement 3.700000 mm
+PASS | NEMA17 M3x10 thread engagement x=17.5 z=12.78 | head seat -19.3; tip -9.3; engagement 3.700000 mm
+PASS | NEMA17 M3x10 thread engagement x=17.5 z=43.78 | head seat -19.3; tip -9.3; engagement 3.700000 mm
+PASS | exported NEMA17 on-frame A rear entry continuous B-Rep union | 18 union members; 0 intersections; 0 construction errors
+PASS | exported NEMA17 on-frame B lift continuous B-Rep union | 22 union members; 0 intersections; 0 construction errors
+PASS | exported NEMA17 on-frame C pilot seating continuous B-Rep union | 18 union members; 0 intersections; 0 construction errors
+PASS | arm 0..-65 degrees continuous B-Rep union | 12 union members; 0 intersections; 0 construction errors
+PASS | servo insertion continuous B-Rep union | 8 union members; 0 intersections; 0 construction errors
+PASS | ebox bottom drop continuous B-Rep union | 464 union members; 0 intersections; 0 construction errors
+PASS | puck trajectory solid 0 | exact continuous B-Rep capsule
+PASS | puck trajectory solid 1 | exact continuous B-Rep capsule
+PASS | puck trajectory solid 2 | exact continuous B-Rep capsule
+PASS | puck deflection + chute slide continuous B-Rep union | 3 exact capsules; 0 intersections; maximum 0.000000000 mm³
+PASS | chute settled slide floor footprint with 1 mm margin | 27.180100857/27.180100857 mm³; missing 0.000000000 mm³; continuous centres -18.6..-63
+PASS | chute actual inclined support face | 1 exported planar floor faces
+PASS | belt to chute continuous transition footprint support | missing outside gap 0.000000000 mm³; every pose >= 96.558812% including 1 mm margin
+PASS | belt plus chute mouth footprint support | 10.382281116/10.752100857 mm³; 96.560489% at Y=-26
+PASS | puck mouth pitch continuous B-Rep union | 4 union members; 0 intersections; 0 construction errors
+PASS | puck mouth release continuous B-Rep union | 4 union members; 0 intersections; 0 construction errors
+PASS | drive sprocket vertical drop-in V2_04A_Drive_Sprocket_ToothDisc_L#0 continuous B-Rep union | 740 union members; 0 intersections; 0 construction errors
+PASS | drive sprocket vertical drop-in V2_04B_Drive_Sprocket_CenterHub#0 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
+PASS | drive sprocket vertical drop-in V2_04C_Drive_Sprocket_ToothDisc_R#0 continuous B-Rep union | 66 union members; 0 intersections; 0 construction errors
+PASS | drive sprocket vertical drop-in V2_15_Sprocket_Pin_3mm#0 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
+PASS | drive sprocket vertical drop-in V2_15_Sprocket_Pin_3mm#1 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
+PASS | drive sprocket vertical drop-in V2_15_Sprocket_Pin_3mm#2 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
+PASS | idler sprocket vertical drop-in V2_05A_Idler_Sprocket_ToothDisc_L#0 continuous B-Rep union | 82 union members; 0 intersections; 0 construction errors
+PASS | idler sprocket vertical drop-in V2_05B_Idler_Sprocket_CenterHub#0 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
+PASS | idler sprocket vertical drop-in V2_05C_Idler_Sprocket_ToothDisc_R#0 continuous B-Rep union | 66 union members; 0 intersections; 0 construction errors
+PASS | idler sprocket vertical drop-in V2_15_Sprocket_Pin_3mm#3 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
+PASS | idler sprocket vertical drop-in V2_15_Sprocket_Pin_3mm#4 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
+PASS | idler sprocket vertical drop-in V2_15_Sprocket_Pin_3mm#5 continuous B-Rep union | 2 union members; 0 intersections; 0 construction errors
+PASS | V2_16 staged unlock L continuous B-Rep union | 8 union members; 0 intersections; 0 construction errors
+PASS | V2_16 staged unlock + lift L continuous B-Rep union | 4 union members; 0 intersections; 0 construction errors
+PASS | V2_16 staged unlock R continuous B-Rep union | 8 union members; 0 intersections; 0 construction errors
+PASS | V2_16 staged unlock + lift R continuous B-Rep union | 4 union members; 0 intersections; 0 construction errors
+PASS | V2_04 clamp 45 hex-pocket directional walls | 72 rays; min 1.649999000 mm; required 1.600000000
+PASS | V2_04 clamp 225 hex-pocket directional walls | 72 rays; min 1.649999000 mm; required 1.600000000
+PASS | V2_05 clamp 45 hex-pocket directional walls | 72 rays; min 1.649999000 mm; required 1.600000000
+PASS | V2_05 clamp 225 hex-pocket directional walls | 72 rays; min 1.649999000 mm; required 1.600000000
+PASS | ebox post 140.4,-18.0 hex-pocket directional walls | 72 rays; min 1.799999000 mm; required 1.600000000
+PASS | ebox post 140.4,18.0 hex-pocket directional walls | 72 rays; min 1.799999000 mm; required 1.600000000
+PASS | ebox post 289.6,-18.0 hex-pocket directional walls | 72 rays; min 1.799999000 mm; required 1.600000000
+PASS | ebox post 289.6,18.0 hex-pocket directional walls | 72 rays; min 1.799999000 mm; required 1.600000000
+PASS | V2_03L_Idler_Tensioner_Block M4 captive-pocket directional retained walls | 141 rays; min 5.843077062 mm; required 1.600000000
+PASS | V2_03R_Idler_Tensioner_Block M4 captive-pocket directional retained walls | 141 rays; min 5.843077062 mm; required 1.600000000
+PASS | GT2 nominal pitch loop | analytic length=210.054223 mm; C=63.751380 (SSOT motor x,z); small-pulley wrap=156.959°; V2_06 vertical slots give +/-2.0 mm of motor travel = 4.00 mm of centre-distance adjustment
+SUMMARY {'PASS': 441, 'MEASURE': 12, 'FAIL': 8}

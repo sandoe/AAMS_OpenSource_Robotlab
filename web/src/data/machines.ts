@@ -310,7 +310,7 @@ export const MACHINES: MachineSpec[] = [
     shortName: "Transportbånd",
     title: "Modulært Transportbånd (v2 500 mm + Rev N)",
     tagline:
-      "Ny v2-udgave uden oversavning: 2× usavede 500 mm 20×20 V-Slot skinner, stationære M8×130 bolte m. 608ZZ, GT2 3:1 paralleldrev, integreret MG996R diverter & 387/387 OCCT-verificeret.",
+      "Ny v2-udgave uden oversavning: 2× usavede 500 mm 20×20 V-Slot skinner, stationære M8×130 bolte m. 608ZZ, GT2 3:1 paralleldrev i dobbelt-skinne motorhus, integreret MG996R diverter & fuldt OCCT-verificeret.",
     accent: "from-emerald-500 to-teal-400",
     specs: [
       { label: "Drivlinje", value: "v2 GT2 3:1 (SF_min 3,37)" },
@@ -1294,8 +1294,8 @@ export function computeMachineDetails(
     const sMode = priceMode === "student";
 
     if (isV2) {
-      // BOM v2 (100% danske butikker, ekskl. PETG): 958 kr. WiFi basis (+49 kr. W5500 LAN = 1.007 kr.; +119 kr. 12V PSU; +59 kr. 24V PLC).
-      const priceIncVat = 958 + (c.w5500 ? 49 : 0) + (c.psu12v ? 119 : 0) + (c.plc24v ? 59 : 0);
+      // BOM v2 (100% danske butikker, ekskl. PETG): 960 kr. WiFi basis (+49 kr. W5500 LAN = 1.009 kr.; +119 kr. 12V PSU; +59 kr. 24V PLC).
+      const priceIncVat = 960 + (c.w5500 ? 49 : 0) + (c.psu12v ? 119 : 0) + (c.plc24v ? 59 : 0);
       const priceExVat = priceIncVat / 1.25;
       const summaryTags = [
         "v2 · GT2 3:1 Paralleldrev (20T → 60T)",
@@ -1306,8 +1306,8 @@ export function computeMachineDetails(
       ];
       const v2Tips: string[] = [
         "v2 erstatter 5×8 mm kobling, Ø8 mm afskårne akselstænger, DIN 705 stopringe, FC-03 og savning af 20×20-profiler med 2× usavede 500 mm profiler, gennemgående M8×130 bolte og GT2-210 remtræk (3,00 : 1).",
-        "NEMA 17 sidder beskyttet under -Y vangen (X=2, Z=28,28) med ±2,0 mm lodret remstrammer-slids. Brug separat 6,0 V / 3 A LM2596S buck til MG996R diverteren med fælles GND.",
-        "LJ12A3-4-Z/BX M12 NPN sensor (X=222) og TCS34725 RGB (X=198) monteres direkte i V2_11 sensorportal; V2_14 sideskakt har kanalcenter ved X=368 mm.",
+        "NEMA 17 sidder i dobbelt-skinne motorhuset V2_06 spændt under begge 20×20-skinner (X=2, Z=28,28) med ±2,0 mm lodret remstrammer-slids. Brug separat 6,0 V / 3 A LM2596S buck til MG996R diverteren med fælles GND.",
+        "LJ12A3-4-Z/BX M12 NPN sensor (X=222) og TCS34725 RGB (X=198) monteres direkte i V2_11 sensorportal; V2_14 sideskakt sidder på -Y skinner ved X=322..409 mm (indløb X≈347).",
       ];
       const plateNames = [
         ["Plade 1 · Stel, Drevblokke, Strammere & Holdere", "Plate_01_Frame_And_Mounts.3mf", "Plate_01_Frame_And_Mounts.bgcode"],
@@ -1365,7 +1365,7 @@ export function computeMachineDetails(
         `#define TMC2209_UART_NATIVE      1      // StealthChop2 + StallGuard4 (ingen FC-03)`,
         `#define PIN_INDUCTIVE_M12        35     // LJ12A3-4-Z/BX @ X=222 (10k + BAT85!)`,
         `#define TCS34725_I2C_ADDR        0x29   // @ X=198 i V2_11`,
-        `#define PIN_DIVERTER_SERVO       13     // MG996R @ X=322 (0..-65 deg mod sliske X=368)`,
+        `#define PIN_DIVERTER_SERVO       13     // MG996R @ +Y X=322 (0..-65 deg mod -Y sliske X=347)`,
         `#define ENABLE_W5500_LAN         ${c.w5500 ? 1 : 0}`,
         `#define ENABLE_24V_PLC_IO        ${c.plc24v ? 1 : 0}`,
       ].join("\n");

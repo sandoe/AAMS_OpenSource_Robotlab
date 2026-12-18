@@ -24,7 +24,7 @@ from build123d import (Axis, Box, BuildPart, Cylinder, Cone, Face, Locations, Po
 
 GEN_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(GEN_DIR))
-from v2_cad_lib import (Drill, TAN_ROOF, bx, cone_y, cyl, gable_x, gable_y, overhang_area, prism, rise_for, swept_revolve_y,  # noqa: E402
+from v2_cad_lib import (Drill, TAN_ROOF, TEAR, bx, cone_y, cyl, gable_x, gable_y, overhang_area, prism, rise_for, swept_revolve_y,  # noqa: E402
                         to_print, unit)
 
 V2_DIR = GEN_DIR.parent
@@ -446,47 +446,123 @@ def build_pin():
     return p.part, (0, 0, 1)
 
 
-# ============================================================================= 06 motor bracket
-BRACKET_ARMS = (4.0, 31.0)          # X of the two M4 arms under the rail (rail starts at X=-10)
+# ============================================================================= 06 motor bracket (double-rail housing)
+BRACKET_ARMS = (4.0, 31.0)          # X of the two M4 screws per rail (rail starts at X=-10); screws at Y = -46 AND Y = +46
 BRACKET_ARM_Y_END = -55.0
+BRACKET_BAR_Y0, BRACKET_BAR_Y1 = 36.0, 55.0     # cross-bars under the +Y rail (rail inner face Y=36) ...
+BRACKET_BAR_YM = (-55.0, -36.0)                 # ... and under the -Y rail
+BRACKET_BED_X = 37.0                            # print bed plane (up = -X): every body is an X-extrusion that starts on this plane
+BRACKET_PAD_X = 25.0                            # strut X range [25, 37]: 1.85 mm outside the NEMA17 (X <= 23.15)
+SHEAR_K = 1.2                                   # dx/dy of a 39.8 deg-from-vertical roof plane (>= 1/tan40)
+
+
+def _gabled_slot_y(cx, cz, r, half, y0, y1, n=32):
+    """Vertical Z-slot obround (r, ±half) through a Y-normal plate printed with up=(-1, 0, 0):
+    bottom (+X) is semicircular; top (-X) has 40 deg-from-vertical roof planes (0.00 mm² overhang)."""
+    ct, st = math.cos(math.radians(40.0)), math.sin(math.radians(40.0))
+    rz = half + r * ct
+    rx = cx - r * st
+    apex_x = rx - rz * ROOF_SLOPE
+    pts = [(apex_x, cz)]
+    for k in range(n + 1):
+        ang = math.radians(-130.0 + 130.0 * k / n)
+        pts.append((cx + r * math.cos(ang), cz - half + r * math.sin(ang)))
+    for k in range(n + 1):
+        ang = math.radians(130.0 * k / n)
+        pts.append((cx + r * math.cos(ang), cz + half + r * math.sin(ang)))
+    return prism("y", pts, y0 - 1, y1 + 1), cx - apex_x - r
+
+
+def _chevron_rect_y(cx, cz, rx, half_z, y0, y1, n_seg=6):
+    """Rectangular vertical M3 slot through a Y-normal plate printed with up=(-1, 0, 0):
+    plain rectangular outline on Y=y0 and Y=y1 (symmetric left/right bearing wings under washers),
+    with a 6-segment 40-deg-from-vertical internal zigzag (s = 1.10 mm) so ovh == 0.00 mm² while keeping >=61% full-depth DIN 9021 M3 washer backing."""
+    step = (y1 - y0) / n_seg
+    s = 1.2 * step  # dx/dy = 1.2 -> 39.8 deg from vertical (< 44 deg limit)
+    pts = [(cx - rx, cz - half_z), (cx + rx, cz - half_z), (cx + rx, cz + half_z), (cx - rx, cz + half_z)]
+
+    def obl(ya, yb, sa, sb):
+        face = Face(Wire.make_polygon([Vector(px + sa, ya, pz) for px, pz in pts], close=True))
+        sol = Solid.extrude(face, Vector(sb - sa, yb - ya, 0))
+        if sol.volume < 0:
+            face = Face(Wire.make_polygon([Vector(px + sa, ya, pz) for px, pz in pts[::-1]], close=True))
+            sol = Solid.extrude(face, Vector(sb - sa, yb - ya, 0))
+        return sol
+
+    out = prism("y", pts, y0 - 1, y1 + 1)
+    for i in range(n_seg):
+        ya = y0 + i * step
+        yb = y0 + (i + 1) * step
+        sa = 0.0 if i % 2 == 0 else -s
+        sb = -s if i % 2 == 0 else 0.0
+        out = out + obl(ya, yb, sa, sb)
+    return out, s
 
 
 def build_motor_bracket():
-    up = (0, -1, 0)
+    up = (-1, 0, 0)
     d = Drill(up)
     y_face = GD["motor_face_y_mm"]
     y_back = y_face - 5.5
     h = GD["nema17_hole_pitch_mm"] / 2
     z_lo = MZ - h - MSLOT - M3_R - MIN_WALL - 0.1
-    x_lo, x_hi = MX - 22.0, MX + 36.0
     x_up = MX + h + M3_R + MIN_WALL + 0.1
-    # plate: only the part that carries the NEMA M3 slots rises to Z=50; the rest stays at Z=46 so the sagging return chain
-    # (dc=-1.5) keeps > 2 mm clearance. Arms run under the rail (Z 38..50, outside the chain footprint |Y|>26.5) and drop to Z=46
-    # through 40 deg-from-vertical ramps, so the print (up = -Y) has no overhang.
-    part = bx(x_lo, x_hi, y_back, y_face, z_lo, 46.0) + bx(x_lo, x_up, y_back, y_face, 46.0, 50.0)
-    for xc in BRACKET_ARMS:
-        # arm profile (y,z): back foot Z 42..46 above the pilot slot, 40 deg ramps to the full Z 38..50 section under the rail
-        pts = [(y_back, 42.0), (-35.0, 42.0), (-40.0, 38.0), (BRACKET_ARM_Y_END, 38.0), (BRACKET_ARM_Y_END, 50.0),
-               (-31.5, 50.0), (-26.5, 46.0), (y_back, 46.0)]
-        part = part + prism("x", pts, xc - 6, xc + 6)
-        part = d.hole_span(part, (0, 0, 1), (xc, -RAIL_Y, 0), M4_R, RZ0 - M4_FLANGE - 1.0, 51.0)
-        part = d.hole_span(part, (0, 0, 1), (xc, -RAIL_Y, 0), M4_CB_R, 37.0, RZ0 - M4_FLANGE)     # flat head seat Z=44.8, opens downward
-    # NEMA17: vertical +/-2.0 mm belt-tension slots (pilot obround + 4x M3 slots, 31 mm pattern)
-    def vslot(x, z, r, y0, y1):
-        return cyl("y", x, z - MSLOT, r, y0, y1) + cyl("y", x, z + MSLOT, r, y0, y1) + bx(x - r, x + r, y0, y1, z - MSLOT, z + MSLOT)
+    x_lo = MX - 23.0
+    # roofs of the cb cones (toward -X) need X room beyond the screw axes
+    x_bar0 = BRACKET_ARMS[0] - M4_CB_R * TEAR - MIN_WALL - 0.1
+    x_pad0 = BRACKET_ARMS[1] - M4_CB_R * TEAR - MIN_WALL - 0.1
+    X1 = BRACKET_BED_X
+    # plate (XZ profile, extruded Y): Z 50 over the M3 slots, 40 deg ramp down to 46 (chain zone) toward the bed plane
+    ramp = rise_for(4.0)
+    part = prism("y", [(x_lo, z_lo), (X1, z_lo), (X1, 46.0), (x_up + ramp, 46.0), (x_up, 50.0), (x_lo, 50.0)], y_back, y_face)
+    # strut/arm slab X [25,37] (YZ profile, extruded X): Y -55..+55, Z 40..46 inside chain zone |Y|<=26.5, Z 38..50 (-Y) / 40..50 (+Y)
+    y_end_m, y_bar1 = BRACKET_ARM_Y_END, BRACKET_BAR_Y1
+    slab = [(y_end_m, 38.0), (-31.5, 38.0), (-26.5, 40.0), (26.5, 40.0), (31.5, 40.0), (y_bar1, 40.0),
+            (y_bar1, 50.0), (31.5, 50.0), (26.5, 46.0), (-26.5, 46.0), (-31.5, 50.0), (y_end_m, 50.0)]
+    part = part + prism("x", slab, BRACKET_PAD_X, X1)
+    # -Y and +Y rail bars: full-width beams up to bed plane X1=37; -Y bar has a 40-deg gabled Allen-key tunnel for the upper-right M3 slot!
+    part = part + bx(x_pad0, BRACKET_PAD_X + 0.5, y_end_m, -31.5, 38.0, 50.0) + bx(x_pad0, BRACKET_PAD_X + 0.5, 31.5, y_bar1, 40.0, 50.0)
+    part = part + bx(x_bar0, X1, y_end_m, BRACKET_BAR_YM[1], 38.0, 50.0) + bx(x_bar0, X1, BRACKET_BAR_Y0, y_bar1, 40.0, 50.0)
+    # Allen-key access window through -Y rail bar for upper-right NEMA17 M3 bolt (X=17.5, Z=43.78 ± 2.0)
+    m3_win, m3_win_shift = _gabled_slot_y(MX + h, MZ + h, 1.8, MSLOT + 0.3, y_end_m, BRACKET_BAR_YM[1])
+    part = part - m3_win
+    for sy in (-RAIL_Y, RAIL_Y):
+        z_cb_lo = 39.0 if sy > 0 else 37.0
+        for xc in BRACKET_ARMS:
+            part = d.hole_span(part, (0, 0, 1), (xc, sy, 0), M4_R, RZ0 - M4_FLANGE - 1.0, 51.0)
+            part = d.hole_span(part, (0, 0, 1), (xc, sy, 0), M4_CB_R, z_cb_lo, RZ0 - M4_FLANGE)     # flat head seat Z=44.8, opens downward
+    # NEMA17: vertical +/-2.0 mm belt-tension slots; pilot gabled (no screw head), 4x M3 symmetric plain faces + internal 40-deg chevron
     pr = GD["pilot_dia_mm"] / 2 + 0.25
-    part = part - vslot(MX, MZ, pr, y_back - 1, y_face + 1)
+    voids = []
+    v, shift = _gabled_slot_y(MX, MZ, pr, MSLOT, y_back, y_face)
+    voids.append(v)
     for dx in (-h, h):
         for dz in (-h, h):
-            part = part - vslot(MX + dx, MZ + dz, M3_R, y_back - 1, y_face + 1)
+            v, m3_shift = _chevron_rect_y(MX + dx, MZ + dz, M3_R, MSLOT + M3_R, y_back, y_face)
+            voids.append(v)
+    for v in voids:
+        part = part - v
+    cav_dx = m3_shift
     wall("V2_06", "M3 slot to top edge", 50.0 - (MZ + h + MSLOT) - M3_R)
     wall("V2_06", "M3 slot to bottom edge", (MZ - h - MSLOT) - M3_R - z_lo)
-    wall("V2_06", "M3 slot to pilot slot", math.hypot(h - MSLOT * 0, h - MSLOT) - M3_R - pr)
-    wall("V2_06", "M3 slot to side edge", (MX - h) - M3_R - x_lo)
-    wall("V2_06", "arm M4 cbore to arm side", 6 - M4_CB_R)
-    wall("V2_06", "arm cbore roof apex to arm end", abs(BRACKET_ARM_Y_END) - RAIL_Y - M4_CB_R * 1.556)
-    stack_wall("V2_06", "arm above cbore seat", 50.0 - (RZ0 - M4_FLANGE))
+    d_pil = min(voids[0].distance_to(v) for v in voids[1:])
+    wall("V2_06", "M3 slot cavity to pilot cavity", d_pil)
+    wall("V2_06", "M3 slot cavity to side edge", (MX - h) - M3_R - cav_dx - x_lo)
+    wall("V2_06", "pilot cavity to side edge", MX - pr - shift - x_lo)
+    wall("V2_06", "M3 cavity to ramp/slab", X1 - (MX + h + M3_R))
+    wall("V2_06", "bar cbore to bar side (-Y/+Y bars)", min(BRACKET_BAR_Y1 - RAIL_Y, RAIL_Y - BRACKET_BAR_Y0, abs(BRACKET_BAR_YM[0]) - RAIL_Y,
+                                                          RAIL_Y - abs(BRACKET_BAR_YM[1])) - M4_CB_R)
+    wall("V2_06", "bar cbore roof apex to bar -X end", BRACKET_ARMS[0] - M4_CB_R * TEAR - x_bar0)
+    wall("V2_06", "pad cbore roof apex to pad -X end", BRACKET_ARMS[1] - M4_CB_R * TEAR - x_pad0)
+    wall("V2_06", "-Y key window top wall", 50.0 - (MZ + h + MSLOT + 0.3 + 1.8))
+    wall("V2_06", "-Y key window bottom wall", (MZ + h - MSLOT - 0.3 - 1.8) - 38.0)
+    wall("V2_06", "-Y key window gable to X=4 cbore", ((MX + h) - 1.8 - m3_win_shift) - (BRACKET_ARMS[0] + M4_CB_R))
+    wall("V2_06", "-Y key window +X to X=31 cbore roof", (BRACKET_ARMS[1] - M4_CB_R * TEAR) - (MX + h + 1.8))
+    wall("V2_06", "cbore to bar +X bed end", X1 - BRACKET_ARMS[1] - M4_CB_R)
+    stack_wall("V2_06", "bar above cbore seat", 50.0 - (RZ0 - M4_FLANGE))
     wall("V2_06", "plate", 5.5)
+    wall("V2_06", "strut thickness Z 40..46", 6.0)
+    wall("V2_06", "strut width X 25..37", X1 - BRACKET_PAD_X)
     return part, up
 
 

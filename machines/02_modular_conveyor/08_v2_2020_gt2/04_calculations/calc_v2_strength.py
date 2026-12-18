@@ -65,7 +65,7 @@ TN = P["tensioner"]
 RET = P["idler_retainer"]
 NP = SP["nut_pocket"]
 FT = P["fastener_totals"]
-assert FT["M4x10"] == 38 and FT["M8x130"] == 2 and P["cots_components"]["bearing_608zz"]["qty"] == 4
+assert FT["M4x10"] == 40 and FT["M8x130"] == 2 and P["cots_components"]["bearing_608zz"]["qty"] == 4
 
 # materialedata  (Rev N-konventioner + [ANTAGELSE] hvor angivet)
 PETG_XY, PETG_Z = 32.0, 20.0                     # MPa (Rev N)
@@ -433,7 +433,7 @@ f_shear_drive = math.hypot(fx_drive, fz_drive) / 2.0
 fx_idler = abs(float(Pi1_s[0]))
 f_pull_idler = (fx_idler * h_arm) / dx_t
 fz_motor = np.hypot(*belt_force_on_axle(T1s, T2s)) + 0.28 * G
-f_motor_bolt = fz_motor / 2
+f_motor_bolt = fz_motor / 4
 f_ps = max(fx_idler, 100.0)                                                     # [ANTAGELSE] haandspaendt traekskrue max 100 N
 web_a = 1.7 * (TN["nut_across_flats_mm"] + 2 * 1.7)
 f_hit = 20.0                                                                    # [ANTAGELSE] utilsigtet sidelast paa portal (N)
@@ -456,7 +456,7 @@ f_chute = f_arm_tip * 1.5
 table_head()
 chk("5", "T-moetrik udtraek V2_02 drevblok (kaede + GT2, vaerste skrue)", "F_T-moetrik / (|Pd1_x|·h/Δx)", f_pull_drive, F_TNUT, "N")
 chk("5", "T-moetrik udtraek V2_03 spaenderblok (kaedekraft)", "F_T-moetrik / (|Pi1_x|·h/Δx)", f_pull_idler, F_TNUT, "N")
-chk("5", "T-moetrik udtraek V2_06 motorbeslag (remtraek, 2 skruer)", "F_T-moetrik / (F_rem/2)", f_motor_bolt, F_TNUT, "N")
+chk("5", "T-moetrik udtraek V2_06 motorhus (remtraek, 4 skruer på begge skinner)", "F_T-moetrik / (F_rem/4)", f_motor_bolt, F_TNUT, "N")
 chk("5", "T-moetrik udtraek V2_11 portal (20 N sidelast)", "F_T-moetrik / F_traek", f_gantry_pull, F_TNUT, "N")
 chk("5", "T-moetrik udtraek V2_12 diverterbeslag (servo stall)", "F_T-moetrik / F_traek", f_div_bolt, F_TNUT, "N")
 chk("5", "T-moetrik V2_09 oere (boks + elektronik, 4 skruer)", "F_T-moetrik / (m·g·1,5/4)", f_ear, F_TNUT, "N")

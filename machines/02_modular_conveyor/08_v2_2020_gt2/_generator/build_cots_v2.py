@@ -152,6 +152,7 @@ save('nut_m4',nut(7.0,3.2,4.0),'Nut base Z=0, +Z up; corners on local X',src)
 save('nut_m3',nut(5.5,2.4,3.0),'Nut base Z=0, +Z up; corners on local X',src)
 save('nut_m25',nut(5.0,2.0,2.5),'Nut base Z=0, +Z up; corners on local X',src)
 save('washer_m3',ring(3.5,1.6,.5),'Washer base Z=0, +Z up',src)
+save('washer_m3_din9021',ring(4.5,1.6,.8),'DIN 9021 M3 fender washer base Z=0, +Z up',src)
 save('m25x6',(cyl(2.25,2.5)-cyl(1.0,1.3,1.2))+cyl(1.25,6,-6),'Screw: head seat Z=0, shaft -Z',src)
 # M4 nuts: captive in V2_03L/R pull-screw pockets (x 469.3..472.6, y = -/+46, z = 92); hex corners along Y.
 for y in [-46,46]:place('nut_m4',[469.3,y,92],[0,90,30],'frame_base',True)
@@ -159,8 +160,10 @@ for y in [-46,46]:place('nut_m4',[469.3,y,92],[0,90,30],'frame_base',True)
 for x,z in [(11.455,103.455),(-11.455,80.545),(491.455,103.455),(468.545,80.545)]:place('nut_m3',[x,-7.8,z],[90,0,15],'bearings_axes',True)
 for x in [140.4,289.6]:
  for y in [-18,18]:place('nut_m3',[x,y,24.7],[0,0,30],'gantry_elec',True)
-# M3 washers under the 4 sprocket-clamp M3x20 heads (seat Y=+7.8, 0.5 thick -> head seat Y=8.3)
+# M3 washers: 4x ISO 7089 under sprocket-clamp M3x20 heads (seat Y=+7.8, head Y=+8.3) + 4x DIN 9021 M3 under NEMA17 M3x10 heads (seat Y=-18.5, head Y=-19.3)
 for x,z in [(11.455,103.455),(-11.455,80.545),(491.455,103.455),(468.545,80.545)]:place('washer_m3',[x,7.8,z],[-90,0,0],'bearings_axes',True)
+for x in [-13.5,17.5]:
+ for z in [12.78,43.78]:place('washer_m3_din9021',[x,-18.5,z],[90,0,0],'motor_mount',True)
 # M2.5 captive nuts below the TCS34725 PCB (Z 145.6..147.6)
 for x in [190.38,205.62]:place('nut_m25',[x,7.62,145.6],[0,0,0],'gantry_elec',True)
 # Euler XYZ to map screw local -Z onto schedule axis.

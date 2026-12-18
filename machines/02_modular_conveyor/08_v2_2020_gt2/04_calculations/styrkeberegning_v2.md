@@ -21,7 +21,7 @@ Rev N-konventioner genbruges (1,0 kg nyttelast, 0,5 m/s², mu = 0,25, NEMA 17 17
 | Skruer klasse 8.8 | Rp0,2 640 MPa, Rm 800 MPa | ISO 898-1 |
 | 6063-T5 flydegraense | 110 MPa | EN 755 (min.) |
 | PETG densitet (100 % fyld, konservativ) | 1,27 g/cm³ | [ANTAGELSE] |
-| Samlet masse (STL-volumen + COTS) | 3,04 kg | afledt |
+| Samlet masse (STL-volumen + COTS) | 3,05 kg | afledt |
 
 ## 1. NEMA 17 + GT2 3:1: moment, remtraek og tandforskydning
 
@@ -85,15 +85,15 @@ L10 = (C/P)³ = (3.300/78,0)³ = 75.593 mio. omdr.;  L10h = 10⁶/(60·n)·L10 =
 
 ```
 Understoettelser (fod-centre) X = 100,0 / 380,0 mm → spaend 280 mm, overhaeng 110 / 110 mm
-Masser: drev-ende 0,546 kg (+ remtraek stall 78,0 N), idler-ende 0,220 kg, midte 1,633 kg, profiler 0,50 kg
+Masser: drev-ende 0,564 kg (+ remtraek stall 78,0 N), idler-ende 0,220 kg, midte 1,633 kg, profiler 0,50 kg
 Nyttelast 1,0 kg × g × 1,5 paa vaerste X = 44 mm; EI(2 profiler) = 0,966 kNm²
 ```
 
 | Kontrol | Formel | Last/Krav | Kapacitet/Graense | Enhed | SF | Status |
 |---|---|---:|---:|---|---:|---|
-| V-Slot boejningsspaending (2 profiler) | Rp0,2 / (M_max / 2W) | 6,628 | 110,000 | MPa | **16,60** | PASS |
-| V-Slot midterfelt nedboejning | (L/500) / delta | 0,046 | 0,560 | mm | **12,22** | PASS |
-| V-Slot overhaeng nedboejning (spids) | (2·a/500) / delta | 0,131 | 0,440 | mm | **3,37** | PASS |
+| V-Slot boejningsspaending (2 profiler) | Rp0,2 / (M_max / 2W) | 6,640 | 110,000 | MPa | **16,57** | PASS |
+| V-Slot midterfelt nedboejning | (L/500) / delta | 0,046 | 0,560 | mm | **12,20** | PASS |
+| V-Slot overhaeng nedboejning (spids) | (2·a/500) / delta | 0,131 | 0,440 | mm | **3,36** | PASS |
 
 ## 5. M4 Series-20 T-moetrik, M4x10 og PETG-vaegge (lag-/Z-retning)
 
@@ -106,11 +106,11 @@ M4x10 (8.8): traek-flyd 5.619 N, forskydningsbrud 4.214 N
 |---|---|---:|---:|---|---:|---|
 | T-moetrik udtraek V2_02 drevblok (kaede + GT2, vaerste skrue) | F_T-moetrik / (|Pd1_x|·h/Δx) | 79,903 | 609,231 | N | **7,62** | PASS |
 | T-moetrik udtraek V2_03 spaenderblok (kaedekraft) | F_T-moetrik / (|Pi1_x|·h/Δx) | 72,729 | 609,231 | N | **8,38** | PASS |
-| T-moetrik udtraek V2_06 motorbeslag (remtraek, 2 skruer) | F_T-moetrik / (F_rem/2) | 41,067 | 609,231 | N | **14,84** | PASS |
+| T-moetrik udtraek V2_06 motorhus (remtraek, 4 skruer på begge skinner) | F_T-moetrik / (F_rem/4) | 20,533 | 609,231 | N | **29,67** | PASS |
 | T-moetrik udtraek V2_11 portal (20 N sidelast) | F_T-moetrik / F_traek | 50,000 | 609,231 | N | **12,18** | PASS |
 | T-moetrik udtraek V2_12 diverterbeslag (servo stall) | F_T-moetrik / F_traek | 25,347 | 609,231 | N | **24,04** | PASS |
 | T-moetrik V2_09 oere (boks + elektronik, 4 skruer) | F_T-moetrik / (m·g·1,5/4) | 1,488 | 609,231 | N | **409,31** | PASS |
-| T-moetrik V2_01 fod (hele maskinen, 4 skruer) | F_T-moetrik / (m·g·1,5/4) | 11,175 | 609,231 | N | **54,52** | PASS |
+| T-moetrik V2_01 fod (hele maskinen, 4 skruer) | F_T-moetrik / (m·g·1,5/4) | 11,238 | 609,231 | N | **54,21** | PASS |
 | T-moetrik V2_08 dæk-ben (halvdel + puck, 4 skruer) | F_T-moetrik / F | 2,423 | 609,231 | N | **251,40** | PASS |
 | T-moetrik V2_14 skakt (diverter-sidekraft) | F_T-moetrik / F | 16,531 | 609,231 | N | **36,85** | PASS |
 | M4x10 forskydning V2_02 (kombineret kaede + GT2) | F_forsk / (|Pd1|/2) | 44,147 | 4.214,400 | N | **95,46** | PASS |
@@ -133,9 +133,9 @@ M4x10 (8.8): traek-flyd 5.619 N, forskydningsbrud 4.214 N
 | 1. NEMA 17 + GT2 3:1 + kaede | 10 | 5,60 | PASS (SF >= 2,0) |
 | 2. M8x130 aksler | 6 | 3,75 | PASS (SF >= 2,0) |
 | 3. 608ZZ | 3 | 15,29 | PASS (SF >= 2,0) |
-| 4. V-Slot 6063-T5 | 3 | 3,37 | PASS (SF >= 2,0) |
+| 4. V-Slot 6063-T5 | 3 | 3,36 | PASS (SF >= 2,0) |
 | 5. M4 / T-moetrik / PETG | 21 | 3,44 | PASS (SF >= 2,0) |
 
-**Mindste sikkerhedsfaktor: SF_min = 3,37** (V-Slot overhaeng nedboejning (spids)).  **PASS (SF >= 2,0) for alle 43 kontroller.**
+**Mindste sikkerhedsfaktor: SF_min = 3,36** (V-Slot overhaeng nedboejning (spids)).  **PASS (SF >= 2,0) for alle 43 kontroller.**
 
 Bemaerkning: SF paa nedboejning/levetid er forhold mellem graense og beregnet vaerdi; SF paa styrke er forhold mellem kapacitet og spaending/kraft. Belastningen er det vaerste af driftslast og motorblokering (T_hold). [ANTAGELSE]-vaerdier skal bekraeftes ved indkoeb af rem, kugleleje og T-moetrikker.

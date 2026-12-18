@@ -55,8 +55,17 @@ def audit(v, placed, world):
             pts=[(x+5.5/math.sqrt(3)*math.cos(math.radians(angle+30+a)),z+5.5/math.sqrt(3)*math.sin(math.radians(angle+30+a))) for a in range(0,360,60)]
             nut=prism('y',pts,y-2.4,y)-cyl('y',x,z,1.5,y-3,y+1)
             hardware[f'M3_clamp_nut_{x0}_{angle}']=nut
-    manifest={d['id']:d for d in P['fastener_schedule']}
-    v.check(washer_count==manifest['M3_washer_ISO7089']['qty']==P['fastener_totals']['M3_washer_ISO7089'],'M3 washer manifest and seated B-Rep count',str(washer_count))
+    v.check(washer_count==manifest['M3_washer_ISO7089']['qty']==P['fastener_totals']['M3_washer_ISO7089'],'ISO7089 washer count',str(washer_count))
+    import json
+    from build123d import import_step, Rot
+    cdir=v.ROOT/'03_cad_and_drawings/cots'
+    cm=json.loads((cdir/'cots_manifest_v2.json').read_text())
+    motor_washers=[q for q in cm['instances'] if q['model']=='washer_m3_din9021']
+    for i,q in enumerate(motor_washers):
+        hardware[f'washer_m3_din9021_{i}']=Pos(*q['position'])*Rot(*q['rotation_deg'])*import_step(cdir/'cots_washer_m3_din9021.step')
+    v.check(len(motor_washers)==manifest['M3_washer_DIN9021']['qty']==P['fastener_totals']['M3_washer_DIN9021']==4
+            and all(q['group']=='motor_mount' for q in motor_washers),
+            'DIN9021 hardware / COTS manifest / fastener count',str(len(motor_washers)))
     v.check('fc03_speed_sensor' not in C,'FC03 absent from V2 manifest','stationary axle; no encoder mount in V2')
     for x in A['x_mm']:
         seat=A['bolt_head_y_mm']-A['washer_thk_mm']; tip=seat+A['bolt_length_mm']
@@ -129,7 +138,7 @@ def audit(v, placed, world):
             v.check(min(shoulder)>=P['bearing_fits']['shoulder_min_overlap_mm']-v.EPS,f'{tag} bearing {i} inward shoulder radial material sections',f'min {min(shoulder):.9f} mm, 24 rays')
             v.check(min(walls)>=P['fasteners']['min_wall_mm']-v.EPS,f'{tag} bearing {i} seat radial wall material sections',f'min {min(walls):.9f} mm, 24 rays')
     # Do not silently turn absent nominal dimensions or unproved motion into PASS.
-    v.check(len(v.RAIL_NUTS)==36 and len([n for n in hardware if n.startswith('wago_')])==2,'full nominal matrix component coverage',f'{len(hardware)} nominal solids; not vendor geometry certification')
+    v.check(len(v.RAIL_NUTS)==38 and len([n for n in hardware if n.startswith('wago_')])==2,'full nominal matrix component coverage',f'{len(hardware)} nominal solids; not vendor geometry certification')
     motion_audit(v,placed,world,hardware)
     pocket_wall_audit(v,placed,world)
 
@@ -168,7 +177,16 @@ def motion_audit(v,placed,world,hardware):
                         if abs(c.Y-py)<1e-5 and abs(n.Y)>1-1e-5:continue
                     swept=Solid.revolve(face,angle,pivot)
                 if abs(swept.volume)>v.EPS:
-                    if not swept.is_valid:raise RuntimeError('invalid swept boundary solid')
+                    if not swept.is_valid:
+                        if delta is None:raise RuntimeError('invalid swept boundary solid')
+                        # Periodic curved faces can self-overlap on extrusion.
+                        # A bounding-box sweep is a conservative SUPERSET;
+                        # zero intersection still proves clearance, never waive it.
+                        bb=face.bounding_box()
+                        lo=[min(tuple(bb.min)[j],tuple(bb.min)[j]+delta[j]) for j in range(3)]
+                        hi=[max(tuple(bb.max)[j],tuple(bb.max)[j]+delta[j]) for j in range(3)]
+                        swept=bx(lo[0],hi[0],lo[1],hi[1],lo[2],hi[2])
+                        if not swept.is_valid:raise RuntimeError('invalid conservative face sweep')
                     members.append(swept)
             except Exception as exc:
                 errors+=1
@@ -180,6 +198,70 @@ def motion_audit(v,placed,world,hardware):
                 hits+=v.pair(label+f' union member {i}',member,n,o)>v.EPS
         v.check(hits==0 and errors==0,label+' continuous B-Rep union',
                 f'{len(members)} union members; {hits} intersections; {errors} construction errors')
+    # Use the exported COTS STEP, independently of the generator envelope.
+    import json
+    from build123d import import_step, Rot
+    cdir=v.ROOT/'03_cad_and_drawings/cots'
+    manifest=json.loads((cdir/'cots_manifest_v2.json').read_text())
+    loc=next(q for q in manifest['instances'] if q['model']=='nema17')
+    motor=Pos(*loc['position'])*Rot(*loc['rotation_deg'])*import_step(cdir/'cots_nema17.step')
+    travel=v.P['gt2_drive']['motor_slot_travel_mm']
+    obs=placed+[(n,o) for n,o in hardware.items() if n.startswith('rail_slotted_')]
+    prove('exported NEMA17 tension -2..+2 mm',motor.moved(Pos(0,0,-travel)),obs,delta=(0,0,2*travel))
+    bracket=world['V2_06_Motor_Bracket_NEMA17']
+    for dz in (-travel,0.,travel):
+        moving=motor.moved(Pos(0,0,dz))
+        v.check(v.common(moving,bracket)<=v.EPS,f'exported NEMA17 / entire dual-rail housing dz={dz:g}',
+                f'{v.common(moving,bracket):.9f} mm³; table Z_min={moving.bounding_box().min.Z:.6f} mm')
+        for prefix in ('V2_02','V2_07'):
+            gap=min(moving.distance_to(o) for n,o in placed if n.startswith(prefix))
+            v.check(gap>v.EPS,f'exported NEMA17 dz={dz:g} clearance {prefix}',f'{gap:.9f} mm')
+    # Actual DIN 9021 footprint, including the bore, through 5.5 mm PETG.
+    # Both real flange intersections must carry load; min/max balance >=0.70.
+    # Flange masks cover the entire OD and exclude only |X-cx|<1.7 mm.
+    # Full-depth volume fraction >=50% is a necessary (not sufficient) condition
+    # for >=50% continuous full-thickness backing; a failure disproves backing.
+    washers=[q for q in manifest['instances'] if q['model']=='washer_m3_din9021' and q['group']=='motor_mount']
+    v.check(len(washers)==4,'NEMA17 DIN 9021 washer count',str(len(washers)))
+    for q in washers:
+        x,y,z=q['position']
+        washer=Pos(x,y,z)*Rot(*q['rotation_deg'])*import_step(cdir/'cots_washer_m3_din9021.step')
+        expected=cyl('y',x,z,4.5,-19.3,-18.5)-cyl('y',x,z,1.6,-20,-17)
+        overlap=v.common(washer,expected)
+        v.check(abs(y+18.5)<1e-7 and abs(washer.volume+expected.volume-2*overlap)<1e-6,
+                f'NEMA17 DIN 9021 exported washer x={x:g} z={z:g}',
+                f'OD 9.0 / ID 3.2 / thickness 0.8; volume {washer.volume:.9f} mm³')
+        seat=min(washer.faces(),key=lambda f:abs(f.center().Y+18.5) if abs(f.normal_at().Y)>0.99 else 1e6)
+        for dz in (-travel,0.,travel):
+            contact=Solid.extrude(seat,(0,.001,0)).moved(Pos(0,0,dz))
+            cl=contact & bx(x-4.5,x-1.7,-18.5,-18.499,z+dz-4.5,z+dz+4.5)
+            cr=contact & bx(x+1.7,x+4.5,-18.5,-18.499,z+dz-4.5,z+dz+4.5)
+            ca=v.common(contact,bracket); la=v.common(cl,bracket); ra=v.common(cr,bracket)
+            v.check(ca/contact.volume>=.5-1e-7 and la>v.EPS and ra>v.EPS,
+                    f'NEMA17 washer seat bilateral contact x={x:g} z={z+dz:g} dz={dz:g}',
+                    f'{100*ca/contact.volume:.6f}%; left/right {la/.001:.9f}/{ra/.001:.9f} mm²')
+            probe=Solid.extrude(seat,(0,5.5,0)).moved(Pos(0,0,dz))
+            left=probe & bx(x-4.5,x-1.7,-18.5,-13,z+dz-4.5,z+dz+4.5)
+            right=probe & bx(x+1.7,x+4.5,-18.5,-13,z+dz-4.5,z+dz+4.5)
+            support=v.common(probe,bracket)
+            ls,rs=v.common(left,bracket),v.common(right,bracket)
+            ratio=support/probe.volume
+            v.check(ratio>=0.5-1e-7 and ls>v.EPS and rs>v.EPS and min(ls,rs)/max(ls,rs)>=.70-1e-7,
+                    f'NEMA17 washer full-depth symmetric support x={x:g} z={z+dz:g} dz={dz:g}',
+                    f'{100*ratio:.6f}% depth-averaged material coverage; left/right {ls/5.5:.9f}/{rs/5.5:.9f} mm²; balance {min(ls,rs)/max(ls,rs):.9f}; depth 5.5 mm')
+    for entry in v.P['fastener_schedule']:
+        for screw in entry.get('positions_mm',[]):
+            if screw['use']!='NEMA17':continue
+            x,y,z=screw['origin'];tip=y+10.0
+            engagement=max(0.,min(tip,-9.)-max(y,-13.))
+            v.check(entry['id']=='M3x10' and list(screw['axis'])==[0,1,0]
+                    and abs(y+19.3)<1e-7 and engagement>=3.6-1e-7,
+                    f'NEMA17 M3x10 thread engagement x={x:g} z={z:g}',
+                    f'head seat {y:g}; tip {tip:g}; engagement {engagement:.6f} mm')
+    # Reversible on-frame assembly against every printed instance and rail.
+    prove('exported NEMA17 on-frame A rear entry',motor.moved(Pos(0,35,-10)),obs,delta=(0,-32.5,0))
+    prove('exported NEMA17 on-frame B lift',motor.moved(Pos(0,2.5,-10)),obs,delta=(0,0,10))
+    prove('exported NEMA17 on-frame C pilot seating',motor.moved(Pos(0,2.5,0)),obs,delta=(0,-2.5,0))
     D=v.P['puck']['diverter_sweep'];x,y=D['pivot_xy_mm']
     arm=world['V2_13_Diverter_Arm']
     prove('arm 0..-65 degrees',arm,

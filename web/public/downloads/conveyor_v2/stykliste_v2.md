@@ -1,7 +1,7 @@
 # Stykliste (BOM) — AAMS Pakke 2 v2 (20×20 V-Slot 500 mm + GT2 3:1 Paralleldrev)
 
 > **100 % danske leverandører** (`3DEksperten.dk`, `BitByg.dk`, `RS Components DK`, `Matronics.eu`). Ingen udenlandske webshops (ingen Amazon.de, BerryBase, Motedis eller Electrokit).  
-> Alle antal stemmer 1:1 overens med [`conveyor_v2_params.yaml`](../_generator/conveyor_v2_params.yaml) og bestod 387 OCCT-kontroller (`verify_conveyor_v2.py` -> `EXIT 0`).
+> Alle antal stemmer 1:1 overens med [`conveyor_v2_params.yaml`](../_generator/conveyor_v2_params.yaml) og bestod fuld OCCT B-Rep verifikation (`verify_conveyor_v2.py` -> `EXIT 0`).
 
 ## Hovedafvigelser ift. Rev N (forrige revision)
 
@@ -29,19 +29,20 @@ Alle filer ligger færdig-nestet til Prusa MK4 (`.3mf` + `.bgcode` i [`02_print_
 
 ---
 
-## 2. Standard-Befæstelse (`60` skruer/bolte · `12` standardmøtrikker · `36` T-møtrikker · `8` skiver)
+## 2. Standard-Befæstelse (`62` skruer/bolte · `12` standardmøtrikker · `38` T-møtrikker · `12` skiver)
 
 Alle antal matcher `fastener_totals` og `fastener_schedule` i [`conveyor_v2_params.yaml`](../_generator/conveyor_v2_params.yaml):
 
 | Standardbetegnelse | Antal | Placering & Funktion (verificeret i `verify_conveyor_v2.py`) |
 |---|---:|---|
-| `ISO 4762 M4×10` Insex | **38** | `36×` i Series-20 M4 T-møtrikker (`4` fødder, `4` drevblokke `X=21/34`, `4` strammere `X=446/458`, `2` motorbeslag, `2` remskærm, `8` glidebund, `4` e-boks ører, `4` sensorportal, `2` diverterbeslag, `2` sliske) + `2×` trækskruer i `V2_03L/R` |
-| `Series-20 M4 Hammer T-nut` | **36** | Alle med `45°` bundfas inden for `500 mm` skinnen (`X ∈ [-6, 463] mm` vs `[-10, 490] mm`, min. `4,0 mm` endeafstand ved remskærm; leje-/strammerblokke ligger ved `X ∈ [16, 463] mm`) |
+| `ISO 4762 M4×10` Insex | **40** | `38×` i Series-20 M4 T-møtrikker (`4` fødder, `4` drevblokke `X=21/34`, `4` strammere `X=446/458`, `4` dobbelt-skinne motorhus `V2_06`, `2` remskærm, `8` glidebund, `4` e-boks ører, `4` sensorportal, `2` diverterbeslag, `2` sliske) + `2×` trækskruer i `V2_03L/R` |
+| `Series-20 M4 Hammer T-nut` | **38** | Alle med `45°` bundfas inden for `500 mm` skinnen (`X ∈ [-6, 463] mm` vs `[-10, 490] mm`, min. `4,0 mm` endeafstand ved remskærm; leje-/strammerblokke ligger ved `X ∈ [16, 463] mm`) |
 | `ISO 4032 M4` Sekskantmøtrik | **2** | Sideindlæst i fanglomme (`7,2 AF × 3,3 mm`) i `V2_03L/R` som modhold til trækskruer |
 | `ISO 4762 M3×10` Insex | **12** | `4×` NEMA 17 flange, `4×` MG996R servo-ører, `4×` elektronikbokslåg `V2_10` |
 | `ISO 4762 M3×20` Insex | **6** | `4×` samlebolte på 3-delte tandhjul (`2` pr. hjul) + `2×` gennem `V2_13` arm til `25T` alu-horn |
 | `ISO 4032 M3` Sekskantmøtrik | **8** | `4×` i fanglommer (`5,75 AF × 2,8 mm` på `V2_04A/V2_05A`) + `4×` i `V2_09` lågtårne |
 | `ISO 7089 M3` Skive (`Ø7×0,5`) | **4** | Kun på hovedsiden af tandhjulenes `4× M3×20` (`Y=+7,8`); møtriksiden sidder direkte i fanglomme |
+| `DIN 9021 M3` Karrosseriskive (`Ø9×0,8`) | **4** | Under NEMA 17 `4× M3×10`-hoveder (`Y=-18,5`); bred lastfordeler med `>=61 %` gennemgående PETG-støtte over spændeslidser |
 | `ISO 4762 M2.5×6` + `ISO 4032 M2.5` Møtrik | **2 + 2** | Monterer `TCS34725` RGB-board oppefra under `V2_11` bro |
 | `ISO 4014 M8×130` (8.8) | **2** | Gennemgående stationære driv- (`X=0`) og strammeraksler (`X=480`) |
 | `DIN 125-A M8` Skive (`Ø16×1,6`) | **4** | `2×` under bolthoveder (`-Y`) + `2×` under nyloc-møtrikker (`+Y`) |
@@ -64,7 +65,7 @@ Prisoverslag (enkeltkøb, inkl. 25 % moms, **ekskl. filament**): **~1.007 kr.** 
 | 5 | **Stationære Aksler & Skiver (`2× M8×130` ISO 4014 8.8 + `4× DIN 125 M8` + `2× M8 Nyloc`)** | 1 sæt | RS Components DK | ~42,00 kr. | [RS DK (M8×130)](https://dk.rs-online.com/web/c/?searchTerm=ISO+4014+M8+130) |
 | 6 | **Kuglelejer `608ZZ`** (`8×22×7 mm`) | 4 stk. | 3DEksperten / RS DK (`618-9957`) | ~60,00 kr. | [3DEksperten søgning](https://3deksperten.dk/search?q=608ZZ) |
 | 7 | **Kædestifter `Ø2,0×45,0 mm`** AISI 304 (`76 + 2` reserve) | 78 stk. | RS Components DK | ~39,00 kr. | [RS DK (2×45 pin)](https://dk.rs-online.com/web/c/?searchTerm=2mm+45mm+dowel+pin) |
-| 8 | **Skruer & T-møtrikker (`38× M4×10`, `36× M4 T-nut`, `12× M3×10`, `6× M3×20`, `2× M2.5×6`, møtrikker/skiver)** | 1 sæt | 3DEksperten / RS DK | ~70,00 kr. | [3DEksperten T-nuts](https://3deksperten.dk/search?q=M4+T-nut) |
+| 8 | **Skruer & T-møtrikker (`40× M4×10`, `38× M4 T-nut`, `12× M3×10`, `6× M3×20`, `2× M2.5×6`, møtrikker/skiver)** | 1 sæt | 3DEksperten / RS DK | ~72,00 kr. | [3DEksperten T-nuts](https://3deksperten.dk/search?q=M4+T-nut) |
 | 9 | **ESP32 DevKit V1 (30-pin) + LM2596S 5V Buck + 2× WAGO 221-415 + sikring/BAT85** | 1 sæt | BitByg / RS DK (`883-7557`) | 130,00 kr. | [BitByg ESP32](https://bitbyg.dk/shop/doit-esp32-30p-iot-mainboard-cp2102/) · [LM2596S](https://bitbyg.dk/shop/dc-step-down-adjustable-regulator-lm2596-low-ripple/) |
 | 10 | **BigTreeTech TMC2209 V1.3** Stepperdriver *(UART2 + StallGuard4)* | 1 stk. | 3DEksperten | 79,00 kr. | [3DEksperten TMC2209](https://3deksperten.dk/products/bigtreetech-tmc2209-v1-3) |
 | 11 | **W5500 SPI Ethernet LAN-modul** *(valgfrit -49 kr. ved WiFi)* | 1 stk. | BitByg | 49,00 kr. | [BitByg W5500](https://bitbyg.dk/shop/w5500-spi-to-lan-ethernet-network-module/) |

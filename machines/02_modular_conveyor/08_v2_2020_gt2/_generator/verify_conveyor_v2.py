@@ -243,7 +243,7 @@ def audit_fasteners(placed,cots,world):
     pillow_x=sorted(set(p[0] for label,d,L,p,a in screws if label=='pillow/tensioner'))
     check(pillow_x==sorted(P['series20_tnut']['bolt_x_mm']['V2_02']+P['series20_tnut']['bolt_x_mm']['V2_03']),
           'pillow/tensioner bolt_x and position schedule agree',str(pillow_x))
-    check(Counter(d for _,d,_,_,_ in screws)=={4:38,3:18,2.5:2,8:2},'nominal screw schedule',str(Counter(d for _,d,_,_,_ in screws)))
+    check(Counter(d for _,d,_,_,_ in screws)=={4:40,3:18,2.5:2,8:2},'nominal screw schedule',str(Counter(d for _,d,_,_,_ in screws)))
     for i,(label,d,L,p,a) in enumerate(screws):
         # Socket-head outer volume and full nominal shank; threads intentionally unmodelled.
         shaft=Solid.make_cylinder(d/2,L,Plane(origin=tuple(p),z_dir=tuple(a)))

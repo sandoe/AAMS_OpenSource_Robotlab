@@ -2280,7 +2280,7 @@ function buildConveyorV2Scene(cfg: ConfigState["conveyor"]): ConveyorHandle {
     }
   };
 
-  const V2_CACHE_REV = "20261218-v2mY";
+  const V2_CACHE_REV = "20261218-v2-mbridge";
   const ready = (async () => {
     const resp = await fetch(`/models/conveyor_v2/assembly_transforms_v2.json?v=${V2_CACHE_REV}`);
     const tfJson = (await resp.json()) as {

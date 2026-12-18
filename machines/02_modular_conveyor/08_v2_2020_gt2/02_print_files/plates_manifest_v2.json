@@ -169,16 +169,16 @@
  "slicer": {
   "Plate_01_Frame_And_Mounts.3mf": {
    "bgcode": "02_print_files/prusa/bgcode/Plate_01_Frame_And_Mounts.bgcode",
-   "bytes": 3326883,
+   "bytes": 3423504,
    "returncode": 0,
    "warnings": [],
-   "layers": 210,
+   "layers": 290,
    "support_moves": 0,
    "extrusion_bbox": [
     5.245,
     5.245,
-    206.99,
-    199.965
+    206.411,
+    192.795
    ],
    "in_bounds": true,
    "ok": true
@@ -233,7 +233,7 @@
   },
   "Plate_05_Electronics_Sensors_Diverter.3mf": {
    "bgcode": "02_print_files/prusa/bgcode/Plate_05_Electronics_Sensors_Diverter.bgcode",
-   "bytes": 2395609,
+   "bytes": 2395184,
    "returncode": 0,
    "warnings": [],
    "layers": 301,
@@ -265,7 +265,7 @@
   },
   "Plate_07_Chain_Links_x26_Batch1.3mf": {
    "bgcode": "02_print_files/prusa/bgcode/Plate_07_Chain_Links_x26_Batch1.bgcode",
-   "bytes": 4971943,
+   "bytes": 4971899,
    "returncode": 0,
    "warnings": [],
    "layers": 36,
@@ -281,7 +281,7 @@
   },
   "Plate_08_Chain_Links_x26_Batch2.3mf": {
    "bgcode": "02_print_files/prusa/bgcode/Plate_08_Chain_Links_x26_Batch2.bgcode",
-   "bytes": 4971504,
+   "bytes": 4972838,
    "returncode": 0,
    "warnings": [],
    "layers": 36,
@@ -297,7 +297,7 @@
   },
   "Plate_09_Chain_Links_x26_Batch3.3mf": {
    "bgcode": "02_print_files/prusa/bgcode/Plate_09_Chain_Links_x26_Batch3.bgcode",
-   "bytes": 4972361,
+   "bytes": 4972837,
    "returncode": 0,
    "warnings": [],
    "layers": 36,
