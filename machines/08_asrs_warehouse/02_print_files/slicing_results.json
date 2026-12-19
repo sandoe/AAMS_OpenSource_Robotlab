@@ -1,0 +1,371 @@
+[
+  {
+    "plate": "Pakke8_01_ASRS_E01_Crane_Base_L_RevE.3mf",
+    "exit": 0,
+    "grams": 193.44,
+    "time": "12h 58m 53s",
+    "gcode_sha256": "bc5a4eac9b2a5ced3adae85deb00756746295561a59ff9351d03571750a2c30d",
+    "profile_checked": true,
+    "plate_sha256": "4b627e1db3efd779c96a7f071786a2600267e254498ca25344243757cd0794b7"
+  },
+  {
+    "plate": "Pakke8_02_ASRS_E02_Crane_Base_R_RevE.3mf",
+    "exit": 0,
+    "grams": 193.44,
+    "time": "12h 58m 34s",
+    "gcode_sha256": "73746b1664a58f3a57befe400a8272d5a3f9c4fd1741acaae26e8f0128c25e68",
+    "profile_checked": true,
+    "plate_sha256": "155357232bc68ffa46bdd70c0a45afef9821cd8e667dca10b31f61d84eabfbd6"
+  },
+  {
+    "plate": "Pakke8_03_ASRS_E03_Rack_Base_L_RevE.3mf",
+    "exit": 0,
+    "grams": 193.44,
+    "time": "12h 58m 34s",
+    "gcode_sha256": "64a1f72c5afa6d46d951f89a0ef32cc711c3057faed68c67f02687fbc22f8bd9",
+    "profile_checked": true,
+    "plate_sha256": "a3fa577d3a5220b59617bde8e7dc22784d57ee9d6b9c91dc6e2a066a4e7b59a4"
+  },
+  {
+    "plate": "Pakke8_04_ASRS_E04_Rack_Base_R_RevE.3mf",
+    "exit": 0,
+    "grams": 193.44,
+    "time": "12h 58m 53s",
+    "gcode_sha256": "e46df5ad64ac874f2382005f1ed8a3c064fe60e5337bd03f3ad0b82bd2e1d4c5",
+    "profile_checked": true,
+    "plate_sha256": "0c8173d85d01aab06bfba46787aac724dfcffb8be9a97c5a298331c483ec7c24"
+  },
+  {
+    "plate": "Pakke8_05_ASRS_E05L_Rack_Col1_RevE.3mf",
+    "exit": 0,
+    "grams": 149.21,
+    "time": "11h 39m 59s",
+    "gcode_sha256": "f508357c588879d18a7a4c8d822c0b4a04247fce6ef215bf5a69a7d4518733d8",
+    "profile_checked": true,
+    "plate_sha256": "908141a56833c24ca4666b3e93f17217ba201cf9fca6a9ca996dcdcee4f28dbc"
+  },
+  {
+    "plate": "Pakke8_06_ASRS_E05U_Rack_Col1_RevE.3mf",
+    "exit": 0,
+    "grams": 181.55,
+    "time": "13h 35m 39s",
+    "gcode_sha256": "ee83697ade1cd8955288b8cd0d3c02bb8ee5345e4f7c707166540cc842149be3",
+    "profile_checked": true,
+    "plate_sha256": "94674892928d3b5aef2c0c49271916401a55f01613ad86ffe200defb7bf2534c"
+  },
+  {
+    "plate": "Pakke8_07_ASRS_E05L_Rack_Col2_RevE.3mf",
+    "exit": 0,
+    "grams": 149.21,
+    "time": "11h 39m 59s",
+    "gcode_sha256": "dd94f1b57c7b7cc0a432504712211aa99c232e3c389b362602f7f7277e2a05f9",
+    "profile_checked": true,
+    "plate_sha256": "1392d08bf40c06ad5012cce54c907e2a577724fc163f0c84785a08dedc02d297"
+  },
+  {
+    "plate": "Pakke8_08_ASRS_E05U_Rack_Col2_RevE.3mf",
+    "exit": 0,
+    "grams": 181.55,
+    "time": "13h 35m 39s",
+    "gcode_sha256": "9d981e9727eee469d738be2f16334758ca8b8b5bbbd8fd320940e0e5e956bd50",
+    "profile_checked": true,
+    "plate_sha256": "ca73d46e3887182c60e5968eae65a1d62a8ebebc8791b2c764e318ec97f93138"
+  },
+  {
+    "plate": "Pakke8_09_ASRS_E05L_Rack_Col3_RevE.3mf",
+    "exit": 0,
+    "grams": 149.21,
+    "time": "11h 39m 59s",
+    "gcode_sha256": "7c733cc719608fd870dbce2cf90b472103c071eb43d56fbb4f026700554b0001",
+    "profile_checked": true,
+    "plate_sha256": "d28ec5eb13ea7e7555cad2c2eeae468eb0acdf7be108a0ef1ce2fd7ce3255705"
+  },
+  {
+    "plate": "Pakke8_10_ASRS_E05U_Rack_Col3_RevE.3mf",
+    "exit": 0,
+    "grams": 181.55,
+    "time": "13h 35m 39s",
+    "gcode_sha256": "73ca588c3b46ec9c1ba9ac71dd95d7d7e23ae1c2a8efdbd6b5017a580e5b79eb",
+    "profile_checked": true,
+    "plate_sha256": "ffcbae9e6d7c6a34caae13879cf1ca6cada20b64c805cccf93265c1d5a832f34"
+  },
+  {
+    "plate": "Pakke8_11_ASRS_E06_IO_Station_RevE.3mf",
+    "exit": 0,
+    "grams": 139.94,
+    "time": "10h 30m 22s",
+    "gcode_sha256": "e618d01bbd016cbbee0fe800848dd5b19d03319a09cd2ef480dccebcc98fe7c8",
+    "profile_checked": true,
+    "plate_sha256": "86d89a1887afceb7301334697ab60f4d26b77ffdb92ab9f512fbddd75807c9e4"
+  },
+  {
+    "plate": "Pakke8_12_ASRS_E13_EBox_Body_RevE.3mf",
+    "exit": 0,
+    "grams": 115.66,
+    "time": "8h 43m 23s",
+    "gcode_sha256": "299c9390233157ace64729cf25ba1a1289ce25ade11781db29bae19976de0663",
+    "profile_checked": true,
+    "plate_sha256": "a31278d40eeb90a806d41336be4e6e4d6f0a21c327c09e2180672fe9bb74a14a"
+  },
+  {
+    "plate": "Pakke8_13_ASRS_E14_EBox_Lid_RevE.3mf",
+    "exit": 0,
+    "grams": 90.03,
+    "time": "6h 59m 56s",
+    "gcode_sha256": "ca1547d9b2907aebb1119776964c655e7c4822f8b44c2a8338ac5eb5f2b72d2d",
+    "profile_checked": true,
+    "plate_sha256": "0f80e464acc630ed26ebfee57a526399de12b7e3020b230013cd75d583b188a4"
+  },
+  {
+    "plate": "Pakke8_14_ASRS_E07_X_Motor_Mount_RevE.3mf",
+    "exit": 0,
+    "grams": 49.66,
+    "time": "3h 50m 51s",
+    "gcode_sha256": "f2c82901297bcc015892d879e2671767786c895a713a08fd2c56d365644c1d96",
+    "profile_checked": true,
+    "plate_sha256": "e88fc9448ed2280a3699ea5b2f9bc2cdb68175f1da78617de63377fd295a9923"
+  },
+  {
+    "plate": "Pakke8_15_ASRS_E08_X_Idler_Mount_RevE.3mf",
+    "exit": 0,
+    "grams": 49.65,
+    "time": "3h 50m 52s",
+    "gcode_sha256": "0a71df110ebcbb5cbe8205410ebb37329353bc15aa25ca835d28b0a9aef10d6a",
+    "profile_checked": true,
+    "plate_sha256": "864e021bd6d5916c9b8ef14c964b41c58bcdaad2ddfef67b20f4827c5edcfe00"
+  },
+  {
+    "plate": "Pakke8_16_ASRS_E09_X_Carriage_RevE.3mf",
+    "exit": 0,
+    "grams": 60.58,
+    "time": "4h 34m 39s",
+    "gcode_sha256": "29d36ac0a92e053dfc1fd0e02d3b03cc9c5d8c593c9b130857e72ddec9e5f13b",
+    "profile_checked": true,
+    "plate_sha256": "554eac98754c56c36f0f4c8c0ce6e271f2b9d4a71689e5d4461fb3d8a29e9423"
+  },
+  {
+    "plate": "Pakke8_17_ASRS_E11_Z_Top_Cap_RevE.3mf",
+    "exit": 0,
+    "grams": 28.54,
+    "time": "2h 14m 58s",
+    "gcode_sha256": "6ac2befcfc138f732b48c15c71d208f59bac676db985fd776697d976bbbc3a98",
+    "profile_checked": true,
+    "plate_sha256": "22d5137f930d2e8307ce1fe3adaaff05e220869f848d3f8ca858e15f1a59245d"
+  },
+  {
+    "plate": "Pakke8_18_ASRS_E12_Z_Carriage_RevE.3mf",
+    "exit": 0,
+    "grams": 33.18,
+    "time": "2h 52m 11s",
+    "gcode_sha256": "9568e932560d9d7b67aa0c15b58bd47291b20d215ef5f371c31de17e63f2d0d4",
+    "profile_checked": true,
+    "plate_sha256": "f6f6e43eec7161c05b4a49d959b1cda03b9d6213f9fe3bdbd1bdd33d351f7d35"
+  },
+  {
+    "plate": "Pakke8_19_ASRS_E15_Fork_Tray_RevE.3mf",
+    "exit": 0,
+    "grams": 31.45,
+    "time": "2h 14m 10s",
+    "gcode_sha256": "18e126a27cc7e61ed9833442c9204547adfa26693174053cdd1aa4b6974f7c12",
+    "profile_checked": true,
+    "plate_sha256": "b6ae6fdbe51e367e09e355ea2b6f1d03b492a610b301430cabe461b0f9974964"
+  },
+  {
+    "plate": "Pakke8_20_ASRS_E16_Fork_Blade_RevE.3mf",
+    "exit": 0,
+    "grams": 6.89,
+    "time": "27m 25s",
+    "gcode_sha256": "c93cbba72ff3eb2fa35753aae1482ceb229d1e4feb6f0fcc71c4f383120a76a6",
+    "profile_checked": true,
+    "plate_sha256": "b3490755050940ecafe20e7e2cbf3f8964a9424ff5840799bf7dc2154e414a42"
+  },
+  {
+    "plate": "Pakke8_21_ASRS_E17_XChain_Fixed_Anchor_RevE.3mf",
+    "exit": 0,
+    "grams": 2.81,
+    "time": "19m 19s",
+    "gcode_sha256": "f6d6bff095451a8f2c01d68705702470bf7cb47420915378a17cbddc41ddfca7",
+    "profile_checked": true,
+    "plate_sha256": "b246923a6f8ac861d7b6cd0a4f662b59be94222460a7c95b97d914e1256ea78e"
+  },
+  {
+    "plate": "Pakke8_22_ASRS_E18_XChain_Moving_Anchor_RevE.3mf",
+    "exit": 0,
+    "grams": 2.11,
+    "time": "14m 3s",
+    "gcode_sha256": "c0108238c2e0af6df39ebb98d5dea9cee8ba08b941c6605f9251d2eaa93ca91a",
+    "profile_checked": true,
+    "plate_sha256": "67b993cce2072fc4b6b490b9ea7d8268b63935e12e679122eb87fa7c4c4e3f12"
+  },
+  {
+    "plate": "Pakke8_23_ASRS_E19_ZChain_Fixed_Anchor_RevE.3mf",
+    "exit": 0,
+    "grams": 1.69,
+    "time": "13m 34s",
+    "gcode_sha256": "0c9b2e69f31921343b3283bd5ba1208f07aa4e369a8bde2c3cdd866212632364",
+    "profile_checked": true,
+    "plate_sha256": "2160418430481976888b55462d75db101578aa476664eedf976f77d789f6df8d"
+  },
+  {
+    "plate": "Pakke8_24_ASRS_E20_ZChain_Moving_Anchor_RevE.3mf",
+    "exit": 0,
+    "grams": 3.13,
+    "time": "13m 30s",
+    "gcode_sha256": "dfd5c35488949eae456efe327993a1b753d21377b46f50bf71cecdf847f1709d",
+    "profile_checked": true,
+    "plate_sha256": "b254f10f07a023ece59d57930c36683a85ae4854563a57f8cc4e3451cfb04eff"
+  },
+  {
+    "plate": "Pakke8_25_Pallet_C1L1_RevE.3mf",
+    "exit": 0,
+    "grams": 24.57,
+    "time": "1h 45m 57s",
+    "gcode_sha256": "f5fe91c340267f99dab408ab2bd6c31a679921513e0d0c1ae523c914ff294296",
+    "profile_checked": true,
+    "plate_sha256": "5501368f8ff7f42131e072a69b76099a432f9621a291e2695e0891369db8f00d"
+  },
+  {
+    "plate": "Pakke8_26_Puck_C1L1_RevE.3mf",
+    "exit": 0,
+    "grams": 10.0,
+    "time": "45m 12s",
+    "gcode_sha256": "70cd6db2f4197ba1061be0d7dd10732adf92965271aa13f7a0cb33eb859778b6",
+    "profile_checked": true,
+    "plate_sha256": "b15d72f8606cd3724117690e8bc946c9076904fdaf6110e42c5bb55367a947ed"
+  },
+  {
+    "plate": "Pakke8_27_Pallet_C2L1_RevE.3mf",
+    "exit": 0,
+    "grams": 24.59,
+    "time": "1h 46m 6s",
+    "gcode_sha256": "ebfb1b0114376322287ffdef639540b8798306f18253137b90fe83e7dd306756",
+    "profile_checked": true,
+    "plate_sha256": "b85554f83da9d486784b7f39233ee9cb1fc31d35e060adbb2cd1b191f49a2b27"
+  },
+  {
+    "plate": "Pakke8_28_Puck_C2L1_RevE.3mf",
+    "exit": 0,
+    "grams": 10.0,
+    "time": "45m 12s",
+    "gcode_sha256": "40d7ed6846cfdd9ee30791081a8f95bcfc52e5d560ee26aee395fe11f1bd9431",
+    "profile_checked": true,
+    "plate_sha256": "9b271ba4e6c8169bc575ac67d4dc904ef4d95740ce7195a6f0c7e0fff7bca324"
+  },
+  {
+    "plate": "Pakke8_29_Pallet_C3L1_RevE.3mf",
+    "exit": 0,
+    "grams": 24.59,
+    "time": "1h 46m 6s",
+    "gcode_sha256": "29d12adc2d322d16ccc4553ea3b194d61d47e867d942eae0a7d438e824c97413",
+    "profile_checked": true,
+    "plate_sha256": "db487de7c96aeeef94d67ecd0830adcc61b0fad329bcf89d3b914ebae3af29cb"
+  },
+  {
+    "plate": "Pakke8_30_Puck_C3L1_RevE.3mf",
+    "exit": 0,
+    "grams": 10.0,
+    "time": "45m 12s",
+    "gcode_sha256": "0c6b28c8f2e739b31680b832b2782d0d39afc185a2f2f969c31acac8cc5e8fa5",
+    "profile_checked": true,
+    "plate_sha256": "cea9ba0cacbf2b3d72409c5884b541d5b0a2bed40bdf24f60a696ae2bb926914"
+  },
+  {
+    "plate": "Pakke8_31_Pallet_C1L2_RevE.3mf",
+    "exit": 0,
+    "grams": 24.57,
+    "time": "1h 45m 57s",
+    "gcode_sha256": "a6d8da1807df04093b4758e148e6e97b300eb8e745637997776afdea292b70e9",
+    "profile_checked": true,
+    "plate_sha256": "e72533dd6ec4449d7e366ea15a94248b66667dcaca28b1bb82bdb13009d736a0"
+  },
+  {
+    "plate": "Pakke8_32_Puck_C1L2_RevE.3mf",
+    "exit": 0,
+    "grams": 10.0,
+    "time": "45m 12s",
+    "gcode_sha256": "a85d61e24eed03baef490282f97db9ddbeb7ef60a48f449d5b8e4b32b4dce4c7",
+    "profile_checked": true,
+    "plate_sha256": "c4746ca7d7838d35ef0f4e826b57d6334d619c7afa2a8f942b2f593b4c97a239"
+  },
+  {
+    "plate": "Pakke8_33_Pallet_C3L2_RevE.3mf",
+    "exit": 0,
+    "grams": 24.59,
+    "time": "1h 46m 6s",
+    "gcode_sha256": "2f9e6c84a5654fc3aefa17a874c7ef3eb6671ad586ff0072e9314acf872dcd57",
+    "profile_checked": true,
+    "plate_sha256": "ca6cb797f9ec4412dae25aebf5b7c648204ed623218e8c374a6ac1af9f9e118d"
+  },
+  {
+    "plate": "Pakke8_34_Puck_C3L2_RevE.3mf",
+    "exit": 0,
+    "grams": 10.0,
+    "time": "45m 12s",
+    "gcode_sha256": "51f6e976193c059074c35082c625049425201644f4a49cb41f47146d3abe73ab",
+    "profile_checked": true,
+    "plate_sha256": "24bd1d57232fd9c47553ef0fa7824818bbbdb05e3ad654f9e0fc44dc708a2039"
+  },
+  {
+    "plate": "Pakke8_35_Pallet_C2L3_RevE.3mf",
+    "exit": 0,
+    "grams": 24.59,
+    "time": "1h 46m 6s",
+    "gcode_sha256": "c1b3e6ce605d82ea9a3d747e8bd5300f1a278caf110e49905a0e39a0428758b0",
+    "profile_checked": true,
+    "plate_sha256": "de6919090e98f3ebed0dfd47138d60783e6be80f81560e8d5189ef2c5e0a3e10"
+  },
+  {
+    "plate": "Pakke8_36_Puck_C2L3_RevE.3mf",
+    "exit": 0,
+    "grams": 10.0,
+    "time": "45m 12s",
+    "gcode_sha256": "14f40cb007983939f86d99057ca82a44a9998d94a4ff882f4358ed6b6209c493",
+    "profile_checked": true,
+    "plate_sha256": "e1fb50cc4b4e997899b6e57ec5b4a629ffc7240eff186d51bb29bfbe52f84442"
+  },
+  {
+    "plate": "Pakke8_37_Pallet_IO_RevE.3mf",
+    "exit": 0,
+    "grams": 24.6,
+    "time": "1h 46m 11s",
+    "gcode_sha256": "89aa7bf8418f9578e5ab6b2bb3ad9329114553e6f94f098987a16e327d9e383c",
+    "profile_checked": true,
+    "plate_sha256": "718cafcb4acb3a0848d5a520d3b78a8a20263d2d7f228fc4cdf0092a47280860"
+  },
+  {
+    "plate": "Pakke8_38_Puck_IO_RevE.3mf",
+    "exit": 0,
+    "grams": 10.0,
+    "time": "45m 12s",
+    "gcode_sha256": "2542a36fd75e1599d111fb7a1b85740550131b384c82966b38bf98f29f939742",
+    "profile_checked": true,
+    "plate_sha256": "3e20a0b1784e3f9a5d399a0220cab68cc6cc9de2157c4b055ec25d82d5d0f9c9"
+  },
+  {
+    "plate": "Pakke8_Chain_Sample_Link_RevE.3mf",
+    "exit": 0,
+    "grams": 0.71,
+    "time": "8m 34s",
+    "gcode_sha256": "2c363781da36c93f8188e90806e99c90850215e397858dc405f5ea655e22bf4e",
+    "profile_checked": true,
+    "plate_sha256": "bdf66077d5547639eddead7cff752eceeb5422af98af199907fb71a49e935809"
+  },
+  {
+    "plate": "Pakke8_39_ASRS_E24L_X_Belt_Clamp_RevE.3mf",
+    "exit": 0,
+    "grams": 1.87,
+    "time": "15m 40s",
+    "gcode_sha256": "d3964fbffa238442b0a35822a8e0ec183f2f5c838cf36c34d1bc11773119a8b6",
+    "profile_checked": true,
+    "plate_sha256": "7d234b020033a939e3c5ca9f37992136f5f2a7b8e9b5175b6802cfa8dee6ae7c"
+  },
+  {
+    "plate": "Pakke8_40_ASRS_E24R_X_Belt_Clamp_RevE.3mf",
+    "exit": 0,
+    "grams": 1.87,
+    "time": "15m 37s",
+    "gcode_sha256": "564ce6d0243c9493615e4ae2f28de8a1d7cfff08bc3606e9f6a6a6e2ac7e0a2c",
+    "profile_checked": true,
+    "plate_sha256": "f5c42cee6d5fb0ffdde54d2ae32989a387c81ead381a85ba339919c1a0b6c7cb"
+  }
+]

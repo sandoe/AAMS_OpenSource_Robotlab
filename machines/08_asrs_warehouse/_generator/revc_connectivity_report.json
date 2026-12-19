@@ -1,0 +1,272 @@
+{
+  "revision": "revc",
+  "passed": false,
+  "errors": [
+    "28 solids lack physical path to base"
+  ],
+  "files": {
+    "revc_scene/Xrail_10.step": "440fb1b7ad88e3dbcd2d4061b2daef791f96e406ab5bcdfc246c48a610009a4c",
+    "revc_scene/Xrail_350.step": "003c72b855093d200f072fab7f166d6c4bb1f98a1e525615b0d5c2f6a5271c90",
+    "revc_scene/Post_10_40.step": "b357ae55e19fd61ec83d098308ef0b395fe7a1b7aa664bc0a7ae70387346c219",
+    "revc_scene/Post_10_235.step": "294c38bd1dfa0d6db62885a7c3f5285acf69193fc158accfd5f789022f064691",
+    "revc_scene/ASRS_06_10_0.step": "301cfb6a6ab6e10392eb6c756bc9340933076794a0b19f038bba022a0537f4dd",
+    "revc_scene/ASRS_06_10_304.step": "a45fb79a42e74c7067b1276a31eeda384736e23756f08278219831cd7327843a",
+    "revc_scene/Post_410_40.step": "b5b1e32e6d492ceeed2f0e1162d1297dfec8882146209945f56b19c7126da723",
+    "revc_scene/Post_410_235.step": "90ead947642ef983048de5026f36710bc6dbdbb19008bf4277eb66d4faee1f5f",
+    "revc_scene/ASRS_06_410_0.step": "39e17357fd07aac301c852057f56f4d1b92510787bf38e47659c63c8609608df",
+    "revc_scene/ASRS_06_410_304.step": "a4bad843c2944d4dd4497681ad8dd147ae4bfdbe94fabdff2bc01b3f9120dddd",
+    "revc_scene/Mast.step": "4fa76757d16b7dab146db90a6de9b992a022c4bd652e57bdf213fd81ab146ba5",
+    "revc_scene/MGN12H_Z.step": "b46f5f5726dd557eb74bf46db3472b6644a8a7be6aac68d3ba3f1de482bc3b47",
+    "revc_scene/T8x2.step": "f5f4a68b8c5c917ab0cb4f685ff34f5d2345fd7da4d7b355d3d4a0c02052f180",
+    "revc_scene/Z_NEMA17.step": "077df60a4982ff56893e289ab7725a8656b4bc3b3f284e92f49b890571e37d15",
+    "revc_scene/Z_coupler.step": "b2c9207f03df121f9de141c8f5b2e7363d4257f3a77e1ba10e08aaabb8b9ce6f",
+    "revc_scene/Pancake_Y.step": "3f4e0c22afcb6205042972a3a18d09d207126b55133490eeb70613f5c72d5647",
+    "revc_scene/MGN12H_Y.step": "bc519b735498879ecdb694c8bf3a07bf7644548f60455565a5233d921c575f54",
+    "revc_scene/Z_carriage.step": "5458a16d944e8888bb791b5223a3839e645ebcd87b61938d1bdda931e046fe1b",
+    "revc_scene/ASRS_04.step": "00b89897eca1a3f27b631d8998d33a96928ea0e1aafd5184a5494ab8c265c582",
+    "revc_scene/Shelf_96_95.0.step": "485f69108dc6e5621cd60408d4f351cfcf0ad1b78ed3cbed10bba99a1f413816",
+    "revc_scene/Shelf_168_95.0.step": "3f3c628ee255ad5dd1aa53ddf1160848dbad933a1af4c38630d6ce32d0a988d6",
+    "revc_scene/Shelf_240_95.0.step": "7e5cf03e742aa0e10d486d0d1dae9a5a9da8c3f83d05721de2fdcc891d6a6466",
+    "revc_scene/Shelf_96_170.0.step": "6a8388cb8fd9f68f59f85595f9429c30f91f717e7a84604ad2ea65867d08e711",
+    "revc_scene/Shelf_168_170.0.step": "a3de0da51f79a04742366fc601d2f62d3b51c51885eecab7c55e60feb205daeb",
+    "revc_scene/Shelf_240_170.0.step": "a163fd3a7ebc40425394fce058723d925898f69ac294fb10ccc4c71178f368e4",
+    "revc_scene/Shelf_96_245.0.step": "dca8e25df8550e360e87185c936d5b14a0c16fa5545098ae22ec4f19980df931",
+    "revc_scene/Shelf_168_245.0.step": "faa8b7b4302a9ff63fa2fcf642f27fbc76ee6afeddcb09894edde7ce4c40d0c9",
+    "revc_scene/Shelf_240_245.0.step": "b2ec50e051bf2c8f0cd045e219864d1f3d5525cd0cad72930691daa3210a7618",
+    "revc_scene/IO.step": "61fc5a50917e7265b8e06517a563b6adacd3a47e8236bff63da783bfef1e92c7",
+    "revc_scene/ASRS_13.step": "ae8478f474fe00d6e22ec442b5022fbd37733bd89e0b31add385a9596e846794",
+    "revc_scene/ASRS_14.step": "1ac4f55bed8adcd73c110f7c72ae69ed64173f91af8c7652b84c5a18bca07a90",
+    "revc_scene/X_MIN.step": "f9c2bd2870b4356830eab6548e31c5cefb71e726a541a4d7eea97315b37dea23",
+    "revc_scene/X_MAX.step": "d298b4f9e3aca15ecf187908b24aab4cb87ded933d50b4af0c04620031e6f43f",
+    "revc_scene/Z_MIN.step": "2e6fac6ba9fdfb9f3365a96aa2c87d1dbba0487b3c39f6e7f15b9ff2f6ce6db1",
+    "revc_scene/Z_MAX.step": "689ddb79953979cc66e38878963caa5474b8999698b0bcde9e19721ef57204fc",
+    "revc_scene/Y_MIN.step": "b8529974ae54602c7abe96ebe0f6b58a5b263f4cc3e982117fb1f3e1e43a25dd",
+    "revc_scene/Y_CENTER.step": "2c85f14e5bf9d465b56b71ee128cbbf34cc2bcc88f233440fa965d29ebced220",
+    "revc_scene/Y_MAX.step": "834ba8b993cd4838db172774f4628ae9def71442b52748545a6aef40c88e1d8a",
+    "revc_scene/ASRS_10.step": "2f321ca3e4601a642f52f85833164e2a34ff52ea3e03fbbb44c107666abc6c37",
+    "revc_scene/CONV_12.step": "7bd2a2c32d43b60bdfac14b1f6d4ebb9280e6dccc9f6f36d5030ced51b596280"
+  },
+  "connectivity": {
+    "nodes": 41,
+    "edges": [
+      {
+        "a": "Xrail_10#0",
+        "b": "Post_10_40#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_10#0",
+        "b": "ASRS_06_10_0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_10#0",
+        "b": "Post_410_40#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_10#0",
+        "b": "ASRS_06_410_0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_10#0",
+        "b": "IO#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_350#0",
+        "b": "Post_10_40#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_350#0",
+        "b": "ASRS_06_10_304#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_350#0",
+        "b": "Post_410_40#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_350#0",
+        "b": "ASRS_06_410_304#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Post_10_40#0",
+        "b": "ASRS_06_10_0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Post_10_40#0",
+        "b": "ASRS_06_10_304#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Post_10_235#0",
+        "b": "ASRS_06_10_0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Post_10_235#0",
+        "b": "ASRS_06_10_304#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_06_10_0#0",
+        "b": "X_MIN#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Post_410_40#0",
+        "b": "ASRS_06_410_0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Post_410_40#0",
+        "b": "ASRS_06_410_304#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Post_410_235#0",
+        "b": "ASRS_06_410_0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Post_410_235#0",
+        "b": "ASRS_06_410_304#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_06_410_0#0",
+        "b": "X_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Z_NEMA17#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "MGN12H_Y#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Z_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Z#0",
+        "b": "Z_NEMA17#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "T8x2#0",
+        "b": "Z_coupler#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Y#0",
+        "b": "Z_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Y#0",
+        "b": "ASRS_04#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_04#1",
+        "b": "ASRS_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_96_95.0#0",
+        "b": "Shelf_168_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_168_95.0#0",
+        "b": "Shelf_240_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_96_170.0#0",
+        "b": "Shelf_168_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_168_170.0#0",
+        "b": "Shelf_240_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_96_245.0#0",
+        "b": "Shelf_168_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_168_245.0#0",
+        "b": "Shelf_240_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_13#0",
+        "b": "ASRS_14#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_10#0",
+        "b": "CONV_12#0",
+        "distance_mm": 0.0
+      }
+    ],
+    "reached": 13,
+    "floating": [
+      "ASRS_04#0",
+      "ASRS_04#1",
+      "ASRS_10#0",
+      "ASRS_13#0",
+      "ASRS_14#0",
+      "CONV_12#0",
+      "MGN12H_Y#0",
+      "MGN12H_Z#0",
+      "Mast#0",
+      "Pancake_Y#0",
+      "Shelf_168_170.0#0",
+      "Shelf_168_245.0#0",
+      "Shelf_168_95.0#0",
+      "Shelf_240_170.0#0",
+      "Shelf_240_245.0#0",
+      "Shelf_240_95.0#0",
+      "Shelf_96_170.0#0",
+      "Shelf_96_245.0#0",
+      "Shelf_96_95.0#0",
+      "T8x2#0",
+      "Y_CENTER#0",
+      "Y_MAX#0",
+      "Y_MIN#0",
+      "Z_MAX#0",
+      "Z_MIN#0",
+      "Z_NEMA17#0",
+      "Z_carriage#0",
+      "Z_coupler#0"
+    ],
+    "tolerance_mm": 0.01
+  },
+  "negative_control_detected_shelves": [
+    "Shelf_168_170.0#0",
+    "Shelf_168_245.0#0",
+    "Shelf_168_95.0#0",
+    "Shelf_240_170.0#0",
+    "Shelf_240_245.0#0",
+    "Shelf_240_95.0#0",
+    "Shelf_96_170.0#0",
+    "Shelf_96_245.0#0",
+    "Shelf_96_95.0#0"
+  ]
+}

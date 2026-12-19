@@ -1,0 +1,2322 @@
+{
+  "revision": "revd",
+  "passed": true,
+  "errors": [],
+  "files": {
+    "revd_scene/Base_long_10.step": "c18d957df32add7ed1e1eb2f74354237a373e5f1ddfd7121a88526b8503b27e4",
+    "revd_scene/Base_long_185.step": "758d0f957a60a858a852522b16221ca1bc23b57f6eeba0b27ee8659dde6b93c7",
+    "revd_scene/Base_long_270.step": "3ad3bdbbd422f3c11105699516154a2d2c15e32dd45c3589038b3f324f242ac8",
+    "revd_scene/Base_cross_10.step": "2985359c83636ef1e0740181b86b1a2fb283533e1b21aa3d7fd1ec14c59e2f0c",
+    "revd_scene/Base_cross_240.step": "d804fc44b0ccbadd662f9191f0607403ec0e4fff60ad0b878683d01f10b86984",
+    "revd_scene/Base_cross_470.step": "090d654f2fc041fd819fb698e8b0167b9b575c6ea42bb7fd4694465db3649e4e",
+    "revd_scene/Xrail_30.step": "241e820bb84675ba40a956fdf7a43a3974b3f9656c1bfe96f6c1b5b8ee8c83aa",
+    "revd_scene/Xrail_370.step": "6d73fdcb10c3bada4f0860faecbb6214fc2157281ad22c088c5abe0017f3f60a",
+    "revd_scene/Crane_post_10.step": "fa4f895b1b3ec4cf3c0d2cec0fa847815e11425afee2257cbc120e1468916427",
+    "revd_scene/Crane_post_470.step": "544656f44bfe80d0455f95985b70f0f75b5df6a16ecdcd8d95d6b257e3de9050",
+    "revd_scene/Rack_post_40_185.step": "7c933d2f1c9e548c41f8d27259f5b2a34cb70ff59074a9109381e3575c035ba1",
+    "revd_scene/Rack_post_40_265.step": "8e2dc88f16c4ed7043097baa84a383aebfc3879a2685e753bbbd7e4b1636125a",
+    "revd_scene/Rack_post_300_185.step": "abe9e1ec70ae4e4c5fb83c0f9097b157e15cab90d200d038ab94e11bf25cce66",
+    "revd_scene/Rack_post_300_265.step": "a7a63e7ec66516ec4ca1bc054fdd37063a425cd0fdc97ceecbbc617860761ea2",
+    "revd_scene/Rack_beam_185_95.0.step": "d3bdc03c01bfd6efc1f92f369798439fb054a78ac4684d115e6a51365462168b",
+    "revd_scene/Rack_beam_265_95.0.step": "357f937966e37aec5131ae1dff0b3a3b782b51c3de72092241be0ddd395fab37",
+    "revd_scene/Rack_beam_185_170.0.step": "116628356a60499fb0fc2ae18cf01aca92dd67630b1e9ffb69466c2459a85382",
+    "revd_scene/Rack_beam_265_170.0.step": "2dd00b7c4712b89b504f8a845f95e6ad85b2ea3345f135e37c8a569a77bb3986",
+    "revd_scene/Rack_beam_185_245.0.step": "a79d28384844a35c16c519f2896417b660711fa1c334a4ca74393814578fd7bd",
+    "revd_scene/Rack_beam_265_245.0.step": "de4c269331f4f980ffd9bef4b940f0f9c198d266d4f0ec1de0299029afcc0804",
+    "revd_scene/Mast.step": "a23089a35774c603fd708c091700c62760dee17b5f613fbec5f5e7a03056a9d1",
+    "revd_scene/MGN12H_Z.step": "ff42546129528d7eae4c9c6a1abdd2cb462160eff0b2f0ffdc71766901769b65",
+    "revd_scene/T8x2.step": "f7f1226897d41bed2a4a63d52262fd2160e6fd7482c2564e7f851911a17bef1e",
+    "revd_scene/Z_NEMA17.step": "25b2d82adbb9442efa15425137199b9e0fa090ac62961bffb2fe64e1566c73b0",
+    "revd_scene/Z_coupler.step": "99e9cde029306ef8e585b08dbf29ee2d50c87a213bc5037ea21fd1be1dd8a006",
+    "revd_scene/Pancake_Y.step": "836c002af0d109693f4d8324e375d590e56252fbc6b3a485b84a4cb80fb6c3a9",
+    "revd_scene/MGN12H_Y.step": "5bc273025d47a56edcd9ebddb08d8ab0bac36275a214db6113ecd43bff2b8cec",
+    "revd_scene/Z_carriage.step": "4ab2e3bac25e7d3840c23eb3c1040b2e57ddefd6b7266db900441e850f6efbca",
+    "revd_scene/ASRS_04.step": "458b43fe2055d92787b68eee3d18ba01bcffaeb48e039b446b7ba917dafb494d",
+    "revd_scene/Shelf_96_95.0.step": "df4ca787892bb28a67ac338ce6ef1390e71b1a15dbf2443d70ff6d1ccc28463d",
+    "revd_scene/Shelf_168_95.0.step": "80a0d8380b0dce8ba7ada1fe5d78cf7643306765df6f4b9e6c90d3b1eaa6ffe3",
+    "revd_scene/Shelf_240_95.0.step": "4e8b50747cdeb3d21a66d41531e92954b42355531c15ba16c6d05e3eeb43a8b1",
+    "revd_scene/Shelf_96_170.0.step": "a03adac36ddebbf95254228df44ac6cebb94c65ce4009dfa9d3068e983c6d65d",
+    "revd_scene/Shelf_168_170.0.step": "274e745eb1d45a58a11dc6b9dc7b7676ccac9fd1701f261d6b03c0ab52642e20",
+    "revd_scene/Shelf_240_170.0.step": "313f0415611c40f4b8fdbf074aa0c47299d7bc673a49903c92471fbc78bccd92",
+    "revd_scene/Shelf_96_245.0.step": "3573c5d5bcb935348372c856b7b82b2bb404fbd173f0b66c3375403eb921295e",
+    "revd_scene/Shelf_168_245.0.step": "fcd5e396adb5fe24522a7a9c4e19e9bef6b3c199290d50a73124b15fa8a4d85d",
+    "revd_scene/Shelf_240_245.0.step": "e927f37c8cfdd8e080c3313de76d05e56efeb875f6d1cb924eabe76830d13d96",
+    "revd_scene/IO.step": "555af88c9c3505fde0608070f2f46669a187b416cf1c379921cfc8671dfbc276",
+    "revd_scene/ASRS_13.step": "e645daea4494cb720e29215d70e83d06a1dd6349518dbcebc2cb5a645e8bb7c5",
+    "revd_scene/ASRS_14.step": "37074a2bfb6cf5f68028b36f53f42bba4ebd8587938803b7a056ee321ffe0234",
+    "revd_scene/X_MIN.step": "e6c681f8fdbba4e15f8096003bb8d7a80c82cd523fdd654967b247d5b36d60d6",
+    "revd_scene/X_MAX.step": "0a877fc08791f0357dc4f44242cae19525fe95687ddaf33a67844c9f1ad113f5",
+    "revd_scene/Z_MIN.step": "1fc22fc9bacfc7384703337e7690ec300c0ef6a748f12b5c4fea4b6eaf7f5f3e",
+    "revd_scene/Z_MAX.step": "0712cabb3521ab8eb0170986d73a677d8b67aaf1217527b3c4cf5562cd7007eb",
+    "revd_scene/Y_MIN.step": "44be0be601999a99142e56bbc0e16e54ae96f3fed122f8b680502e563993e4a9",
+    "revd_scene/Y_MAX.step": "ce03582a43b966d321f0b22056d7a3a4bbea10ca5ab3f137ed7a1968c278f668",
+    "revd_scene/ASRS_10.step": "193fd7476e70c6c6240b69b275b1c4436d85e35821e07c0e1504dce10b5b71f9",
+    "revd_scene/CONV_12.step": "53a2678a4e498116c6df5f1a6b38df384cd9d3b15ce15b03ad1237670d01fd7e",
+    "revd_scene/X_lower_carriage.step": "f5e69a12f92ab4ef2b2aaf0e5e6539fa2ef69fbeabf96f07b2e67bc69883a45b",
+    "revd_scene/X_upper_carriage.step": "8342452d98d984cb170abd7d9b5e9afdcfdb0fc287c03c065c52a406b739be88",
+    "revd_scene/Z_rail_spacer.step": "bf6f3098a0cdd9de306e3b11dd0c85c28fb8593d11ce42277b4b937d2cb0367c",
+    "revd_scene/X_NEMA17.step": "99e4d3fd1d22d4b020f38db1193fa15fbaef16c943aa9c563a2e5bb251a59c2c",
+    "revd_scene/Electronics_L_1.step": "9331967a0123b282d767c24e4e9de33fd29ba36b4229b4fee0a94ad4db37c3b6",
+    "revd_scene/Electronics_L_2.step": "e7dae5ced694b2f14aaf975e7b3fc0111ef0f144d5a4fb169d65fd67ce4f51e2",
+    "revd_scene/Flange_X_MIN.step": "139d06e2c175200098e039880132a3dc4f3a86624ad52dc5d20ac90f432df92b",
+    "revd_scene/Flange_X_MAX.step": "4fe728c6cec5bf652ccb93f29678fb0708a037e7e4248f1817742dd0330e569f",
+    "revd_scene/Flange_Z_MIN.step": "09dfe91887d1b5ada83bfecc2da84ecde7438476df80d629a2430b712029b976",
+    "revd_scene/Flange_Z_MAX.step": "8e78b73fdedc34b91e3420f06447e01ef24d0d2dd75dcffed1d349f3eda41f6f",
+    "revd_scene/Flange_Y_MIN.step": "4d6960a5b465ba6180c0ef0cc70b3913e6b2b7967eb830dddf77d6cbf8d2ab98",
+    "revd_scene/Y_motor_mount.step": "879e41e29f2d01c6f25dae4f5356edd9e0c41f5af5c469f00d2a7a2e2ea3f6ac",
+    "revd_scene/Flange_Y_MAX.step": "42a56bf649b001ba0a6c1f9fcd90bf2e5c4732b8c10540f56926e4e266655095",
+    "revd_scene/Y_pinion_16T.step": "196c3d041118d61635cce58ef038f3ac1700da67b6b0dc9fecb1351e805bab64",
+    "revd_scene/X_chain_fixed_anchor.step": "d9ad4c8bfcfa4daa80da26aaed5bbc3371b2b68c0a0c999ee93edb7290c6b4e2",
+    "revd_scene/X_chain.step": "f864ee8d6fed72353489f46baed336109ee9046b1590ba081a0076942d191340",
+    "revd_scene/X_chain_moving_anchor.step": "6d73a87dc57579dd1a0f5eb28b8d87ec2eade92b1a556993f731c42b3f8c5cf2",
+    "revd_scene/Z_chain_fixed_anchor.step": "3930d33a08333c24b7c515b3874e5571feb0ca904eae0d07dff4f4d09b4cff6e",
+    "revd_scene/Z_chain.step": "8a5c63c024b06bed05e9812ff702d6809e9a5509e53fbb3833ba07324e9cf044",
+    "revd_scene/Z_chain_moving_anchor.step": "f41ba2a1f758df1ca65fb4c49d5f946d79a7c79a7ae94d3817a1d3d8adc8e0b6"
+  },
+  "missing_components": [],
+  "direct_support_gap_mm": {
+    "Rack_post_40_185": 0.0,
+    "Rack_post_40_265": 0.0,
+    "Rack_post_300_185": 0.0,
+    "Rack_post_300_265": 0.0,
+    "IO": 0.0
+  },
+  "connectivity": {
+    "nodes": 69,
+    "edges": [
+      {
+        "a": "Base_long_10#0",
+        "b": "Base_cross_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_10#0",
+        "b": "Base_cross_240#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_10#0",
+        "b": "Base_cross_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Base_cross_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Base_cross_240#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Base_cross_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Rack_post_40_185#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Rack_post_300_185#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "IO#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "ASRS_13#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Electronics_L_2#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Base_cross_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Base_cross_240#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Base_cross_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Rack_post_40_265#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Rack_post_300_265#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "IO#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_10#0",
+        "b": "Xrail_30#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_10#0",
+        "b": "X_NEMA17#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_10#0",
+        "b": "X_chain_fixed_anchor#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_240#0",
+        "b": "Xrail_30#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_470#0",
+        "b": "Xrail_30#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_470#0",
+        "b": "ASRS_13#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_470#0",
+        "b": "Electronics_L_1#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_470#0",
+        "b": "Electronics_L_2#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "Crane_post_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "Crane_post_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "ASRS_13#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "ASRS_14#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "X_MIN#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "X_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "X_lower_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "X_NEMA17#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "Flange_X_MIN#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "Flange_X_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_30#0",
+        "b": "X_chain_moving_anchor#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_370#0",
+        "b": "Crane_post_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_370#0",
+        "b": "Crane_post_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Xrail_370#0",
+        "b": "X_upper_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Crane_post_10#0",
+        "b": "X_NEMA17#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Crane_post_470#0",
+        "b": "ASRS_14#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_185#0",
+        "b": "Rack_beam_185_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_185#0",
+        "b": "Rack_beam_185_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_185#0",
+        "b": "Rack_beam_185_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_265#0",
+        "b": "Rack_beam_265_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_265#0",
+        "b": "Rack_beam_265_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_265#0",
+        "b": "Rack_beam_265_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_185#0",
+        "b": "Rack_beam_185_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_185#0",
+        "b": "Rack_beam_185_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_185#0",
+        "b": "Rack_beam_185_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_265#0",
+        "b": "Rack_beam_265_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_265#0",
+        "b": "Rack_beam_265_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_265#0",
+        "b": "Rack_beam_265_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_95.0#0",
+        "b": "Shelf_96_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_95.0#0",
+        "b": "Shelf_168_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_95.0#0",
+        "b": "Shelf_240_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_95.0#0",
+        "b": "Shelf_96_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_95.0#0",
+        "b": "Shelf_168_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_95.0#0",
+        "b": "Shelf_240_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_170.0#0",
+        "b": "Shelf_96_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_170.0#0",
+        "b": "Shelf_168_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_170.0#0",
+        "b": "Shelf_240_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_170.0#0",
+        "b": "Shelf_96_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_170.0#0",
+        "b": "Shelf_168_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_170.0#0",
+        "b": "Shelf_240_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_245.0#0",
+        "b": "Shelf_96_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_245.0#0",
+        "b": "Shelf_168_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_185_245.0#0",
+        "b": "Shelf_240_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_245.0#0",
+        "b": "Shelf_96_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_245.0#0",
+        "b": "Shelf_168_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_beam_265_245.0#0",
+        "b": "Shelf_240_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Z_NEMA17#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "MGN12H_Y#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Z_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "X_lower_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "X_upper_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Z_rail_spacer#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Flange_Z_MIN#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Flange_Z_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Z_chain_fixed_anchor#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Z_chain#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Mast#0",
+        "b": "Z_chain_moving_anchor#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Z#0",
+        "b": "Z_NEMA17#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Z#0",
+        "b": "Z_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Z#0",
+        "b": "X_lower_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Z#0",
+        "b": "X_upper_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Z#0",
+        "b": "Z_rail_spacer#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "T8x2#0",
+        "b": "Z_coupler#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_NEMA17#0",
+        "b": "Z_coupler#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_NEMA17#0",
+        "b": "X_lower_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_NEMA17#0",
+        "b": "Z_rail_spacer#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_NEMA17#0",
+        "b": "Z_chain_fixed_anchor#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_NEMA17#0",
+        "b": "Z_chain#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Pancake_Y#0",
+        "b": "Y_motor_mount#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Y#0",
+        "b": "Z_carriage#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Y#0",
+        "b": "ASRS_04#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Y#0",
+        "b": "Flange_Y_MIN#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Y#0",
+        "b": "Flange_Y_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "MGN12H_Y#0",
+        "b": "Y_pinion_16T#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_carriage#0",
+        "b": "Z_rail_spacer#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_carriage#0",
+        "b": "Y_motor_mount#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_carriage#0",
+        "b": "Flange_Y_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_carriage#0",
+        "b": "Y_pinion_16T#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_carriage#0",
+        "b": "Z_chain_moving_anchor#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_04#0",
+        "b": "ASRS_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_96_95.0#0",
+        "b": "Shelf_168_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_168_95.0#0",
+        "b": "Shelf_240_95.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_96_170.0#0",
+        "b": "Shelf_168_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_168_170.0#0",
+        "b": "Shelf_240_170.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_96_245.0#0",
+        "b": "Shelf_168_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Shelf_168_245.0#0",
+        "b": "Shelf_240_245.0#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_13#0",
+        "b": "ASRS_14#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_13#0",
+        "b": "Electronics_L_1#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_13#0",
+        "b": "Electronics_L_2#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "X_MIN#0",
+        "b": "Flange_X_MIN#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "X_MAX#0",
+        "b": "Flange_X_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_MIN#0",
+        "b": "Flange_Z_MIN#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_MAX#0",
+        "b": "Flange_Z_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Y_MIN#0",
+        "b": "Flange_Y_MIN#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Y_MAX#0",
+        "b": "Flange_Y_MAX#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "ASRS_10#0",
+        "b": "CONV_12#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "X_lower_carriage#0",
+        "b": "Z_rail_spacer#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "X_upper_carriage#0",
+        "b": "Z_rail_spacer#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Flange_Y_MAX#0",
+        "b": "Y_pinion_16T#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "X_chain_fixed_anchor#0",
+        "b": "X_chain#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "X_chain#0",
+        "b": "X_chain_moving_anchor#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Z_chain_fixed_anchor#0",
+        "b": "Z_chain#0",
+        "distance_mm": 0.0
+      }
+    ],
+    "reached": 69,
+    "floating": [],
+    "tolerance_mm": 0.01
+  },
+  "sweep": {
+    "scene_sha256": {
+      "revd_scene/Base_long_10.step": "c18d957df32add7ed1e1eb2f74354237a373e5f1ddfd7121a88526b8503b27e4",
+      "revd_scene/Base_long_185.step": "758d0f957a60a858a852522b16221ca1bc23b57f6eeba0b27ee8659dde6b93c7",
+      "revd_scene/Base_long_270.step": "3ad3bdbbd422f3c11105699516154a2d2c15e32dd45c3589038b3f324f242ac8",
+      "revd_scene/Base_cross_10.step": "2985359c83636ef1e0740181b86b1a2fb283533e1b21aa3d7fd1ec14c59e2f0c",
+      "revd_scene/Base_cross_240.step": "d804fc44b0ccbadd662f9191f0607403ec0e4fff60ad0b878683d01f10b86984",
+      "revd_scene/Base_cross_470.step": "090d654f2fc041fd819fb698e8b0167b9b575c6ea42bb7fd4694465db3649e4e",
+      "revd_scene/Xrail_30.step": "241e820bb84675ba40a956fdf7a43a3974b3f9656c1bfe96f6c1b5b8ee8c83aa",
+      "revd_scene/Xrail_370.step": "6d73fdcb10c3bada4f0860faecbb6214fc2157281ad22c088c5abe0017f3f60a",
+      "revd_scene/Crane_post_10.step": "fa4f895b1b3ec4cf3c0d2cec0fa847815e11425afee2257cbc120e1468916427",
+      "revd_scene/Crane_post_470.step": "544656f44bfe80d0455f95985b70f0f75b5df6a16ecdcd8d95d6b257e3de9050",
+      "revd_scene/Rack_post_40_185.step": "7c933d2f1c9e548c41f8d27259f5b2a34cb70ff59074a9109381e3575c035ba1",
+      "revd_scene/Rack_post_40_265.step": "8e2dc88f16c4ed7043097baa84a383aebfc3879a2685e753bbbd7e4b1636125a",
+      "revd_scene/Rack_post_300_185.step": "abe9e1ec70ae4e4c5fb83c0f9097b157e15cab90d200d038ab94e11bf25cce66",
+      "revd_scene/Rack_post_300_265.step": "a7a63e7ec66516ec4ca1bc054fdd37063a425cd0fdc97ceecbbc617860761ea2",
+      "revd_scene/Rack_beam_185_95.0.step": "d3bdc03c01bfd6efc1f92f369798439fb054a78ac4684d115e6a51365462168b",
+      "revd_scene/Rack_beam_265_95.0.step": "357f937966e37aec5131ae1dff0b3a3b782b51c3de72092241be0ddd395fab37",
+      "revd_scene/Rack_beam_185_170.0.step": "116628356a60499fb0fc2ae18cf01aca92dd67630b1e9ffb69466c2459a85382",
+      "revd_scene/Rack_beam_265_170.0.step": "2dd00b7c4712b89b504f8a845f95e6ad85b2ea3345f135e37c8a569a77bb3986",
+      "revd_scene/Rack_beam_185_245.0.step": "a79d28384844a35c16c519f2896417b660711fa1c334a4ca74393814578fd7bd",
+      "revd_scene/Rack_beam_265_245.0.step": "de4c269331f4f980ffd9bef4b940f0f9c198d266d4f0ec1de0299029afcc0804",
+      "revd_scene/Mast.step": "a23089a35774c603fd708c091700c62760dee17b5f613fbec5f5e7a03056a9d1",
+      "revd_scene/MGN12H_Z.step": "ff42546129528d7eae4c9c6a1abdd2cb462160eff0b2f0ffdc71766901769b65",
+      "revd_scene/T8x2.step": "f7f1226897d41bed2a4a63d52262fd2160e6fd7482c2564e7f851911a17bef1e",
+      "revd_scene/Z_NEMA17.step": "25b2d82adbb9442efa15425137199b9e0fa090ac62961bffb2fe64e1566c73b0",
+      "revd_scene/Z_coupler.step": "99e9cde029306ef8e585b08dbf29ee2d50c87a213bc5037ea21fd1be1dd8a006",
+      "revd_scene/Pancake_Y.step": "836c002af0d109693f4d8324e375d590e56252fbc6b3a485b84a4cb80fb6c3a9",
+      "revd_scene/MGN12H_Y.step": "5bc273025d47a56edcd9ebddb08d8ab0bac36275a214db6113ecd43bff2b8cec",
+      "revd_scene/Z_carriage.step": "4ab2e3bac25e7d3840c23eb3c1040b2e57ddefd6b7266db900441e850f6efbca",
+      "revd_scene/ASRS_04.step": "458b43fe2055d92787b68eee3d18ba01bcffaeb48e039b446b7ba917dafb494d",
+      "revd_scene/Shelf_96_95.0.step": "df4ca787892bb28a67ac338ce6ef1390e71b1a15dbf2443d70ff6d1ccc28463d",
+      "revd_scene/Shelf_168_95.0.step": "80a0d8380b0dce8ba7ada1fe5d78cf7643306765df6f4b9e6c90d3b1eaa6ffe3",
+      "revd_scene/Shelf_240_95.0.step": "4e8b50747cdeb3d21a66d41531e92954b42355531c15ba16c6d05e3eeb43a8b1",
+      "revd_scene/Shelf_96_170.0.step": "a03adac36ddebbf95254228df44ac6cebb94c65ce4009dfa9d3068e983c6d65d",
+      "revd_scene/Shelf_168_170.0.step": "274e745eb1d45a58a11dc6b9dc7b7676ccac9fd1701f261d6b03c0ab52642e20",
+      "revd_scene/Shelf_240_170.0.step": "313f0415611c40f4b8fdbf074aa0c47299d7bc673a49903c92471fbc78bccd92",
+      "revd_scene/Shelf_96_245.0.step": "3573c5d5bcb935348372c856b7b82b2bb404fbd173f0b66c3375403eb921295e",
+      "revd_scene/Shelf_168_245.0.step": "fcd5e396adb5fe24522a7a9c4e19e9bef6b3c199290d50a73124b15fa8a4d85d",
+      "revd_scene/Shelf_240_245.0.step": "e927f37c8cfdd8e080c3313de76d05e56efeb875f6d1cb924eabe76830d13d96",
+      "revd_scene/IO.step": "555af88c9c3505fde0608070f2f46669a187b416cf1c379921cfc8671dfbc276",
+      "revd_scene/ASRS_13.step": "e645daea4494cb720e29215d70e83d06a1dd6349518dbcebc2cb5a645e8bb7c5",
+      "revd_scene/ASRS_14.step": "37074a2bfb6cf5f68028b36f53f42bba4ebd8587938803b7a056ee321ffe0234",
+      "revd_scene/X_MIN.step": "e6c681f8fdbba4e15f8096003bb8d7a80c82cd523fdd654967b247d5b36d60d6",
+      "revd_scene/X_MAX.step": "0a877fc08791f0357dc4f44242cae19525fe95687ddaf33a67844c9f1ad113f5",
+      "revd_scene/Z_MIN.step": "1fc22fc9bacfc7384703337e7690ec300c0ef6a748f12b5c4fea4b6eaf7f5f3e",
+      "revd_scene/Z_MAX.step": "0712cabb3521ab8eb0170986d73a677d8b67aaf1217527b3c4cf5562cd7007eb",
+      "revd_scene/Y_MIN.step": "44be0be601999a99142e56bbc0e16e54ae96f3fed122f8b680502e563993e4a9",
+      "revd_scene/Y_MAX.step": "ce03582a43b966d321f0b22056d7a3a4bbea10ca5ab3f137ed7a1968c278f668",
+      "revd_scene/ASRS_10.step": "193fd7476e70c6c6240b69b275b1c4436d85e35821e07c0e1504dce10b5b71f9",
+      "revd_scene/CONV_12.step": "53a2678a4e498116c6df5f1a6b38df384cd9d3b15ce15b03ad1237670d01fd7e",
+      "revd_scene/X_lower_carriage.step": "f5e69a12f92ab4ef2b2aaf0e5e6539fa2ef69fbeabf96f07b2e67bc69883a45b",
+      "revd_scene/X_upper_carriage.step": "8342452d98d984cb170abd7d9b5e9afdcfdb0fc287c03c065c52a406b739be88",
+      "revd_scene/Z_rail_spacer.step": "bf6f3098a0cdd9de306e3b11dd0c85c28fb8593d11ce42277b4b937d2cb0367c",
+      "revd_scene/X_NEMA17.step": "99e4d3fd1d22d4b020f38db1193fa15fbaef16c943aa9c563a2e5bb251a59c2c",
+      "revd_scene/Electronics_L_1.step": "9331967a0123b282d767c24e4e9de33fd29ba36b4229b4fee0a94ad4db37c3b6",
+      "revd_scene/Electronics_L_2.step": "e7dae5ced694b2f14aaf975e7b3fc0111ef0f144d5a4fb169d65fd67ce4f51e2",
+      "revd_scene/Flange_X_MIN.step": "139d06e2c175200098e039880132a3dc4f3a86624ad52dc5d20ac90f432df92b",
+      "revd_scene/Flange_X_MAX.step": "4fe728c6cec5bf652ccb93f29678fb0708a037e7e4248f1817742dd0330e569f",
+      "revd_scene/Flange_Z_MIN.step": "09dfe91887d1b5ada83bfecc2da84ecde7438476df80d629a2430b712029b976",
+      "revd_scene/Flange_Z_MAX.step": "8e78b73fdedc34b91e3420f06447e01ef24d0d2dd75dcffed1d349f3eda41f6f",
+      "revd_scene/Flange_Y_MIN.step": "4d6960a5b465ba6180c0ef0cc70b3913e6b2b7967eb830dddf77d6cbf8d2ab98",
+      "revd_scene/Y_motor_mount.step": "879e41e29f2d01c6f25dae4f5356edd9e0c41f5af5c469f00d2a7a2e2ea3f6ac",
+      "revd_scene/Flange_Y_MAX.step": "42a56bf649b001ba0a6c1f9fcd90bf2e5c4732b8c10540f56926e4e266655095",
+      "revd_scene/Y_pinion_16T.step": "196c3d041118d61635cce58ef038f3ac1700da67b6b0dc9fecb1351e805bab64",
+      "revd_scene/X_chain_fixed_anchor.step": "d9ad4c8bfcfa4daa80da26aaed5bbc3371b2b68c0a0c999ee93edb7290c6b4e2",
+      "revd_scene/X_chain.step": "f864ee8d6fed72353489f46baed336109ee9046b1590ba081a0076942d191340",
+      "revd_scene/X_chain_moving_anchor.step": "6d73a87dc57579dd1a0f5eb28b8d87ec2eade92b1a556993f731c42b3f8c5cf2",
+      "revd_scene/Z_chain_fixed_anchor.step": "3930d33a08333c24b7c515b3874e5571feb0ca904eae0d07dff4f4d09b4cff6e",
+      "revd_scene/Z_chain.step": "8a5c63c024b06bed05e9812ff702d6809e9a5509e53fbb3833ba07324e9cf044",
+      "revd_scene/Z_chain_moving_anchor.step": "f41ba2a1f758df1ca65fb4c49d5f946d79a7c79a7ae94d3817a1d3d8adc8e0b6"
+    },
+    "continuous_brep": true,
+    "targets": 10,
+    "collision_count": 0,
+    "segments": [
+      {
+        "label": "C1L1_01",
+        "start": [
+          96,
+          92.5,
+          0
+        ],
+        "end": [
+          96,
+          92.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_02",
+        "start": [
+          96,
+          92.5,
+          80
+        ],
+        "end": [
+          96,
+          96.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_03",
+        "start": [
+          96,
+          96.0,
+          80
+        ],
+        "end": [
+          96,
+          102.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_04",
+        "start": [
+          96,
+          102.0,
+          80
+        ],
+        "end": [
+          96,
+          102.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_05",
+        "start": [
+          96,
+          102.0,
+          0
+        ],
+        "end": [
+          385,
+          102.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_06",
+        "start": [
+          385,
+          102.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          96,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L1_12",
+        "start": [
+          96,
+          111.7,
+          0
+        ],
+        "end": [
+          96,
+          92.5,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_01",
+        "start": [
+          96,
+          167.5,
+          0
+        ],
+        "end": [
+          96,
+          167.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_02",
+        "start": [
+          96,
+          167.5,
+          80
+        ],
+        "end": [
+          96,
+          171.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_03",
+        "start": [
+          96,
+          171.0,
+          80
+        ],
+        "end": [
+          96,
+          177.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_04",
+        "start": [
+          96,
+          177.0,
+          80
+        ],
+        "end": [
+          96,
+          177.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_05",
+        "start": [
+          96,
+          177.0,
+          0
+        ],
+        "end": [
+          385,
+          177.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_06",
+        "start": [
+          385,
+          177.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          96,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L2_12",
+        "start": [
+          96,
+          111.7,
+          0
+        ],
+        "end": [
+          96,
+          167.5,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_01",
+        "start": [
+          96,
+          242.5,
+          0
+        ],
+        "end": [
+          96,
+          242.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_02",
+        "start": [
+          96,
+          242.5,
+          80
+        ],
+        "end": [
+          96,
+          246.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_03",
+        "start": [
+          96,
+          246.0,
+          80
+        ],
+        "end": [
+          96,
+          252.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_04",
+        "start": [
+          96,
+          252.0,
+          80
+        ],
+        "end": [
+          96,
+          252.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_05",
+        "start": [
+          96,
+          252.0,
+          0
+        ],
+        "end": [
+          385,
+          252.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_06",
+        "start": [
+          385,
+          252.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          96,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C1L3_12",
+        "start": [
+          96,
+          111.7,
+          0
+        ],
+        "end": [
+          96,
+          242.5,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_01",
+        "start": [
+          168,
+          92.5,
+          0
+        ],
+        "end": [
+          168,
+          92.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_02",
+        "start": [
+          168,
+          92.5,
+          80
+        ],
+        "end": [
+          168,
+          96.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_03",
+        "start": [
+          168,
+          96.0,
+          80
+        ],
+        "end": [
+          168,
+          102.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_04",
+        "start": [
+          168,
+          102.0,
+          80
+        ],
+        "end": [
+          168,
+          102.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_05",
+        "start": [
+          168,
+          102.0,
+          0
+        ],
+        "end": [
+          385,
+          102.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_06",
+        "start": [
+          385,
+          102.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          168,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L1_12",
+        "start": [
+          168,
+          111.7,
+          0
+        ],
+        "end": [
+          168,
+          92.5,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_01",
+        "start": [
+          168,
+          167.5,
+          0
+        ],
+        "end": [
+          168,
+          167.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_02",
+        "start": [
+          168,
+          167.5,
+          80
+        ],
+        "end": [
+          168,
+          171.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_03",
+        "start": [
+          168,
+          171.0,
+          80
+        ],
+        "end": [
+          168,
+          177.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_04",
+        "start": [
+          168,
+          177.0,
+          80
+        ],
+        "end": [
+          168,
+          177.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_05",
+        "start": [
+          168,
+          177.0,
+          0
+        ],
+        "end": [
+          385,
+          177.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_06",
+        "start": [
+          385,
+          177.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          168,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L2_12",
+        "start": [
+          168,
+          111.7,
+          0
+        ],
+        "end": [
+          168,
+          167.5,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_01",
+        "start": [
+          168,
+          242.5,
+          0
+        ],
+        "end": [
+          168,
+          242.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_02",
+        "start": [
+          168,
+          242.5,
+          80
+        ],
+        "end": [
+          168,
+          246.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_03",
+        "start": [
+          168,
+          246.0,
+          80
+        ],
+        "end": [
+          168,
+          252.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_04",
+        "start": [
+          168,
+          252.0,
+          80
+        ],
+        "end": [
+          168,
+          252.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_05",
+        "start": [
+          168,
+          252.0,
+          0
+        ],
+        "end": [
+          385,
+          252.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_06",
+        "start": [
+          385,
+          252.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          168,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C2L3_12",
+        "start": [
+          168,
+          111.7,
+          0
+        ],
+        "end": [
+          168,
+          242.5,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_01",
+        "start": [
+          240,
+          92.5,
+          0
+        ],
+        "end": [
+          240,
+          92.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_02",
+        "start": [
+          240,
+          92.5,
+          80
+        ],
+        "end": [
+          240,
+          96.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_03",
+        "start": [
+          240,
+          96.0,
+          80
+        ],
+        "end": [
+          240,
+          102.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_04",
+        "start": [
+          240,
+          102.0,
+          80
+        ],
+        "end": [
+          240,
+          102.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_05",
+        "start": [
+          240,
+          102.0,
+          0
+        ],
+        "end": [
+          385,
+          102.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_06",
+        "start": [
+          385,
+          102.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          240,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L1_12",
+        "start": [
+          240,
+          111.7,
+          0
+        ],
+        "end": [
+          240,
+          92.5,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_01",
+        "start": [
+          240,
+          167.5,
+          0
+        ],
+        "end": [
+          240,
+          167.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_02",
+        "start": [
+          240,
+          167.5,
+          80
+        ],
+        "end": [
+          240,
+          171.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_03",
+        "start": [
+          240,
+          171.0,
+          80
+        ],
+        "end": [
+          240,
+          177.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_04",
+        "start": [
+          240,
+          177.0,
+          80
+        ],
+        "end": [
+          240,
+          177.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_05",
+        "start": [
+          240,
+          177.0,
+          0
+        ],
+        "end": [
+          385,
+          177.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_06",
+        "start": [
+          385,
+          177.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          240,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L2_12",
+        "start": [
+          240,
+          111.7,
+          0
+        ],
+        "end": [
+          240,
+          167.5,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_01",
+        "start": [
+          240,
+          242.5,
+          0
+        ],
+        "end": [
+          240,
+          242.5,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_02",
+        "start": [
+          240,
+          242.5,
+          80
+        ],
+        "end": [
+          240,
+          246.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_03",
+        "start": [
+          240,
+          246.0,
+          80
+        ],
+        "end": [
+          240,
+          252.0,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_04",
+        "start": [
+          240,
+          252.0,
+          80
+        ],
+        "end": [
+          240,
+          252.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_05",
+        "start": [
+          240,
+          252.0,
+          0
+        ],
+        "end": [
+          385,
+          252.0,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_06",
+        "start": [
+          385,
+          252.0,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_07",
+        "start": [
+          385,
+          121.2,
+          0
+        ],
+        "end": [
+          385,
+          121.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_08",
+        "start": [
+          385,
+          121.2,
+          80
+        ],
+        "end": [
+          385,
+          115.2,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_09",
+        "start": [
+          385,
+          115.2,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          80
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_10",
+        "start": [
+          385,
+          111.7,
+          80
+        ],
+        "end": [
+          385,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_11",
+        "start": [
+          385,
+          111.7,
+          0
+        ],
+        "end": [
+          240,
+          111.7,
+          0
+        ],
+        "collisions": []
+      },
+      {
+        "label": "C3L3_12",
+        "start": [
+          240,
+          111.7,
+          0
+        ],
+        "end": [
+          240,
+          242.5,
+          0
+        ],
+        "collisions": []
+      }
+    ],
+    "collisions": [],
+    "pair_checks": 62064,
+    "limitations": [
+      "Translational design-solid test only; no gear rotation or chain articulation qualification"
+    ]
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "revision": "plan",
+  "passed": true,
+  "errors": [],
+  "scope": "Nominal frame only; shelves, brackets and fasteners not modeled",
+  "rack_direct_support_gap_mm": {
+    "Rack_post_40_185": 0.0,
+    "Rack_post_40_265": 0.0,
+    "Rack_post_300_185": 0.0,
+    "Rack_post_300_265": 0.0,
+    "IO_support": 7.105427357601002e-15
+  },
+  "connectivity": {
+    "nodes": 21,
+    "edges": [
+      {
+        "a": "Base_long_10#0",
+        "b": "Base_cross_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_10#0",
+        "b": "Base_cross_240#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_10#0",
+        "b": "Base_cross_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Base_cross_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Base_cross_240#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Base_cross_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Rack_post_40_185#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "Rack_post_300_185#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_185#0",
+        "b": "IO_support#0",
+        "distance_mm": 7.105427357601002e-15
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Base_cross_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Base_cross_240#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Base_cross_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Rack_post_40_265#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "Rack_post_300_265#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_long_270#0",
+        "b": "IO_support#0",
+        "distance_mm": 7.105427357601002e-15
+      },
+      {
+        "a": "Base_cross_10#0",
+        "b": "Crane_bottom#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_240#0",
+        "b": "Crane_bottom#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Base_cross_470#0",
+        "b": "Crane_bottom#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_185#0",
+        "b": "Rack_beam_185_95#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_185#0",
+        "b": "Rack_beam_185_170#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_185#0",
+        "b": "Rack_beam_185_245#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_265#0",
+        "b": "Rack_beam_265_95#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_265#0",
+        "b": "Rack_beam_265_170#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_40_265#0",
+        "b": "Rack_beam_265_245#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_185#0",
+        "b": "Rack_beam_185_95#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_185#0",
+        "b": "Rack_beam_185_170#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_185#0",
+        "b": "Rack_beam_185_245#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_265#0",
+        "b": "Rack_beam_265_95#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_265#0",
+        "b": "Rack_beam_265_170#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Rack_post_300_265#0",
+        "b": "Rack_beam_265_245#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Crane_bottom#0",
+        "b": "Crane_post_10#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Crane_bottom#0",
+        "b": "Crane_post_470#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Crane_post_10#0",
+        "b": "Crane_top#0",
+        "distance_mm": 0.0
+      },
+      {
+        "a": "Crane_post_470#0",
+        "b": "Crane_top#0",
+        "distance_mm": 0.0
+      }
+    ],
+    "reached": 21,
+    "floating": [],
+    "tolerance_mm": 0.01
+  }
+}

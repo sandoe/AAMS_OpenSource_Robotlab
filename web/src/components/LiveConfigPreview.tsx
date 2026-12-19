@@ -449,7 +449,7 @@ function HexapodLivePreview({ config }: { config: ConfigState["hexapod"] }) {
 }
 
 function AsrsLivePreview({ config }: { config: ConfigState["asrs"] }) {
-  const renderSrc = `${RAW}/machines/08_asrs_warehouse/03_cad_and_drawings/ASRS_00_3D_Preview_RevE.png`;
+  const renderSrc = "/renders/asrs_hero.png";
   const chainLabel = "Rev E · 100 % 3D-printet reol + Ø8 mm kran";
 
   return (

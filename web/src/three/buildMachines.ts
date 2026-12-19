@@ -4917,7 +4917,7 @@ export function buildAsrsScene(cfg: ConfigState["asrs"]): AsrsHandle {
   const harnessMaterials = wireColors.map(color => new THREE.MeshStandardMaterial({color, roughness:.42}));
   let harnessPose = '';
   const updateHarness = (cx:number, zt:number, yf:number) => {
-    const key = `${cx.toFixed(1)},${zt.toFixed(1)},${yf.toFixed(1)}`;
+    const key = `${Math.round(cx)},${Math.round(zt)},${Math.round(yf)}`;
     if(key===harnessPose) return; harnessPose=key;
     const chain = (start:number,end:number,length:number,vertical:boolean):number[][] => {
       const r=17,c=(length+start+end-Math.PI*r)/2;
@@ -5090,24 +5090,28 @@ export function buildAsrsScene(cfg: ConfigState["asrs"]): AsrsHandle {
 
   const buildPoses = (cx: number, rest: number) => {
     const io = IO_Z;
+    // Strict sequential single-axis X -> Z -> Y interlock (zero simultaneous X/Z or Z/Y moves!)
     return [
-      [cx, rest + ENTRY, 0],        // 0 move to column/level
-      [cx, rest + ENTRY, STROKE],   // 1 extend fork under pallet
-      [cx, rest + RAISE, STROKE],   // 2 lift pallet off fingers
-      [cx, rest + RAISE, 0],        // 3 retract pallet into aisle
-      [IO_X, rest + RAISE, 0],      // 4 X to I/O
-      [IO_X, io + RAISE, 0],        // 5 Z to I/O
-      [IO_X, io + RAISE, STROKE],   // 6 extend onto I/O
-      [IO_X, io + ENTRY, STROKE],   // 7 lower onto I/O fingers
-      [IO_X, io + ENTRY, 0],        // 8 retract empty
-      [IO_X, io + ENTRY, STROKE],   // 9 re-insert under I/O pallet
-      [IO_X, io + RAISE, STROKE],   // 10 lift from I/O
-      [IO_X, io + RAISE, 0],        // 11 retract into aisle
-      [cx, rest + RAISE, 0],        // 12 X/Z back to slot
-      [cx, rest + RAISE, STROKE],   // 13 extend into slot
-      [cx, rest + ENTRY, STROKE],   // 14 deposit on fingers
-      [cx, rest + ENTRY, 0],        // 15 retract empty
-      [IO_X, io + ENTRY, 0],        // 16 return home at I/O
+      [cx, io + ENTRY, 0],          // 0 X to target column (fork retracted)
+      [cx, rest + ENTRY, 0],        // 1 Z to target level (fork retracted)
+      [cx, rest + ENTRY, STROKE],   // 2 Y extend fork under pallet
+      [cx, rest + RAISE, STROKE],   // 3 Z lift pallet off shelf fingers
+      [cx, rest + RAISE, 0],        // 4 Y retract pallet into aisle
+      [IO_X, rest + RAISE, 0],      // 5 X to I/O column
+      [IO_X, io + RAISE, 0],        // 6 Z to I/O level
+      [IO_X, io + RAISE, STROKE],   // 7 Y extend onto I/O
+      [IO_X, io + ENTRY, STROKE],   // 8 Z lower onto I/O fingers
+      [IO_X, io + ENTRY, 0],        // 9 Y retract empty
+      [IO_X, io + ENTRY, STROKE],   // 10 Y re-insert under I/O pallet
+      [IO_X, io + RAISE, STROKE],   // 11 Z lift from I/O
+      [IO_X, io + RAISE, 0],        // 12 Y retract into aisle
+      [cx, io + RAISE, 0],          // 13 X back to slot column
+      [cx, rest + RAISE, 0],        // 14 Z back to slot level
+      [cx, rest + RAISE, STROKE],   // 15 Y extend into slot
+      [cx, rest + ENTRY, STROKE],   // 16 Z deposit on shelf fingers
+      [cx, rest + ENTRY, 0],        // 17 Y retract empty
+      [IO_X, rest + ENTRY, 0],      // 18 X return to I/O column
+      [IO_X, io + ENTRY, 0],        // 19 Z return home at I/O
     ];
   };
 
@@ -5117,9 +5121,9 @@ export function buildAsrsScene(cfg: ConfigState["asrs"]): AsrsHandle {
     const poses = buildPoses(source.x, source.z);
     const target = poses[phase];
     const duration = Math.max(
-      0.55,
+      0.45,
       Math.abs(target[0] - start[0]) / 85,
-      Math.abs(target[1] - start[1]) / 32,
+      Math.abs(target[1] - start[1]) / 8, // Realistic T8x2 @ 4 rev/s = 8 mm/s (matches firmware & calc_strength.py)
       Math.abs(target[2] - start[2]) / 45,
     );
     if (running) elapsed = Math.min(duration, elapsed + Math.max(0, dt));
@@ -5135,12 +5139,12 @@ export function buildAsrsScene(cfg: ConfigState["asrs"]): AsrsHandle {
     updateChain(0,140+mast.position.x,150+lift.position.z);
     updateChain(1,140+mast.position.x,150+lift.position.z);
 
-    const carried = (phase >= 2 && phase <= 6) || (phase >= 10 && phase <= 13);
+    const carried = (phase >= 3 && phase <= 7) || (phase >= 11 && phase <= 15);
     const pallet = pallets[selected];
     if (pallet) {
       if (carried) {
         pallet.position.set(x, PALLET_RETRACT_Y0 + y, z - RAISE + 6.0);
-      } else if (phase >= 7 && phase <= 9) {
+      } else if (phase >= 8 && phase <= 10) {
         pallet.position.set(IO_X, PALLET_RACK_Y0, IO_Z);
       } else {
         pallet.position.set(source.x, PALLET_RACK_Y0, source.z);

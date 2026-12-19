@@ -1,0 +1,45 @@
+============================================================================================================
+AAMS ASRS Rev E - styrkeberegning (nominel last)
+  nyttelast 250 g + palle/puck 60 g -> 3.04 N  | dyn.-faktor 3x på laster i PETG
+  masse Z-trin 0.37 kg (last på T8 6.7 N) | masse X-trin 1.28 kg | X-rem acc. 0.59 N
+============================================================================================================
+Gruppe         SF  Kriterium                                                                     
+Reol       249.13  OK  Hyldeliste: bøjning ved væg (3x dynamisk)                              [krav 0.08028 MPa vs kapacitet 20 MPa]
+Reol      1177.16  OK  Hyldeliste: forskydning ved væg                                        [krav 0.01019 MPa vs kapacitet 12 MPa]
+Reol       836.13  OK  Søjle: trykspænding sidevægge+bagvæg (nederste modul)                  [krav 0.02392 MPa vs kapacitet 20 MPa]
+Reol        17.13  OK  Sidevæg: Euler-knæk (fast-fri, 2 vægge)                                [krav 35.4 N vs kapacitet 606.6 N]
+Mast         2.86  OK  LM8UU-reaktionskraft ved udstrakt gaffel (3x dyn.)                     [krav 34.99 N vs kapacitet 100 N]
+Mast        42.50  OK  Z-stang Ø8: lokal bøjning ved lejeender                                [krav 8.353 MPa vs kapacitet 355 MPa]
+Mast       598.62  OK  Stangnedbøjning ved leje (krav < 0,10 mm)                              [krav 0.0001671 mm vs kapacitet 0.1 mm]
+Mast         2.02  OK  X-stænger: midtnedbøjning (krav < 0,50 mm)                             [krav 0.2469 mm vs kapacitet 0.5 mm]
+Mast        23.25  OK  X-stænger: bøjespænding                                                [krav 15.27 MPa vs kapacitet 355 MPa]
+Mast        53.65  OK  Topkappe: M3-udtræk (4 skruer, motor+skrue 3x dyn.)                    [krav 11.18 N vs kapacitet 600 N]
+Mast        13.56  OK  X-motorvæg: bøjning (udkraget motor, 3x dyn.)                          [krav 1.475 MPa vs kapacitet 20 MPa]
+Gaffel       5.14  OK  Gaffelblad 22x4: bøjning (udkrager 44 mm, 3x dyn.)                     [krav 3.892 MPa vs kapacitet 20 MPa]
+Gaffel      22.20  OK  Gaffelblad: nedbøjning (krav < 2,0 mm = < 1,5 mm løfteslag + 0,5)      [krav 0.0901 mm vs kapacitet 2 mm]
+Gaffel       2.00  OK  Pallevipning: afstand COM->bladspids (10 mm) vs COM-afvigelse (5 mm)   [krav 5 mm vs kapacitet 10 mm]
+Gaffel      11.67  OK  Rem-fane: M3-gevind i 2,8 mm væg (2 skruer)                            [krav 24 N vs kapacitet 280 N]
+Gaffel    4007.67  OK  Skinner: fladetryk (blad+palle)                                        [krav 0.00499 MPa vs kapacitet 20 MPa]
+T8           2.25  OK  Selvlåsning: friktionsvinkel / ledvinkel (SF = phi/lambda)             [krav 0.0907 rad vs kapacitet 0.2042 rad]
+T8        1499.01  OK  Spindelspænding (træk/tryk på rodsnit)                                 [krav 0.2368 MPa vs kapacitet 355 MPa]
+T8         642.85  OK  Spindelknæk (Euler, værste tilfælde tryk, L=244)                       [krav 6.696 N vs kapacitet 4305 N]
+T8         656.84  OK  Messingmøtrik: gevindforskydning (tau_brass 80 MPa/3)                  [krav 0.0406 MPa vs kapacitet 26.67 MPa]
+T8          29.87  OK  Møtrikflange: 4x M3 udtræk i PETG (3x dyn.)                            [krav 20.09 N vs kapacitet 600 N]
+T8         292.26  OK  Møtrikbærende PETG-flange: fladetryk (Ø22-Ø10,5 ringflade, 3x dyn.)    [krav 0.06843 MPa vs kapacitet 20 MPa]
+GT2          7.94  OK  X-rem: arbejdslast (forspænding + acceleration)                        [krav 12.59 N vs kapacitet 100 N]
+GT2          4.77  OK  X-rem: klemmeholdekraft i E24-blokke (slids + 2 sætskruer, ANTAGET holdekraft) [krav 12.59 N vs kapacitet 60 N]
+GT2          7.64  OK  Y-rem: arbejdslast (forspænding + palle-glidefriktion mu=0,3)          [krav 13.1 N vs kapacitet 100 N]
+GT2          4.58  OK  Y-rem: klemmeholdekraft i fane-lommer, ANTAGET holdekraft              [krav 13.1 N vs kapacitet 60 N]
+GT2          1.67  OK  Remskive 20T: tandindgreb >= 6 tænder ved 180 graders omslag (10 tænder) [krav 6 tænder vs kapacitet 10 tænder]
+Motor       20.86  OK  X: moment/udtræk (NEMA17 17HS4401 @ 135 omdr./min)                     [krav 0.005754 Nm vs kapacitet 0.12 Nm]
+Motor       16.84  OK  Z: moment/udtræk (T8, 4 omdr./s, op + acc.)                            [krav 0.007127 Nm vs kapacitet 0.12 Nm]
+Motor        4.92  OK  Y: moment/udtræk (pancake 17HS08, 90 omdr./min)                        [krav 0.01016 Nm vs kapacitet 0.05 Nm]
+Motor        2.00  OK  12 V/3 A PSU: sekventiel spidseffekt (18 W) mod 36 W                   [krav 18 W vs kapacitet 36 W]
+------------------------------------------------------------------------------------------------------------
+  minimum SF Reol  :    17.13
+  minimum SF Mast  :     2.02
+  minimum SF Gaffel:     2.00
+  minimum SF T8    :     2.25
+  minimum SF GT2   :     1.67
+  minimum SF Motor :     2.00
+  KRAV SF >= 1.50: OPFYLDT

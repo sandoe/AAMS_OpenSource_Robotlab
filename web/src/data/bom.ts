@@ -616,92 +616,92 @@ export function buildBomLines(
 
   if (machineId === "asrs") {
     const c = config.asrs;
-    // Priser fra machines/08_asrs_warehouse/01_bom/bom_priser_dkk.csv (Rev E — 100% 3D-printet reol + hybrid Ø8 mm):
-    // 849 kr. inkl. moms / 679,20 kr. ekskl. moms (0 mm aluprofil).
+    // Priser fra machines/08_asrs_warehouse/01_bom/bom_priser_dkk.csv (Rev E — 100 % danske leverandører):
+    // 1.397,14 kr. inkl. moms / 1.117,71 kr. ekskl. moms (inkl. 2.628 g slicet PETG + 10 % reserve + NC-stop).
     const lines: BomLine[] = [
       {
         id: "as-filament",
-        name: "PETG filament 2,0 kg (100 % printet 3×3 reol, 4 bundfliser, kranvogn, paller, e-boks)",
-        spec: "0 mm 2020-aluprofil · alle printemner ≤ 210×200 mm printbed",
-        qty: "2,0 kg",
+        name: "PETG filament (2.628 g slicet + 10 % reserve = 2,89 kg @ 200 kr./kg)",
+        spec: "41 Prusa MK4-plader (193,3 t · 0 mm 2020-aluprofil · alle 53 STL watertight)",
+        qty: "2,89 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        priceIncVat: s ? 105 : 130,
+        priceIncVat: 578,
       },
       {
         id: "as-rods",
         name: "4× Ø8 mm hærdet stålstang (2× 400 mm X + 2× 300 mm Z) + 8× LM8UU lineærlejer",
-        spec: "Hybrid kranføring mod bøjning og slør",
+        spec: "Hybrid kranføring mod bøjning og slør (prespasning i printet X/Z-vogn)",
         qty: "1 sæt",
-        supplier: "rs-dk",
+        supplier: "bitbyg",
         searchQuery: "LM8UU",
         links: [
           { label: "Ø8 Stålstang", query: "8mm aksel" },
           { label: "LM8UU", query: "LM8UU" },
         ],
-        priceIncVat: s ? 115 : 136,
+        priceIncVat: 136,
       },
       {
         id: "as-drive",
         name: "2× NEMA 17 (X+Z) + 1× NEMA 17 pancake 17HS08-1004S (gaffel)",
-        spec: "Sekventiel X → Z → Y · Pancake 42×42×20 mm · budgetestimat 75 kr. inkl. moms",
+        spec: "Sekventiel X → Z → Y · Pancake 42×42×20 mm · SF_min = 1,67",
         qty: "1 sæt",
-        supplier: "3deksperten",
+        supplier: "bitbyg",
         searchQuery: "NEMA 17",
         links: [
           { label: "NEMA 17", query: "NEMA 17" },
           { label: "NEMA 17 pancake", query: "NEMA 17 pancake" },
         ],
-        priceIncVat: s ? 189 : 225,
+        priceIncVat: 225,
       },
       {
         id: "as-z",
-        name: "T8×2 300 mm gevindspindel + messingmøtrik + 5→8 kobling + 608ZZ + GT2 6 mm rem/trisser",
-        spec: "Topmonteret Z-motor + 1-gænget T8×2 selvlåsende spindel + lukket GT2-rem på X og gaffel",
+        name: "T8×2 300 mm (skæres til 244 mm) + messingmøtrik + 5→8 + 608ZZ + GT2 6 mm rem/trisser",
+        spec: "Topmonteret Z-motor + T8×2 spindel + lukket GT2-rem på X og gaffel",
         qty: "1 sæt",
-        supplier: "rs-dk",
+        supplier: "3deksperten",
         searchQuery: "T8",
         links: [
           { label: "T8 Spindel", query: "T8" },
           { label: "GT2 Rem", query: "GT2" },
         ],
-        priceIncVat: s ? 85 : 100,
+        priceIncVat: 100,
       },
       {
         id: "as-ctrl",
-        name: "ESP32 DevKit + 3× TMC2209 + LM2596S 5V buck",
+        name: "ESP32 DevKit + 3× TMC2209 + LM2596S 5 V buck",
         spec: "Monteres i printet elektronikboks på reolens bagside (Y=240..282 mm)",
         qty: "1 sæt",
-        supplier: "bitbyg",
+        supplier: "let-elektronik",
         searchQuery: "ESP32",
         links: [
           { label: "ESP32", query: "ESP32" },
           { label: "TMC2209", query: "TMC2209" },
           { label: "LM2596", query: "LM2596" },
         ],
-        priceIncVat: s ? 109 : 131,
+        priceIncVat: 131,
       },
       {
         id: "as-sensors",
         name: "6× mikroswitch endestop (X/Z/Y MIN/MAX) + 2× IR pallesensor",
         spec: "Fysiske endestop på alle 3 akser · Y_HOME → Z_MIN → X_MIN homing",
         qty: "1 sæt",
-        supplier: "bitbyg",
+        supplier: "let-elektronik",
         searchQuery: "endestop",
-        priceIncVat: s ? 34 : 42,
+        priceIncVat: 42,
       },
       {
         id: "as-fasteners",
-        name: "12 V 3 A SELV PSU + hovedafbryder + 3 A sikring + WAGO 221-415 + M3/M4 skruer/indsatser",
-        spec: "12 V / 3 A SELV (< 24 V DC) · WAGO 221-415 og BAT85/1N5819 standard",
+        name: "12 V 3 A SELV PSU + WAGO 221-415 + NC-stop, pull-ups, VMOT-afkobling & M3/M4 skruer",
+        spec: "12 V / 3 A SELV (maks 36 W) · inkl. påkrævet NC-stopkontakt & sikkerhedsreserver",
         qty: "1 sæt",
-        supplier: "3deksperten",
-        searchQuery: "M3",
+        supplier: "rs-dk",
+        searchQuery: "WAGO 221-415",
         links: [
           { label: "M3 bolte", query: "M3" },
           { label: "WAGO 221-415", query: "WAGO" },
         ],
-        priceIncVat: s ? 72 : 85,
+        priceIncVat: 185,
       },
     ];
 

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420.0mm" height="297.0mm" viewBox="0 0 420.0 297.0">
+<defs>
+  <marker id="arr-end" viewBox="0 0 10 6" refX="10" refY="3" markerWidth="3.2" markerHeight="2.0" orient="auto">
+    <path d="M0,0 L10,3 L0,6 Z" fill="#1D4ED8"/>
+  </marker>
+  <marker id="arr-start" viewBox="0 0 10 6" refX="0" refY="3" markerWidth="3.2" markerHeight="2.0" orient="auto">
+    <path d="M10,0 L0,3 L10,6 Z" fill="#1D4ED8"/>
+  </marker>
+  <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="3" stroke="#64748B" stroke-width="0.25"/>
+  </pattern>
+</defs>
+<rect x="0.00" y="0.00" width="420.00" height="297.00" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="0.20"/>
+<rect x="20.00" y="10.00" width="390.00" height="277.00" fill="none" stroke="#111827" stroke-width="0.70"/>
+<line x1="68.75" y1="10.00" x2="68.75" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="68.75" y1="287.00" x2="68.75" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="117.50" y1="10.00" x2="117.50" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="117.50" y1="287.00" x2="117.50" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="166.25" y1="10.00" x2="166.25" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="166.25" y1="287.00" x2="166.25" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="215.00" y1="10.00" x2="215.00" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="215.00" y1="287.00" x2="215.00" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="263.75" y1="10.00" x2="263.75" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="263.75" y1="287.00" x2="263.75" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="312.50" y1="10.00" x2="312.50" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="312.50" y1="287.00" x2="312.50" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="361.25" y1="10.00" x2="361.25" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="361.25" y1="287.00" x2="361.25" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<text x="44.38" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">1</text>
+<text x="44.38" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">1</text>
+<text x="93.12" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">2</text>
+<text x="93.12" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">2</text>
+<text x="141.88" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">3</text>
+<text x="141.88" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">3</text>
+<text x="190.62" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">4</text>
+<text x="190.62" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">4</text>
+<text x="239.38" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">5</text>
+<text x="239.38" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">5</text>
+<text x="288.12" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">6</text>
+<text x="288.12" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">6</text>
+<text x="336.88" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">7</text>
+<text x="336.88" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">7</text>
+<text x="385.62" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">8</text>
+<text x="385.62" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">8</text>
+<text x="16.00" y="34.08" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">A</text>
+<text x="414.00" y="34.08" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">A</text>
+<text x="16.00" y="80.25" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">B</text>
+<text x="414.00" y="80.25" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">B</text>
+<text x="16.00" y="126.42" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">C</text>
+<text x="414.00" y="126.42" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">C</text>
+<text x="16.00" y="172.58" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">D</text>
+<text x="414.00" y="172.58" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">D</text>
+<text x="16.00" y="218.75" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">E</text>
+<text x="414.00" y="218.75" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">E</text>
+<text x="16.00" y="264.92" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">F</text>
+<text x="414.00" y="264.92" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">F</text>
+<rect x="230.00" y="245.00" width="180.00" height="42.00" fill="#FFFFFF" stroke="#111827" stroke-width="0.65"/>
+<line x1="230.00" y1="259.00" x2="410.00" y2="259.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="230.00" y1="273.00" x2="410.00" y2="273.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="355.00" y1="245.00" x2="355.00" y2="259.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="290.00" y1="273.00" x2="290.00" y2="287.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="345.00" y1="273.00" x2="345.00" y2="287.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="380.00" y1="273.00" x2="380.00" y2="287.00" stroke="#111827" stroke-width="0.35"/>
+<text x="232.50" y="249.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="bold" text-anchor="start" fill="#64748B">AARHUS MASKINMESTERSKOLE (AAMS) — OPEN-SOURCE ROBOTLAB</text>
+<text x="232.50" y="256.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.90" font-weight="bold" text-anchor="start" fill="#111827">EL-SKEMA, EFFEKTBUDGET &amp; WMS</text>
+<text x="357.50" y="249.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="normal" text-anchor="start" fill="#64748B">TEGNINGSNR.</text>
+<text x="357.50" y="256.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.50" font-weight="bold" text-anchor="start" fill="#1D4ED8">AAMS-ASRS-2D-05</text>
+<text x="232.50" y="263.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.90" font-weight="normal" text-anchor="start" fill="#111827">ESP32 + 3× TMC2209 + W5500, fysisk motor-afbryder, sekventielt effektbudget &amp; NVS-tilstandsmaskine</text>
+<text x="232.50" y="270.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="start" fill="#334155">Materiale / Standard: 12 V DC SELV (3 A sikring) / Modbus TCP / MQTT</text>
+<text x="232.50" y="277.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="start" fill="#64748B">PROJEKTION (ISO 128-30) &amp; TOLERANCE</text>
+<polygon points="239.00,280.30 246.00,279.10 246.00,285.90 239.00,284.70" fill="none" stroke="#111827" stroke-width="0.30"/>
+<circle cx="253.50" cy="282.50" r="3.40" fill="none" stroke="#111827" stroke-width="0.30"/>
+<circle cx="253.50" cy="282.50" r="2.00" fill="none" stroke="#111827" stroke-width="0.30"/>
+<text x="259.00" y="283.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="bold" text-anchor="start" fill="#111827">ISO 2768-mK | mm</text>
+<text x="292.50" y="277.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="start" fill="#64748B">DATO / REVISION</text>
+<text x="292.50" y="283.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.70" font-weight="bold" text-anchor="start" fill="#111827">2026-12-05  |  Rev A (2D)</text>
+<text x="347.50" y="277.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="start" fill="#64748B">MÅLESTOK</text>
+<text x="347.50" y="283.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.20" font-weight="bold" text-anchor="start" fill="#111827">Skema</text>
+<text x="382.50" y="277.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="start" fill="#64748B">ARK (A3)</text>
+<text x="382.50" y="283.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.40" font-weight="bold" text-anchor="start" fill="#111827">5 / 5</text>
+<text x="30.00" y="24.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.40" font-weight="bold" text-anchor="start" fill="#111827">1. STRØMFORSYNING, SIKKERHED &amp; STYRING (&lt; 24 V DC SELV)</text>
+<rect x="30.00" y="32.00" width="36.00" height="18.00" fill="#FEF3C7" stroke="#111827" stroke-width="0.45"/>
+<text x="48.00" y="40.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.60" font-weight="bold" text-anchor="middle" fill="#111827">12 V DC SELV</text>
+<text x="48.00" y="45.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="normal" text-anchor="middle" fill="#111827">3 A / 36 W max</text>
+<rect x="76.00" y="32.00" width="30.00" height="18.00" fill="#FEE2E2" stroke="#DC2626" stroke-width="0.45"/>
+<text x="91.00" y="40.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="bold" text-anchor="middle" fill="#DC2626">3 A SIKRING</text>
+<text x="91.00" y="45.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="normal" text-anchor="middle" fill="#DC2626">+ BAT85</text>
+<line x1="66.00" y1="41.00" x2="76.00" y2="41.00" stroke="#111827" stroke-width="0.45"/>
+<line x1="106.00" y1="41.00" x2="118.00" y2="41.00" stroke="#111827" stroke-width="0.45"/>
+<line x1="118.00" y1="41.00" x2="118.00" y2="82.00" stroke="#111827" stroke-width="0.45"/>
+<rect x="128.00" y="32.00" width="40.00" height="18.00" fill="#DBEAFE" stroke="#111827" stroke-width="0.40"/>
+<text x="148.00" y="40.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="bold" text-anchor="middle" fill="#111827">LM2596S 5,00V</text>
+<text x="148.00" y="45.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="middle" fill="#111827">Separat logik-bus</text>
+<line x1="118.00" y1="41.00" x2="128.00" y2="41.00" stroke="#111827" stroke-width="0.45"/>
+<rect x="178.00" y="30.00" width="56.00" height="38.00" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.45"/>
+<text x="206.00" y="37.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.80" font-weight="bold" text-anchor="middle" fill="#1D4ED8">ESP32 DevKit V1</text>
+<text x="206.00" y="43.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="normal" text-anchor="middle" fill="#111827">+ W5500 LAN (VSPI)</text>
+<text x="206.00" y="48.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="normal" text-anchor="middle" fill="#111827">Modbus TCP (502) + MQTT</text>
+<text x="206.00" y="54.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="normal" text-anchor="middle" fill="#111827">NVS Write-Ahead Lagerkort</text>
+<text x="206.00" y="60.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="normal" text-anchor="middle" fill="#DC2626">SAFE_01 NC-stop (GPIO 33)</text>
+<line x1="168.00" y1="41.00" x2="178.00" y2="41.00" stroke="#111827" stroke-width="0.45"/>
+<rect x="128.00" y="73.00" width="40.00" height="18.00" fill="#FEE2E2" stroke="#DC2626" stroke-width="0.45"/>
+<text x="148.00" y="81.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="bold" text-anchor="middle" fill="#DC2626">FYSISK AFBRYDER</text>
+<text x="148.00" y="86.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.00" font-weight="normal" text-anchor="middle" fill="#DC2626">Bryder 12V motorstrøm</text>
+<line x1="118.00" y1="82.00" x2="128.00" y2="82.00" stroke="#111827" stroke-width="0.45"/>
+<rect x="178.00" y="76.00" width="56.00" height="16.00" fill="#F8FAFC" stroke="#111827" stroke-width="0.40"/>
+<text x="206.00" y="82.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="bold" text-anchor="middle" fill="#111827">TMC2209 + NEMA 17 (X-AKSE)</text>
+<text x="206.00" y="88.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="middle" fill="#64748B">GT2 + X_MIN</text>
+<line x1="168.00" y1="82.00" x2="178.00" y2="84.00" stroke="#111827" stroke-width="0.35"/>
+<rect x="178.00" y="97.00" width="56.00" height="16.00" fill="#F8FAFC" stroke="#111827" stroke-width="0.40"/>
+<text x="206.00" y="103.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="bold" text-anchor="middle" fill="#111827">TMC2209 + NEMA 17 (Z-AKSE)</text>
+<text x="206.00" y="109.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="middle" fill="#64748B">T8×2 + Z_MIN/MAX</text>
+<line x1="168.00" y1="82.00" x2="178.00" y2="105.00" stroke="#111827" stroke-width="0.35"/>
+<rect x="178.00" y="118.00" width="56.00" height="16.00" fill="#F8FAFC" stroke="#111827" stroke-width="0.40"/>
+<text x="206.00" y="124.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="bold" text-anchor="middle" fill="#111827">TMC2209 + NEMA 17 (Y-GAFFEL)</text>
+<text x="206.00" y="130.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="middle" fill="#64748B">Tandstang + Y_HOME</text>
+<line x1="168.00" y1="82.00" x2="178.00" y2="126.00" stroke="#111827" stroke-width="0.35"/>
+<rect x="30.00" y="102.00" width="138.00" height="36.00" fill="#ECFDF5" stroke="#059669" stroke-width="0.40"/>
+<text x="99.00" y="110.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="bold" text-anchor="middle" fill="#059669">FYSISK SENSORIK &amp; HOMING (INGEN BLIND OPEN-LOOP!)</text>
+<text x="35.00" y="117.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="normal" text-anchor="start" fill="#111827">• 4× Fysiske endestop: X_MIN, Z_MIN, Z_MAX (overløb), Y_HOME</text>
+<text x="35.00" y="123.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="normal" text-anchor="start" fill="#111827">• 2× IR palle-sensorer: 1) på Y-gaffel, 2) på I/O-station</text>
+<text x="35.00" y="129.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="normal" text-anchor="start" fill="#111827">• TMC2209 DIAG (StallGuard4): kun fastkøringsdiagnostik -&gt; FAULT</text>
+<text x="250.00" y="24.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.40" font-weight="bold" text-anchor="start" fill="#111827">2. EFFEKTBUDGET (12 V / 3 A = 36 W NOMINELT)</text>
+<rect x="250.00" y="32.00" width="152.00" height="56.00" fill="#F8FAFC" stroke="#111827" stroke-width="0.35"/>
+<line x1="370.00" y1="38.00" x2="370.00" y2="82.00" stroke="#DC2626" stroke-width="0.45" stroke-dasharray="3,1.5"/>
+<text x="370.00" y="37.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="bold" text-anchor="middle" fill="#DC2626">36 W (3 A)</text>
+<rect x="262.00" y="42.00" width="12.00" height="5.50" fill="#60A5FA" stroke="#111827" stroke-width="0.25"/>
+<text x="264.00" y="46.10" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="bold" text-anchor="start" fill="#0F172A">Idle (ESP32+W5500): 4.0 W</text>
+<rect x="262.00" y="50.50" width="64.50" height="5.50" fill="#34D399" stroke="#111827" stroke-width="0.25"/>
+<text x="264.00" y="54.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="bold" text-anchor="start" fill="#0F172A">X-kørsel (sekventiel): 21.5 W</text>
+<rect x="262.00" y="59.00" width="73.50" height="5.50" fill="#10B981" stroke="#111827" stroke-width="0.25"/>
+<text x="264.00" y="63.10" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="bold" text-anchor="start" fill="#0F172A">Z-løft 250 g (sekv.): 24.5 W</text>
+<rect x="262.00" y="67.50" width="57.00" height="5.50" fill="#34D399" stroke="#111827" stroke-width="0.25"/>
+<text x="264.00" y="71.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="bold" text-anchor="start" fill="#0F172A">Y-gaffel (sekventiel): 19.0 W</text>
+<rect x="262.00" y="76.00" width="126.00" height="5.50" fill="#F87171" stroke="#111827" stroke-width="0.25"/>
+<text x="264.00" y="80.10" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="bold" text-anchor="start" fill="#0F172A">3 akser samtidig (FORBUDT): 42.0 W</text>
+<text x="250.00" y="102.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.40" font-weight="bold" text-anchor="start" fill="#111827">3. WMS / MODBUS TCP HANDSHAKE &amp; GENSTART-SIKRING</text>
+<rect x="250.00" y="108.00" width="34.00" height="11.00" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.35" rx="1.50"/>
+<text x="267.00" y="114.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.40" font-weight="bold" text-anchor="middle" fill="#1D4ED8">IDLE</text>
+<line x1="284.00" y1="113.50" x2="288.50" y2="113.50" stroke="#1D4ED8" stroke-width="0.35" marker-end="url(#arr-end)"/>
+<rect x="288.50" y="108.00" width="34.00" height="11.00" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.35" rx="1.50"/>
+<text x="305.50" y="114.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.40" font-weight="bold" text-anchor="middle" fill="#1D4ED8">RESERVE</text>
+<line x1="322.50" y1="113.50" x2="327.00" y2="113.50" stroke="#1D4ED8" stroke-width="0.35" marker-end="url(#arr-end)"/>
+<rect x="327.00" y="108.00" width="34.00" height="11.00" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.35" rx="1.50"/>
+<text x="344.00" y="114.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.40" font-weight="bold" text-anchor="middle" fill="#1D4ED8">READY</text>
+<line x1="361.00" y1="113.50" x2="365.50" y2="113.50" stroke="#1D4ED8" stroke-width="0.35" marker-end="url(#arr-end)"/>
+<rect x="365.50" y="108.00" width="34.00" height="11.00" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.35" rx="1.50"/>
+<text x="382.50" y="114.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.40" font-weight="bold" text-anchor="middle" fill="#1D4ED8">TRANSFER</text>
+<rect x="250.00" y="126.00" width="34.00" height="11.00" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.35" rx="1.50"/>
+<text x="267.00" y="132.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.40" font-weight="bold" text-anchor="middle" fill="#1D4ED8">VERIFY</text>
+<line x1="284.00" y1="131.50" x2="288.50" y2="131.50" stroke="#1D4ED8" stroke-width="0.35" marker-end="url(#arr-end)"/>
+<rect x="288.50" y="126.00" width="34.00" height="11.00" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.35" rx="1.50"/>
+<text x="305.50" y="132.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.40" font-weight="bold" text-anchor="middle" fill="#1D4ED8">COMMIT</text>
+<line x1="322.50" y1="131.50" x2="327.00" y2="131.50" stroke="#1D4ED8" stroke-width="0.35" marker-end="url(#arr-end)"/>
+<rect x="327.00" y="126.00" width="34.00" height="11.00" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.35" rx="1.50"/>
+<text x="344.00" y="132.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.40" font-weight="bold" text-anchor="middle" fill="#1D4ED8">RELEASE</text>
+<rect x="365.50" y="126.00" width="36.50" height="11.00" fill="#FEE2E2" stroke="#DC2626" stroke-width="0.40" rx="1.50"/>
+<text x="383.70" y="132.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.30" font-weight="bold" text-anchor="middle" fill="#DC2626">FAULT / UNK</text>
+<rect x="30.00" y="148.00" width="195.00" height="38.40" fill="#F8FAFC" stroke="#111827" stroke-width="0.35"/>
+<rect x="30.00" y="148.00" width="195.00" height="5.80" fill="#E2E8F0" stroke="#111827" stroke-width="0.35"/>
+<text x="32.50" y="152.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.90" font-weight="bold" text-anchor="start" fill="#111827">MODBUS TCP REGISTERKORT (PORT 502) &amp; NVS-PERSISTENS</text>
+<text x="32.50" y="157.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• HR 40001: CMD_TX_ID (idempotent transaktions-ID pr. ordre)</text>
+<text x="32.50" y="162.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• HR 40002: CMD_OP (0=IDLE, 1=STORE, 2=RETRIEVE, 3=HOME, 4=RESET)</text>
+<text x="32.50" y="166.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• HR 40003: SRC_SLOT (0=I/O, 1..12=C1L1..C4L3) | HR 40004: DST_SLOT</text>
+<text x="32.50" y="170.40" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• IR 30001: STATE_ENUM | IR 30002: FAULT_CODE | IR 30003: SLOT_MASK (12 bit)</text>
+<text x="32.50" y="174.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• IR 30004: SENSORS (X_MIN, Z_MIN, Z_MAX, Y_HOME, IR_FORK, IR_IO)</text>
+<text x="32.50" y="178.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• NVS Write-Ahead: Intent skrives FØR bevægelse, COMMIT efter IR-verifikation.</text>
+<text x="32.50" y="183.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• Ved strømsvigt midt i kørsel: berørte pladser + gaffel markeres UNKNOWN.</text>
+<rect x="250.00" y="148.00" width="152.00" height="38.40" fill="#F8FAFC" stroke="#111827" stroke-width="0.35"/>
+<rect x="250.00" y="148.00" width="152.00" height="5.80" fill="#E2E8F0" stroke="#111827" stroke-width="0.35"/>
+<text x="252.50" y="152.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.90" font-weight="bold" text-anchor="start" fill="#111827">BOM-OPSUMMERING (KLASSESÆT 10+ STK., INKL. MOMS)</text>
+<text x="252.50" y="157.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• 3× NEMA 17 + 3× TMC2209:               310,00 kr.</text>
+<text x="252.50" y="162.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• 1× 2020 V-Slot 199 cm + beslag:        155,00 kr.</text>
+<text x="252.50" y="166.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• Z: MGN12H 300 mm + T8×2 + 608ZZ:       180,00 kr.</text>
+<text x="252.50" y="170.40" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• X/Y: GT2 + V-hjul + Ø8/LM8UU:          105,00 kr.</text>
+<text x="252.50" y="174.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• ESP32 + W5500 + LM2596S + sikkerhed:   120,00 kr.</text>
+<text x="252.50" y="178.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• 4× endestop + 2× IR + skruer + PETG:   125,00 kr.</text>
+<text x="252.50" y="183.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.55" font-weight="normal" text-anchor="start" fill="#1E293B">• TOTAL: 995,00 kr. inkl. (796,00 ekskl. moms)</text>
+</svg>

@@ -1,0 +1,320 @@
+[
+  {
+    "file": "ASRS_E01_Crane_Base_L.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E02_Crane_Base_R.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E03_Rack_Base_L.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E04_Rack_Base_R.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E05L_Rack_Col1.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E05L_Rack_Col2.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E05L_Rack_Col3.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E05U_Rack_Col1.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E05U_Rack_Col2.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E05U_Rack_Col3.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E06_IO_Station.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E07_X_Motor_Mount.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E08_X_Idler_Mount.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E09_X_Carriage.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E11_Z_Top_Cap.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E12_Z_Carriage.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E13_EBox_Body.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E14_EBox_Lid.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E15_Fork_Tray.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E16_Fork_Blade.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E17_XChain_Fixed_Anchor.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E18_XChain_Moving_Anchor.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E19_ZChain_Fixed_Anchor.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E20_ZChain_Moving_Anchor.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E21_X_Cable_Chain.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E22_Z_Cable_Chain.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E23_Chain_Sample_Link.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E24L_X_Belt_Clamp.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "ASRS_E24R_X_Belt_Clamp.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Bearing_608ZZ.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Motor_28BYJ48_Y.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "NEMA17_X.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "NEMA17_Y_Fork.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "NEMA17_Z.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Pallet_C1L1.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Pallet_C1L2.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Pallet_C2L1.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Pallet_C2L3.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Pallet_C3L1.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Pallet_C3L2.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Pallet_IO.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Puck_C1L1.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Puck_C1L2.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Puck_C2L1.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Puck_C2L3.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Puck_C3L1.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Puck_C3L2.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Puck_IO.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "X_Rod_Back.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "X_Rod_Front.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Z_Leadscrew_T8x2.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Z_Rod_Left.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  },
+  {
+    "file": "Z_Rod_Right.stl",
+    "watertight": true,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0
+  }
+]

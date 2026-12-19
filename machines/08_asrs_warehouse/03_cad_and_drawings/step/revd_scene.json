@@ -1,0 +1,347 @@
+[
+  {
+    "name": "Base_long_10",
+    "file": "revd_scene/Base_long_10.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Base_long_185",
+    "file": "revd_scene/Base_long_185.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Base_long_270",
+    "file": "revd_scene/Base_long_270.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Base_cross_10",
+    "file": "revd_scene/Base_cross_10.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Base_cross_240",
+    "file": "revd_scene/Base_cross_240.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Base_cross_470",
+    "file": "revd_scene/Base_cross_470.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Xrail_30",
+    "file": "revd_scene/Xrail_30.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Xrail_370",
+    "file": "revd_scene/Xrail_370.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Crane_post_10",
+    "file": "revd_scene/Crane_post_10.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Crane_post_470",
+    "file": "revd_scene/Crane_post_470.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_post_40_185",
+    "file": "revd_scene/Rack_post_40_185.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_post_40_265",
+    "file": "revd_scene/Rack_post_40_265.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_post_300_185",
+    "file": "revd_scene/Rack_post_300_185.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_post_300_265",
+    "file": "revd_scene/Rack_post_300_265.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_beam_185_95.0",
+    "file": "revd_scene/Rack_beam_185_95.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_beam_265_95.0",
+    "file": "revd_scene/Rack_beam_265_95.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_beam_185_170.0",
+    "file": "revd_scene/Rack_beam_185_170.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_beam_265_170.0",
+    "file": "revd_scene/Rack_beam_265_170.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_beam_185_245.0",
+    "file": "revd_scene/Rack_beam_185_245.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Rack_beam_265_245.0",
+    "file": "revd_scene/Rack_beam_265_245.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Mast",
+    "file": "revd_scene/Mast.step",
+    "follows": "x"
+  },
+  {
+    "name": "MGN12H_Z",
+    "file": "revd_scene/MGN12H_Z.step",
+    "follows": "x"
+  },
+  {
+    "name": "T8x2",
+    "file": "revd_scene/T8x2.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_NEMA17",
+    "file": "revd_scene/Z_NEMA17.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_coupler",
+    "file": "revd_scene/Z_coupler.step",
+    "follows": "x"
+  },
+  {
+    "name": "Pancake_Y",
+    "file": "revd_scene/Pancake_Y.step",
+    "follows": "xz"
+  },
+  {
+    "name": "MGN12H_Y",
+    "file": "revd_scene/MGN12H_Y.step",
+    "follows": "xz"
+  },
+  {
+    "name": "Z_carriage",
+    "file": "revd_scene/Z_carriage.step",
+    "follows": "xz"
+  },
+  {
+    "name": "ASRS_04",
+    "file": "revd_scene/ASRS_04.step",
+    "follows": "xyz"
+  },
+  {
+    "name": "Shelf_96_95.0",
+    "file": "revd_scene/Shelf_96_95.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_168_95.0",
+    "file": "revd_scene/Shelf_168_95.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_240_95.0",
+    "file": "revd_scene/Shelf_240_95.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_96_170.0",
+    "file": "revd_scene/Shelf_96_170.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_168_170.0",
+    "file": "revd_scene/Shelf_168_170.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_240_170.0",
+    "file": "revd_scene/Shelf_240_170.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_96_245.0",
+    "file": "revd_scene/Shelf_96_245.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_168_245.0",
+    "file": "revd_scene/Shelf_168_245.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_240_245.0",
+    "file": "revd_scene/Shelf_240_245.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "IO",
+    "file": "revd_scene/IO.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "ASRS_13",
+    "file": "revd_scene/ASRS_13.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "ASRS_14",
+    "file": "revd_scene/ASRS_14.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "X_MIN",
+    "file": "revd_scene/X_MIN.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "X_MAX",
+    "file": "revd_scene/X_MAX.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Z_MIN",
+    "file": "revd_scene/Z_MIN.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_MAX",
+    "file": "revd_scene/Z_MAX.step",
+    "follows": "x"
+  },
+  {
+    "name": "Y_MIN",
+    "file": "revd_scene/Y_MIN.step",
+    "follows": "xz"
+  },
+  {
+    "name": "Y_MAX",
+    "file": "revd_scene/Y_MAX.step",
+    "follows": "xz"
+  },
+  {
+    "name": "ASRS_10",
+    "file": "revd_scene/ASRS_10.step",
+    "follows": "load"
+  },
+  {
+    "name": "CONV_12",
+    "file": "revd_scene/CONV_12.step",
+    "follows": "load"
+  },
+  {
+    "name": "X_lower_carriage",
+    "file": "revd_scene/X_lower_carriage.step",
+    "follows": "x"
+  },
+  {
+    "name": "X_upper_carriage",
+    "file": "revd_scene/X_upper_carriage.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_rail_spacer",
+    "file": "revd_scene/Z_rail_spacer.step",
+    "follows": "x"
+  },
+  {
+    "name": "X_NEMA17",
+    "file": "revd_scene/X_NEMA17.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Electronics_L_1",
+    "file": "revd_scene/Electronics_L_1.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Electronics_L_2",
+    "file": "revd_scene/Electronics_L_2.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Flange_X_MIN",
+    "file": "revd_scene/Flange_X_MIN.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Flange_X_MAX",
+    "file": "revd_scene/Flange_X_MAX.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Flange_Z_MIN",
+    "file": "revd_scene/Flange_Z_MIN.step",
+    "follows": "x"
+  },
+  {
+    "name": "Flange_Z_MAX",
+    "file": "revd_scene/Flange_Z_MAX.step",
+    "follows": "x"
+  },
+  {
+    "name": "Flange_Y_MIN",
+    "file": "revd_scene/Flange_Y_MIN.step",
+    "follows": "xz"
+  },
+  {
+    "name": "Y_motor_mount",
+    "file": "revd_scene/Y_motor_mount.step",
+    "follows": "xz"
+  },
+  {
+    "name": "Flange_Y_MAX",
+    "file": "revd_scene/Flange_Y_MAX.step",
+    "follows": "xz"
+  },
+  {
+    "name": "Y_pinion_16T",
+    "file": "revd_scene/Y_pinion_16T.step",
+    "follows": "xz"
+  },
+  {
+    "name": "X_chain_fixed_anchor",
+    "file": "revd_scene/X_chain_fixed_anchor.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "X_chain",
+    "file": "revd_scene/X_chain.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "X_chain_moving_anchor",
+    "file": "revd_scene/X_chain_moving_anchor.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_chain_fixed_anchor",
+    "file": "revd_scene/Z_chain_fixed_anchor.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_chain",
+    "file": "revd_scene/Z_chain.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_chain_moving_anchor",
+    "file": "revd_scene/Z_chain_moving_anchor.step",
+    "follows": "xz"
+  }
+]

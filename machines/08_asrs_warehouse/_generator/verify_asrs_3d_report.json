@@ -1,0 +1,148 @@
+{
+  "revision": "Rev D",
+  "total_parts": 14,
+  "parts": [
+    {
+      "part": "ASRS_01_X_Lower_Carriage_Mast_Foot",
+      "bbox_mm": [
+        64.0,
+        66.00000000000003,
+        34.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_02_X_Upper_AntiTip_Carriage",
+      "bbox_mm": [
+        52.0,
+        62.0,
+        22.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_03_Z_Carriage_Y_Base",
+      "bbox_mm": [
+        62.0,
+        30.0,
+        12.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_04_Y_T_Fork_Blade_Rack",
+      "bbox_mm": [
+        49.0,
+        188.0,
+        16.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_05_Rack_Shelf_Module_120mm",
+      "bbox_mm": [
+        80.0,
+        78.0,
+        24.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_06_Y_Bridge_Beam_175mm",
+      "bbox_mm": [
+        20.0,
+        175.0,
+        56.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_07_Center_Back_Stiffener",
+      "bbox_mm": [
+        16.0,
+        24.0,
+        160.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_08_X_Motor_Idler_Mounts",
+      "bbox_mm": [
+        54.0,
+        48.0,
+        10.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_09_IO_Handover_Station",
+      "bbox_mm": [
+        59.8,
+        78.0,
+        108.2
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_10_Mini_Pallet_56mm",
+      "bbox_mm": [
+        56.00000000000001,
+        56.0,
+        15.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_11_Igus_E2_Compat_Chain_Link",
+      "bbox_mm": [
+        16.2,
+        17.0,
+        14.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_12_Igus_E2_End_Mount_StrainRelief",
+      "bbox_mm": [
+        26.0,
+        24.0,
+        16.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_13_Electronics_Box_Base",
+      "bbox_mm": [
+        146.0,
+        98.0,
+        36.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    },
+    {
+      "part": "ASRS_14_Electronics_Box_Lid",
+      "bbox_mm": [
+        146.0,
+        98.0,
+        4.0
+      ],
+      "valid": true,
+      "fits_210x200": true
+    }
+  ],
+  "poses_tested": [],
+  "note": "Incomplete Rev D assembly candidate; acceptance is performed by verify_asrs_revd_connectivity_and_sweep.py"
+}

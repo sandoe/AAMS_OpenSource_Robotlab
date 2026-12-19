@@ -1,0 +1,50 @@
+{
+  "assembly_gates": {
+    "revision": "Rev E",
+    "all_passed": true,
+    "gate_1_connectivity": {
+      "passed": true,
+      "total_parts": 48,
+      "grounded_count": 4,
+      "connected_count": 48,
+      "floating_parts": []
+    },
+    "gate_2_static_interference": {
+      "passed": true,
+      "checked_aabb_pairs": 37,
+      "max_allowed_vol_mm3": 0.5,
+      "interferences": []
+    },
+    "gate_3_continuous_sweep": {
+      "passed": true,
+      "poses_tested": 12,
+      "collisions": []
+    }
+  },
+  "limitations": [
+    "X chain outer width reaches Y=75 at the Y=82 attachment; requested Y>=80 cannot hold there with a 14 mm width.",
+    "Adjacent concept chain frames overlap by up to 32.515 mm3 in the bend; assembly gate does not check internal compound children.",
+    "Links have no engineered hinge pin/socket; sample is a concept frame, not a validated functional E2 replacement.",
+    "Z carriage lower edge raised 4 mm to remove existing X/Z carriage interference at Z=70.",
+    "Browser visual/runtime verification unavailable; TypeScript/Vite build passed."
+  ],
+  "print_plate_files": 117,
+  "print_plate_bounds_verified_mm": [
+    210,
+    200
+  ],
+  "render_sha256": {
+    "asrs_reve_04_top_layout.png": "3cb81b44121b5f15fe91522368058570d95aee6cdf20404995db7a28dcf9c45b",
+    "asrs_reve_02_rear_right_ebox.png": "1af4e5f026fa2ad9b84d1ee1e8227829fae0eb18b823beb086256adfa8904bff",
+    "asrs_reve_01_hero_front_left.png": "b510065ceaa145ec5a55254185ee3e05a5fa61a5f8eeb26857cc1458e6e8cb01",
+    "asrs_reve_03_closeup_fork_pallet.png": "cf71527039e43f4049f476a4586c8f6380204c2f44d4573b0074c0553a6b111a"
+  },
+  "render_size_px": [
+    1600,
+    1120
+  ],
+  "blend_bytes": 505006,
+  "web_stl_identical_count": 49,
+  "web_build_exit_code": 0,
+  "render_freshness_verified": true
+}

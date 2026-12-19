@@ -1,0 +1,105 @@
+{
+  "revision": "Rev E",
+  "all_passed": true,
+  "gate_4_fork_pallet_contact": {
+    "passed": true,
+    "slots_tested": 7,
+    "results": [
+      {
+        "slot": "C1L1",
+        "entry_gap_mm": 1.5,
+        "entry_overlap_mm3": 0.0,
+        "contact_gap_mm": 0.0,
+        "contact_overlap_mm3": 0.0,
+        "lifted_blade_pallet_gap_mm": 0.0,
+        "lifted_min_clearance_to_rack_mm": 1.5,
+        "lifted_collisions": [],
+        "pass": true
+      },
+      {
+        "slot": "C1L2",
+        "entry_gap_mm": 1.5,
+        "entry_overlap_mm3": 0.0,
+        "contact_gap_mm": 0.0,
+        "contact_overlap_mm3": 0.0,
+        "lifted_blade_pallet_gap_mm": 0.0,
+        "lifted_min_clearance_to_rack_mm": 1.5,
+        "lifted_collisions": [],
+        "pass": true
+      },
+      {
+        "slot": "C2L1",
+        "entry_gap_mm": 1.5,
+        "entry_overlap_mm3": 0.0,
+        "contact_gap_mm": 0.0,
+        "contact_overlap_mm3": 0.0,
+        "lifted_blade_pallet_gap_mm": 0.0,
+        "lifted_min_clearance_to_rack_mm": 1.5,
+        "lifted_collisions": [],
+        "pass": true
+      },
+      {
+        "slot": "C2L3",
+        "entry_gap_mm": 1.5,
+        "entry_overlap_mm3": 0.0,
+        "contact_gap_mm": 0.0,
+        "contact_overlap_mm3": 0.0,
+        "lifted_blade_pallet_gap_mm": 0.0,
+        "lifted_min_clearance_to_rack_mm": 1.5,
+        "lifted_collisions": [],
+        "pass": true
+      },
+      {
+        "slot": "C3L1",
+        "entry_gap_mm": 1.5,
+        "entry_overlap_mm3": 0.0,
+        "contact_gap_mm": 0.0,
+        "contact_overlap_mm3": 0.0,
+        "lifted_blade_pallet_gap_mm": 0.0,
+        "lifted_min_clearance_to_rack_mm": 1.5,
+        "lifted_collisions": [],
+        "pass": true
+      },
+      {
+        "slot": "C3L2",
+        "entry_gap_mm": 1.5,
+        "entry_overlap_mm3": 0.0,
+        "contact_gap_mm": 0.0,
+        "contact_overlap_mm3": 0.0,
+        "lifted_blade_pallet_gap_mm": 0.0,
+        "lifted_min_clearance_to_rack_mm": 1.5,
+        "lifted_collisions": [],
+        "pass": true
+      },
+      {
+        "slot": "IO",
+        "entry_gap_mm": 1.5,
+        "entry_overlap_mm3": 0.0,
+        "contact_gap_mm": 0.0,
+        "contact_overlap_mm3": 0.0,
+        "lifted_blade_pallet_gap_mm": 0.0,
+        "lifted_min_clearance_to_rack_mm": 1.5,
+        "lifted_collisions": [],
+        "pass": true
+      }
+    ]
+  },
+  "gate_1_connectivity": {
+    "passed": true,
+    "total_parts": 51,
+    "grounded_count": 4,
+    "connected_count": 51,
+    "floating_parts": []
+  },
+  "gate_2_static_interference": {
+    "passed": true,
+    "checked_aabb_pairs": 41,
+    "max_allowed_vol_mm3": 0.5,
+    "interferences": []
+  },
+  "gate_3_continuous_sweep": {
+    "passed": true,
+    "poses_tested": 34,
+    "collisions": []
+  }
+}

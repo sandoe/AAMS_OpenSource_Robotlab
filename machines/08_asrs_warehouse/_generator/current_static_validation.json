@@ -1,0 +1,15 @@
+{
+  "CONNECTIVITY": {
+    "passed": true,
+    "total_parts": 51,
+    "grounded_count": 4,
+    "connected_count": 51,
+    "floating_parts": []
+  },
+  "STATIC": {
+    "passed": true,
+    "checked_aabb_pairs": 41,
+    "max_allowed_vol_mm3": 0.5,
+    "interferences": []
+  }
+}

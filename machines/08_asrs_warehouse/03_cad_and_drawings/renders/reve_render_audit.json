@@ -1,0 +1,20 @@
+{
+  "source_hashes": {
+    "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/_generator/reve_assembly_manifest.json": "4c4f6a4bcc6d259536aad645c50d4de1b4507d0dc421c671eb13c15218454dee",
+    "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/_generator/asrs_params.yaml": "ae1687070618515e7ec366bf76f575e22c1d70913ffd9d9bd7746db1bbd9039f",
+    "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/_generator/asrs_wiring.py": "434690d7daf3a10ba7275e2b50dc8f87b9f90ea7b835b3adf6ae0c1ae0da1bd0",
+    "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/_generator/render_asrs_reve_blender.py": "ff22c78e2c2b3d28f1e08f25cfc60825776dffe875db19ac14a9ecb541ced80f"
+  },
+  "structural_meshes": 48,
+  "samples": 96,
+  "device": "CPU",
+  "note": "Source geometry unchanged. Decorative hardware is not certified by the structural OCCT gate.",
+  "limitations": [
+    "Chain links are concept frames; hinge pins, sockets and physical E2 interchangeability are not certified.",
+    "Chain compounds are checked against other assembly parts, not internally between adjacent links.",
+    "Full LM8UU bodies, 608ZZ and helical coupler do not fit the existing 8.02 mm bores.",
+    "Y belt service pocket is modelled; belt teeth and tension adjustment need physical fit validation.",
+    "Louver recesses and T8 grooves are shading details rather than CAD cuts.",
+    "New decorative hardware has no OCCT interference or motion certification."
+  ]
+}

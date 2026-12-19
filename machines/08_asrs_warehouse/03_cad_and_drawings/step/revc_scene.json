@@ -1,0 +1,202 @@
+[
+  {
+    "name": "Xrail_10",
+    "file": "revc_scene/Xrail_10.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Xrail_350",
+    "file": "revc_scene/Xrail_350.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Post_10_40",
+    "file": "revc_scene/Post_10_40.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Post_10_235",
+    "file": "revc_scene/Post_10_235.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "ASRS_06_10_0",
+    "file": "revc_scene/ASRS_06_10_0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "ASRS_06_10_304",
+    "file": "revc_scene/ASRS_06_10_304.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Post_410_40",
+    "file": "revc_scene/Post_410_40.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Post_410_235",
+    "file": "revc_scene/Post_410_235.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "ASRS_06_410_0",
+    "file": "revc_scene/ASRS_06_410_0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "ASRS_06_410_304",
+    "file": "revc_scene/ASRS_06_410_304.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Mast",
+    "file": "revc_scene/Mast.step",
+    "follows": "x"
+  },
+  {
+    "name": "MGN12H_Z",
+    "file": "revc_scene/MGN12H_Z.step",
+    "follows": "x"
+  },
+  {
+    "name": "T8x2",
+    "file": "revc_scene/T8x2.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_NEMA17",
+    "file": "revc_scene/Z_NEMA17.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_coupler",
+    "file": "revc_scene/Z_coupler.step",
+    "follows": "x"
+  },
+  {
+    "name": "Pancake_Y",
+    "file": "revc_scene/Pancake_Y.step",
+    "follows": "xz"
+  },
+  {
+    "name": "MGN12H_Y",
+    "file": "revc_scene/MGN12H_Y.step",
+    "follows": "xz"
+  },
+  {
+    "name": "Z_carriage",
+    "file": "revc_scene/Z_carriage.step",
+    "follows": "xz"
+  },
+  {
+    "name": "ASRS_04",
+    "file": "revc_scene/ASRS_04.step",
+    "follows": "xyz"
+  },
+  {
+    "name": "Shelf_96_95.0",
+    "file": "revc_scene/Shelf_96_95.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_168_95.0",
+    "file": "revc_scene/Shelf_168_95.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_240_95.0",
+    "file": "revc_scene/Shelf_240_95.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_96_170.0",
+    "file": "revc_scene/Shelf_96_170.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_168_170.0",
+    "file": "revc_scene/Shelf_168_170.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_240_170.0",
+    "file": "revc_scene/Shelf_240_170.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_96_245.0",
+    "file": "revc_scene/Shelf_96_245.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_168_245.0",
+    "file": "revc_scene/Shelf_168_245.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Shelf_240_245.0",
+    "file": "revc_scene/Shelf_240_245.0.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "IO",
+    "file": "revc_scene/IO.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "ASRS_13",
+    "file": "revc_scene/ASRS_13.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "ASRS_14",
+    "file": "revc_scene/ASRS_14.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "X_MIN",
+    "file": "revc_scene/X_MIN.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "X_MAX",
+    "file": "revc_scene/X_MAX.step",
+    "follows": "fixed"
+  },
+  {
+    "name": "Z_MIN",
+    "file": "revc_scene/Z_MIN.step",
+    "follows": "x"
+  },
+  {
+    "name": "Z_MAX",
+    "file": "revc_scene/Z_MAX.step",
+    "follows": "x"
+  },
+  {
+    "name": "Y_MIN",
+    "file": "revc_scene/Y_MIN.step",
+    "follows": "xz"
+  },
+  {
+    "name": "Y_CENTER",
+    "file": "revc_scene/Y_CENTER.step",
+    "follows": "xz"
+  },
+  {
+    "name": "Y_MAX",
+    "file": "revc_scene/Y_MAX.step",
+    "follows": "xz"
+  },
+  {
+    "name": "ASRS_10",
+    "file": "revc_scene/ASRS_10.step",
+    "follows": "load"
+  },
+  {
+    "name": "CONV_12",
+    "file": "revc_scene/CONV_12.step",
+    "follows": "load"
+  }
+]

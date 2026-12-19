@@ -223,28 +223,28 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "asrs",
-    education: {"courses": ["PLC", "Sekvensstyring", "Logistik"], "difficulty": "Avanceret", "buildTime": "12–18 t", "printTime": "60–90 t", "filamentKg": "1,8–2,8 kg"},
-    badge: "Pakke 8 · 3x3 AS/RS Rev E · 100% 3D-Printet Reol & Hybrid Kran",
+    education: {"courses": ["PLC", "Sekvensstyring", "Logistik"], "difficulty": "Avanceret", "buildTime": "12–18 t", "printTime": "193,3 t", "filamentKg": "2,63 kg"},
+    badge: "Pakke 8 · 3x3 AS/RS Rev E · 53/53 Watertight & 4-Gate PASS",
     shortName: "AS/RS Højlager",
     title: "Automatiseret 3x3 Højlager (AS/RS) med I/O-station",
     tagline:
-      "Rev E (0 mm 2020-aluprofil): 100 % 3D-printet modulær 3×3 reol og 4-delt bundplade (alle printemner ≤ 210×200 mm), hybrid Ø8 mm hærdede stålstænger + LM8UU på X/Z, topmonteret NEMA 17 Z + T8×2 selvlåsende spindel, lukket GT2-rem gaffelslæde (NEMA 17 pancake, intet stikker ud), I/O-station i Rev L1 båndhøjde (Z=114,2 mm) og elektronikboks monteret på reolens bagside. Bestod 3-lags OpenCASCADE-gate: 0 svævende, 0 statiske gennemboringer, 0 sweep-kollisioner. Budget 849 kr. inkl. / 679,20 kr. ekskl. moms.",
+      "Rev E (0 mm 2020-aluprofil): 100 % 3D-printet modulær 3×3 reol, hybrid Ø8 mm + LM8UU, topmonteret T8×2 (SF ≥ 1,67), lukket GT2-rem gaffelslæde og I/O-station (Z=114,2 mm). 53/53 watertight STL, 4/4 OpenCASCADE-gates PASS (51/51 forbundne, 0 interferens, 7/7 pallekontakt). Budget 1.397 kr. inkl. / 1.118 kr. ekskl. moms.",
     accent: "from-orange-500 to-amber-400",
     specs: [
-      { label: "Reol", value: "3 × 3 = 9 pladser + I/O" },
-      { label: "Kuvert", value: "420 × 282 × 366 mm" },
-      { label: "Alu-profil", value: "0 mm (100 % printet reol)" },
+      { label: "Reol / STL", value: "3×3 + I/O · 53/53 watertight" },
+      { label: "Styrke / Gate", value: "SF ≥ 1,67 · 4/4 PASS" },
+      { label: "Filament / Tid", value: "2.628 g / 193,3 t (41 pl.)" },
       { label: "Styring", value: "ESP32 + 3× TMC2209" },
     ],
     media: [
       {
         label: "3D Preview Rev E",
-        src: `${RAW}/machines/08_asrs_warehouse/03_cad_and_drawings/ASRS_00_3D_Preview_RevE.png`,
+        src: "/renders/asrs_hero.png",
         type: "image",
       },
     ],
-    guideUrl: `${BLOB}/machines/08_asrs_warehouse/03_cad_and_drawings/2d_pdf/AAMS_ASRS_Warehouse_2D_Koncepttegninger_RevE.pdf`,
-    drawingsUrl: `${BLOB}/machines/08_asrs_warehouse/03_cad_and_drawings/2d_pdf/AAMS_ASRS_Warehouse_2D_Koncepttegninger_RevE.pdf`,
+    guideUrl: "/downloads/asrs/samleguide.md",
+    drawingsUrl: "/downloads/asrs/AAMS_ASRS_Warehouse_2D_Koncepttegninger_RevE.pdf",
     drawingsLabel: "2D Koncepttegninger Rev E",
   },
   {
@@ -875,7 +875,7 @@ function computeMachineDetailsRaw(
   if (id === "asrs") {
     const c = config.asrs;
     const student = priceMode === "student";
-    const baseInc = 849; // Rev E budgetestimat (CSV: 849 kr. inkl. / 679,20 kr. ekskl. moms, 0 mm aluprofil)
+    const baseInc = 1397; // Rev E (bom_priser_dkk.csv: 1.397,14 kr. inkl. / 1.117,71 kr. ekskl. moms)
     const igusInc = c.igusChain ? 140 : 0;
     const w5500Inc = c.w5500 ? 35 : 0;
     const tofInc = c.tofSlotCheck ? (student ? 35 : 45) : 0;
@@ -911,20 +911,35 @@ function computeMachineDetailsRaw(
 
     const plate = (label: string, file: string): DownloadItem => ({
       label,
-      url: `${RAW}/machines/08_asrs_warehouse/02_print_files/${printer}/Pakke8_${file}.3mf`,
+      url: `/downloads/asrs/prusa/${file}.3mf`,
       kind: "plate",
       download: true,
     });
 
     const downloads: DownloadItem[] = [
-      plate("Plade 1 (Bundfliser Front PETG)", "Plade1_Bundfliser_Front_RevE"),
-      plate("Plade 2 (Bundfliser Bag PETG)", "Plade2_Bundfliser_Bag_RevE"),
-      plate("Plade 3 (Reolmoduler Nedre 3× PETG)", "Plade3_Reol_Nedre_3x_RevE"),
-      plate("Plade 4 (Reolmoduler Øvre 3× PETG)", "Plade4_Reol_Oevre_3x_RevE"),
-      plate("Plade 5 (Kran, I/O, E-boks & Paller PETG)", "Plade5_Kran_IO_Eboks_Paller_RevE"),
+      plate("Plade 01 (Kranbund L · PETG)", "Pakke8_01_ASRS_E01_Crane_Base_L_RevE"),
+      plate("Plade 02 (Kranbund R · PETG)", "Pakke8_02_ASRS_E02_Crane_Base_R_RevE"),
+      plate("Plade 03 (Reolbund L · PETG)", "Pakke8_03_ASRS_E03_Rack_Base_L_RevE"),
+      plate("Plade 04 (Reolbund R · PETG)", "Pakke8_04_ASRS_E04_Rack_Base_R_RevE"),
+      plate("Plade 11 (I/O-Station · PETG)", "Pakke8_11_ASRS_E06_IO_Station_RevE"),
+      {
+        label: `Alle 41 MK4 .3mf-plader (${printer})`,
+        url: `${BLOB}/machines/08_asrs_warehouse/02_print_files/${printer}`,
+        kind: "plate",
+      },
       {
         label: "2D Koncepttegninger Rev E (PDF)",
-        url: `${BLOB}/machines/08_asrs_warehouse/03_cad_and_drawings/2d_pdf/AAMS_ASRS_Warehouse_2D_Koncepttegninger_RevE.pdf`,
+        url: "/downloads/asrs/AAMS_ASRS_Warehouse_2D_Koncepttegninger_RevE.pdf",
+        kind: "doc",
+      },
+      {
+        label: "Samleguide & Kalibrering (MD)",
+        url: "/downloads/asrs/samleguide.md",
+        kind: "doc",
+      },
+      {
+        label: "Dansk Stykliste BOM (CSV)",
+        url: "/downloads/asrs/bom_priser_dkk.csv",
         kind: "doc",
       },
     ];

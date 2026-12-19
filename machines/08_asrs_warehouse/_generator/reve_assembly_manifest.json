@@ -1,0 +1,1081 @@
+{
+  "revision": "Rev E",
+  "pose": {
+    "xc": 140.0,
+    "z_fork_top": 150.0,
+    "y_fork": 22.0
+  },
+  "parts": [
+    {
+      "name": "ASRS_E01_Crane_Base_L",
+      "category": "base",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E01_Crane_Base_L.stl",
+      "bbox_min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bbox_max": [
+        210.0,
+        120.0,
+        16.0
+      ],
+      "size": [
+        210.0,
+        120.0,
+        16.0
+      ]
+    },
+    {
+      "name": "ASRS_E02_Crane_Base_R",
+      "category": "base",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E02_Crane_Base_R.stl",
+      "bbox_min": [
+        210.0,
+        0.0,
+        0.0
+      ],
+      "bbox_max": [
+        420.0,
+        120.0,
+        16.0
+      ],
+      "size": [
+        210.0,
+        120.0,
+        16.0
+      ]
+    },
+    {
+      "name": "ASRS_E03_Rack_Base_L",
+      "category": "base",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E03_Rack_Base_L.stl",
+      "bbox_min": [
+        0.0,
+        120.0,
+        0.0
+      ],
+      "bbox_max": [
+        210.0,
+        240.0,
+        16.0
+      ],
+      "size": [
+        210.0,
+        120.0,
+        16.0
+      ]
+    },
+    {
+      "name": "ASRS_E04_Rack_Base_R",
+      "category": "base",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E04_Rack_Base_R.stl",
+      "bbox_min": [
+        210.0,
+        120.0,
+        0.0
+      ],
+      "bbox_max": [
+        420.0,
+        240.0,
+        16.0
+      ],
+      "size": [
+        210.0,
+        120.0,
+        16.0
+      ]
+    },
+    {
+      "name": "ASRS_E05L_Rack_Col1",
+      "category": "rack",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E05L_Rack_Col1.stl",
+      "bbox_min": [
+        20.0,
+        170.0,
+        16.0
+      ],
+      "bbox_max": [
+        100.0,
+        240.0,
+        140.0
+      ],
+      "size": [
+        80.0,
+        70.0,
+        124.0
+      ]
+    },
+    {
+      "name": "ASRS_E05U_Rack_Col1",
+      "category": "rack",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E05U_Rack_Col1.stl",
+      "bbox_min": [
+        20.0,
+        170.0,
+        140.0
+      ],
+      "bbox_max": [
+        100.0,
+        240.0,
+        270.0
+      ],
+      "size": [
+        80.0,
+        70.0,
+        130.0
+      ]
+    },
+    {
+      "name": "ASRS_E05L_Rack_Col2",
+      "category": "rack",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E05L_Rack_Col2.stl",
+      "bbox_min": [
+        100.0,
+        170.0,
+        16.0
+      ],
+      "bbox_max": [
+        180.0,
+        240.0,
+        140.0
+      ],
+      "size": [
+        80.0,
+        70.0,
+        124.0
+      ]
+    },
+    {
+      "name": "ASRS_E05U_Rack_Col2",
+      "category": "rack",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E05U_Rack_Col2.stl",
+      "bbox_min": [
+        100.0,
+        170.0,
+        140.0
+      ],
+      "bbox_max": [
+        180.0,
+        240.0,
+        270.0
+      ],
+      "size": [
+        80.0,
+        70.0,
+        130.0
+      ]
+    },
+    {
+      "name": "ASRS_E05L_Rack_Col3",
+      "category": "rack",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E05L_Rack_Col3.stl",
+      "bbox_min": [
+        180.0,
+        170.0,
+        16.0
+      ],
+      "bbox_max": [
+        260.0,
+        240.0,
+        140.0
+      ],
+      "size": [
+        80.0,
+        70.0,
+        124.0
+      ]
+    },
+    {
+      "name": "ASRS_E05U_Rack_Col3",
+      "category": "rack",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E05U_Rack_Col3.stl",
+      "bbox_min": [
+        180.0,
+        170.0,
+        140.0
+      ],
+      "bbox_max": [
+        260.0,
+        240.0,
+        270.0
+      ],
+      "size": [
+        80.0,
+        70.0,
+        130.0
+      ]
+    },
+    {
+      "name": "ASRS_E06_IO_Station",
+      "category": "io",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E06_IO_Station.stl",
+      "bbox_min": [
+        302.0,
+        170.0,
+        16.0
+      ],
+      "bbox_max": [
+        378.0,
+        240.0,
+        114.2
+      ],
+      "size": [
+        76.0,
+        70.0,
+        98.2
+      ]
+    },
+    {
+      "name": "ASRS_E13_EBox_Body",
+      "category": "ebox",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E13_EBox_Body.stl",
+      "bbox_min": [
+        40.0,
+        240.0,
+        24.0
+      ],
+      "bbox_max": [
+        190.0,
+        276.0,
+        134.0
+      ],
+      "size": [
+        150.0,
+        36.0,
+        110.0
+      ]
+    },
+    {
+      "name": "ASRS_E14_EBox_Lid",
+      "category": "ebox",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E14_EBox_Lid.stl",
+      "bbox_min": [
+        40.0,
+        276.0,
+        24.0
+      ],
+      "bbox_max": [
+        190.0,
+        282.0,
+        134.0
+      ],
+      "size": [
+        150.0,
+        6.0,
+        110.0
+      ]
+    },
+    {
+      "name": "ASRS_E07_X_Motor_Mount",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E07_X_Motor_Mount.stl",
+      "bbox_min": [
+        -44.0,
+        8.0,
+        12.0
+      ],
+      "bbox_max": [
+        18.0,
+        76.0,
+        74.0
+      ],
+      "size": [
+        62.0,
+        68.0,
+        62.0
+      ]
+    },
+    {
+      "name": "ASRS_E08_X_Idler_Mount",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E08_X_Idler_Mount.stl",
+      "bbox_min": [
+        380.0,
+        8.0,
+        16.0
+      ],
+      "bbox_max": [
+        420.0,
+        76.0,
+        74.0
+      ],
+      "size": [
+        40.0,
+        68.0,
+        58.0
+      ]
+    },
+    {
+      "name": "NEMA17_X",
+      "category": "motor",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/NEMA17_X.stl",
+      "bbox_min": [
+        -42.0,
+        56.0,
+        13.5
+      ],
+      "bbox_max": [
+        0.0,
+        98.0,
+        55.5
+      ],
+      "size": [
+        42.0,
+        42.0,
+        42.0
+      ]
+    },
+    {
+      "name": "X_Rod_Front",
+      "category": "steel_rod",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/X_Rod_Front.stl",
+      "bbox_min": [
+        6.0,
+        18.0,
+        30.0
+      ],
+      "bbox_max": [
+        400.0,
+        26.0,
+        38.0
+      ],
+      "size": [
+        394.0,
+        8.0,
+        8.0
+      ]
+    },
+    {
+      "name": "X_Rod_Back",
+      "category": "steel_rod",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/X_Rod_Back.stl",
+      "bbox_min": [
+        6.0,
+        58.0,
+        30.0
+      ],
+      "bbox_max": [
+        400.0,
+        66.0,
+        38.0
+      ],
+      "size": [
+        394.0,
+        8.0,
+        8.0
+      ]
+    },
+    {
+      "name": "ASRS_E09_X_Carriage",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E09_X_Carriage.stl",
+      "bbox_min": [
+        110.0,
+        10.0,
+        20.0
+      ],
+      "bbox_max": [
+        170.0,
+        74.0,
+        56.0
+      ],
+      "size": [
+        60.0,
+        64.0,
+        36.0
+      ]
+    },
+    {
+      "name": "ASRS_E24L_X_Belt_Clamp",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E24L_X_Belt_Clamp.stl",
+      "bbox_min": [
+        100.0,
+        34.8,
+        34.87
+      ],
+      "bbox_max": [
+        110.0,
+        52.8,
+        46.87
+      ],
+      "size": [
+        10.0,
+        18.0,
+        12.0
+      ]
+    },
+    {
+      "name": "ASRS_E24R_X_Belt_Clamp",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E24R_X_Belt_Clamp.stl",
+      "bbox_min": [
+        170.0,
+        34.8,
+        34.87
+      ],
+      "bbox_max": [
+        180.0,
+        52.8,
+        46.87
+      ],
+      "size": [
+        10.0,
+        18.0,
+        12.0
+      ]
+    },
+    {
+      "name": "Z_Rod_Left",
+      "category": "steel_rod",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Z_Rod_Left.stl",
+      "bbox_min": [
+        114.0,
+        38.0,
+        47.0
+      ],
+      "bbox_max": [
+        122.0,
+        46.0,
+        312.0
+      ],
+      "size": [
+        8.0,
+        8.0,
+        265.0
+      ]
+    },
+    {
+      "name": "Z_Rod_Right",
+      "category": "steel_rod",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Z_Rod_Right.stl",
+      "bbox_min": [
+        158.0,
+        38.0,
+        47.0
+      ],
+      "bbox_max": [
+        166.0,
+        46.0,
+        312.0
+      ],
+      "size": [
+        8.0,
+        8.0,
+        265.0
+      ]
+    },
+    {
+      "name": "Bearing_608ZZ",
+      "category": "steel_rod",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Bearing_608ZZ.stl",
+      "bbox_min": [
+        129.0,
+        31.0,
+        48.8
+      ],
+      "bbox_max": [
+        151.0,
+        53.0,
+        55.8
+      ],
+      "size": [
+        22.0,
+        22.0,
+        7.0
+      ]
+    },
+    {
+      "name": "Z_Leadscrew_T8x2",
+      "category": "steel_rod",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Z_Leadscrew_T8x2.stl",
+      "bbox_min": [
+        136.0,
+        38.0,
+        52.0
+      ],
+      "bbox_max": [
+        144.0,
+        46.0,
+        296.0
+      ],
+      "size": [
+        8.0,
+        8.0,
+        244.0
+      ]
+    },
+    {
+      "name": "ASRS_E11_Z_Top_Cap",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E11_Z_Top_Cap.stl",
+      "bbox_min": [
+        110.0,
+        20.0,
+        304.0
+      ],
+      "bbox_max": [
+        170.0,
+        64.0,
+        324.0
+      ],
+      "size": [
+        60.0,
+        44.0,
+        20.0
+      ]
+    },
+    {
+      "name": "NEMA17_Z",
+      "category": "motor",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/NEMA17_Z.stl",
+      "bbox_min": [
+        119.0,
+        21.0,
+        324.0
+      ],
+      "bbox_max": [
+        161.0,
+        63.0,
+        366.0
+      ],
+      "size": [
+        42.0,
+        42.0,
+        42.0
+      ]
+    },
+    {
+      "name": "ASRS_E12_Z_Carriage",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E12_Z_Carriage.stl",
+      "bbox_min": [
+        106.0,
+        28.0,
+        136.0
+      ],
+      "bbox_max": [
+        174.0,
+        58.0,
+        192.0
+      ],
+      "size": [
+        68.0,
+        30.0,
+        56.0
+      ]
+    },
+    {
+      "name": "ASRS_E15_Fork_Tray",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E15_Fork_Tray.stl",
+      "bbox_min": [
+        118.0,
+        58.0,
+        124.0
+      ],
+      "bbox_max": [
+        162.0,
+        168.0,
+        149.5
+      ],
+      "size": [
+        44.0,
+        110.0,
+        25.5
+      ]
+    },
+    {
+      "name": "NEMA17_Y_Fork",
+      "category": "motor",
+      "is_printed": false,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/NEMA17_Y_Fork.stl",
+      "bbox_min": [
+        119.0,
+        126.0,
+        104.0
+      ],
+      "bbox_max": [
+        161.0,
+        168.0,
+        124.0
+      ],
+      "size": [
+        42.0,
+        42.0,
+        20.0
+      ]
+    },
+    {
+      "name": "ASRS_E16_Fork_Blade",
+      "category": "fork",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E16_Fork_Blade.stl",
+      "bbox_min": [
+        129.0,
+        94.0,
+        130.0
+      ],
+      "bbox_max": [
+        151.0,
+        190.0,
+        150.0
+      ],
+      "size": [
+        22.0,
+        96.0,
+        20.0
+      ]
+    },
+    {
+      "name": "ASRS_E17_XChain_Fixed_Anchor",
+      "category": "base",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E17_XChain_Fixed_Anchor.stl",
+      "bbox_min": [
+        36.0,
+        108.0,
+        16.0
+      ],
+      "bbox_max": [
+        52.0,
+        124.0,
+        30.0
+      ],
+      "size": [
+        16.0,
+        16.0,
+        14.0
+      ]
+    },
+    {
+      "name": "ASRS_E18_XChain_Moving_Anchor",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E18_XChain_Moving_Anchor.stl",
+      "bbox_min": [
+        124.0,
+        74.0,
+        20.0
+      ],
+      "bbox_max": [
+        140.0,
+        90.0,
+        30.0
+      ],
+      "size": [
+        16.0,
+        16.0,
+        10.0
+      ]
+    },
+    {
+      "name": "ASRS_E19_ZChain_Fixed_Anchor",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E19_ZChain_Fixed_Anchor.stl",
+      "bbox_min": [
+        111.0,
+        10.0,
+        56.0
+      ],
+      "bbox_max": [
+        125.0,
+        24.0,
+        62.0
+      ],
+      "size": [
+        14.0,
+        14.0,
+        6.0
+      ]
+    },
+    {
+      "name": "ASRS_E20_ZChain_Moving_Anchor",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E20_ZChain_Moving_Anchor.stl",
+      "bbox_min": [
+        125.0,
+        -24.0,
+        140.0
+      ],
+      "bbox_max": [
+        147.0,
+        28.0,
+        144.0
+      ],
+      "size": [
+        22.0,
+        52.0,
+        4.0
+      ]
+    },
+    {
+      "name": "ASRS_E21_X_Cable_Chain",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E21_X_Cable_Chain.stl",
+      "bbox_min": [
+        52.0,
+        75.0,
+        16.0
+      ],
+      "bbox_max": [
+        266.263,
+        123.0,
+        30.0
+      ],
+      "size": [
+        214.263,
+        48.0,
+        14.0
+      ]
+    },
+    {
+      "name": "ASRS_E22_Z_Cable_Chain",
+      "category": "crane_printed",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/ASRS_E22_Z_Cable_Chain.stl",
+      "bbox_min": [
+        111.0,
+        -24.0,
+        62.0
+      ],
+      "bbox_max": [
+        125.0,
+        24.0,
+        223.263
+      ],
+      "size": [
+        14.0,
+        48.0,
+        161.263
+      ]
+    },
+    {
+      "name": "Pallet_C1L1",
+      "category": "pallet",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Pallet_C1L1.stl",
+      "bbox_min": [
+        32.0,
+        174.0,
+        80.0
+      ],
+      "bbox_max": [
+        88.0,
+        230.0,
+        95.0
+      ],
+      "size": [
+        56.0,
+        56.0,
+        15.0
+      ]
+    },
+    {
+      "name": "Puck_C1L1",
+      "category": "puck",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Puck_C1L1.stl",
+      "bbox_min": [
+        42.5,
+        184.5,
+        91.0
+      ],
+      "bbox_max": [
+        77.5,
+        219.5,
+        109.0
+      ],
+      "size": [
+        35.0,
+        35.0,
+        18.0
+      ]
+    },
+    {
+      "name": "Pallet_C2L1",
+      "category": "pallet",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Pallet_C2L1.stl",
+      "bbox_min": [
+        112.0,
+        174.0,
+        80.0
+      ],
+      "bbox_max": [
+        168.0,
+        230.0,
+        95.0
+      ],
+      "size": [
+        56.0,
+        56.0,
+        15.0
+      ]
+    },
+    {
+      "name": "Puck_C2L1",
+      "category": "puck",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Puck_C2L1.stl",
+      "bbox_min": [
+        122.5,
+        184.5,
+        91.0
+      ],
+      "bbox_max": [
+        157.5,
+        219.5,
+        109.0
+      ],
+      "size": [
+        35.0,
+        35.0,
+        18.0
+      ]
+    },
+    {
+      "name": "Pallet_C3L1",
+      "category": "pallet",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Pallet_C3L1.stl",
+      "bbox_min": [
+        192.0,
+        174.0,
+        80.0
+      ],
+      "bbox_max": [
+        248.0,
+        230.0,
+        95.0
+      ],
+      "size": [
+        56.0,
+        56.0,
+        15.0
+      ]
+    },
+    {
+      "name": "Puck_C3L1",
+      "category": "puck",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Puck_C3L1.stl",
+      "bbox_min": [
+        202.5,
+        184.5,
+        91.0
+      ],
+      "bbox_max": [
+        237.5,
+        219.5,
+        109.0
+      ],
+      "size": [
+        35.0,
+        35.0,
+        18.0
+      ]
+    },
+    {
+      "name": "Pallet_C1L2",
+      "category": "pallet",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Pallet_C1L2.stl",
+      "bbox_min": [
+        32.0,
+        174.0,
+        155.0
+      ],
+      "bbox_max": [
+        88.0,
+        230.0,
+        170.0
+      ],
+      "size": [
+        56.0,
+        56.0,
+        15.0
+      ]
+    },
+    {
+      "name": "Puck_C1L2",
+      "category": "puck",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Puck_C1L2.stl",
+      "bbox_min": [
+        42.5,
+        184.5,
+        166.0
+      ],
+      "bbox_max": [
+        77.5,
+        219.5,
+        184.0
+      ],
+      "size": [
+        35.0,
+        35.0,
+        18.0
+      ]
+    },
+    {
+      "name": "Pallet_C3L2",
+      "category": "pallet",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Pallet_C3L2.stl",
+      "bbox_min": [
+        192.0,
+        174.0,
+        155.0
+      ],
+      "bbox_max": [
+        248.0,
+        230.0,
+        170.0
+      ],
+      "size": [
+        56.0,
+        56.0,
+        15.0
+      ]
+    },
+    {
+      "name": "Puck_C3L2",
+      "category": "puck",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Puck_C3L2.stl",
+      "bbox_min": [
+        202.5,
+        184.5,
+        166.0
+      ],
+      "bbox_max": [
+        237.5,
+        219.5,
+        184.0
+      ],
+      "size": [
+        35.0,
+        35.0,
+        18.0
+      ]
+    },
+    {
+      "name": "Pallet_C2L3",
+      "category": "pallet",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Pallet_C2L3.stl",
+      "bbox_min": [
+        112.0,
+        174.0,
+        230.0
+      ],
+      "bbox_max": [
+        168.0,
+        230.0,
+        245.0
+      ],
+      "size": [
+        56.0,
+        56.0,
+        15.0
+      ]
+    },
+    {
+      "name": "Puck_C2L3",
+      "category": "puck",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Puck_C2L3.stl",
+      "bbox_min": [
+        122.5,
+        184.5,
+        241.0
+      ],
+      "bbox_max": [
+        157.5,
+        219.5,
+        259.0
+      ],
+      "size": [
+        35.0,
+        35.0,
+        18.0
+      ]
+    },
+    {
+      "name": "Pallet_IO",
+      "category": "pallet",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Pallet_IO.stl",
+      "bbox_min": [
+        312.0,
+        174.0,
+        114.2
+      ],
+      "bbox_max": [
+        368.0,
+        230.0,
+        129.2
+      ],
+      "size": [
+        56.0,
+        56.0,
+        15.0
+      ]
+    },
+    {
+      "name": "Puck_IO",
+      "category": "puck",
+      "is_printed": true,
+      "stl": "/home/aso/Dokumenter/github/private/Anders/AAMS/04_Udvikling/AAMS_OpenSource_Robotlab/machines/08_asrs_warehouse/02_print_files/stl/Puck_IO.stl",
+      "bbox_min": [
+        322.5,
+        184.5,
+        125.2
+      ],
+      "bbox_max": [
+        357.5,
+        219.5,
+        143.2
+      ],
+      "size": [
+        35.0,
+        35.0,
+        18.0
+      ]
+    }
+  ]
+}

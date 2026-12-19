@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420.0mm" height="297.0mm" viewBox="0 0 420.0 297.0">
+<defs>
+  <marker id="arr-end" viewBox="0 0 10 6" refX="10" refY="3" markerWidth="3.2" markerHeight="2.0" orient="auto">
+    <path d="M0,0 L10,3 L0,6 Z" fill="#1D4ED8"/>
+  </marker>
+  <marker id="arr-start" viewBox="0 0 10 6" refX="0" refY="3" markerWidth="3.2" markerHeight="2.0" orient="auto">
+    <path d="M10,0 L0,3 L10,6 Z" fill="#1D4ED8"/>
+  </marker>
+</defs>
+<rect x="0.00" y="0.00" width="420.00" height="297.00" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="0.20"/>
+<rect x="20.00" y="10.00" width="390.00" height="277.00" fill="none" stroke="#111827" stroke-width="0.70"/>
+<line x1="68.75" y1="10.00" x2="68.75" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="68.75" y1="287.00" x2="68.75" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="117.50" y1="10.00" x2="117.50" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="117.50" y1="287.00" x2="117.50" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="166.25" y1="10.00" x2="166.25" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="166.25" y1="287.00" x2="166.25" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="215.00" y1="10.00" x2="215.00" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="215.00" y1="287.00" x2="215.00" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="263.75" y1="10.00" x2="263.75" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="263.75" y1="287.00" x2="263.75" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="312.50" y1="10.00" x2="312.50" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="312.50" y1="287.00" x2="312.50" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="361.25" y1="10.00" x2="361.25" y2="7.50" stroke="#111827" stroke-width="0.25"/>
+<line x1="361.25" y1="287.00" x2="361.25" y2="289.50" stroke="#111827" stroke-width="0.25"/>
+<text x="44.38" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">1</text>
+<text x="44.38" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">1</text>
+<text x="93.12" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">2</text>
+<text x="93.12" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">2</text>
+<text x="141.88" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">3</text>
+<text x="141.88" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">3</text>
+<text x="190.62" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">4</text>
+<text x="190.62" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">4</text>
+<text x="239.38" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">5</text>
+<text x="239.38" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">5</text>
+<text x="288.12" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">6</text>
+<text x="288.12" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">6</text>
+<text x="336.88" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">7</text>
+<text x="336.88" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">7</text>
+<text x="385.62" y="7.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">8</text>
+<text x="385.62" y="292.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">8</text>
+<text x="16.00" y="34.08" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">A</text>
+<text x="414.00" y="34.08" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">A</text>
+<text x="16.00" y="80.25" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">B</text>
+<text x="414.00" y="80.25" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">B</text>
+<text x="16.00" y="126.42" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">C</text>
+<text x="414.00" y="126.42" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">C</text>
+<text x="16.00" y="172.58" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">D</text>
+<text x="414.00" y="172.58" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">D</text>
+<text x="16.00" y="218.75" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">E</text>
+<text x="414.00" y="218.75" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">E</text>
+<text x="16.00" y="264.92" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">F</text>
+<text x="414.00" y="264.92" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="normal" text-anchor="middle" fill="#64748B">F</text>
+<rect x="230.00" y="245.00" width="180.00" height="42.00" fill="#FFFFFF" stroke="#111827" stroke-width="0.65"/>
+<line x1="230.00" y1="259.00" x2="410.00" y2="259.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="230.00" y1="273.00" x2="410.00" y2="273.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="355.00" y1="245.00" x2="355.00" y2="259.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="290.00" y1="273.00" x2="290.00" y2="287.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="345.00" y1="273.00" x2="345.00" y2="287.00" stroke="#111827" stroke-width="0.35"/>
+<line x1="380.00" y1="273.00" x2="380.00" y2="287.00" stroke="#111827" stroke-width="0.35"/>
+<text x="232.50" y="249.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="bold" text-anchor="start" fill="#64748B">AARHUS MASKINMESTERSKOLE (AAMS) — OPEN-SOURCE ROBOTLAB</text>
+<text x="232.50" y="256.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.70" font-weight="bold" text-anchor="start" fill="#111827">Rev D - Bundramme og reol - plan XY</text>
+<text x="357.50" y="249.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.20" font-weight="normal" text-anchor="start" fill="#64748B">TEGNINGSNR.</text>
+<text x="357.50" y="256.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.50" font-weight="bold" text-anchor="start" fill="#1D4ED8">AAMS-ASRS-D1</text>
+<text x="232.50" y="263.50" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.80" font-weight="normal" text-anchor="start" fill="#111827">Koncepttegning i mm - fysisk kvalifikation kraeves.</text>
+<text x="232.50" y="270.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#334155">Materiale / Standard: PETG / 2020 / MGN12H</text>
+<text x="232.50" y="277.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="start" fill="#64748B">PROJEKTION (ISO 128-30) &amp; TOLERANCE</text>
+<polygon points="239.00,280.30 246.00,279.10 246.00,285.90 239.00,284.70" fill="none" stroke="#111827" stroke-width="0.30"/>
+<circle cx="253.50" cy="282.50" r="3.40" fill="none" stroke="#111827" stroke-width="0.30"/>
+<circle cx="253.50" cy="282.50" r="2.00" fill="none" stroke="#111827" stroke-width="0.30"/>
+<text x="259.00" y="283.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.50" font-weight="bold" text-anchor="start" fill="#111827">ISO 2768-mK | mm</text>
+<text x="292.50" y="277.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="start" fill="#64748B">DATO / REVISION</text>
+<text x="292.50" y="283.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.70" font-weight="bold" text-anchor="start" fill="#111827">2026-12-06  |  Rev D (2D)</text>
+<text x="347.50" y="277.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="start" fill="#64748B">MÅLESTOK</text>
+<text x="347.50" y="283.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.20" font-weight="bold" text-anchor="start" fill="#111827">Se visning</text>
+<text x="382.50" y="277.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.10" font-weight="normal" text-anchor="start" fill="#64748B">ARK (A3)</text>
+<text x="382.50" y="283.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.40" font-weight="bold" text-anchor="start" fill="#111827">1 / 5</text>
+<text x="25.00" y="39.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.50" font-weight="normal" text-anchor="start" fill="#059669">GEOMETRIPORT: GODKENDT REV D</text>
+<rect x="35.00" y="62.00" width="230.40" height="9.60" fill="#CBD5E1" stroke="#111827" stroke-width="0.35"/>
+<rect x="35.00" y="146.00" width="230.40" height="9.60" fill="#CBD5E1" stroke="#111827" stroke-width="0.35"/>
+<rect x="35.00" y="186.80" width="230.40" height="9.60" fill="#CBD5E1" stroke="#111827" stroke-width="0.35"/>
+<rect x="35.00" y="71.60" width="9.60" height="115.20" fill="#CBD5E1" stroke="#111827" stroke-width="0.35"/>
+<rect x="145.40" y="71.60" width="9.60" height="115.20" fill="#CBD5E1" stroke="#111827" stroke-width="0.35"/>
+<rect x="255.80" y="71.60" width="9.60" height="115.20" fill="#CBD5E1" stroke="#111827" stroke-width="0.35"/>
+<rect x="49.40" y="146.00" width="9.60" height="9.60" fill="#94A3B8" stroke="#111827" stroke-width="0.35"/>
+<rect x="49.40" y="184.40" width="9.60" height="9.60" fill="#94A3B8" stroke="#111827" stroke-width="0.35"/>
+<rect x="174.20" y="146.00" width="9.60" height="9.60" fill="#94A3B8" stroke="#111827" stroke-width="0.35"/>
+<rect x="174.20" y="184.40" width="9.60" height="9.60" fill="#94A3B8" stroke="#111827" stroke-width="0.35"/>
+<rect x="61.88" y="149.36" width="38.40" height="37.44" fill="#DBEAFE" stroke="#111827" stroke-width="0.35"/>
+<rect x="96.44" y="149.36" width="38.40" height="37.44" fill="#DBEAFE" stroke="#111827" stroke-width="0.35"/>
+<rect x="131.00" y="149.36" width="38.40" height="37.44" fill="#DBEAFE" stroke="#111827" stroke-width="0.35"/>
+<rect x="204.44" y="149.36" width="30.72" height="37.44" fill="#059669" stroke="#111827" stroke-width="0.35"/>
+<line x1="35.00" y1="62.00" x2="35.00" y2="50.50" stroke="#1D4ED8" stroke-width="0.20"/>
+<line x1="265.40" y1="62.00" x2="265.40" y2="50.50" stroke="#1D4ED8" stroke-width="0.20"/>
+<line x1="35.00" y1="52.00" x2="265.40" y2="52.00" stroke="#1D4ED8" stroke-width="0.25" marker-start="url(#arr-start)" marker-end="url(#arr-end)"/>
+<text x="150.20" y="50.80" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.70" font-weight="bold" text-anchor="middle" fill="#1D4ED8">480</text>
+<line x1="35.00" y1="62.00" x2="23.50" y2="62.00" stroke="#1D4ED8" stroke-width="0.20"/>
+<line x1="35.00" y1="196.40" x2="23.50" y2="196.40" stroke="#1D4ED8" stroke-width="0.20"/>
+<line x1="25.00" y1="62.00" x2="25.00" y2="196.40" stroke="#1D4ED8" stroke-width="0.25" marker-start="url(#arr-start)" marker-end="url(#arr-end)"/>
+<text x="23.50" y="129.20" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.70" font-weight="bold" text-anchor="middle" fill="#1D4ED8" transform="rotate(-90.0 23.50 129.20)">280</text>
+<rect x="282.00" y="60.00" width="118.00" height="56.80" fill="#F8FAFC" stroke="#111827" stroke-width="0.35"/>
+<rect x="282.00" y="60.00" width="118.00" height="5.60" fill="#E2E8F0" stroke="#111827" stroke-width="0.35"/>
+<text x="284.50" y="63.90" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.80" font-weight="bold" text-anchor="start" fill="#111827">BUNDRAMME / KOORDINATER</text>
+<text x="284.50" y="69.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#1E293B">3 x 480: Y = 10 / 185 / 270</text>
+<text x="284.50" y="75.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#1E293B">3 x 240: X = 10 / 240 / 470</text>
+<text x="284.50" y="81.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#1E293B">Bundprofiler: Z = 0..20</text>
+<text x="284.50" y="87.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#1E293B">Reolsoejler: X = 40 / 300</text>
+<text x="284.50" y="93.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#1E293B">Reolsoejler: Y = 185 / 265</text>
+<text x="284.50" y="99.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#1E293B">I/O: X = 385; Y = 182..260</text>
+<text x="284.50" y="105.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#1E293B">I/O hvileplan Z = 114,2</text>
+<text x="284.50" y="111.60" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.45" font-weight="normal" text-anchor="start" fill="#1E293B">Alle 5 stoetter: 0,000 mm gab</text>
+<text x="35.00" y="222.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="3.00" font-weight="normal" text-anchor="start" fill="#111827">PLAN XY - maalestok 1:2,083. Blaa: pallevanger. Groen: I/O.</text>
+</svg>

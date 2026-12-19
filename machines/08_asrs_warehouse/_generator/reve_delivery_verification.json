@@ -1,0 +1,52 @@
+{
+  "verified_utc": "2026-12-07T08:27:18.847250+00:00",
+  "gates": {
+    "revision": "Rev E",
+    "all_passed": true,
+    "gate_1_connectivity": {
+      "passed": true,
+      "total_parts": 48,
+      "grounded_count": 4,
+      "connected_count": 48,
+      "floating_parts": []
+    },
+    "gate_2_static_interference": {
+      "passed": true,
+      "checked_aabb_pairs": 37,
+      "max_allowed_vol_mm3": 0.5,
+      "interferences": []
+    },
+    "gate_3_continuous_sweep": {
+      "passed": true,
+      "poses_tested": 12,
+      "collisions": []
+    }
+  },
+  "budget_dkk_incl_vat": 849,
+  "budget_dkk_excl_vat": 679.2,
+  "clearance_z_min_mm": {
+    "x_chain": 6,
+    "x_carriage": 8
+  },
+  "matching_stl_copies": 48,
+  "render_sha256": {
+    "asrs_reve_01_hero_front_left.png": "119a0c5453c317a1e3e3f614a9a5d0068a9db938b8d7a82a1c40deced2fae8dd",
+    "asrs_reve_02_rear_right_ebox.png": "7d9339f74a146b9d86305007e29236fd4dfa267ebdb74573586bcebcceb1ffac",
+    "asrs_reve_03_closeup_fork_pallet.png": "10c51b3d2bef5db1432904b97113edf74180e7716522a3984f193f2c6b97c0e2",
+    "asrs_reve_04_top_layout.png": "e74f67c530aa2f5b75a02251f013392a81037b918bb0c04cbfb53d6138a2f04e"
+  },
+  "render_dimensions": [
+    1600,
+    1120
+  ],
+  "artifact_copies_identical": true,
+  "hero_preview_identical": true,
+  "web_build_exit_code": 0,
+  "browser_page_errors": [],
+  "browser_failed_http_requests": [],
+  "pdf_visual_review": "A3 landscape, one page; inspected rendered page",
+  "limitations": [
+    "OCCT gates cover structural CAD solids, not decorative hardware, cable deformation or electrical pin assignments.",
+    "Prices are budget estimates."
+  ]
+}

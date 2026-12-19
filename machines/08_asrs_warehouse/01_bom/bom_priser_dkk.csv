@@ -1,0 +1,15 @@
+Pos;Kategori;Varenavn / Specifikation;Antal;Enhedspris_Kit_Andel_DKK_inkl_moms;Total_Komplet_Kit_DKK;Total_Genbrugs_Kit_DKK;Dansk_Leverandoer_Loessalg_og_Varenr;Noter_og_Installationstegning_Rev_E
+1;3D-Print PETG;PETG målt slicet pladesæt 2627.91 g ved 200 DKK/kg;1;525,58;525,58;525,58;3deksperten.dk;41 slicede plader inkl. prøveled og E24. Kæder ikke dækket af målingen. Se print-README.
+2;Staalaksler;Ø8 mm haerdet staalstang (2x 400 mm X + 2x 300 mm Z);4;22,00;88,00;88,00;bitbyg.dk;Hybrid foering mod boejning og sloer | Budgetestimat, produktmatch og aktuel dansk pris ikke verificeret. Ekskl. fragt.
+3;Lineaerlejer;LM8UU lineaerlejer (4x X-vogn + 4x Z-vogn);8;6,00;48,00;48,00;bitbyg.dk;Prespasning i printet X/Z-vogn | Budgetestimat, produktmatch og aktuel dansk pris ikke verificeret. Ekskl. fragt.
+4;X/Z Motorer;NEMA 17 (17HS4401) til X- og Z-akse;2;75,00;150,00;150,00;bitbyg.dk;Hurtig og stoejsvag drift med TMC2209 | Budgetestimat, produktmatch og aktuel dansk pris ikke verificeret. Ekskl. fragt.
+5;Gaffel-motor;NEMA 17 pancake 17HS08-1004S 42x42x20 mm;1;75,00;75,00;75,00;bitbyg.dk;Lukket GT2-remtraek inde i gaffelbakken | Budgetestimat, produktmatch og aktuel dansk pris ikke verificeret. Ekskl. fragt.
+6;Z-spindel;T8x2 300 mm gevindspindel + messingmoetrik + 5->8 kobling + 608ZZ;1;55,00;55,00;55,00;bitbyg.dk;T8x2 tilskæres til 244 mm. Selvlåsning skal testes fysisk.
+7;Remtraek;GT2 6 mm rem (2 m) + 2x 20T trisser + 2x loebehjul (X + gaffel);1;45,00;45,00;45,00;3deksperten.dk;Lukket remfoering uden udstikkende dele | Budgetestimat, produktmatch og aktuel dansk pris ikke verificeret. Ekskl. fragt.
+8;Styring;ESP32 DevKit + 3x TMC2209 + LM2596S 5V buck;1;131,00;131,00;131,00;let-elektronik.dk;Monteres i e-boks paa reolens bagside (Y=240..282) | Budgetestimat, produktmatch og aktuel dansk pris ikke verificeret. Ekskl. fragt.
+9;Sensorer;6x mikroswitch endestop (X/Z/Y MIN/MAX) + 2x IR pallesensor;1;42,00;42,00;42,00;let-elektronik.dk;Fysiske endestop paa alle 3 akser | Budgetestimat, produktmatch og aktuel dansk pris ikke verificeret. Ekskl. fragt.
+10;El og skruer;12V 3A SELV PSU + hovedafbryder + 3A sikring + WAGO 221-415 + M3/M4 skruer/indsatser;1;85,00;85,00;85,00;dk.rs-online.com;12V/3A SELV (maks 36W), WAGO 221-415 og BAT85/1N5819 standard | Budgetestimat, produktmatch og aktuel dansk pris ikke verificeret. Ekskl. fragt.
+11;Reserve/sikkerhed;Filamentreserve 10 procent ud over slicet pladesæt;1;52,56;52,56;52,56;3deksperten.dk;Reserveestimat, ikke målt kædevægt.
+12;Reserve/sikkerhed;NC-stopkontakt, 3x EN pull-up, IR pull-ups og VMOT-afkobling;1;100,00;100,00;100,00;dk.rs-online.com;Budgetpost til nødvendige eldele. Konkret kontakt og driverafkobling skal vælges.
+TOTAL;SUM;Sum inkl. 25 procent moms;1;-;1397,14;1397,14;-;Budget, ikke bindende tilbud. Ekskl. fragt og arbejdsløn.
+TOTAL_EKSKL_MOMS;SUM;Sum ekskl. moms;1;-;1117,71;1117,71;-;Budget, ikke bindende tilbud. Ekskl. fragt og arbejdsløn.
