@@ -908,9 +908,9 @@ function ConfiguratorApp() {
                                   stewart: { ...c.stewart, mode: "linear_ups" },
                                 }))
                               }
-                              title="6-UPS Lineær (PI-type · 3–5 kg)"
-                              subtitle="6× teleskopiske lineære aktuatorer + 12× kardan-clevis (selvlåsende)"
-                              badge={priceMode === "student" ? "~1.365 kr." : "~1.790 kr."}
+                              title="6-UPS Lineær (Koncept)"
+                              subtitle="STEW_05/06/07 huse/stempler (motor/spindel ej designet)"
+                              badge="Koncept"
                             />
                             <OptionCard
                               selected={config.stewart.mode === "servo_rus"}
@@ -920,9 +920,9 @@ function ConfiguratorApp() {
                                   stewart: { ...c.stewart, mode: "servo_rus" },
                                 }))
                               }
-                              title="6-RUS Servo (6× MG996R · Hurtig)"
-                              subtitle="Hurtig respons til bølgekompensering · 12× POS3 kugleled"
-                              badge={priceMode === "student" ? "~815 kr." : "~1.085 kr."}
+                              title="6-RUS Servo (6× MG996R · 0,5 kg)"
+                              subtitle="SF_min = 2,85 · 12× POS3 kugleled · WAGO 221"
+                              badge={priceMode === "student" ? "~1.350 kr." : "~1.592 kr."}
                               badgeGreen
                             />
                           </div>
@@ -1385,8 +1385,8 @@ function ConfiguratorApp() {
                         checked={true}
                         disabled
                         onChange={() => {}}
-                        title="W5500 Ethernet + MQTT + Modbus TCP + 10 s Termisk Fail-Safe"
-                        subtitle="Standardpakke klar til BMS/SCADA på alle 3 fag"
+                        title="Wi-Fi MQTT + Modbus TCP + 60 % Cap + 60 °C Sikring"
+                        subtitle="VSPI (GPIO 5/18/19/23) fri til valgfri W5500 · 18 MK4-plader (9 m. snug support)"
                         delta="Standard"
                       />
                     )}

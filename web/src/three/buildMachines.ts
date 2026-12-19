@@ -4561,11 +4561,14 @@ export function buildStewartScene(cfg: ConfigState["stewart"]): StewartHandle {
       loShank.position.set(0, 0, 9.0);
       strutGrp.add(loBall, loCollar, loShank);
 
-      // Upper POS3 spherical ball joint (moves to exact platform anchor distance)
+      // Upper POS3 spherical ball joint + 16 mm chrome shank bridging Z=132..148 mm (0 mm air gap!)
       const hiBall = new THREE.Mesh(new THREE.SphereGeometry(4.2, 16, 16), m.chrome);
       const hiCollar = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.2, 5.0, 16), m.brass);
       hiCollar.rotation.x = Math.PI / 2;
-      hiBall.add(hiCollar);
+      const hiShank = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 18.0, 12), m.chrome);
+      hiShank.rotation.x = Math.PI / 2;
+      hiShank.position.set(0, 0, -9.0);
+      hiBall.add(hiCollar, hiShank);
       hiBall.position.set(0, 0, 148.0);
       strutGrp.add(hiBall);
       rusUpperBallMeshes.push(hiBall);
@@ -4768,7 +4771,7 @@ export function buildStewartScene(cfg: ConfigState["stewart"]): StewartHandle {
     pitchDeg: number,
     yawDeg: number
   ): boolean {
-    const ik = solveStewartIK(x, y, z, rollDeg, pitchDeg, yawDeg);
+    const ik = solveStewartIK(x, y, z, rollDeg, pitchDeg, yawDeg, isLinear ? 155.0 : undefined);
 
     // Position & orient top platform
     platGroup.position.set(ik.platPos[0], ik.platPos[1], ik.platPos[2]);

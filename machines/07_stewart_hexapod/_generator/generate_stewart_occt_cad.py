@@ -40,7 +40,7 @@ PARAMS_PATH = GEN_DIR / "stewart_params.yaml"
 STEP_DIR = ROOT_DIR / "03_cad_and_drawings" / "step"
 STL_DIR = ROOT_DIR / "03_cad_and_drawings" / "stl"
 # Package-local exports only.
-DELTA_Z = float(yaml.safe_load(PARAMS_PATH.read_text())["kinematics"]["neutral_height_mm"])
+DELTA_Z = float(yaml.safe_load(PARAMS_PATH.read_text())["kinematics"]["z_home_mm"])
 LOWER_PIVOT_Z = 34.0
 TOP_UNDERSIDE_Z = LOWER_PIVOT_Z + DELTA_Z + 13.0
 
@@ -103,7 +103,7 @@ def build_stew_01_base_plate() -> bd.Part:
       Central recessed electronics bay (Ø118 mm, Z = 4..18 mm) + Ø127 mm cover rebate (Z = 18..24 mm).
     """
     h_base = 24.0
-    r_main = 102.0  # Main circular body Ø204 mm before ears & scallops
+    r_main = 105.5  # Main circular body Ø211 mm (>=2,1 mm væg uden for 18,6 mm klevis-lommer) før ører & scallops
 
     with bd.BuildPart() as bp:
         # Main stepped cylindrical body (Z = 0..24 mm)
@@ -146,7 +146,7 @@ def build_stew_01_base_plate() -> bd.Part:
                 )
 
         # Top outer bevel ring (clean machined industrial chamfer)
-        bd.insert(_bevel_cutter(r_main, 1.5, h_base), mode=bd.Mode.SUBTRACT)
+        bd.insert(_bevel_cutter(r_main, 1.0, h_base), mode=bd.Mode.SUBTRACT)
 
         # 6x M5 table mounting through-holes in ears
         for ang in ear_angles:
@@ -224,11 +224,12 @@ def build_stew_01_base_plate() -> bd.Part:
                 )
 
         # Rear cable exit slot at 180 deg (through scalloped wall into bay, Z = 5..17 mm)
+        # Højde 11,3 mm (Z = 5,0..16,3) => 1,7 mm bro under dæksel-falsen (Z = 18) — min. vægtykkelse >= 1,65 mm
         with bd.Locations((-74.0, 0.0, 5.0)):
             bd.Box(
                 36.0,
                 22.0,
-                12.0,
+                11.3,
                 align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
                 mode=bd.Mode.SUBTRACT,
             )
@@ -440,7 +441,7 @@ def build_stew_03_servo_crank_arm() -> bd.Part:
             bd.Box(
                 11.0,
                 3.8,
-                h_arm + 2.0,
+                h_hub + 2.0,  # gennemgående (ingen 1,0 mm hud over navet)
                 align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
                 mode=bd.Mode.SUBTRACT,
             )
@@ -560,7 +561,7 @@ def build_stew_05_ups_actuator_cylinder() -> bd.Part:
         with bd.Locations((0.0, 0.0, 89.0)):
             bd.Cone(
                 bottom_radius=12.0,
-                top_radius=10.8,
+                top_radius=11.2,  # væg mod Ø18,6 boring = 1,9 mm (>= 1,65)
                 height=3.0,
                 align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
             )

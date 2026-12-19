@@ -85,7 +85,7 @@ export const INITIAL_CONFIG: ConfigState = {
   },
   delta: { mount: "alu2020", tool: "gripper", vacuumSrc: "ejector24v", plc24v: false },
   scara: { variant: "standard", tool: "gripper", elbowRight: true, psu12v: false, w5500: false, plc24v: false },
-  stewart: { mode: "linear_ups", imu: false, w5500: false },
+  stewart: { mode: "servo_rus", imu: false, w5500: false },
   asrs: { igusChain: false, w5500: false, tofSlotCheck: false, psu12v: false },
   hexapod: { variant: "mini", underPayload: "none", imu: false, frontSensor: "none", w5500: false, plc24v: false, power: "lab" },
   house: { w5500: true },
@@ -192,18 +192,18 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "stewart",
-    education: {"courses": ["Parallelkinematik", "Regulering", "Sensorik"], "difficulty": "Avanceret", "buildTime": "10–16 t", "printTime": "35–55 t", "filamentKg": "1,0–1,6 kg"},
-    badge: "Pakke 7 · 6-DOF Industriel Hexapod",
+    education: {"courses": ["Parallelkinematik", "Regulering", "Sensorik"], "difficulty": "Avanceret", "buildTime": "10–16 t", "printTime": "67 t 24 m", "filamentKg": "0,66 kg"},
+    badge: "Pakke 7 · 6-DOF Stewart · SF_min = 2,85",
     shortName: "Stewart Hexapod",
     title: "6-DOF Stewart Platform (Industriel Hexapod)",
     tagline:
-      "Præcis 6-akset parallelplatform (X, Y, Z, Roll, Pitch, Yaw) med Ø50 mm centerhul og aktiv maritim bølgekompensering (MPU6050) — fås som både 6-UPS lineær PI-type og hurtig 6-RUS servo-udgave.",
+      "6-akset parallelplatform (X, Y, Z, Roll, Pitch, Yaw) med Ø50 mm centerhul, nødstop før HOME, alle 8 STL ≥ 1,65 mm, SF_min = 2,85 @ 0,5 kg og valgfri MPU6050/W5500.",
     accent: "from-cyan-500 to-blue-500",
     specs: [
       { label: "Frihedsgrader", value: "6-DOF Parallel" },
-      { label: "Aktuatorer", value: "6-UPS / 6-RUS" },
-      { label: "Centerhul", value: "Ø 50 mm" },
-      { label: "Funktion", value: "Bølgekompensering" },
+      { label: "Nyttelast", value: "0,5 kg (SF ≥ 2,85)" },
+      { label: "Print (6-RUS)", value: "657 g PETG · 5 per." },
+      { label: "Neutralhøjde", value: "Z = 202 mm (155 piv.)" },
     ],
     media: [
       {
@@ -360,32 +360,32 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "house",
-    education: {"courses": ["IoT", "MQTT", "Modbus TCP", "Regulering"], "difficulty": "Mellem", "buildTime": "8–12 t", "printTime": "40–65 t", "filamentKg": "1,2–2,0 kg"},
-    badge: "Pakke 4 · BMS / SCADA / MQTT",
+    education: {"courses": ["IoT", "MQTT", "Modbus TCP", "Regulering"], "difficulty": "Mellem", "buildTime": "8–12 t", "printTime": "166,6 t", "filamentKg": "1,63 kg"},
+    badge: "Pakke 4 · BMS / SCADA / MQTT (Rev D)",
     shortName: "IoT Smart House",
     title: "IoT Smart House (Bygningsautomatik)",
     tagline:
-      "Komplet modelhus til regulering, HVAC/varmestyring med 10 s termisk fail-safe, adgangskontrol og realtids-SCADA over W5500 Ethernet.",
+      "Komplet 6-rums modelhus (340×180×228 mm) til regulering, HVAC med 60 % software-cap + påkrævet 60 °C termosikring, adgangskontrol og Wi-Fi MQTT/Modbus TCP (VSPI fri til valgfri W5500).",
     accent: "from-amber-500 to-orange-400",
     specs: [
-      { label: "Controller", value: "ESP32 + W5500" },
-      { label: "Printdele", value: "24 STEP / STL" },
-      { label: "Sikkerhed", value: "10 s Varme-Cutoff" },
-      { label: "Protokoller", value: "MQTT & Modbus TCP" },
+      { label: "Controller", value: "ESP32 Wi-Fi (VSPI fri)" },
+      { label: "Printdele", value: "24 STL · 18 plader" },
+      { label: "Sikkerhed", value: "60 % Cap + 60 °C Sikring" },
+      { label: "Filament / Tid", value: "1.628 g / 166,6 t" },
     ],
     media: [
       {
         label: "Video Showcase",
         src: "/videos/house_showcase.mp4",
         type: "video",
-        poster: `${RAW}/machines/04_iot_smart_house/05_assembly_guide/images/house_assembled_hero.png`,
+        poster: "/renders/house_hero.png",
       },
-      { label: "Samlet Modelhus", src: `${RAW}/machines/04_iot_smart_house/05_assembly_guide/images/house_assembled_hero.png`, type: "image" },
-      { label: "Fotorealistisk", src: `${RAW}/machines/04_iot_smart_house/05_assembly_guide/images/house_photoreal_hero.png`, type: "image" },
-      { label: "Sensor-atlas", src: `${RAW}/machines/04_iot_smart_house/05_assembly_guide/images/comp_atlas_sensors.png`, type: "image" },
+      { label: "Samlet Modelhus (Rev D)", src: "/renders/house_hero.png", type: "image" },
+      { label: "Fotorealistisk", src: "/renders/house_photoreal_hero.png", type: "image" },
+      { label: "Sensor-atlas", src: "/renders/house_sensors_atlas.png", type: "image" },
     ],
-    guideUrl: `${BLOB}/machines/04_iot_smart_house/05_assembly_guide/samleguide.pdf`,
-    drawingsUrl: `${BLOB}/machines/04_iot_smart_house/03_cad_and_drawings/2d_pdf/AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf`,
+    guideUrl: "/downloads/house/samleguide.pdf",
+    drawingsUrl: "/downloads/house/AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf",
     drawingsLabel: "2D A3 Tegninger (25 ark)",
   },
 ];
@@ -763,7 +763,7 @@ function computeMachineDetailsRaw(
     const priceExVat = priceIncVat / 1.25;
 
     const summaryTags = [
-      isLinear ? "6-UPS Lineær (PI-type · 3–5 kg)" : "6-RUS Servo (6× MG996R · Hurtig)",
+      isLinear ? "6-UPS Lineær (Koncept · ej designet drev)" : "6-RUS Servo (6× MG996R · 0,5 kg)",
       "Ø 50 mm Centerhul",
       ...(c.imu ? ["MPU6050 Bølgekompensering"] : ["Uden IMU"]),
       c.w5500 ? "W5500 Modbus TCP + WiFi" : "WiFi Web-UI + USB",
@@ -771,11 +771,11 @@ function computeMachineDetailsRaw(
 
     if (isLinear) {
       tips.push(
-        "6-UPS PI-type bruger 6× teleskopiske lineære aktuatorer (STEW_05/06) med 12× STEW_07 kardan-clevises — høj bæreevne (3–5 kg) og selvlåsende ved strømsvigt."
+        "6-UPS PI-type er dokumenteret som koncept (STEW_05/06/07 huse/stempler/kardanled); motor/spindel-integrering er endnu ikke færdigdesignet."
       );
     } else {
       tips.push(
-        "6-RUS udgaven bruger 6× MG996R servoer (L_crank = 30 mm) og 6× STEW_04 ottekantede stænger med 12× POS3 M3 kugleled (148 mm C-C) — hurtig respons til maritim bølgekompensering."
+        "6-RUS udgaven bruger 6× MG996R servoer (L_crank = 30 mm) og 6× STEW_04 ottekantede stænger med 12× POS3 M3 kugleled (148 mm C-C). Før servo-V+ via WAGO 221 + 10 A sikring (IKKE gennem PCA9685 PCB!)."
       );
     }
     if (c.imu) {
@@ -789,40 +789,56 @@ function computeMachineDetailsRaw(
       );
     }
 
+    const stewPlateBase =
+      printer === "prusa"
+        ? "/downloads/stewart/prusa"
+        : `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}`;
     const downloads: DownloadItem[] = [
       {
-        label: "Plade 1 (STEW_01 Base Plate PETG)",
-        url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade1_Base_Plate_PETG.3mf`,
+        label: "Plade 1 (STEW_01 Base Plate · PETG · 319,29 g)",
+        url: `${stewPlateBase}/Pakke7_Plade1_Base_Plate_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 2a (STEW_02 Topplatform PETG)",
-        url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade2a_Topplatform_PETG.3mf`,
+        label: "Plade 2a (STEW_02 Topplatform · PETG · 195,75 g)",
+        url: `${stewPlateBase}/Pakke7_Plade2a_Topplatform_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 2b (STEW_08 Elektronikdæksel PLA+)",
-        url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade2b_Elektronikdaeksel_PLAplus.3mf`,
+        label: "Plade 2b (STEW_08 Elektronikdæksel · PETG · 53,60 g)",
+        url: `${stewPlateBase}/Pakke7_Plade2b_Elektronikdaeksel_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       isLinear
         ? {
-            label: "Plade 4 (6-UPS Lineære Aktuatorer PETG)",
-            url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade4_6UPS_Lineaer_Aktuatorer_PETG.3mf`,
+            label: "Plade 4 (6-UPS Aktuator-koncept · PETG · 343,77 g)",
+            url: `${stewPlateBase}/Pakke7_Plade4_6UPS_Lineaer_Aktuatorer_PETG.3mf`,
             kind: "plate",
             download: true,
           }
         : {
-            label: "Plade 3 (6-RUS Servoarme & Stænger PETG)",
-            url: `${RAW}/machines/07_stewart_hexapod/02_print_files/${printer}/Pakke7_Plade3_6RUS_Servoarme_og_Staenger_PETG.3mf`,
+            label: "Plade 3 (6-RUS Servoarme & Stænger · PETG · 88,20 g)",
+            url: `${stewPlateBase}/Pakke7_Plade3_6RUS_Servoarme_og_Staenger_PETG.3mf`,
             kind: "plate",
             download: true,
           },
       {
-        label: "ESP32 Firmware (6-DOF IK + Bølgekompensering)",
+        label: "2D A3 Tegningssæt Komplet (9 ark PDF)",
+        url: "/downloads/stewart/AAMS_Stewart_Hexapod_6DOF_Tegningssaet_Komplet.pdf",
+        kind: "doc",
+        download: true,
+      },
+      {
+        label: "Stykliste & priser (CSV, 100 % danske butikker)",
+        url: "/downloads/stewart/bom_priser_dkk.csv",
+        kind: "doc",
+        download: true,
+      },
+      {
+        label: "ESP32 Firmware (6-DOF IK + Nødstop før HOME)",
         url: `${BLOB}/machines/07_stewart_hexapod/06_firmware/esp32/aams_stewart_esp32_firmware.ino`,
         kind: "doc",
       },
@@ -830,7 +846,7 @@ function computeMachineDetailsRaw(
 
     const firmware = [
       `// AAMS Pakke 7: 6-DOF Stewart Platform — Autogenereret Konfiguration`,
-      `#define STEWART_MODE_LINEAR_UPS ${isLinear ? 1 : 0}   // ${isLinear ? "6-UPS Lineære Aktuatorer (PI-type, 3-5 kg)" : "6-RUS Servo (6x MG996R / DS3218)"}`,
+      `#define STEWART_MODE_LINEAR_UPS ${isLinear ? 1 : 0}   // ${isLinear ? "6-UPS Koncept (ej færdigdesignet drev)" : "6-RUS Servo (6x MG996R, 0.5 kg, SF_min=2.85)"}`,
       `#define USE_MPU6050_WAVE_COMP   ${c.imu ? 1 : 0}   // 50 Hz I2C IMU (0x68) maritim bølgekompensering`,
       `#define ENABLE_W5500_MODBUS     ${c.w5500 ? 1 : 0}   // Modbus TCP port 502 (Holding Regs 40001-40010)`,
       `#define PCA9685_ADDR            0x40 // 6x aktuatorkanaler (CH0..CH5)`,
@@ -1806,24 +1822,33 @@ function computeMachineDetailsRaw(
     };
   }
 
-  // IoT Smart House
-  const priceExVat = priceMode === "student" ? 396.0 : 672.0;
+  // IoT Smart House (Rev D — single source of truth derived from bom.ts)
+  const priceExVat = priceMode === "student" ? 570.4 : 872.8;
   return {
     priceExVat,
     priceIncVat: priceExVat * 1.25,
-    summaryTags: ["W5500 Ethernet", "MQTT & Modbus TCP", "10 s Termisk Fail-Safe"],
-    tips: [],
+    summaryTags: ["Wi-Fi MQTT & Modbus TCP", "VSPI fri til W5500", "60 % Cap + 60 °C Sikring"],
+    tips: [
+      "Før ubemandet drift kræves en uafhængig 60 °C NC bimetal-termosikring (KSD9700) monteret på PETG-støtten HOUSE_12a — ikke på selve modstandslegemet (~101 °C ved 60 % duty).",
+      "9 af 18 Prusa MK4-plader (Plate 00, 05, 06, 10–15) printes med snug support (kun fra byggeplade). Total slicet: 460 g PETG + 1.168 g PLA+ = 1.628 g (166,6 t).",
+    ],
     downloads: [
-      {
-        label: `Alle 17 .3mf Printplader (${printer})`,
-        url: `${BLOB}/machines/04_iot_smart_house/02_print_files/${printer}`,
-        kind: "plate",
-      },
+      { label: "Plate_00 Tolerance Test (PETG, .3mf)", url: "/downloads/house/prusa/Plate_00_Tolerance_Test.3mf", kind: "plate" },
+      { label: "Plate_01 Kælder Power L (PETG, .3mf)", url: "/downloads/house/prusa/Plate_01_PETG_Basement_Power_L.3mf", kind: "plate" },
+      { label: "Plate_02 Kælder Logik R (PETG, .3mf)", url: "/downloads/house/prusa/Plate_02_PETG_Basement_Logic_R.3mf", kind: "plate" },
+      { label: "Plate_17 CTS Frontplader (PETG, .3mf)", url: "/downloads/house/prusa/Plate_17_PETG_CTS_Fronts.3mf", kind: "plate" },
+      { label: `Alle 18 .3mf Printplader (${printer})`, url: `${BLOB}/machines/04_iot_smart_house/02_print_files/${printer}`, kind: "plate" },
+      { label: "Samleguide Rev D (PDF)", url: "/downloads/house/samleguide.pdf", kind: "doc" },
+      { label: "2D A3 Tegningssæt — 25 ark (PDF)", url: "/downloads/house/AAMS_IoT_Smart_House_Tegningssaet_Komplet.pdf", kind: "doc" },
+      { label: "Termisk & Styrkeberegning (PDF)", url: "/downloads/house/styrkeberegning.pdf", kind: "doc" },
+      { label: "Dansk Stykliste BOM (CSV)", url: "/downloads/house/bom_priser_dkk.csv", kind: "doc" },
     ],
     firmware: [
-      `// AAMS Pakke 4: IoT Smart House`,
-      `#define ENABLE_W5500_ETHERNET 1`,
-      `#define HEATER_SENSOR_LOSS_MS 10000UL  // P0 sikkerhedsstop ved DHT22-tab`,
+      `// AAMS Pakke 4: IoT Smart House (Rev D — Wi-Fi MQTT & Modbus TCP)`,
+      `// VSPI (GPIO 5/18/19/23) holdes fri til valgfri W5500-udvidelse (ikke aktiv i v1)`,
+      `#define HEATER_MAX_PCT        60      // PETG HOUSE_12a ≈ 50,1 °C (HDT 75 °C)`,
+      `#define HEATER_SENSOR_LOSS_MS 10000UL // software-cutoff ved DHT22-tab`,
+      `// PÅKRÆVET: uafhængig 60 °C NC termosikring på HOUSE_12a-støtten`,
     ].join("\n"),
   };
 }

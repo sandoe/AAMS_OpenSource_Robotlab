@@ -259,12 +259,12 @@ function HouseLivePreview() {
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-[#0b1120]">
       <img decoding="async" fetchPriority="high"
-        src={`${RAW}/machines/04_iot_smart_house/05_assembly_guide/images/house_assembled_hero.png`}
+        src="/renders/house_hero.png"
         alt="IoT Smart House Live Preview"
         className="h-full w-full object-contain p-3"
       />
       <div className="absolute bottom-3 left-3 rounded-full border border-amber-400/40 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur-md">
-        ESP32 + W5500 Ethernet · 10 s Termisk Fail-Safe
+        ESP32 Wi-Fi (MQTT &amp; Modbus TCP) · 60 % Cap + 60 °C Sikring
       </div>
     </div>
   );
@@ -504,7 +504,7 @@ function StewartLivePreview({ config }: { config: ConfigState["stewart"] }) {
   const isLinear = config.mode === "linear_ups";
   const renderSrc = `/renders/stewart_${isLinear ? "linear" : "servo"}.png`;
   const modeLabel = isLinear
-    ? "6-UPS Lineær (PI-type · 3–5 kg)"
+    ? "6-UPS Lineær (Koncept · ej designet drev)"
     : "6-RUS Servo (6× MG996R · Hurtig)";
 
   return (

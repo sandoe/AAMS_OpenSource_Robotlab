@@ -37,7 +37,6 @@
 #include <SPI.h>
 #include <WiFi.h>
 #include <WebServer.h>
-#include <Ethernet.h>
 #include <Adafruit_PWMServoDriver.h>
 #include <math.h>
 
@@ -47,6 +46,19 @@
 // 0 = 6-RUS Servo (6x MG996R / DS3218 via PCA9685)
 // 1 = 6-UPS Linear Actuators (130..195 mm stroke via PCA9685 RC-PWM channels)
 #define STEWART_MODE_LINEAR_UPS 0
+
+// Feature flags (overskrives af web-konfiguratorens autogenererede #define-linjer).
+// Placér konfiguratorens linjer FØR denne blok, eller ret værdierne her.
+#ifndef USE_MPU6050_WAVE_COMP
+#define USE_MPU6050_WAVE_COMP 1   // 1 = MPU6050 IMU + maritim bølgekompensering
+#endif
+#ifndef ENABLE_W5500_MODBUS
+#define ENABLE_W5500_MODBUS   1   // 1 = W5500 Ethernet + Modbus TCP port 502
+#endif
+
+#if ENABLE_W5500_MODBUS
+#include <Ethernet.h>
+#endif
 
 // Hardware Pins (ESP32-WROOM-32 DevKit V1)
 #define PIN_I2C_SDA        21
@@ -88,7 +100,12 @@ static constexpr float BASE_RADIUS_MM            = 92.0f;
 static constexpr float PLATFORM_RADIUS_MM        = 72.0f;
 static constexpr float BASE_PAIR_HALF_ANGLE_DEG  = 11.0f;
 static constexpr float PLAT_PAIR_HALF_ANGLE_DEG  = 14.0f;
-static constexpr float NEUTRAL_HEIGHT_MM         = 155.0f;
+// SSOT-spejl (_generator/stewart_params.yaml: z_home_mm, servo_neutral_*). Verificeres af 04_calculations/verify_stewart.py
+static constexpr float Z_HOME_MM                 = 155.0f;   // delta_Z mellem nedre/øvre pivotplan
+static constexpr float NEUTRAL_HEIGHT_MM         = Z_HOME_MM;
+static constexpr float SERVO_NEUTRAL_CRANK_DEG   = 25.19f;   // krankvinkel alpha ved Z_HOME_MM (IK-resultat)
+static constexpr float SERVO_NEUTRAL_CMD_DEG_NEG = 90.0f - SERVO_NEUTRAL_CRANK_DEG; // 64.81 deg (SERVO_DIR = -1: ch0,2,4)
+static constexpr float SERVO_NEUTRAL_CMD_DEG_POS = 90.0f + SERVO_NEUTRAL_CRANK_DEG; // 115.19 deg (SERVO_DIR = +1: ch1,3,5)
 
 static constexpr float MAX_XY_MM                 = 32.0f;
 static constexpr float MAX_Z_OFFSET_MM           = 30.0f;
@@ -204,7 +221,9 @@ static uint16_t holdingRegs[HR_COUNT] = { 0 };
 // Hardware Objects
 static Adafruit_PWMServoDriver pwm(PCA9685_ADDR);
 static WebServer               webServer(80);
+#if ENABLE_W5500_MODBUS
 static EthernetServer          modbusServer(MODBUS_TCP_PORT);
+#endif
 static bool                    ethernetReady = false;
 
 // Runtime State
@@ -402,6 +421,7 @@ static void disableActuators() {
 // =============================================================================
 // 6. MPU6050 6-DOF IMU & ACTIVE MARITIME WAVE-COMPENSATION
 // =============================================================================
+#if USE_MPU6050_WAVE_COMP
 static bool mpuWriteReg(uint8_t reg, uint8_t val) {
   Wire.beginTransmission(MPU6050_ADDR);
   Wire.write(reg);
@@ -475,6 +495,11 @@ static void updateIMU(float dt) {
   imuRollDeg  = IMU_COMP_ALPHA * (imuRollDeg  + gxDps * dt) + (1.0f - IMU_COMP_ALPHA) * accRollDeg;
   imuPitchDeg = IMU_COMP_ALPHA * (imuPitchDeg + gyDps * dt) + (1.0f - IMU_COMP_ALPHA) * accPitchDeg;
 }
+#else
+// Bølgekompensering deaktiveret ved kompilering: ingen IMU-kode, imuReady forbliver false.
+static bool initMPU6050() { return false; }
+static void updateIMU(float) {}
+#endif
 
 // =============================================================================
 // 7. MODBUS TCP SERVER (W5500 SPI ETHERNET, PORT 502)
@@ -537,6 +562,7 @@ static void applyModbusWrite(uint16_t regIdx) {
   }
 }
 
+#if ENABLE_W5500_MODBUS
 static void pollModbusTCP() {
   if (!ethernetReady) return;
   EthernetClient client = modbusServer.available();
@@ -614,6 +640,9 @@ static void pollModbusTCP() {
     client.write(resp, 9);
   }
 }
+#else
+static void pollModbusTCP() {}  // Modbus TCP deaktiveret ved kompilering (ENABLE_W5500_MODBUS=0)
+#endif
 
 // =============================================================================
 // 8. BUILT-IN WIFI AP WEB-UI (http://192.168.4.1)
@@ -878,6 +907,14 @@ void setup() {
   pinMode(PIN_LED_STATUS, OUTPUT);
   digitalWrite(PIN_LED_STATUS, LOW);
 
+  // SIKKERHED: Aflæs hardware-nødstop (GPIO 32) FØR noget aktuatorudgang sættes.
+  // NC-kontakt åben (eller afbrudt ledning) -> HIGH -> nødstop aktivt.
+  // Debounce: 5 læsninger á 2 ms; hvis ÉN er HIGH betragtes nødstop som aktivt (fail-safe).
+  for (int k = 0; k < 5; k++) {
+    if (digitalRead(PIN_ESTOP_NC) == HIGH) estopLatched = true;
+    delay(2);
+  }
+
   initGeometry();
 
   // I2C Bus: PCA9685 + MPU6050
@@ -887,10 +924,20 @@ void setup() {
   pwm.begin();
   pwm.setOscillatorFrequency(27000000);
   pwm.setPWMFreq(SERVO_PWM_FREQ_HZ);
+  disableActuators();  // Alle 6 kanaler OFF indtil nødstop er kontrolleret og IK er gyldig
+  if (estopLatched) {
+    Serial.println("! HW E-STOP AKTIV VED OPSTART — ingen bevægelse. Luk NC-kontakt og send RESET.");
+  }
 
+#if USE_MPU6050_WAVE_COMP
   imuReady = initMPU6050();
   Serial.printf("MPU6050 IMU (0x68): %s\n", imuReady ? "READY" : "NOT FOUND");
+#else
+  imuReady = false;
+  Serial.println("MPU6050 IMU: DISABLED (USE_MPU6050_WAVE_COMP=0)");
+#endif
 
+#if ENABLE_W5500_MODBUS
   // W5500 SPI Ethernet + Modbus TCP (Port 502)
   pinMode(PIN_W5500_RST, OUTPUT);
   digitalWrite(PIN_W5500_RST, LOW);
@@ -909,6 +956,9 @@ void setup() {
   } else {
     Serial.println("W5500 Ethernet: NOT FOUND (Serial + WiFi still active)");
   }
+#else
+  Serial.println("W5500 Modbus TCP: DISABLED (ENABLE_W5500_MODBUS=0)");
+#endif
 
   // WiFi AP + Web-UI
   WiFi.mode(WIFI_AP);
@@ -917,10 +967,19 @@ void setup() {
   Serial.print("WiFi AP Web-UI: http://");
   Serial.println(WiFi.softAPIP());
 
-  // Move to neutral Home pose
+  // Move to neutral Home pose (z_home_mm) — KUN hvis nødstop er frit (genlæses her, efter WiFi/Ethernet-init)
+  if (digitalRead(PIN_ESTOP_NC) == HIGH) estopLatched = true;
   lastIK = solveStewartIK(0, 0, 0, 0, 0, 0);
-  if (lastIK.valid) {
+  if (estopLatched) {
+    disableActuators();
+    Serial.println("HOME afbrudt: nødstop aktivt — udgange holdt OFF.");
+  } else if (lastIK.valid) {
     writeActuators(lastIK);
+    Serial.printf("HOME: z_home=%.1f mm, servo-neutral %.2f/%.2f deg\n",
+                  Z_HOME_MM, SERVO_NEUTRAL_CMD_DEG_NEG, SERVO_NEUTRAL_CMD_DEG_POS);
+  } else {
+    disableActuators();
+    Serial.printf("HOME ugyldig (IK err %u) — udgange holdt OFF.\n", lastIK.errorCode);
   }
   lastLoopMs = millis();
 }

@@ -314,7 +314,7 @@ export function computeHexapodGaitOffset(
 // ============================================================================
 export const STEWART_R_BASE = 92.0;
 export const STEWART_R_PLAT = 72.0;
-export const STEWART_H_NEUTRAL = 155.0;
+export const STEWART_H_NEUTRAL = 202.0; // Base pivot Z=34 + z_home 155 + plat offset 13 (top underside = 202.0 mm)
 export const STEWART_BASE_ANGLES_DEG = [-11, 11, 109, 131, 229, 251] as const;
 export const STEWART_PLAT_ANGLES_DEG = [46, 74, 166, 194, 286, 314] as const;
 export const STEWART_PAIRING = [5, 0, 1, 2, 3, 4] as const; // B0->P5, B1->P0, B2->P1, B3->P2, B4->P3, B5->P4
@@ -322,8 +322,8 @@ export const STEWART_Z_BASE_JOINT = 34.0; // STEW_01 pocket Z=21 + STEW_07 clevi
 export const STEWART_Z_PLAT_JOINT_OFFSET = -13.0; // Underside STEW_07 clevis pin 13 mm below STEW_02 bottom face
 export const STEWART_RUS_CRANK_LEN = 30.0;
 export const STEWART_RUS_ROD_LEN = 148.0;
-export const STEWART_UPS_MIN_LEN = 96.0;
-export const STEWART_UPS_MAX_LEN = 164.0;
+export const STEWART_UPS_MIN_LEN = 130.0;
+export const STEWART_UPS_MAX_LEN = 195.0;
 
 export interface StewartIKResult {
   valid: boolean;
@@ -358,8 +358,10 @@ export function solveStewartIK(
   z: number,
   rollDeg: number,
   pitchDeg: number,
-  yawDeg: number
+  yawDeg: number,
+  hNeutralOverride?: number
 ): StewartIKResult {
+  const hNeutral = hNeutralOverride ?? STEWART_H_NEUTRAL;
   const deg2rad = Math.PI / 180;
   const rx = rollDeg * deg2rad;
   const ry = pitchDeg * deg2rad;
@@ -382,7 +384,7 @@ export function solveStewartIK(
 
   const px0 = x;
   const py0 = y;
-  const pz0 = STEWART_H_NEUTRAL + z;
+  const pz0 = hNeutral + z;
 
   const baseAnchors: [number, number, number][] = [];
   const platAnchors: [number, number, number][] = [];

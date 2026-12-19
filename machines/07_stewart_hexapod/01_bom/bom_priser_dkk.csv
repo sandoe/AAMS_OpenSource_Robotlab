@@ -1,10 +1,13 @@
 Pos;Kategori;Varenavn / Specifikation;Antal;Enhedspris_Kit_Andel_DKK_inkl_moms;Total_Komplet_Kit_DKK;Total_Genbrugs_Kit_DKK;Dansk_Leverandoer_Loessalg_og_Varenr;Noter_og_Installationstegning_Rev_A
-1;Aktuatorer 6-RUS (COTS-01);6x MG996R Metal-Gear Servo (separate aluminiumhorn kræves) til 6-RUS hurtig Stewart-platform;6;58,00;348,00;180,00;bitbyg.dk (MG996R);6-UPS Heavy Linear-udgave bruger 6x mikro lineære aktuatorer (+550 kr.)
+1;Aktuatorer 6-RUS (COTS-01);6x MG996R Metal-Gear Servo til 6-RUS hurtig Stewart-platform (horn medfølger IKKE: se pos 6);6;58,00;348,00;180,00;bitbyg.dk (MG996R);Stall 1,4 A pr. servo @ 5 V (se 04_calculations/calc_strength.py)
 2;Kugleled (COTS-02);12x POS3 M3 Sfæriske Kugleled (han-gevind) + M3x12 bolte & messingindsatse;1;145,00;145,00;60,00;3deksperten.dk (M3, gevindindsats);6 stænger x 2 kugleled = 0 slør i alle 6 frihedsgrader
-3;Styring & IMU (COTS-03);ESP32 DevKit V1 + PCA9685 16-ch PWM + MPU6050 6-DOF IMU (aktiv bølgekompensering);1;145,00;145,00;75,00;bitbyg.dk (ESP32, PCA9685, MPU6050);Valgfrit W5500 Ethernet (+35 kr.) til Siemens/WAGO PLC
-4;Strøm (COTS-04);5 V / 10 A (50 W) Switching Strømforsyning + WAGO 221 fordeler;1;115,00;115,00;0,00;bitbyg.dk (strømforsyning);Stabil 5 V strøm til alle 6 servoer samtidig
-5;3D-Print (STEW_01..08);8 unikke OpenCASCADE STEP/STL-modeller (~0,55 kg PETG/PLA+ til 3 byggeplader);1;62,00;62,00;35,00;3deksperten.dk (PETG filament);Inkl. både 6-RUS servo-arme og 6-UPS teleskop-aktuatorhus
-TOTAL;SUM;SAMLET PRIS INKL. MOMS (6-DOF STEWART HEXAPOD 6-RUS — KLASSESÆT 10+);1;-;815,00;350,00;-;Rev A 6-RUS Klassesæt: 815,00 kr. inkl. moms (Enkeltstk. DK ~1.085 kr. / 6-UPS Linear ~1.365 kr. klassesæt)
-TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS (AAMS SKOLEBUDGET REV A — 6-DOF STEWART HEXAPOD);1;-;652,00;280,00;-;Lab-Standard ekskl. moms: 652,00 kr. / Studenter-Genbrug ekskl. moms: 280,00 kr.
-6;Metalhorn;25T aluminium disc Ø25 mm 4x M3 Ø16 mm BCD 45/135/225/315 grader;6;;;;Tilbud kræves;Ikke inkluderet i tidligere total
-7;Hornbolte;M3 bolte til 8 mm PETG og hornets gevinddybde;24;;;;Tilbud kræves;Laengde kontrolleres mod valgt horn
+3;Styring & IMU (COTS-03);ESP32 DevKit V1 + PCA9685 16-ch PWM + MPU6050 6-DOF IMU (aktiv bølgekompensering);1;145,00;145,00;75,00;bitbyg.dk (ESP32, PCA9685, MPU6050);Valgfrit W5500 Ethernet (+35 kr., ikke i total) til Siemens/WAGO PLC
+4;Strøm (COTS-04);5 V / 10 A (50 W) Switching Strømforsyning + WAGO 221 fordeler;1;115,00;115,00;0,00;bitbyg.dk (strømforsyning);Servo V+ via WAGO 221, IKKE via PCA9685-printets V+-skinne
+5;3D-Print RUS (STEW_01..04 + 08);PETG filament til plade 1, 2a, 2b og 3: målt PrusaSlicer 2.9.6 = 656,84 g (0,657 kg) @ 190 kr/kg (vejl.);1;125,00;125,00;62,00;3deksperten.dk (PETG filament);Plade 1: 319,29 g,  2a: 195,75 g,  2b: 53,60 g,  3: 88,20 g. Se 02_print_files/README.md
+6;Metalhorn (COTS-05);6x Ø25 mm 25T aluminium-servohorn (4x M3 på Ø16 mm BCD, 45/135/225/315 grader);6;34,00;204,00;204,00;bitbyg.dk (25T aluminium servohorn Ø25);Vejledende pris – verificér mønster (Ø16 BCD, 4xM3) ved bestilling
+7;Hornbolte (COTS-06);24x M3 hornbolte (rustfri A2, længde 8–10 mm tilpasses hornets gevinddybde);24;1,25;30,00;30,00;let-elektronik.dk (M3 bolte);4 pr. horn x 6 horn,  vejledende pris
+8;Nødstop (COTS-07);1x nødstopknap NC, rød svamp Ø22 mm (til GPIO 32 mod GND);1;149,00;149,00;149,00;dk.rs-online.com (22 mm nødstop NC);Softwarenødstop (frakobler PWM) – ikke PL-certificeret,  se 06_firmware/README.md
+9;Ledning & sikring (COTS-08);1,5 mm² (2 m) + 0,75 mm² (3 m) silikoneledning, 10 A træg sikring + holder, 1000 µF elko;1;89,00;89,00;89,00;let-elektronik.dk (ledning, sikring, elko);Dimensioneret i calc_strength.py: ΔU 2,6 % ved 9,1 A fejltilstand
+TOTAL;SUM;SAMLET PRIS INKL. MOMS (6-DOF STEWART HEXAPOD 6-RUS — KLASSESÆT 10+);1;-;1350,00;849,00;-;Rev A 6-RUS Klassesæt = sum af pos 1–9,  UPS er IKKE med (koncept)
+TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS (25 % moms);1;-;1080,00;679,20;-;Lab-Standard ekskl. moms / Studenter-Genbrug ekskl. moms
+OPT-UPS;Valgfri/avanceret (KONCEPT);6x lineære aktuatorer til 6-UPS (STEW_05/06/07 = kun printede huse/stempler/kardanled; selve motor/spindel er IKKE designet);6;;;;Ikke prissat, IKKE i total. Plade 4 målt 343,77 g PETG / 34,6 timer (ikke i total)

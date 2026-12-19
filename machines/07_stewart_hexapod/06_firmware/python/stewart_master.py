@@ -31,7 +31,7 @@ class StewartGeometry:
     platform_radius_mm: float = 72.0
     base_pair_half_angle_deg: float = 11.0
     platform_pair_half_angle_deg: float = 14.0
-    neutral_height_mm: float = 155.0
+    z_home_mm: float = 155.0
 
     max_xy_mm: float = 32.0
     max_z_offset_mm: float = 30.0
@@ -82,7 +82,7 @@ def solve_stewart_ik(
     x, y : float
         Horizontal surge/sway translation in mm.
     z : float
-        Vertical heave offset in mm relative to geom.neutral_height_mm (155 mm).
+        Vertical heave offset in mm relative to geom.z_home_mm (155 mm).
     roll_deg, pitch_deg, yaw_deg : float
         ZYX Tait-Bryan Euler orientation angles in degrees.
     mode : str
@@ -119,7 +119,7 @@ def solve_stewart_ik(
     r20 = -s_th
     r21 = c_th * s_phi
 
-    z_abs = geom.neutral_height_mm + z
+    z_abs = geom.z_home_mm + z
     a = geom.rus_crank_length_mm
     s = geom.rus_rod_length_mm
     rod_sq_minus_crank_sq = s * s - a * a

@@ -16,7 +16,7 @@ kinematics:
   base_pair_half_angle_deg: 11.0
   platform_pair_half_angle_deg: 14.0
   center_aperture_dia_mm: 50.0
-  neutral_height_mm: 155.0 # delta_Z between lower and upper pivot planes, NOT plate faces
+  z_home_mm: 155.0 # SSOT: delta_Z mellem nedre/øvre pivotplan (IKKE pladeflader). Firmware: Z_HOME_MM. Pivotplaner Z=34 / Z=189 mm
   max_xy_mm: 32.0
   max_z_offset_mm: 30.0
   max_tilt_deg: 20.0
@@ -32,3 +32,20 @@ electronics:
   imu: "MPU6050 6-DOF I2C IMU (aktiv maritim bølgekompensering / horisont-stabilisering)"
   network: "W5500 SPI Ethernet (Modbus TCP port 502) + WiFi Web-UI + USB Serial"
   power: "5 V / 10 A (50 W) Switching PSU (12 V for 6-UPS linear variant)"
+
+# Neutral (home) servo-stilling for 6-RUS — AFLEDT af IK ved z_home_mm (verificeres af 04_calculations/verify_stewart.py)
+rus_neutral:
+  crank_deg: 25.19          # krankvinkel alpha fra vandret ved z_home_mm (alle 6 ben ens)
+  servo_cmd_deg_dir_neg: 64.81   # kanal 0,2,4 (SERVO_DIR = -1): 90 - alpha
+  servo_cmd_deg_dir_pos: 115.19  # kanal 1,3,5 (SERVO_DIR = +1): 90 + alpha
+
+# Mekanisk dimensionering (bruges af 04_calculations/calc_strength.py)
+strength:
+  nominal_payload_kg: 0.50        # realistisk nominel nyttelast på toppladen (6x MG996R, 30 mm krank)
+  payload_cog_above_platform_mm: 30.0
+  accel_ms2: 1.5                  # vertikal acceleration (heave/bølgekompensering)
+  servo_stall_torque_kgcm_5v: 9.4 # MG996R @ 4,8-5,0 V (databladsværdi)
+  servo_derate: 0.70              # brugbart moment ved langvarig drift
+  servo_stall_current_a: 1.4      # pr. servo ved stall @ 5 V
+  min_wall_mm: 1.65               # generator-krav (>= 1,60 mm målt med ray-cast)
+  required_sf: 1.50

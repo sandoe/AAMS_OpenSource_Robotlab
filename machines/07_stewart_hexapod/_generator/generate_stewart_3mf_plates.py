@@ -36,6 +36,61 @@ RELS_XML = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
+PRUSA_CONFIG = "".join(f"; {l}\n" for l in (
+    'printer_settings_id = Original Prusa MK4 0.4 nozzle',
+    'printer_technology = FFF',
+    'bed_shape = 0x0,250x0,250x210,0x210',
+    'max_print_height = 220',
+    'nozzle_diameter = 0.4',
+    'filament_settings_id = Generic PETG',
+    'filament_type = PETG',
+    'filament_diameter = 1.75',
+    'temperature = 240',
+    'first_layer_temperature = 240',
+    'bed_temperature = 85',
+    'first_layer_bed_temperature = 85',
+    'print_settings_id = 0.20mm STRUCTURAL MK4 PETG',
+    'layer_height = 0.2',
+    'first_layer_height = 0.2',
+    'perimeters = 5',
+    'top_solid_layers = 5',
+    'bottom_solid_layers = 4',
+    'fill_density = 30%',
+    'fill_pattern = gyroid',
+    'brim_width = 3',
+    'support_material = 1',
+    'support_material_auto = 1',
+    'support_material_buildplate_only = 1',
+    'support_material_style = snug',
+    'support_material_threshold = 44',
+    'support_material_contact_distance = 0.2',
+    'support_material_spacing = 2',
+    'filament_density = 1.27',
+    'filament_cost = 250',
+    'gcode_flavor = marlin2',
+    'max_layer_height = 0.3',
+    'min_layer_height = 0.07',
+    'extrusion_width = 0.45',
+    'external_perimeter_extrusion_width = 0.45',
+    'perimeter_extrusion_width = 0.45',
+    'infill_extrusion_width = 0.45',
+    'solid_infill_extrusion_width = 0.45',
+    'top_infill_extrusion_width = 0.4',
+    'first_layer_extrusion_width = 0.42',
+    'retract_length = 0.8',
+    'bridge_speed = 25',
+    'perimeter_speed = 45',
+    'external_perimeter_speed = 30',
+    'infill_speed = 80',
+    'max_print_speed = 100',
+    'first_layer_speed = 20',
+    'fan_always_on = 1',
+    'min_fan_speed = 30',
+    'max_fan_speed = 50',
+    'skirts = 1',
+))
+
+
 def _load_mesh(stl_name: str, rot_xyz_deg: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> trimesh.Trimesh:
     m = trimesh.load(str(STL_DIR / stl_name), force="mesh")
     rx, ry, rz = (math.radians(a) for a in rot_xyz_deg)
@@ -116,28 +171,7 @@ def _write_3mf(
         zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
         zf.writestr("_rels/.rels", RELS_XML)
         zf.writestr("3D/3dmodel.model", xml_bytes)
-        zf.writestr("Metadata/Slic3r_PE.config", """# Prusa MK4 PETG package profile
-printer_settings_id = Original Prusa MK4 0.4 nozzle
-printer_model = MK4
-printer_technology = FFF
-bed_shape = 0x0,250x0,250x210,0x210
-max_print_height = 220
-nozzle_diameter = 0.4
-filament_settings_id = Generic PETG
-filament_type = PETG
-filament_diameter = 1.75
-temperature = 240
-first_layer_temperature = 240
-bed_temperature = 85
-first_layer_bed_temperature = 85
-print_settings_id = 0.20mm STRUCTURAL MK4 PETG
-layer_height = 0.2
-first_layer_height = 0.2
-perimeters = 5
-fill_density = 30%
-fill_pattern = gyroid
-brim_width = 3
-""")
+        zf.writestr("Metadata/Slic3r_PE.config", PRUSA_CONFIG)
 
     span = all_max - all_min
     return float(span[0]), float(span[1])
@@ -164,7 +198,7 @@ def main() -> None:
     # Plade 2a: Top Platform (PETG)
     plate2a = [("STEW_02_Top_Platform", m_top, (110.0, 110.0))]
 
-    # Plade 2b: Elektronikdæksel (PLA+) — separat da Ø176 + Ø126 overstiger 220x220 mm samt eget materiale
+    # Plade 2b: Elektronikdæksel (PETG) — separat plade da Ø176 + Ø126 ikke begge kan være på samme 250x210 mm plade
     plate2b = [("STEW_08_Base_Electronics_Cover", m_cov, (110.0, 110.0))]
 
     # Plade 3: 6-RUS Servoarme (x6) & Forbindelsesstænger (x6) (PETG)
@@ -199,7 +233,7 @@ def main() -> None:
     plates = [
         ("Pakke7_Plade1_Base_Plate_PETG.3mf", plate1),
         ("Pakke7_Plade2a_Topplatform_PETG.3mf", plate2a),
-        ("Pakke7_Plade2b_Elektronikdaeksel_PLAplus.3mf", plate2b),
+        ("Pakke7_Plade2b_Elektronikdaeksel_PETG.3mf", plate2b),
         ("Pakke7_Plade3_6RUS_Servoarme_og_Staenger_PETG.3mf", plate3),
         ("Pakke7_Plade4_6UPS_Lineaer_Aktuatorer_PETG.3mf", plate4),
     ]

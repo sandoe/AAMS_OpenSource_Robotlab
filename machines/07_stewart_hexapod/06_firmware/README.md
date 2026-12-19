@@ -124,3 +124,10 @@ python3 stewart_master.py --ik 10 -8 -8 6 -7 10 --mode 6-RUS
 python3 stewart_master.py --serial /dev/ttyUSB0 --wave on --status
 python3 stewart_master.py --modbus 192.168.1.107 --pose 0 0 -10 5 -5 0
 ```
+
+
+## Nødstop, opstart og kompileringsflag (rettet)
+- **GPIO 32** (NC-kontakt, `INPUT_PULLUP`; åben/ledningsbrud = HIGH = nødstop) aflæses **før** nogen PWM-udgang sættes og igen lige før opstartens HOME-bevægelse. Er nødstop aktivt, forbliver alle 6 kanaler **OFF** og HOME afbrydes; frigiv knappen og send `RESET`.
+- Nødstoppet er et **softwarenødstop** (afbryder PWM). Det er ikke PL-certificeret; for reel personsikkerhed skal servo-forsyningen afbrydes hardwaremæssigt.
+- `#define USE_MPU6050_WAVE_COMP` og `#define ENABLE_W5500_MODBUS` styrer nu kompileringen (`#if`): ved 0 udelades IMU-kode hhv. `Ethernet.h`/Modbus-server helt. Konfiguratorens `#define`-linjer skal stå før firmwarens `#ifndef`-standardværdier.
+- Neutral: `Z_HOME_MM = 155.0`, `SERVO_NEUTRAL_CRANK_DEG = 25.19` (servo 64,81°/115,19°) = SSOT `stewart_params.yaml`.

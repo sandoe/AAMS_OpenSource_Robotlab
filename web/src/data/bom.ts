@@ -486,8 +486,8 @@ export function buildBomLines(
       isLinear
         ? {
             id: "st-ups-actuators",
-            name: "6× Mikro Lineære Aktuatorer (50–70 mm slag, RC-PWM, 12 V)",
-            spec: "6-UPS PI-type høj nyttelast (3–5 kg) · passer direkte i STEW_05/06/07",
+            name: "6× Mikro Lineære Aktuatorer (koncept / valgfri 6-UPS)",
+            spec: "STEW_05/06/07 er kun printede huse/stempler/kardanled — motor/spindel skal designes særskilt",
             qty: "6 stk.",
             supplier: "rs-dk",
             searchQuery: "lineær aktuator",
@@ -495,8 +495,8 @@ export function buildBomLines(
           }
         : {
             id: "st-rus-servos",
-            name: "6× MG996R Metal-Gear Servoer (inkl. 25T horn)",
-            spec: "6-RUS hurtig Stewart-platform (10 kg·cm · opgradering til DS3218 20 kg mulig)",
+            name: "6× MG996R Metal-Gear Servoer (uden metalhorn — se separat linje)",
+            spec: "6-RUS hurtig Stewart-platform (SF_min = 2,85 @ 0,5 kg nyttelast, 1,4 A stall pr. servo)",
             qty: "6 stk.",
             supplier: "bitbyg",
             searchQuery: "MG996R",
@@ -506,6 +506,24 @@ export function buildBomLines(
             ],
             priceIncVat: s ? 348 : 465,
           },
+      {
+        id: "st-horns",
+        name: "6× Ø25 mm 25T Aluminium-servohorn + 24× M3 hornbolte",
+        spec: "4× M3 på Ø16 mm BCD (45/135/225/315°) + rustfri A2 bolte 8–10 mm",
+        qty: "6 + 24 stk.",
+        supplier: "bitbyg",
+        searchQuery: "25T servohorn",
+        priceIncVat: 234,
+      },
+      {
+        id: "st-estop",
+        name: "Nødstopknap (NC, rød svamp Ø22 mm, til GPIO 32)",
+        spec: "Softwarenødstop tjekkes FØR opstart/HOME (ikke PL-certificeret)",
+        qty: "1 stk.",
+        supplier: "rs-dk",
+        searchQuery: "22 mm nødstop NC",
+        priceIncVat: 149,
+      },
       {
         id: "st-joints",
         name: "12× POS3 M3 Sfæriske Kugleled + M3 Bolte & Messingindsatse",
@@ -536,23 +554,25 @@ export function buildBomLines(
         id: "st-psu",
         name: isLinear
           ? "12 V / 5 A (60 W) Switching Strømforsyning"
-          : "5 V / 10 A (50 W) Switching Strømforsyning",
+          : "5 V / 10 A (50 W) Switching Strømforsyning + WAGO 221 + 1,5/0,75 mm² ledning & 10 A sikring",
         spec: isLinear
-          ? "Stabil 12 V forsyning til alle 6 lineære aktuatorer under fuld belastning"
-          : "Stabil 5 V forsyning til alle 6 MG996R servoer samtidig uden spændingsdyk",
-        qty: "1 stk.",
+          ? "Stabil 12 V forsyning til 6-UPS koncept"
+          : "Servo V+ via WAGO 221 (IKKE gennem PCA9685 PCB!) · ΔU 2,6 % ved 9,1 A fejltilstand",
+        qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "strømforsyning",
-        priceIncVat: s ? 115 : 150,
+        priceIncVat: s ? 204 : 239,
       },
       {
         id: "st-filament",
-        name: "PETG & PLA+ Filament (~0,55 kg til 4 byggeplader)",
-        spec: "STEW_01 Base, STEW_02 Topplatform (Ø50 hul), STEW_08 Dæksel & aktuator-/stangdele",
-        qty: "0,55 kg",
+        name: isLinear
+          ? "PETG Filament (1.000,61 g slicet, alle 5 plader)"
+          : "PETG Filament (656,84 g slicet, 6-RUS plade 1, 2a, 2b, 3)",
+        spec: "PrusaSlicer 2.9.6 · 5 perimetre · snug support (kun på plade 4)",
+        qty: isLinear ? "1,00 kg" : "0,66 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        priceIncVat: s ? 62 : 80,
+        priceIncVat: isLinear ? (s ? 159 : 190) : (s ? 125 : 150),
       },
     ];
 
@@ -1680,27 +1700,28 @@ export function buildBomLines(
     return lines;
   }
 
-  // IoT Smart House
+  // IoT Smart House (Rev D — 100 % danske leverandører, matcher bom_priser_dkk.csv 1:1)
+  // Enkelt-enhed: 1.091 kr. inkl. moms (872,80 kr. ekskl.) · Klassesæt 10+ (genbrug): 713 kr. inkl. moms (570,40 kr. ekskl.)
   return [
     {
       id: "h-ctrl",
-      name: "ESP32 + W5500 LAN + 12 V/2 A PSU + LM2596S + WAGO 221",
-      spec: "Komplet strøm- og netværkspakke til kældermodul",
+      name: "ESP32 DevKit + 12 V/2 A SELV PSU + 2× LM2596S + 3× WAGO 221-415",
+      spec: "Power- og logikkælder (VSPI fri til valgfri W5500; Wi-Fi MQTT + Modbus TCP i v1)",
       qty: "1 sæt",
-      supplier: "bitbyg",
+      supplier: "let-elektronik",
       searchQuery: "ESP32",
       links: [
         { label: "ESP32", query: "ESP32" },
-        { label: "W5500", query: "W5500" },
-        { label: "LM2596", query: "LM2596" },
-        { label: "PSU", query: "strømforsyning" },
+        { label: "LM2596S", query: "LM2596" },
+        { label: "WAGO 221", query: "WAGO 221" },
+        { label: "12V PSU", query: "12V strømforsyning" },
       ],
-      priceIncVat: s ? 202 : 269,
+      priceIncVat: s ? 122 : 235,
     },
     {
       id: "h-sens",
-      name: "DHT22 + BH1750 Lux + INA219 + AM312 PIR + Reed + Vand",
-      spec: "Komplet BMS-sensorpakke til 6 rum",
+      name: "DHT22 + BH1750 + INA219 + AM312 PIR + Reed + Endstop + Vandlækage",
+      spec: "Komplet BMS-sensorpakke til 6 rum inkl. overstrøms- og lækagesikring",
       qty: "1 sæt",
       supplier: "bitbyg",
       searchQuery: "DHT22",
@@ -1708,35 +1729,62 @@ export function buildBomLines(
         { label: "DHT22", query: "DHT22" },
         { label: "BH1750", query: "BH1750" },
         { label: "INA219", query: "INA219" },
+        { label: "PIR", query: "AM312" },
       ],
-      priceIncVat: s ? 161 : 215,
+      priceIncVat: s ? 89 : 182,
     },
     {
       id: "h-act",
-      name: "3× SG90 + 2-ch MOSFET + 4010 Blæser + Varmer + WS2812B",
-      spec: "Dør, vindue, tagspjæld, HVAC & 6-zoners RGB-lys",
+      name: "3× SG90 + 2-ch AOD4184 + 4010 Blæser + 27 Ω/10 W Varmer + 20× WS2812B + Buzzer",
+      spec: "Dør (0–95°), vindue (0–65°), spjæld (0–90°), HVAC (60 % cap) & 6-zoners RGB",
       qty: "1 sæt",
       supplier: "bitbyg",
       searchQuery: "SG90",
       links: [
         { label: "SG90", query: "SG90" },
+        { label: "AOD4184", query: "MOSFET" },
         { label: "WS2812B", query: "WS2812B" },
-        { label: "MOSFET", query: "MOSFET" },
       ],
-      priceIncVat: s ? 202 : 269,
+      priceIncVat: s ? 119 : 234,
+    },
+    {
+      id: "h-safe",
+      name: "60 °C NC Bimetal Termosikring (KSD9700) + NTC + 10 kΩ Pulldown",
+      spec: "PÅKRÆVET uafhængig hardware-sikring på PETG-støtten HOUSE_12a (ikke på modstandslegemet)",
+      qty: "1 sæt",
+      supplier: "rs",
+      searchQuery: "KSD9700",
+      links: [
+        { label: "Termosikring", query: "termosikring 60" },
+        { label: "NTC 10k", query: "NTC 10k" },
+      ],
+      priceIncVat: s ? 12 : 25,
+    },
+    {
+      id: "h-wire",
+      name: "DuPont + 0,5 mm² silikoneledning + M3/M2 skruesortiment & fingerskruer",
+      spec: "Kabelskakter, X=0 samling & værktøjsfri frontplader (02L/02R)",
+      qty: "1 sæt",
+      supplier: "rs",
+      searchQuery: "M3 skruer",
+      links: [
+        { label: "M3 skruer", query: "M3 ISO 4762" },
+        { label: "Silikoneledning", query: "silikoneledning 0,5" },
+      ],
+      priceIncVat: s ? 45 : 89,
     },
     {
       id: "h-mech",
-      name: "PETG + PLA+ Filament (~0,9 kg) + M3 Skruesæt",
-      spec: "Alle 24 OpenCASCADE-dele (~160 kr. filament) + M3 bolte & fingerskruer",
+      name: "PETG (460 g) + PLA+ (1.168 g) Filament — 1.628 g slicet inkl. support",
+      spec: "24 OpenCASCADE-dele på 18 MK4-plader (PrusaSlicer 0,20 mm, 25 % gyroid, 166,6 t)",
       qty: "1 sæt",
       supplier: "3deksperten",
       searchQuery: "PETG",
       links: [
         { label: "PETG", query: "PETG" },
-        { label: "M3 skruer", query: "M3" },
+        { label: "PLA+", query: "PLA+" },
       ],
-      priceIncVat: s ? 158 : 210,
+      priceIncVat: 326,
     },
   ];
 }

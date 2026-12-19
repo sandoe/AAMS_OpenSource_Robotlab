@@ -1,0 +1,63 @@
+{
+  "slicer": "PrusaSlicer-2.9.6+UNKNOWN based on Slic3r (with GUI support)",
+  "profile": "Original Prusa MK4 0.4, PETG, 5 perimetre, 30% gyroid, snug support kun fra byggeplade (tærskel 44 grader)",
+  "plates": [
+    {
+      "plate": "Pakke7_Plade1_Base_Plate_PETG.3mf",
+      "rc": 0,
+      "path_conflicts": 0,
+      "crashes": 0,
+      "warnings": 0,
+      "filament_g": 319.29,
+      "print_time": "1d 7h 16m 52s",
+      "print_hours": 31.28,
+      "support_blocks": 0
+    },
+    {
+      "plate": "Pakke7_Plade2a_Topplatform_PETG.3mf",
+      "rc": 0,
+      "path_conflicts": 0,
+      "crashes": 0,
+      "warnings": 0,
+      "filament_g": 195.75,
+      "print_time": "20h 30m 4s",
+      "print_hours": 20.5,
+      "support_blocks": 0
+    },
+    {
+      "plate": "Pakke7_Plade2b_Elektronikdaeksel_PETG.3mf",
+      "rc": 0,
+      "path_conflicts": 0,
+      "crashes": 0,
+      "warnings": 0,
+      "filament_g": 53.6,
+      "print_time": "5h 28m 8s",
+      "print_hours": 5.47,
+      "support_blocks": 0
+    },
+    {
+      "plate": "Pakke7_Plade3_6RUS_Servoarme_og_Staenger_PETG.3mf",
+      "rc": 0,
+      "path_conflicts": 0,
+      "crashes": 0,
+      "warnings": 0,
+      "filament_g": 88.2,
+      "print_time": "10h 8m 43s",
+      "print_hours": 10.15,
+      "support_blocks": 0
+    },
+    {
+      "plate": "Pakke7_Plade4_6UPS_Lineaer_Aktuatorer_PETG.3mf",
+      "rc": 0,
+      "path_conflicts": 0,
+      "crashes": 0,
+      "warnings": 0,
+      "filament_g": 343.77,
+      "print_time": "1d 10h 34m 15s",
+      "print_hours": 34.57,
+      "support_blocks": 549
+    }
+  ],
+  "total_rus_plates_1_2a_2b_3_g": 656.84,
+  "total_all_5_plates_g": 1000.61
+}
