@@ -489,9 +489,9 @@ def build_scara_09_electronics_box_base():
             _cyl_y(sx, 38.0, 20.0, M3_CLR / 2.0, 10.0, mode=Mode.SUBTRACT)
         _rbox(0.0, 43.0, 16.0, 18.0, 8.0, 8.0, r=1.5, mode=Mode.SUBTRACT)
 
-        # 7. +X wall: 2x M3 mounting holes (Y = ±28 mm, Z = 18 mm) matching SCARA_01 rear bosses
+        # 7. +X wall: 2x M3 mounting holes (Y = ±28 mm, Z = 28 mm) matching SCARA_01 rear bosses
         for sy in (-28.0, 28.0):
-            _cyl_x(52.0, sy, 18.0, M3_CLR / 2.0, 10.0, mode=Mode.SUBTRACT)
+            _cyl_x(52.0, sy, 28.0, M3_CLR / 2.0, 10.0, mode=Mode.SUBTRACT)
 
     return p.part
 
