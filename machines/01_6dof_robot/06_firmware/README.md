@@ -25,7 +25,7 @@
 | **SAFE_01 Nødstop (NC)** | `26` | — | Firmwarebaseret NC-stop til `GND` — åben kreds $\Rightarrow$ `STATE_ESTOP` (ikke ISO 13849-1 hardware fail-safe) |
 | **Status-LED** | `2` | — | Indbygget / ekstern blå status-LED (aktiv ved drift) |
 
-> **Sikkerhedsnote:** Kalibrér altid `LM2596S` til **`5,00 V ± 0,05 V DC`** (eller verificér `5–6 V / 6–8 A` servo-PSU + `1000 µF` kondensator) FØR tilslutning af ESP32. `SAFE_01` (`GPIO 26`) er et **firmwarebaseret NC-stop** til laboratorieundervisning (`< 24 V DC SELV`), **ikke** en certificeret ISO 13849-1 hardware fail-safe kreds (`5–6 V` servo-`V+` forbliver forsynet).
+> **Sikkerhedsnote:** Tilslut **`6,0 V / 8 A` servo-PSU direkte til `PCA9685 V+`** (med `1000 µF` bufferkondensator og fælles `GND`) — send **aldrig** servo-strømmen gennem en 3 A `LM2596S`. Forsyn `ESP32-DevKitC` separat via **`5,0 V` USB-C** (eller separat `5,00 V ± 0,05 V` logikforsyning ved `> 7 V` indgang). Standardfirmwaren begrænser alle led til **`120 °/s`** for at matche `LC4`-styrkeberegningen. `SAFE_01` (`GPIO 26`) er et **firmwarebaseret NC-stop** til laboratorieundervisning (`< 24 V DC SELV`), **ikke** en certificeret ISO 13849-1 hardware fail-safe kreds (`6,0 V` servo-`V+` forbliver forsynet).
 
 ## 3. PC-verifikation
 ```bash

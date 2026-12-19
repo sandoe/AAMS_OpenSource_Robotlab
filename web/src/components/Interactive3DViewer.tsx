@@ -67,6 +67,7 @@ export default function Interactive3DViewer({
   const [showFasteners, setShowFasteners] = useState(true);
   const [dragHint, setDragHint] = useState<string | null>(null);
   const [loadingStl, setLoadingStl] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Conveyor assembly guide (step slider, explode, hide/show parts, click-to-select)
   const [guideOn, setGuideOn] = useState(false);
@@ -90,10 +91,10 @@ export default function Interactive3DViewer({
   const [scaraPhi, setScaraPhi] = useState(0);
   const [scaraElbowRight, setScaraElbowRight] = useState(config.scara.elbowRight);
 
-  // 6-DOF state
+  // 6-DOF state (within certified collision-free bounds)
   const [dof6Joints, setDof6Joints] = useState<
     [number, number, number, number, number, number]
-  >([15, -24, -68, 0, -25, 0]);
+  >([15, 20, -30, 0, -15, 0]);
 
   // Conveyor state
   const [convSpeed, setConvSpeed] = useState(75); // mm/s
@@ -332,42 +333,61 @@ export default function Interactive3DViewer({
 
     let alive = true;
     setLoadingStl(true);
+    setLoadError(null);
+    const onReady = (p: Promise<void>) => {
+      p.then(() => alive && setLoadingStl(false)).catch((err: unknown) => {
+        if (!alive) return;
+        setLoadingStl(false);
+        const msg = err instanceof Error ? err.message : "Kunne ikke indlæse 3D-model";
+        setLoadError(msg);
+      });
+    };
+
+    const onContextLost = (ev: Event) => {
+      ev.preventDefault();
+      if (alive) setLoadError("WebGL-kontekst mistet — genopretter...");
+    };
+    const onContextRestored = () => {
+      if (alive) setLoadError(null);
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
 
     if (machineId === "delta") {
       deltaH = buildDeltaScene(config.delta);
       scene.add(deltaH.root);
       clearTrailRef.current = deltaH.clearTrail;
-      deltaH.ready.then(() => alive && setLoadingStl(false));
+      onReady(deltaH.ready);
     } else if (machineId === "scara") {
       scaraH = buildScaraScene(config.scara);
       scene.add(scaraH.root);
       clearTrailRef.current = scaraH.clearTrail;
-      scaraH.ready.then(() => alive && setLoadingStl(false));
+      onReady(scaraH.ready);
     } else if (machineId === "asrs") {
       asrsH = buildAsrsScene(config.asrs);
       scene.add(asrsH.root);
-      asrsH.ready.then(() => alive && setLoadingStl(false));
+      onReady(asrsH.ready);
     } else if (machineId === "stewart") {
       stewartH = buildStewartScene(config.stewart);
       scene.add(stewartH.root);
-      stewartH.ready.then(() => alive && setLoadingStl(false));
+      onReady(stewartH.ready);
     } else if (machineId === "hexapod") {
       hexH = buildHexapodScene(config.hexapod);
       scene.add(hexH.root);
-      hexH.ready.then(() => alive && setLoadingStl(false));
+      onReady(hexH.ready);
     } else if (machineId === "dof6") {
       dof6H = buildDof6Scene(config.dof6);
       scene.add(dof6H.root);
-      dof6H.ready.then(() => alive && setLoadingStl(false));
+      onReady(dof6H.ready);
     } else if (machineId === "conveyor") {
       convH = buildConveyorScene(config.conveyor);
       convHRef.current = convH;
       scene.add(convH.root);
-      convH.ready.then(() => alive && setLoadingStl(false));
+      onReady(convH.ready);
     } else {
       houseH = buildHouseScene();
       scene.add(houseH.root);
-      houseH.ready.then(() => alive && setLoadingStl(false));
+      onReady(houseH.ready);
     }
     setDefaultCamera();
 
@@ -557,6 +577,7 @@ export default function Interactive3DViewer({
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
 
     // Resize observer
     const ro = new ResizeObserver(() => {
@@ -672,10 +693,10 @@ export default function Interactive3DViewer({
           dof6H.updateJoints(
             [
               Math.sin(demoT * 0.9) * 55,
-              -20 + Math.sin(demoT * 1.3) * 24,
-              -62 + Math.cos(demoT * 1.3) * 28,
+              22 + Math.sin(demoT * 1.3) * 18,
+              -38 + Math.cos(demoT * 1.3) * 28,
               Math.sin(demoT * 1.7) * 45,
-              -25 + Math.sin(demoT * 1.5) * 30,
+              -15 + Math.sin(demoT * 1.5) * 40,
               Math.sin(demoT * 2.0) * 60,
             ],
             st.toolActive,
@@ -753,16 +774,40 @@ export default function Interactive3DViewer({
       renderer.domElement.removeEventListener("pointerdown", onClickDown);
       renderer.domElement.removeEventListener("pointerup", onClickUp);
       renderer.domElement.removeEventListener("pointercancel", onClickCancel);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       convH?.dispose();
       convHRef.current = null;
       setSelectedGroup(null);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      // Dispose non-cached geometries and all materials owned by this scene to prevent GPU leaks
+      const seenMat = new Set<THREE.Material>();
+      const seenGeo = new Set<THREE.BufferGeometry>();
+      scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.geometry && !mesh.geometry.userData?.isCachedStl && !seenGeo.has(mesh.geometry)) {
+          seenGeo.add(mesh.geometry);
+          mesh.geometry.dispose();
+        }
+        if (mesh.material) {
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          for (const mat of mats) {
+            if (!seenMat.has(mat)) {
+              seenMat.add(mat);
+              mat.dispose();
+            }
+          }
+        }
+      });
       workbenchEnv.dispose();
       envRef.current = null;
       sceneRef.current = null;
       controls.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [machineId, configKey]);
@@ -795,7 +840,20 @@ export default function Interactive3DViewer({
       }`}
     >
       {/* WebGL Canvas */}
-      <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+      <div
+        ref={mountRef}
+        aria-label={`Interaktiv 3D-model for ${machineId}`}
+        className="h-full w-full cursor-grab active:cursor-grabbing"
+      />
+
+      {loadError && !loadingStl && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#0b1120]/85 p-4 text-center backdrop-blur-sm">
+          <div className="max-w-sm rounded-2xl border border-rose-500/40 bg-slate-950/95 px-4 py-3 text-xs text-rose-200 shadow-xl">
+            <div className="font-bold text-rose-300">3D-visning utilgængelig</div>
+            <p className="mt-1 opacity-90">{loadError}</p>
+          </div>
+        </div>
+      )}
 
       {loadingStl && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0b1120]/70 backdrop-blur-sm">
@@ -1581,8 +1639,15 @@ export default function Interactive3DViewer({
 
           {machineId === "dof6" && (
             <div className="space-y-2">
-              {["J1 Base", "J2 Skulder", "J3 Albue", "J4 Roll", "J5 Pitch", "J6 Tool"].map(
-                (label, idx) => (
+              {([
+                ["J1 Base", -90, 90],
+                ["J2 Skulder", 0, 45],
+                ["J3 Albue", -75, 0],
+                ["J4 Roll", -90, 90],
+                ["J5 Pitch", -75, 45],
+                ["J6 Tool", -90, 90],
+              ] as ReadonlyArray<[string, number, number]>).map(
+                ([label, minDeg, maxDeg], idx) => (
                   <div key={label}>
                     <div className="flex justify-between text-[11px]">
                       <span>{label}</span>
@@ -1590,8 +1655,8 @@ export default function Interactive3DViewer({
                     </div>
                     <input
                       type="range"
-                      min={-120}
-                      max={120}
+                      min={minDeg}
+                      max={maxDeg}
                       value={dof6Joints[idx]}
                       onChange={(e) => {
                         setAutoDemo(false);

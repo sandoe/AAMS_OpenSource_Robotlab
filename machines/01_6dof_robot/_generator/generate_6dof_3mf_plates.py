@@ -18,6 +18,8 @@ GEN_DIR = Path(__file__).resolve().parent
 ROOT_DIR = GEN_DIR.parent
 STL_DIR = ROOT_DIR / "02_print_files" / "stl"
 PRINT_DIR = ROOT_DIR / "02_print_files"
+PLATE_GAP_MM = 10.0   # luft mellem emner (snug support må ikke røre nabo-emner)
+BEDS_MM = {"prusa": (250.0, 210.0), "bambu_orca": (256.0, 256.0), "creality_generic": (220.0, 220.0)}
 
 CONTENT_TYPES_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -60,8 +62,8 @@ def _pack_shelf(items: list[tuple[str, trimesh.Trimesh]], max_w: float = 216.0, 
         enriched.append((name, m, float(sx), float(sy)))
     enriched.sort(key=lambda x: (-max(x[2], x[3]), -(x[2] * x[3])))
 
-    # Free rectangles (x, y, w, h) inside [gap, max_w - gap] x [gap, 204 - gap]
-    free_rects: list[tuple[float, float, float, float]] = [(gap, gap, max_w - 2 * gap, 200.0)]
+    # Free rectangles (x, y, w, h): 0..max_w x 0..204 (ydre margin = 0; layoutet centreres bagefter på bedet via _centre_on_bed)
+    free_rects: list[tuple[float, float, float, float]] = [(0.0, 0.0, max_w, 204.0)]
     placed: list[tuple[str, trimesh.Trimesh, tuple[float, float]]] = []
     for name, m, sx, sy in enriched:
         best_idx = -1
@@ -84,6 +86,22 @@ def _pack_shelf(items: list[tuple[str, trimesh.Trimesh]], max_w: float = 216.0, 
         if rem_h > 1.0:
             free_rects.append((fx, fy + sy + gap, fw, rem_h))
     return placed
+
+
+def _centre_on_bed(placed: list[tuple[str, trimesh.Trimesh, tuple[float, float]]], bed: tuple[float, float]) -> list[tuple[str, trimesh.Trimesh, tuple[float, float]]]:
+    """Flytter hele den pakkede layout så dens footprint-midte ligger i midten af printbedet (MK4: 125, 105)."""
+    lo = np.array([1e9, 1e9])
+    hi = np.array([-1e9, -1e9])
+    for _, m, (tx, ty) in placed:
+        b = m.bounds
+        lo = np.minimum(lo, b[0][:2] + np.array([tx, ty]))
+        hi = np.maximum(hi, b[1][:2] + np.array([tx, ty]))
+    dx = 0.5 * bed[0] - 0.5 * (lo[0] + hi[0])
+    dy = 0.5 * bed[1] - 0.5 * (lo[1] + hi[1])
+    out = [(n, m, (tx + dx, ty + dy)) for n, m, (tx, ty) in placed]
+    assert lo[0] + dx >= -1e-6 and lo[1] + dy >= -1e-6 and hi[0] + dx <= bed[0] + 1e-6 and hi[1] + dy <= bed[1] + 1e-6, \
+        f"Layout {hi - lo} passer ikke på bed {bed}"
+    return out
 
 
 def _write_3mf(out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tuple[float, float]]]) -> tuple[float, float]:
@@ -127,58 +145,66 @@ def _write_3mf(out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tu
     return float(span[0]), float(span[1])
 
 
-def main() -> None:
-    plates: dict[str, list[tuple[str, tuple[float, float, float]]]] = {
-        "Pakke1_Testplade0_Tolerance_Lejer_og_Bajonet.3mf": [
-            ("J6_QUICK_CHANGE.stl", (0, -90, 0)),
-            ("G1.stl", (0, 0, 0)),
-            ("G3.stl", (180, 0, 0)),
-            ("NS1.stl", (90, 0, 0)),
-        ],
-        "Pakke1_Plade1_Base_og_Daeksler_PLA.3mf": [
-            ("MB1.stl", (270, 0, 0)),
-            ("MB1R.stl", (90, 0, 0)),
-            ("MB3.stl", (90, 0, 0)),
-            ("MB4.stl", (0, 0, 0)),
-        ],
-        "Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf": [
-            ("MB2.stl", (90, 0, 0)),
-            ("B1.stl", (0, 0, 0)),
-            ("B2.stl", (180, 0, 0)),
-            ("M1.stl", (0, 0, 90)),
-            ("M2.stl", (0, 0, 90)),
-            ("S1.stl", (90, 0, 0)),
-            ("S2.stl", (90, 0, 0)),
-            ("NS1.stl", (90, 0, 0)),
-            ("NS2.stl", (90, 0, 0)),
-        ],
-        "Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf": [
-            ("F1.stl", (0, 0, 0)),
-            ("F2.stl", (180, 0, 0)),
-            ("J4_RINNEGAN_ROLL.stl", (0, 0, 0)),
-            ("J5_RINNEGAN_WRIST.stl", (0, 0, 0)),
-            ("J6_QUICK_CHANGE.stl", (0, -90, 0)),
-            ("G1.stl", (0, 0, 0)),
-            ("G2.stl", (0, 90, 0)),
-            ("G3.stl", (180, 0, 0)),
-            ("G4.stl", (0, 0, 0)),
-        ],
-        "Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf": [
-            ("POT_B.stl", (-90, 0, 0)),
-            ("POT_RB.stl", (0, 0, 0)),
-            ("POT_MA_2.stl", (0, 90, 0)),
-            ("POT_FA.stl", (0, 0, 0)),
-            ("POT_G.stl", (-90, 0, 0)),
-        ],
-    }
+PLATES: dict[str, list[tuple[str, tuple[float, float, float]]]] = {
+    "Pakke1_Testplade0_Tolerance_Lejer_og_Bajonet.3mf": [
+        ("J6_QUICK_CHANGE.stl", (0, 0, 0)),
+        ("G1.stl", (0, 0, 0)),
+        ("G3.stl", (0, 0, 0)),
+        ("NS1.stl", (0, 0, 0)),
+    ],
+    "Pakke1_Plade1_Base_og_Daeksler_PETG.3mf": [
+        ("MB1.stl", (90, 0, 0)),
+        ("MB1R.stl", (90, 0, 0)),
+        ("MB3.stl", (90, 0, 0)),
+        ("MB4.stl", (0, 0, 0)),
+    ],
+    "Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf": [
+        ("MB2.stl", (90, 0, 0)),
+        ("B1.stl", (0, 0, 0)),
+        ("B2.stl", (180, 0, 0)),   # vendt: overhæng 1684 -> 526 mm²
+        ("M1.stl", (0, 0, 90)),
+        ("M2.stl", (0, 0, 90)),
+        ("S1.stl", (90, 0, 0)),
+        ("S2.stl", (90, 0, 0)),
+        ("NS1.stl", (90, 0, 0)),
+        ("NS2.stl", (90, 0, 0)),
+    ],
+    "Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf": [
+        ("F1.stl", (0, 0, 0)),
+        ("F2.stl", (180, 0, 0)),   # vendt: overhæng 3440 -> 1267 mm²
+        ("J4_RINNEGAN_ROLL.stl", (0, 0, 0)),
+        ("J5_RINNEGAN_WRIST.stl", (0, 0, 0)),
+        ("J6_QUICK_CHANGE.stl", (0, 0, 0)),
+        ("G1.stl", (0, 0, 0)),
+        ("G2.stl", (0, 0, 0)),
+        ("G3.stl", (180, 0, 0)),   # vendt: overhæng 414 -> 112 mm²
+        ("G4.stl", (0, 0, 0)),
+    ],
+    "Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf": [
+        ("POT_B.stl", (0, 0, 0)),   # overhæng 713 -> 246 mm²
+        ("POT_RB.stl", (0, 0, 0)),
+        ("POT_MA_2.stl", (0, 0, 0)),
+        ("POT_FA.stl", (0, 0, 0)),
+        ("POT_G.stl", (0, 0, 0)),
+    ],
+}
 
+
+
+def main() -> None:
+    plates = PLATES
+
+    for target in ("prusa", "bambu_orca", "creality_generic"):
+        stale = PRINT_DIR / target / "Pakke1_Plade1_Base_og_Daeksler_PLA.3mf"
+        if stale.exists():
+            stale.unlink()
     for plate_name, specs in plates.items():
         loaded = [(stl[:-4], _load_mesh(stl, rot)) for stl, rot in specs]
-        placed = _pack_shelf(loaded, max_w=218.0, gap=4.0)
+        placed = _pack_shelf(loaded, max_w=218.0, gap=PLATE_GAP_MM)
         prusa_path = PRINT_DIR / "prusa" / plate_name
-        sx, sy = _write_3mf(prusa_path, placed)
+        sx, sy = _write_3mf(prusa_path, _centre_on_bed(placed, BEDS_MM["prusa"]))
         for target in ("bambu_orca", "creality_generic"):
-            _write_3mf(PRINT_DIR / target / plate_name, placed)
+            _write_3mf(PRINT_DIR / target / plate_name, _centre_on_bed(placed, BEDS_MM[target]))
         print(f"  [OK] {plate_name:54s} | footprint = {sx:5.1f} x {sy:5.1f} mm ({len(placed)} dele)")
 
 

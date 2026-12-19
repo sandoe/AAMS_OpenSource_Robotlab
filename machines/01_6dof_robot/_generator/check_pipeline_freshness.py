@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Read-only Zero-Overspring checker for AAMS Pakke 1 (6DOF_IoT_Robot).
 
-Five active stages (working tree: 3D, verification, 2D drawings & BenchTwin):
-STEP/STL (27 parts from CAD) -> 5-Gate verification + fastener/gear audit
--> 2D PDF (7 sheets + complete PDF) -> BenchTwin 6-DOF export.
+Fem aktive trin: STEP/STL -> 5-Gate -> audit -> Prusa-plader -> 2D PDF.
 
 Exit codes: 0 = all stages pass, 1 = pipeline blocked, 2 = configuration error.
 """
@@ -28,19 +26,21 @@ class Stage:
 
 
 def build_pipeline(root: Path) -> list[Stage]:
-    params = root / "robot_params.yaml"
-    cad = root / "3d_models/generate_pakke1_occt_cad.py"
-    drawing = root / "3d_models/generate_authentic_25stl_drawings.py"
+    gen = root / "_generator"
+    params = gen / "robot_params.yaml"
+    cad = gen / "generate_pakke1_occt_cad.py"
 
-    stl_dir = root / "3d_models/stl"
-    step_dir = root / "3d_models/step"
+    stl_dir = root / "02_print_files/stl"
+    step_dir = root / "03_cad_and_drawings/step"
     stl_names = sorted(p.stem for p in stl_dir.glob("*.stl"))
     if len(stl_names) != 27:
         raise ValueError(f"Forventede 27 Pakke 1 STL-filer; fandt {len(stl_names)}")
     models = [stl_dir / f"{n}.stl" for n in stl_names] + [step_dir / f"{n}.step" for n in stl_names]
 
-    verify = root / "3d_models/verify_pakke1_report.txt"
-    audit = root / "3d_models/audit_pakke1_fasteners_report.txt"
+    verify = gen / "verify_pakke1_report.txt"
+    audit = gen / "audit_pakke1_fasteners_report.txt"
+    plates_json = gen / "prusa_verification.json"
+    overhang = gen / "overhang_report.json"
 
     sheet_stems = (
         "AAMS-BSS-ASM-00_Assembly",
@@ -51,44 +51,23 @@ def build_pipeline(root: Path) -> list[Stage]:
         "AAMS-BSS-PART-05_Rinnegan_Joints",
         "AAMS-BSS-PART-06_Gripper",
     )
-    sheets = [root / "drawings" / f"{s}.pdf" for s in sheet_stems]
-    sheets += [root / "drawings" / f"{s}.png" for s in sheet_stems]
-    sheets += [root / "drawings/AAMS_6DOF_Robot_Tegningssaet_Komplet.pdf"]
-
-    bt_export = root.parent / "benchtwin_export"
-    unity_dir = root / "3d_models/unity_emulate3d"
-    bt_inputs = [
-        params,
-        root / "3d_models/aams_pakke1_6dof_robot_arm.blend",
-        root.parent / "build_benchtwin_packages.py",
-        root / "build_native_benchtwin_pakke1.py",
-        root / "firmware/aams_6dof_benchtwin_sim.ino",
-    ]
-    bt_outputs = [
-        unity_dir / "aams_6dof_robot.urdf",
-        unity_dir / "aams_6dof_robot_benchtwin.zip",
-        bt_export / "aams_6dof_robot.urdf",
-        bt_export / "aams_6dof_robot_benchtwin.zip",
-        bt_export / "aams_6dof_robot.glb",
-        bt_export / "AAMS_Pakke1_6DOF_Robot_Komplet.json",
-        bt_export / "AAMS_Pakke1_6DOF_Robot_Komplet.btw",
-        bt_export / "open_in_benchtwin_pakke1.html",
-    ]
+    pdf_dir = root / "03_cad_and_drawings/2d_pdf"
+    sheets = [pdf_dir / f"{s}.pdf" for s in sheet_stems]
+    sheets += [pdf_dir / f"{s}.png" for s in sheet_stems]
+    sheets += [pdf_dir / "AAMS_6DOF_Robot_Tegningssaet_Komplet.pdf"]
 
     return [
-        Stage("STEP/STL (27 dele)", models, [cad]),
-        Stage("5-Gate Verifikation", [verify], [
-            root / "3d_models/verify_pakke1_interferences.py",
-        ], (0,), {
+        Stage("STEP/STL (27 dele)", models, [cad, params]),
+        Stage("5-Gate Verifikation", [verify], [gen / "verify_pakke1_interferences.py"], (0,), {
             verify: ("RESULTAT: ALLE 5 GATES BESTÅET",),
         }),
-        Stage("Tandhjul/STL-audit", [audit], [
-            root / "3d_models/audit_pakke1_fasteners.py",
+        Stage("Fastener/vægtykkelse/overhæng-audit", [audit], [
+            gen / "audit_pakke1_fasteners.py", gen / "wall_thickness.py", overhang,
         ], (0,), {
             audit: ("ALL PAKKE 1 (6DOF) FASTENER, GEAR & STL GROUPS PASSED WITH ZERO ERRORS!",),
         }),
-        Stage("2D PDF (7 ark + samlet)", sheets, [drawing], (0,)),
-        Stage("BenchTwin 6-DOF Eksport", bt_outputs, bt_inputs, (0,)),
+        Stage("Prusa-plader (3MF-verifikation)", [plates_json], [gen / "verify_prusa_plates.py", gen / "analyze_overhangs.py"], (0,)),
+        Stage("2D PDF (7 ark + samlet)", sheets, [gen / "rebuild_drawings.py"], (0,)),
     ]
 
 
@@ -184,7 +163,7 @@ def check_pipeline(stages: list[Stage]) -> list[tuple[bool, list[str]]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent,
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent,
                         help="Projektrod (standard: scriptets mappe)")
     args = parser.parse_args()
     try:

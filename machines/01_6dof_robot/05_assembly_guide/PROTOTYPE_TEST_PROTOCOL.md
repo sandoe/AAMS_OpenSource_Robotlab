@@ -5,7 +5,7 @@
 ## Fase 1: `Testplade0` — Lejer, Bajonet & Kæber (Go / No-Go)
 | Kontrolpunkt | CAD-mål | Acceptkriterium | Målt / OK? |
 | :--- | :---: | :--- | :---: |
-| **J6 Quarter-Turn Bajonet (`J6` $\leftrightarrow$ `G1`)** | `Ø19,0 mm` / `23,6 mm` vinger | Drejer rent `90°` i lås; `M3×6` radial låseskrue spænder fast | `[ ]` |
+| **J6 Quarter-Turn Bajonet (`J6` $\leftrightarrow$ `G1`)** | `Ø19,0 mm` / `23,6 mm` vinger | Drejer rent `90°` i lås; `M3×10` låseskrue (captive M3-møtrik) går ≥ 2,0 mm ned i J6-indeksfordybningen | `[ ]` |
 | **Scotch-Yoke griberkæber (`G3/G4` i `G1/G2`)** | `4,0 mm` totalt slag | Kæber glider let uden at binde (`65,2°` åben $\rightarrow$ `39,0°` lukket) | `[ ]` |
 | **`6704ZZ` (`Ø27,10 mm`) & `625ZZ` (`Ø16,30 mm`)** | Sæder i `B2/F2/M1` | Fast håndpres uden revner; nul radialt slør | `[ ]` |
 | **Rinnegan stålkugler (`Ø2,8 / Ø3,0 mm`)** | 12–16 kugler pr. krans | Jævn rotation i `B1/B2`, `M1/M2`, `J4/J5/J6` uden knas | `[ ]` |

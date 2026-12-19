@@ -1,6 +1,6 @@
 import type { ConfigState, MachineId, PriceMode } from "./machines";
 
-export type SupplierKey = "bitbyg" | "3deksperten" | "rs-dk";
+export type SupplierKey = "bitbyg" | "3deksperten" | "rs-dk" | "modelhobbyshop";
 
 export interface SupplierInfo {
   key: SupplierKey;
@@ -31,6 +31,13 @@ export const SUPPLIERS: Record<SupplierKey, SupplierInfo> = {
     tagline: "2020 alu-profiler, 608-2RS lejer, Ø8 mm aksler, M3/M4 skruer & WAGO (Dansk CVR/EAN)",
     badgeClass: "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     searchUrl: (q) => `https://dk.rs-online.com/web/c/?searchTerm=${encodeURIComponent(q)}`,
+  },
+  modelhobbyshop: {
+    key: "modelhobbyshop",
+    name: "ModelhobbyShop.dk",
+    tagline: "TowerPro MG92B digitale metalgear-mikroservoer (3,5 kg·cm @ 6,0 V, DK-lager)",
+    badgeClass: "border-violet-500/35 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+    searchUrl: (q) => `https://www.modelhobbyshop.dk/search?q=${encodeURIComponent(q)}`,
   },
 };
 
@@ -590,7 +597,7 @@ export function buildBomLines(
         qty: "2,0 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        priceIncVat: 130,
+        priceIncVat: s ? 105 : 130,
       },
       {
         id: "as-rods",
@@ -603,7 +610,7 @@ export function buildBomLines(
           { label: "Ø8 Stålstang", query: "8mm aksel" },
           { label: "LM8UU", query: "LM8UU" },
         ],
-        priceIncVat: 136,
+        priceIncVat: s ? 115 : 136,
       },
       {
         id: "as-drive",
@@ -616,7 +623,7 @@ export function buildBomLines(
           { label: "NEMA 17", query: "NEMA 17" },
           { label: "NEMA 17 pancake", query: "NEMA 17 pancake" },
         ],
-        priceIncVat: 225,
+        priceIncVat: s ? 189 : 225,
       },
       {
         id: "as-z",
@@ -629,7 +636,7 @@ export function buildBomLines(
           { label: "T8 Spindel", query: "T8" },
           { label: "GT2 Rem", query: "GT2" },
         ],
-        priceIncVat: 100,
+        priceIncVat: s ? 85 : 100,
       },
       {
         id: "as-ctrl",
@@ -643,7 +650,7 @@ export function buildBomLines(
           { label: "TMC2209", query: "TMC2209" },
           { label: "LM2596", query: "LM2596" },
         ],
-        priceIncVat: 131,
+        priceIncVat: s ? 109 : 131,
       },
       {
         id: "as-sensors",
@@ -652,7 +659,7 @@ export function buildBomLines(
         qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "endestop",
-        priceIncVat: 42,
+        priceIncVat: s ? 34 : 42,
       },
       {
         id: "as-fasteners",
@@ -665,7 +672,7 @@ export function buildBomLines(
           { label: "M3 bolte", query: "M3" },
           { label: "WAGO 221-415", query: "WAGO" },
         ],
-        priceIncVat: 85,
+        priceIncVat: s ? 72 : 85,
       },
     ];
 
@@ -1110,61 +1117,96 @@ export function buildBomLines(
     const c = config.dof6;
     const lines: BomLine[] = [
       {
-        id: "r-servos",
-        name: "1× DS3218 (J2) + 2× MG996R (J1/J3) + 4× SG90/MG90S",
-        spec: "Komplet drivlinje J1–J6 + Griber",
-        qty: "1 sæt",
-        supplier: "bitbyg",
-        searchQuery: "MG996R",
-        links: [
-          { label: "MG996R", query: "MG996R" },
-          { label: "SG90", query: "SG90" },
+        id: "r-servos-main",
+        name: "3× DS3218 20 kg·cm digital metalgear-servo (J1/J2/J3)",
+        spec: "Verificeret i calc_strength.py (SF ≥ 2,54 @ 50 g nyttelast, 1,5 m/s²)",
+        qty: "3 stk.",
+        supplier: "rs-dk",
+        searchQuery: "DS3218",
+        priceIncVat: s ? 299 : 345,
+      },
+      {
+        id: "r-servos-mg92b",
+        name: "2× TowerPro MG92B digital metalgear-mikroservo (J4/J5)",
+        spec: "3,5 kg·cm @ 6,0 V · 13,8 g · SF = 1,99 (J4) / 1,68 (J5) @ 50 g nyttelast, 120 °/s",
+        qty: "2 stk.",
+        supplier: "modelhobbyshop",
+        searchQuery: "MG92B",
+        cartItems: [
+          {
+            label: "TowerPro MG92B Digital Servo 13,8 g",
+            qty: 2,
+            productUrl: "https://www.modelhobbyshop.dk/products/mg92b-digital-servo-13-8-gram-med-metalgear",
+          },
         ],
-        priceIncVat: s ? 319 : 425,
+        priceIncVat: 232,
+      },
+      {
+        id: "r-servos-micro",
+        name: "2× MG90S metalgear-mikroservo (J6 Tool-Roll & G1 Griber)",
+        spec: "1,8 kg·cm · SF ≥ 7,24 (J6/G1) · inkl. horn",
+        qty: "2 stk.",
+        supplier: "3deksperten",
+        searchQuery: "MG90S",
+        priceIncVat: s ? 75 : 90,
       },
       {
         id: "r-ctrl",
-        name: "ESP32 DevKit + PCA9685 16-ch I2C PWM",
-        spec: "Plug-and-play styring på MB2 skuffe (0 løse komponenter)",
+        name: "ESP32-DevKitC + PCA9685 16-ch I2C PWM",
+        spec: "Plug-and-play styring på MB2-skuffe · maks. 120 °/s i standardfirmware",
         qty: "1 sæt",
-        supplier: "bitbyg",
-        searchQuery: "ESP32",
+        supplier: "rs-dk",
+        searchQuery: "PCA9685",
         links: [
           { label: "ESP32", query: "ESP32" },
           { label: "PCA9685", query: "PCA9685" },
         ],
-        priceIncVat: s ? 105 : 140,
+        priceIncVat: s ? 119 : 154,
       },
       {
         id: "r-psu",
-        name: "5 V / 10 A (50 W) Switching Strømforsyning",
-        spec: "Separat 5 V servoforsyning uden brownouts på ESP32",
-        qty: "1 stk.",
-        supplier: "bitbyg",
-        searchQuery: "strømforsyning",
-        priceIncVat: s ? 149 : 199,
+        name: "6,0 V / 8 A Switching PSU + XT60 + 1000 µF buffer",
+        spec: "Direkte 6,0 V til PCA9685 V+ (ikke gennem 3 A LM2596S!) · ESP32 via separat 5 V USB-C m. fælles GND",
+        qty: "1 sæt",
+        supplier: "rs-dk",
+        searchQuery: "6V power supply",
+        priceIncVat: s ? 159 : 200,
       },
       {
         id: "r-bearings",
-        name: "2× 6704ZZ + 2× 625ZZ Lejer + Stålkugler + Skruesæt",
-        spec: "Rinnegan stålkugler (Ø3 mm) + M3/M4 bolte & skiver",
+        name: "2× 6704ZZ + 2× 625ZZ lejer + Ø2,8/Ø3,0 mm stålkugler",
+        spec: "Rinnegan-kapsler + tyndrings-/aksellejer (bæres af M5 stålbolt)",
         qty: "1 sæt",
-        supplier: "3deksperten",
-        searchQuery: "625ZZ",
+        supplier: "rs-dk",
+        searchQuery: "6704ZZ",
         links: [
+          { label: "6704ZZ", query: "6704ZZ" },
           { label: "625ZZ", query: "625ZZ" },
-          { label: "M3 skruer", query: "M3" },
+          { label: "Stålkugler Ø3 mm", query: "steel ball 3mm" },
         ],
-        priceIncVat: s ? 109 : 145,
+        priceIncVat: s ? 119 : 150,
+      },
+      {
+        id: "r-fasteners",
+        name: "2× M5×16 8.8 + ISO 4032 M5 + M3×10 bajonetlås + M2/M3/M4 skruesæt",
+        spec: "M5×16 momentkobling i J2/J3 · captive M3 bajonetlås · M2×8/M2×10 til horn & G2",
+        qty: "1 sæt",
+        supplier: "bitbyg",
+        searchQuery: "M3",
+        links: [
+          { label: "M5 bolte", query: "M5" },
+          { label: "M3 bolte", query: "M3" },
+        ],
+        priceIncVat: s ? 85 : 110,
       },
       {
         id: "r-filament",
-        name: "PETG & PLA+ Filament (~0,4 kg)",
-        spec: "PETG til B1/B2/M1/M2/MB2 + PLA+ til øvrige 27 dele (179 kr./kg)",
-        qty: "0,4 kg",
+        name: "PETG filament (674,69 g slicet inkl. snug support, 5 plader)",
+        spec: "Alle 29 dele ≥ 1,60 mm strengt · PrusaSlicer 2.9.6 (52 t 00 m, 0 path conflicts)",
+        qty: "0,68 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        priceIncVat: s ? 56 : 75,
+        priceIncVat: s ? 89 : 101,
       },
     ];
     if (c.mimic) {

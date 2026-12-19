@@ -4,11 +4,20 @@ import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 const loader = new STLLoader();
 const cache = new Map<string, Promise<THREE.BufferGeometry>>();
 
-const STL_CACHE = "aams-stl-v1";
+const STL_CACHE = "aams-stl-v2";
+const GLOBAL_MODEL_REV = "20261219";
+
+function withModelRev(url: string): string {
+  if (url.startsWith("/models/") && !url.includes("?v=")) {
+    return `${url}${url.includes("?") ? "&" : "?"}v=${GLOBAL_MODEL_REV}`;
+  }
+  return url;
+}
 
 function parseSTL(buffer: ArrayBuffer): THREE.BufferGeometry {
   const geo = loader.parse(buffer);
   geo.computeVertexNormals();
+  geo.userData.isCachedStl = true;
   return geo;
 }
 
@@ -27,7 +36,8 @@ function store(storage: Cache | null, url: string, res: Response): void {
   try { void storage.put(url, res).catch(() => {}); } catch { /* Valgfri cache. */ }
 }
 
-export function loadSTL(url: string): Promise<THREE.BufferGeometry> {
+export function loadSTL(rawUrl: string): Promise<THREE.BufferGeometry> {
+  const url = withModelRev(rawUrl);
   let p = cache.get(url);
   if (!p) {
     p = (async () => {
@@ -37,7 +47,7 @@ export function loadSTL(url: string): Promise<THREE.BufferGeometry> {
           const hit = await storage.match(url);
           if (hit) {
             const geo = parseSTL(await hit.arrayBuffer());
-            // Stale-while-revalidate: STL'er har ingen versions-query → hent ny udgave til næste besøg.
+            // Stale-while-revalidate: hent ny udgave til næste besøg.
             void fetch(url, { cache: "no-cache" })
               .then(res => { if (validSTL(res)) store(storage, url, res); })
               .catch(() => {});
@@ -50,7 +60,7 @@ export function loadSTL(url: string): Promise<THREE.BufferGeometry> {
       catch {
         // fetch fejlede (fx netværk/CSP): sidste forsøg via STLLoader's egen loader.
         return new Promise<THREE.BufferGeometry>((resolve, reject) => {
-          loader.load(url, geo => { geo.computeVertexNormals(); resolve(geo); }, undefined, reject);
+          loader.load(url, geo => { geo.computeVertexNormals(); geo.userData.isCachedStl = true; resolve(geo); }, undefined, reject);
         });
       }
       if (!validSTL(res)) throw new Error(`STL ${url}: HTTP ${res.status} ${res.headers.get("content-type") ?? ""}`.trim());

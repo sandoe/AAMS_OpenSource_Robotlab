@@ -1,122 +1,162 @@
 {
-  "Pakke1_Plade1_Base_og_Daeksler_PLA.3mf": {
+  "Pakke1_Plade1_Base_og_Daeksler_PETG.3mf": {
     "objects": 4,
-    "triangles": 111518,
+    "triangles": 104846,
     "open_edges": 0,
     "nonmanifold_edges": 0,
     "bounds_mm": [
       [
-        4.0,
-        4.0001999999999995,
+        16.137899999999988,
+        11.700300000000006,
         0.0
       ],
       [
-        212.3336,
-        180.0,
+        233.86159999999998,
+        198.3,
         79.0
       ]
     ],
     "size_mm": [
-      208.3336,
-      175.9998,
+      217.7237,
+      186.5997,
       79.0
     ],
-    "embedded_config": true
+    "embedded_config": true,
+    "support_material": 1,
+    "support_buildplate_only": 0,
+    "overhang_gt_44deg_mm2": 12296.3,
+    "layout_centre_mm": [
+      125.0,
+      105.0
+    ],
+    "min_gap_between_objects_mm": 10.0
   },
   "Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf": {
     "objects": 9,
-    "triangles": 242520,
+    "triangles": 129106,
     "open_edges": 0,
     "nonmanifold_edges": 0,
     "bounds_mm": [
       [
-        4.0,
-        4.0,
+        23.124999999999993,
+        9.518,
         0.0
       ],
       [
-        209.5,
-        187.4997,
+        226.875,
+        200.48160000000001,
         46.0
       ]
     ],
     "size_mm": [
-      205.5,
-      183.4997,
+      203.75,
+      190.9636,
       46.0
     ],
-    "embedded_config": true
+    "embedded_config": true,
+    "support_material": 1,
+    "support_buildplate_only": 0,
+    "overhang_gt_44deg_mm2": 6731.5,
+    "layout_centre_mm": [
+      125.0,
+      105.0
+    ],
+    "min_gap_between_objects_mm": 10.0
   },
   "Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf": {
     "objects": 9,
-    "triangles": 177092,
+    "triangles": 62262,
     "open_edges": 0,
     "nonmanifold_edges": 0,
     "bounds_mm": [
       [
-        3.9998000000000005,
-        4.0,
+        16.1485,
+        38.9,
         0.0
       ],
       [
-        209.7025,
-        125.99889999999999,
-        41.0
+        233.8515,
+        171.1,
+        42.636
       ]
     ],
     "size_mm": [
-      205.7027,
-      121.99889999999999,
-      41.0
+      217.70299999999997,
+      132.2,
+      42.636
     ],
-    "embedded_config": true
+    "embedded_config": true,
+    "support_material": 1,
+    "support_buildplate_only": 0,
+    "overhang_gt_44deg_mm2": 9834.3,
+    "layout_centre_mm": [
+      125.0,
+      105.0
+    ],
+    "min_gap_between_objects_mm": 10.0
   },
   "Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf": {
     "objects": 5,
-    "triangles": 41710,
+    "triangles": 39604,
     "open_edges": 0,
     "nonmanifold_edges": 0,
     "bounds_mm": [
       [
-        4.000000000000002,
-        3.999600000000001,
+        20.6,
+        66.3,
         0.0
       ],
       [
-        129.1997,
-        78.4264,
-        64.3294
+        229.4,
+        143.7,
+        64.78
       ]
     ],
     "size_mm": [
-      125.1997,
-      74.4268,
-      64.3294
+      208.8,
+      77.39999999999999,
+      64.78
     ],
-    "embedded_config": true
+    "embedded_config": true,
+    "support_material": 1,
+    "support_buildplate_only": 0,
+    "overhang_gt_44deg_mm2": 3055.9,
+    "layout_centre_mm": [
+      125.0,
+      105.0
+    ],
+    "min_gap_between_objects_mm": 10.0
   },
   "Pakke1_Testplade0_Tolerance_Lejer_og_Bajonet.3mf": {
     "objects": 4,
-    "triangles": 54776,
+    "triangles": 22268,
     "open_edges": 0,
     "nonmanifold_edges": 0,
     "bounds_mm": [
       [
-        4.0,
-        4.0,
+        58.675,
+        89.3649,
         0.0
       ],
       [
-        118.65,
-        34.0,
-        41.0
+        191.325,
+        120.6351,
+        42.636
       ]
     ],
     "size_mm": [
-      114.65,
-      30.0,
-      41.0
+      132.64999999999998,
+      31.27019999999999,
+      42.636
     ],
-    "embedded_config": true
+    "embedded_config": true,
+    "support_material": 1,
+    "support_buildplate_only": 0,
+    "overhang_gt_44deg_mm2": 2375.0,
+    "layout_centre_mm": [
+      125.0,
+      105.0
+    ],
+    "min_gap_between_objects_mm": 10.0
   }
 }

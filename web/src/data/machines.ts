@@ -1,3 +1,5 @@
+import { buildBomLines } from "./bom";
+
 export type PrinterId = "bambu_orca" | "prusa" | "creality_generic";
 export type PriceMode = "student" | "lab";
 export type MachineId = "dof6" | "conveyor" | "delta" | "scara" | "stewart" | "hexapod" | "asrs" | "house";
@@ -276,17 +278,17 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "dof6",
-    education: {"courses": ["Robotprogrammering", "Teach & Play", "PLC"], "difficulty": "Avanceret", "buildTime": "10–16 t", "printTime": "45–70 t", "filamentKg": "1,3–2,0 kg"},
-    badge: "Pakke 1 · Max-Strength + Teach & Play",
+    education: {"courses": ["Robotprogrammering", "Teach & Play", "PLC"], "difficulty": "Avanceret", "buildTime": "10–16 t", "printTime": "52 t 00 m", "filamentKg": "0,68 kg"},
+    badge: "Pakke 1 · Max-Strength + MG92B @ 6 V",
     shortName: "6-DOF Robot",
     title: "6-DOF Industrirobotarm",
     tagline:
-      "Lukket torsionsboks i skulderen, massiv PETG-overarm, kvart-omgangs bajonet-værktøjsskift (J6) og indbygget AR4/UR-style Teach & Play.",
+      "Lukket torsionsboks i skulderen, massiv PETG-overarm (alle 29 dele ≥ 1,60 mm), kvart-omgangs bajonet med M3×10 lås (J6), 3× DS3218 + 2× MG92B @ 6,0 V og Teach & Play.",
     accent: "from-indigo-500 to-sky-400",
     specs: [
       { label: "Frihedsgrader", value: "6 Akser + J6 Bajonet" },
-      { label: "Printdele", value: "27 STEP / STL" },
-      { label: "Teach & Play", value: "Indbygget Web-UI" },
+      { label: "Nyttelast", value: "50 g (SF ≥ 1,68)" },
+      { label: "Print", value: "675 g PETG · snug" },
       { label: "PLC-interface", value: "MB1 24 V Side-Port" },
     ],
     media: [
@@ -386,7 +388,26 @@ export const MACHINES: MachineSpec[] = [
   },
 ];
 
+// Single source of truth: prices are ALWAYS derived from buildBomLines() so UI and BOM agree 1:1.
 export function computeMachineDetails(
+  id: MachineId,
+  config: ConfigState,
+  printer: PrinterId,
+  priceMode: PriceMode
+): {
+  priceExVat: number;
+  priceIncVat: number;
+  summaryTags: string[];
+  tips: string[];
+  downloads: DownloadItem[];
+  firmware: string;
+} {
+  const raw = computeMachineDetailsRaw(id, config, printer, priceMode);
+  const priceIncVat = buildBomLines(id, config, priceMode).reduce((acc, l) => acc + l.priceIncVat, 0);
+  return { ...raw, priceIncVat, priceExVat: priceIncVat / 1.25 };
+}
+
+function computeMachineDetailsRaw(
   id: MachineId,
   config: ConfigState,
   printer: PrinterId,
@@ -1232,30 +1253,52 @@ export function computeMachineDetails(
       tips.push("Perfekt til 4-punkts TCP-kalibrering og Teach & Play bane-verificering direkte på et A4-ark.");
     }
 
+    const plateBase =
+      printer === "prusa"
+        ? "/downloads/dof6/prusa"
+        : `${RAW}/machines/01_6dof_robot/02_print_files/${printer}`;
     const downloads: DownloadItem[] = [
       {
-        label: "Plade 1 (Base & MB1 Styringsboks)",
-        url: `${RAW}/machines/01_6dof_robot/02_print_files/${printer}/Pakke1_Plade1_Base_og_Daeksler_PLA.3mf`,
+        label: "Testplade 0 (Tolerance, Lejer & Bajonet · 44,58 g)",
+        url: `${plateBase}/Pakke1_Testplade0_Tolerance_Lejer_og_Bajonet.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 2 (Tårn & Overarm PETG)",
-        url: `${RAW}/machines/01_6dof_robot/02_print_files/${printer}/Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf`,
+        label: "Plade 1 (Base & MB1 Styringsboks · PETG · 210,21 g)",
+        url: `${plateBase}/Pakke1_Plade1_Base_og_Daeksler_PETG.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 3 (Underarm & Griber)",
-        url: `${RAW}/machines/01_6dof_robot/02_print_files/${printer}/Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf`,
+        label: "Plade 2 (Tårn & Overarm · PETG · 171,04 g)",
+        url: `${plateBase}/Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf`,
         kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 3 (Underarm & Griber · PETG · 194,96 g)",
+        url: `${plateBase}/Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "2D A3 Tegningssæt Komplet (7 ark PDF)",
+        url: "/downloads/dof6/AAMS_6DOF_Robot_Tegningssaet_Komplet.pdf",
+        kind: "doc",
+        download: true,
+      },
+      {
+        label: "Stykliste & priser (CSV, 100 % danske butikker)",
+        url: "/downloads/dof6/bom_priser_dkk.csv",
+        kind: "doc",
         download: true,
       },
     ];
     if (c.mimic) {
       downloads.push({
-        label: "Plade 4 (4-DOF Mimic Master-arm)",
-        url: `${RAW}/machines/01_6dof_robot/02_print_files/${printer}/Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf`,
+        label: "Plade 4 (4-DOF Mimic Master-arm · PETG · 53,90 g)",
+        url: `${plateBase}/Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf`,
         kind: "addon",
         download: true,
       });

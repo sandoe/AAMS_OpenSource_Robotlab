@@ -26,6 +26,18 @@ kinematics:
     pwm_output_z_err_bound_mm: 5.200  # Dækker 1 us puls + 16-bit LEDC + 12-bit PCA9685 (inkl. 27 MHz prescale=131)
     safe_table_z_min_mm: 5.202  # min_tcp_z_urdf_mm + table_float_eps_mm + pwm_output_z_err_bound_mm
     ik_pos_tol_mm: 0.05        # 2x finere end 0.1 mm CMD_CARTESIAN_MM_X10 opløsning
+  # Rev J: KOLLISIONSCERTIFICERET arbejdsområde (± om hjem, CAD-fortegn om led-aksen som i verify_pakke1_interferences.py; 15 deg-trin, OCCT-boolean + bordplan).
+  # Servo-/YAML-området (angle_min/max_deg) er BREDERE for J2/J3/J5: uden for dette område rammer armen basen, sig selv eller bordet (se verify-rapporten).
+  # Firmware/IK SKAL begrænse til dette område (fortegns-mapping CAD-vinkel <-> servo-vinkel skal bekræftes ved første opstart).
+  # Round 2: angle_min/max_deg (servo-grader) = home_deg + certified_workspace_deg for ALLE led (servo-grad = 90 + CAD-vinkel; fortegn bekræftet mod
+  # FK/verify: +J2/+J3/+J5 = arm sænkes/foldes ind). J1/J4/J6 = 0..180, J2 = 90..135, J3 = 15..90, J5 = 15..135. verify_pakke1_interferences.py læser disse felter.
+  certified_workspace_deg:
+    J1: [-90, 90]
+    J2: [0, 45]     # J2 < 0 : M1/M2 rammer MB1 (-15 deg) ; J2 > 45 : griber under bordplan (G3/G4 Y < -76 mm)
+    J3: [-75, 0]    # J3 > 0 : underarmen klapper ind i M1/M2 kassedrager-søjler (+15 deg)
+    J4: [-90, 90]
+    J5: [-75, 45]   # J5 > 45: G3/G4 under bordplan
+    J6: [-90, 90]
   pivots_cad_mm:
     j1_base_yaw_center: [-190.0, -33.0, -182.5]
     j2_shoulder_pitch_center: [-190.0, 0.0, -182.5]
@@ -59,14 +71,15 @@ kinematics:
       outer_diameter_j5_j6_mm: 29.0
       ball_crown_count: 12       # 12x perimetrale kuglelommer + 16x rillede yderkapsler + AS5600/M3 modulinterface
     j6_quick_change_bayonet:
-      mechanism: "Quarter-Turn Bajonet med M3x6 radial skruesikring (90 deg drejelås m. ±Y vinger i G1 + M3x6 låseskrue mod utilsigtet J6-udløsning + 6-pin værktøjspad)"
+      mechanism: "Quarter-Turn Bajonet med M3x10 radial skruesikring (90 deg drejelås m. ±Y vinger i G1 + M3x10 låseskrue mod utilsigtet J6-udløsning + 6-pin værktøjspad)"
       spigot_diameter_mm: 19.0
       locking_wing_span_mm: 23.6
       hollow_conduit_mm: 6.0
 
 actuators:
   j1_base_yaw:
-    servo_model: "MG996R Metal Gear"
+    servo_model: "DS3218 20kg Digital Servo (Metal Gear)"
+    stall_torque_kg_cm: 20.0
     esp32_pwm_gpio: 16
     pca9685_channel_aams: 0
     pca9685_channel_alt: 15
@@ -80,19 +93,21 @@ actuators:
     max_slew_budget_deg_per_s: 120.0
   j2_shoulder_pitch:
     servo_model: "DS3218 20kg Digital Servo"
+    stall_torque_kg_cm: 20.0
     esp32_pwm_gpio: 17
     pca9685_channel_aams: 1
     pca9685_channel_alt: 14
     adc1_mimic_gpio: 33
     pulse_min_us: 500
     pulse_max_us: 2500
-    angle_min_deg: 15.0
-    angle_max_deg: 165.0
+    angle_min_deg: 90.0
+    angle_max_deg: 135.0
     home_deg: 90.0
     max_slew_deg_per_s: 200.0
     max_slew_budget_deg_per_s: 120.0
   j3_elbow_pitch:
-    servo_model: "MG996R Metal Gear"
+    servo_model: "DS3218 20kg Digital Servo (Metal Gear)"
+    stall_torque_kg_cm: 20.0
     esp32_pwm_gpio: 18
     pca9685_channel_aams: 2
     pca9685_channel_alt: 13
@@ -100,12 +115,13 @@ actuators:
     pulse_min_us: 540
     pulse_max_us: 2400
     angle_min_deg: 15.0
-    angle_max_deg: 165.0
+    angle_max_deg: 90.0
     home_deg: 90.0
     max_slew_deg_per_s: 240.0
     max_slew_budget_deg_per_s: 120.0
   j4_forearm_roll:
-    servo_model: "MG90S / SG90 Micro Servo (Size-S Rinnegan Underarms-Roll, 1:1 basiskit / 30:1 valgfri opgradering)"
+    servo_model: "TowerPro MG92B Digital Metal Gear Micro Servo (3.5 kg·cm @ 6.0 V, 3.1 kg·cm @ 5.0 V)"
+    stall_torque_kg_cm: 3.5   # @ 6.0 V (3.1 @ 5.0 V) - MG92B, 22.8x12.2x31.0 mm, 13.8 g
     esp32_pwm_gpio: 19
     pca9685_channel_aams: 3
     pca9685_channel_alt: 12
@@ -119,21 +135,23 @@ actuators:
     max_slew_budget_deg_per_s: 120.0
     enclosed_pocket: "F1/F2 Stator (-151.0, 35.5, -182.5), akse +X"
   j5_wrist_pitch:
-    servo_model: "MG90S / SG90 Micro Servo (Size-S Rinnegan Håndleds-Pitch)"
+    servo_model: "TowerPro MG92B Digital Metal Gear Micro Servo (3.5 kg·cm @ 6.0 V, 3.1 kg·cm @ 5.0 V)"
+    stall_torque_kg_cm: 3.5   # @ 6.0 V (3.1 @ 5.0 V) - MG92B
     esp32_pwm_gpio: 27
     pca9685_channel_aams: 4
     pca9685_channel_alt: 11
     pulse_min_us: 600
     pulse_max_us: 2300
     angle_min_deg: 15.0
-    angle_max_deg: 165.0
+    angle_max_deg: 135.0
     home_deg: 90.0
     max_slew_deg_per_s: 300.0
     max_slew_budget_deg_per_s: 120.0
     enclosed_pocket: "J5_RINNEGAN_WRIST drop-in (-182.703, 35.5, -166.7), akse +Z"
 
   j6_tool_roll:
-    servo_model: "MG90S / SG90 Micro Servo (Size-S Rinnegan Tool-Roll + Bajonet Quick-Change)"
+    servo_model: "MG90S metalgear micro servo (Size-S Rinnegan Tool-Roll + Bajonet Quick-Change)"
+    stall_torque_kg_cm: 1.8
     esp32_pwm_gpio: 14
     pca9685_channel_aams: 5
     pca9685_channel_alt: 10
@@ -147,7 +165,8 @@ actuators:
     enclosed_pocket: "J5_RINNEGAN_WRIST Front (-235.5, 35.617, -182.364), akse +X"
 
   g1_gripper:
-    servo_model: "MG90S Micro Metal Gear"
+    servo_model: "MG90S metalgear micro servo (parallel-griber G1)"
+    stall_torque_kg_cm: 1.8
     esp32_pwm_gpio: 23
     benchtwin_sim_mirror_gpio: 13  # Virtuel synkron-spejlkanal i BenchTwin 3D-twin til højre kæbe G4 (undgår D23 dobbelt-pin advarsel)
     benchtwin_sim_pulse_closed_us: 1503  # BenchTwin 3D URDF prismatisk kæbeslider (lukket, ±2 mm omkring 1500 us)
@@ -190,8 +209,9 @@ hardware_variants:
   model_1_lab_standard:
     description: "AAMS Lab-Standard (Fuldt udstyret undervisningssæt)"
     j2_servo: "DS3218 20kg Digital Servo (Metal Gear)"
-    j1_j3_servos: "2x MG996R Metal Gear (~11 kg*cm til J1 Base & J3 Albue; +1x reserve i sæt)"
-    j4_j5_j6_g1_servos: "4x MG90S / SG90 Micro Servo (J4 Roll, J5 Pitch, J6 Tool-Roll & G1 Griber)"
+    j1_j3_servos: "2x DS3218 20kg Digital Servo (J1 Base & J3 Albue; J1/J2/J3 = 3x DS3218 i alt)"
+    j4_j5_servos: "2x TowerPro MG92B digital metalgear micro servo 13,8 g (J4 Roll, J5 Pitch; 116 kr/stk. modelhobbyshop.dk; 3,5 kg·cm @ 6,0 V - kræver 6,0 V servo-skinne)"
+    j6_g1_servos: "2x MG90S metalgear micro servo (J6 Tool-Roll & G1 Griber)"
     pca9685_fallback_board: "Installed (auto-detected at I2C 0x40)"
     psu: "5V-6V DC 6A-8A Industriel PSU + 1000 uF kondensator (ESP32 forsynes separat via USB-C m. fælles GND)"
     price_1stk_dk_eu_inkl_moms_dkk: 854.0
@@ -200,9 +220,10 @@ hardware_variants:
     price_10stk_dk_eu_ekskl_moms_dkk: 5888.0
   model_2_student_budget:
     description: "Billigste Studenter-Venlige Model (Take-Home / Ultra-Budget inkl. 2x 6704ZZ)"
-    j2_servo: "MG996R Metal Gear (fra 4-pack, aflastet med elastik på M2.stl)"
-    j1_j3_servos: "2x MG996R Metal Gear (J1 Base & J3 Albue fra samme 4-pack + 1x reserve)"
-    j4_j5_j6_g1_servos: "4x MG90S / SG90 Micro Servo (J4 Roll, J5 Pitch, J6 Tool-Roll & G1 Griber)"
+    j2_servo: "MG996R Metal Gear (BUDGET-MODEL, ikke SF-verificeret ved 70 %: kun ≤50 g m. elastik; fra 4-pack, aflastet med elastik på M2.stl)"
+    j1_j3_servos: "2x MG996R Metal Gear (BUDGET-MODEL: J1 Base & J3 Albue fra samme 4-pack + 1x reserve; 9,4 kg*cm, ikke SF-verificeret)"
+    j4_j5_servos: "2x TowerPro MG92B digital metalgear micro servo 13,8 g (J4 Roll, J5 Pitch; 116 kr/stk. modelhobbyshop.dk; 3,5 kg·cm @ 6,0 V - kræver 6,0 V servo-skinne)"
+    j6_g1_servos: "2x MG90S metalgear micro servo (J6 Tool-Roll & G1 Griber)"
     pca9685_fallback_board: "Omitted (bruger direkte ESP32 LEDC 16-bit HW-PWM; auto-detekteres som fraværende)"
     psu: "5V 4A DC-adapter til servorail + 1000 uF kondensator (ESP32 forsynes separat via USB-C; slew-rate limiter 120 deg/s + begrænset samtidig strøm dæmper transiente spidser)"
     price_1stk_inkl_moms_dkk: 228.0
@@ -218,43 +239,58 @@ shoulder_torque_analysis:
   estimated_j2_torque_with_50g_payload_kg_cm: 6.05  # 4.55 + 0.050 kg * 30.0 cm = 6.05 kg*cm før elastikaflastning
   estimated_elastic_relief_kg_cm: 1.90  # Aflastningselastik mellem B2 og M2.stl krog
   estimated_net_j2_torque_kg_cm: 2.65  # Ubelastet netto-skuldermoment efter elastik
-  estimated_net_j2_torque_with_50g_payload_kg_cm: 4.15  # Med 50 g nyttelast og elastik (~2.3x margin på MG996R / ~4.8x på DS3218)
-  estimated_j3_elbow_torque_with_50g_payload_kg_cm: 3.35  # Estimeret J3 albue-moment (horisontal arm fra X=-100 til TCP -310 m. 50 g last) under MG996R 9.4-11 kg*cm
+  estimated_net_j2_torque_with_50g_payload_kg_cm: 4.15  # Med 50 g nyttelast og elastik (DS3218 på J2; MG996R kun i budget-modellen)
+  estimated_j3_elbow_torque_with_50g_payload_kg_cm: 3.35  # Estimeret J3 albue-moment (horisontal arm fra X=-100 til TCP -310 m. 50 g last) under DS3218 20 kg*cm (J3 = DS3218)
+
+# ------------------------------------------------------------------------------
+# Lastgrundlag for calc_strength.py (SSOT: samme 50 g nyttelast overalt)
+# ------------------------------------------------------------------------------
+strength_load_basis:
+  payload_g: 50.0                 # SSOT: = shoulder_torque_analysis.nominal_payload_g (ingen andre nyttelaster i repo)
+  tool_mass_g: 33.0               # G1+G2+G3+G4+J6_QUICK_CHANGE (STL-vol. x PETG 1,27 g/cm3 x 0,35 fill = 19,0 g) + 1x MG90S metalgear 13,4 g
+  wrist_body_mass_g: 25.1         # J5_RINNEGAN_WRIST (STL 11,7 g @35 %) + J6 MG90S 13,4 g (J5 MG90S sidder koaksialt i J5-aksen)
+  mass_estimate_basis: "STL-volumen x 1,27 g/cm3 (PETG) x 0,35 effektiv fyldfaktor (3 perimetre + 20 % gyroid); COTS: MG90S 13,4 g"
+  a_max_ms2: 1.5   # Realistisk bord-undervisningsrampe: 0 -> 150 mm/s på 0.1 s (ikke >0.5G industriel 5.0 m/s^2)
+  servo_utilization: 0.70         # Servo må højst belastes med 70 % af nominelt stall-moment
+  sf_min_required: 1.50
+  servo_stall_torque_kg_cm: { DS3218: 20.0, MG996R: 9.4, MG92B: 3.5, MG90S: 1.8 }   # MG92B @ 6,0 V (3,1 @ 5,0 V); MG90S 4,8-5 V datablad
+  mg92b_stall_torque_kg_cm_5v: 3.1
+  joint_workspace_deg: { J1: [-90, 90], J2: [-75, 75], J3: [-75, 75], J5: [-75, 75] }
 
 stl_parts:
   - { pos: 1,  file: "MB1.stl",               step: "MB1.step",               group: "PART-01", dims_mm: [174.88, 43.0, 98.0],  desc: "Base hovedchassis m. KCD1-udskæring, 8x26x52 mm kabelport & M3-møtriklommer" }
-  - { pos: 2,  file: "MB1R.stl",              step: "MB1R.step",              group: "PART-01", dims_mm: [60.0, 3.95, 60.0],    desc: "Drejekrans-ring i basens top (6x M3 undersænkninger)" }
-  - { pos: 3,  file: "MB2.stl",               step: "MB2.step",               group: "PART-01", dims_mm: [106.5, 12.8, 74.0],   desc: "Universal elektronikskuffe (PCA9685 + ESP32 + LM2596S + RPi 4B/5 standoffs)" }
-  - { pos: 4,  file: "MB3.stl",               step: "MB3.step",               group: "PART-01", dims_mm: [59.0, 3.4, 74.0],     desc: "Bunddæksel under J1-drejesokkel (4x M3)" }
-  - { pos: 5,  file: "MB4.stl",               step: "MB4.step",               group: "PART-01", dims_mm: [29.45, 29.45, 79.0],  desc: "Skråt 45 deg frontpanel med heksagonalt ventilationsgitter (4x M4)" }
-  - { pos: 6,  file: "B1.stl",                step: "B1.step",                group: "PART-02", dims_mm: [87.0, 51.5, 32.3],    desc: "Drejetårn +Z halvskal m. R=19 mm Size-L Rinnegan skulderkrans (14x kuglelommer), Ø21 mm nav & Ø4.90 mm 625ZZ-trunnion" }
-  - { pos: 7,  file: "B2.stl",                step: "B2.step",                group: "PART-02", dims_mm: [87.0, 51.5, 26.6],    desc: "Drejetårn -Z halvskal m. R=19 mm Size-L Rinnegan krans, Ø27.10 mm 6704ZZ lejesæde & 1:1 DS3218 servolomme" }
-  - { pos: 8,  file: "S1.stl",                step: "S1.step",                group: "PART-02", dims_mm: [35.5, 5.0, 38.5],     desc: "Udsvingbar støttefod +Z side" }
-  - { pos: 9,  file: "S2.stl",                step: "S2.step",                group: "PART-02", dims_mm: [35.5, 5.0, 38.5],     desc: "Udsvingbar støttefod -Z side (spejlet om Z=-182.5)" }
+  - { pos: 2,  file: "MB1R.stl",              step: "MB1R.step",              group: "PART-01", dims_mm: [61.4, 3.95, 61.4],    desc: "Drejekrans-ring i basens top (6x M3 undersænkninger)" }
+  - { pos: 3,  file: "MB2.stl",               step: "MB2.step",               group: "PART-01", dims_mm: [107.4, 12.8, 75.8],   desc: "Universal elektronikskuffe (PCA9685 + ESP32 + LM2596S + RPi 4B/5 standoffs)" }
+  - { pos: 4,  file: "MB3.stl",               step: "MB3.step",               group: "PART-01", dims_mm: [59, 3.4, 78.6],     desc: "Bunddæksel under J1-drejesokkel (4x M3)" }
+  - { pos: 5,  file: "MB4.stl",               step: "MB4.step",               group: "PART-01", dims_mm: [32.85, 32.85, 79],  desc: "Skråt 45 deg frontpanel med heksagonalt ventilationsgitter (4x M4)" }
+  - { pos: 6,  file: "B1.stl",                step: "B1.step",                group: "PART-02", dims_mm: [89.7, 51.5, 29.05],    desc: "Drejetårn +Z halvskal m. R=19 mm Size-L Rinnegan skulderkrans Ø21 mm nav m. Ø5.1 mm M5-gennemgangshul + ISO 4032 M5 møtrik-lomme (625ZZ bæres af M5x16 stålbolt, ingen printet tap)" }
+  - { pos: 7,  file: "B2.stl",                step: "B2.step",                group: "PART-02", dims_mm: [89.7, 52.96, 26.6],    desc: "Drejetårn -Z halvskal m. R=19 mm Size-L Rinnegan krans, Ø27.10 mm 6704ZZ lejesæde & 1:1 DS3218 servolomme" }
+  - { pos: 8,  file: "S1.stl",                step: "S1.step",                group: "PART-02", dims_mm: [35.5, 5, 39.2],     desc: "Udsvingbar støttefod +Z side" }
+  - { pos: 9,  file: "S2.stl",                step: "S2.step",                group: "PART-02", dims_mm: [35.5, 5, 39.2],     desc: "Udsvingbar støttefod -Z side (spejlet om Z=-182.5)" }
   - { pos: 10, file: "NS1.stl",               step: "NS1.step",               group: "PART-02", dims_mm: [11.0, 4.0, 11.0],     desc: "Afstandsbøsning +Z støttefod" }
   - { pos: 11, file: "NS2.stl",               step: "NS2.step",               group: "PART-02", dims_mm: [11.0, 4.0, 11.0],     desc: "Afstandsbøsning -Z støttefod (spejlet om Z=-182.5)" }
   - { pos: 12, file: "M1.stl",                step: "M1.step",                group: "PART-03", dims_mm: [128.0, 38.0, 19.5],   desc: "Overarm +Z link (L1=90.0 mm) m. 2x Size-L Rinnegan (16x kugler, 4x M3/AS5600), 625ZZ-sæder & Dual-Build 20x20 V-Slot huller" }
-  - { pos: 13, file: "M2.stl",                step: "M2.step",                group: "PART-03", dims_mm: [128.0, 38.0, 46.0],   desc: "Overarm -Z link m. Size-L Rinnegan, 2x Ø19.90 mm 6704ZZ-nav, 4x M3 modulflange & Dual-Build 20x20 V-Slot boringer" }
-  - { pos: 14, file: "F1.stl",                step: "F1.step",                group: "PART-04", dims_mm: [75.0, 80.5, 32.3],    desc: "Underarm +Z gearløst Rinnegan L-hus m. Ø36 mm Size-S J4 stator (-152.0 mm), indkapslet J4 SG90 & 3x M3x20 klemmebolte" }
-  - { pos: 15, file: "F2.stl",                step: "F2.step",                group: "PART-04", dims_mm: [75.0, 80.5, 26.6],    desc: "Underarm -Z gearløst Rinnegan L-hus m. Ø27.10 mm 6704ZZ lejesæde, J4 statorflange & 1:1 J3/J4 servolommer" }
-  - { pos: 16, file: "J4_RINNEGAN_ROLL.stl",  step: "J4_RINNEGAN_ROLL.step",  group: "PART-05", dims_mm: [47.7, 36.0, 39.0],    desc: "Size-S J4 Underarms-Roll Rinnegan kapsel (Ø36 mm, 12x kugler, hult Ø8 mm rør; 1:1 basiskit / 30:1 valgfri) + J5 U-gaffel" }
-  - { pos: 17, file: "G1.stl",                step: "G1.step",                group: "PART-06", dims_mm: [41.25, 30.0, 41.0],   desc: "Quick-Change modulært griberhus m. bajonet-krave (-245.0 mm), 3.5 mm skotvæg, M3 radial låseskrue & 1:1 G1 SG90-kammer" }
-  - { pos: 18, file: "G2.stl",                step: "G2.step",                group: "PART-06", dims_mm: [1.5, 23.6, 41.0],     desc: "Griber front-dækplade (2x M3x10)" }
+  - { pos: 13, file: "M2.stl",                step: "M2.step",                group: "PART-03", dims_mm: [128, 38.35, 46],   desc: "Overarm -Z link m. Size-L Rinnegan, 2x Ø19.90 mm 6704ZZ-nav, 4x M3 modulflange & Dual-Build 20x20 V-Slot boringer" }
+  - { pos: 14, file: "F1.stl",                step: "F1.step",                group: "PART-04", dims_mm: [75.0, 82.5, 29.05],    desc: "Underarm +Z gearløst Rinnegan L-hus m. Ø36 mm Size-S J4 stator (-152.0 mm), indkapslet J4 SG90 & 3x M3x20 klemmebolte" }
+  - { pos: 15, file: "F2.stl",                step: "F2.step",                group: "PART-04", dims_mm: [75.0, 82.5, 26.6],    desc: "Underarm -Z gearløst Rinnegan L-hus m. Ø27.10 mm 6704ZZ lejesæde, J4 statorflange & 1:1 J3/J4 servolommer" }
+  - { pos: 16, file: "J4_RINNEGAN_ROLL.stl",  step: "J4_RINNEGAN_ROLL.step",  group: "PART-05", dims_mm: [47.7, 36, 41.5],    desc: "Size-S J4 Underarms-Roll Rinnegan kapsel (Ø36 mm, 12x kugler, hult Ø8 mm rør; 1:1 basiskit / 30:1 valgfri) + J5 U-gaffel" }
+  - { pos: 17, file: "G1.stl",                step: "G1.step",                group: "PART-06", dims_mm: [41.25, 31.27, 42.64],   desc: "Quick-Change modulært griberhus m. bajonet-krave (-245.0 mm), 3.5 mm skotvæg, indekseret 110 deg bajonet-stop, captive M3 møtrik-lomme (5.75 AF x 2.8 mm) + M3x10 låseskrue (2.5 mm ned i J6-fordybning) & 1:1 G1 SG90-kammer (2x M2x10 retainer)" }
+  - { pos: 18, file: "G2.stl",                step: "G2.step",                group: "PART-06", dims_mm: [1.6, 23.6, 41.0],     desc: "Griber front-dækplade (2x M3x10)" }
   - { pos: 19, file: "G3.stl",                step: "G3.step",                group: "PART-06", dims_mm: [27.4, 30.0, 13.25],   desc: "Venstre (+Z) Scotch-Yoke parallel-kæbe (2.0 mm vandring)" }
-  - { pos: 20, file: "G4.stl",                step: "G4.step",                group: "PART-06", dims_mm: [27.4, 30.0, 13.96],   desc: "Højre (-Z) Scotch-Yoke parallel-kæbe (2.0 mm vandring)" }
+  - { pos: 20, file: "G4.stl",                step: "G4.step",                group: "PART-06", dims_mm: [27.4, 30, 14.16],   desc: "Højre (-Z) Scotch-Yoke parallel-kæbe (2.0 mm vandring)" }
   - { pos: 21, file: "POT_B.stl",             step: "POT_B.step",             group: "PART-06", dims_mm: [55.0, 46.37, 20.4],   desc: "Master-Robot bundkonsol (J1 WH148-kop + 5.9 mm M7-møtriklomme + bageste kabelport)" }
-  - { pos: 22, file: "POT_RB.stl",            step: "POT_RB.step",            group: "PART-06", dims_mm: [19.6, 23.8, 25.77],   desc: "Master-Robot skuldertårn (J1 Ø6.05 mm klemnav + J2 WH148-kop m. loddebensslids)" }
-  - { pos: 23, file: "POT_MA_2.stl",          step: "POT_MA_2.step",          group: "PART-06", dims_mm: [30.7, 62.38, 19.6],   desc: "Master-Robot Z-trindelt overarm (J2 klemnav + J3 WH148-kop + strip-øje)" }
-  - { pos: 24, file: "POT_FA.stl",            step: "POT_FA.step",            group: "PART-06", dims_mm: [30.7, 74.43, 64.33],  desc: "Master-Robot høj-frihøjde L-underarm (J3 klemnav + J4 WH148-kop ved Z=84 mm + 2x strip-øjer)" }
+  - { pos: 22, file: "POT_RB.stl",            step: "POT_RB.step",            group: "PART-06", dims_mm: [19.6, 24.5, 26.22],   desc: "Master-Robot skuldertårn (J1 Ø6.05 mm klemnav + J2 WH148-kop m. loddebensslids)" }
+  - { pos: 23, file: "POT_MA_2.stl",          step: "POT_MA_2.step",          group: "PART-06", dims_mm: [31, 64.6, 19.8],   desc: "Master-Robot Z-trindelt overarm (J2 klemnav + J3 WH148-kop + strip-øje)" }
+  - { pos: 24, file: "POT_FA.stl",            step: "POT_FA.step",            group: "PART-06", dims_mm: [31, 77.4, 64.78],  desc: "Master-Robot høj-frihøjde L-underarm (J3 klemnav + J4 WH148-kop ved Z=84 mm + 2x strip-øjer)" }
   - { pos: 25, file: "POT_G.stl",             step: "POT_G.step",             group: "PART-06", dims_mm: [32.2, 37.48, 15.0],   desc: "Master-Robot ergonomisk trækhoved (J4 klemnav + 12x12 mm trykknap på GPIO 25 m. bundkanal)" }
-  - { pos: 26, file: "J5_RINNEGAN_WRIST.stl", step: "J5_RINNEGAN_WRIST.step", group: "PART-05", dims_mm: [67.8, 37.5, 34.14],   desc: "Size-S J5 Håndleds-Pitch tromle + koaksial J6 Tool-Roll brønd (huser J5+J6 SG90 + Size-S Rinnegan stator)" }
+  - { pos: 26, file: "J5_RINNEGAN_WRIST.stl", step: "J5_RINNEGAN_WRIST.step", group: "PART-05", dims_mm: [68.5, 39.7, 36.64],   desc: "Size-S J5 Håndleds-Pitch tromle (R15.2) + koaksial J6 Tool-Roll brønd (huser J5+J6 MG90S; alle vægge >= 1.60 mm, min. 1.636 mm)" }
   - { pos: 27, file: "J6_QUICK_CHANGE.stl",   step: "J6_QUICK_CHANGE.step",   group: "PART-05", dims_mm: [23.0, 29.0, 29.0],    desc: "Size-S J6 Tool-Roll Rinnegan nav (Ø29 mm) m. Quarter-Turn Bajonet-spigot, M3 låsespor, Ø6 mm kabelkanal & 6-pin pad" }
 
 cable_routing_and_bearings:
   drive_bearings_j2_j3_minus_z: "2x 6704ZZ tyndrings-stålkuglelejer (Ø20 x Ø27 x 4 mm) i B2.stl og F2.stl (Ø27.10 mm sæde) omkring M2.stl's Ø19.90 mm indernav"
-  support_bearings_j2_j3_plus_z: "2x 625ZZ radial kuglelejer (Ø5 x Ø16 x 5 mm) i M1.stl mod Ø4.90 mm trunnions på B1.stl og F1.stl"
+  support_bearings_j2_j3_plus_z: "2x 625ZZ radial kuglelejer (Ø5 x Ø16 x 5 mm) i M1.stl; lasten bæres af 2x M5x16 ISO 4762 8.8 stålbolt (Ø5.1 mm gennemgangshul i B1.stl/F1.stl) + 2x ISO 4032 M5 møtrik i sekskantlomme (AF 8.3 mm) - de printede Ø4.90 mm PETG-tappe er fjernet (Rev J)"
   rinnegan_bearing_balls: "Ø2.8 / Ø3.0 mm kromstålkugler (COTS 3mm Ball Bearing) i Size-L (J2/J3) og Size-S (J4..J6) Rinnegan lejekranse (Ø38 / Ø36 / Ø29 mm; 1:1 slørfri kuglekrans i basiskit eller valgfri 50:1/30:1 strain-wave)"
-  quick_change_lock_screw: "1x ISO 4762 M3x6 radial låseskrue gennem G1's Ø6.4 mm spotface (Y=50.0, X=-248.0) ind i J6_QUICK_CHANGE låsespor"
+  quick_change_lock_screw: "1x ISO 4762 M3x10 radial låseskrue gennem G1's Ø6.4 mm spotface (Y=50.0, X=-248.0) ind i J6_QUICK_CHANGE låsespor"
   dupont_connector_exits:
     j1_base: "8.0 x 26.0 x 52.0 mm port i MB1 skillevæg ind til MB2 elektronikskuffe"
     j2_shoulder: "9.0 x 10.0 mm åben radial Dupont-stik-tunnel i B1 bageste skulderbue + 4.5 x 2.4 mm +Z strip-øje"

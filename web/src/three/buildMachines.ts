@@ -500,7 +500,18 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
   }
 
   let vacRing: THREE.Mesh | null = null;
+  let jawG3: THREE.Mesh | null = null;
+  let jawG4: THREE.Mesh | null = null;
   const base = "/models/dof6";
+  const dof6Rev = "?v=20261219-dof6v2";
+  const dof6Limits: ReadonlyArray<[number, number]> = [
+    [-90, 90],  // J1 Base Yaw
+    [0, 45],    // J2 Shoulder Pitch (certificeret kollisionsfri)
+    [-75, 0],   // J3 Elbow Pitch (certificeret kollisionsfri)
+    [-90, 90],  // J4 Forearm Roll
+    [-75, 45],  // J5 Wrist Pitch (certificeret kollisionsfri)
+    [-90, 90],  // J6 Tool Roll
+  ];
 
   const ready = (async () => {
     const names = [
@@ -508,10 +519,10 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
       "B1", "B2", "M1", "M2", "F1", "F2",
       "J4_RINNEGAN_ROLL", "J5_RINNEGAN_WRIST", "J6_QUICK_CHANGE",
     ];
-    const geos = await Promise.all(names.map((n) => loadSTL(`${base}/${n}.stl`)));
+    const geos = await Promise.all(names.map((n) => loadSTL(`${base}/${n}.stl${dof6Rev}`)));
     const map = Object.fromEntries(names.map((n, i) => [n, geos[i]]));
 
-    // Static base + ESP32/PCA9685 electronics inside MB1 + smoked acrylic window + USB/5V cables
+    // Static base + ESP32/PCA9685 electronics inside MB1 + smoked acrylic window + USB/6V cables
     for (const n of ["MB1", "MB1R", "MB2", "MB3", "MB4", "S1", "S2"]) {
       gBase.add(makeMesh(map[n], n.startsWith("MB") ? m.petgCharcoal : m.petgNavy));
     }
@@ -527,11 +538,13 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
     espPcb.position.set(-140, -54, -182.5);
     const j1Servo = new THREE.Mesh(new THREE.BoxGeometry(40, 38, 20), m.servoDark);
     j1Servo.position.set(-190, -56, -182.5);
-    const j2BearingL = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 7, 20), m.brass);
+    // CAD-aligned J2 bearings: 625ZZ (+Z side) at z = -155.0, 6704ZZ (-Z side) at z = -205.25
+    const j2BearingL = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 5, 20), m.brass);
     j2BearingL.rotation.x = Math.PI / 2;
-    j2BearingL.position.set(-190, 0, -148);
-    const j2BearingR = j2BearingL.clone();
-    j2BearingR.position.set(-190, 0, -217);
+    j2BearingL.position.set(-190, 0, -155.0);
+    const j2BearingR = new THREE.Mesh(new THREE.CylinderGeometry(13.5, 13.5, 4, 20), m.brass);
+    j2BearingR.rotation.x = Math.PI / 2;
+    j2BearingR.position.set(-190, 0, -205.25);
     gBase.add(pcaPcb, espPcb, j1Servo);
     gJ1.add(j2BearingL, j2BearingR);
     gBase.add(
@@ -547,9 +560,9 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
     // J1..J6 articulated links + physical servos + routed servo cable loom along upper arm & forearm
     for (const n of ["B1", "B2"]) gJ1.add(makeMesh(map[n], m.petgCharcoal));
     for (const n of ["M1", "M2"]) gJ2.add(makeMesh(map[n], m.petgNavy));
-    const j3Bearing = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 6, 18), m.brass);
+    const j3Bearing = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 5, 18), m.brass);
     j3Bearing.rotation.x = Math.PI / 2;
-    j3Bearing.position.set(-100, 0, -155);
+    j3Bearing.position.set(-100, 0, -155.0);
     gJ2.add(j3Bearing);
     gJ2.add(makeCable([[-185, -10, -162], [-150, 8, -158], [-108, 6, -162]], 2.2, 0x111827));
     for (const n of ["F1", "F2"]) gJ3.add(makeMesh(map[n], m.petgCharcoal));
@@ -567,21 +580,22 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
       jointHandles.push({ name, index: idx, mesh: ring });
     };
     addRing(gJ1, [-190, -33, -182.5], [Math.PI / 2, 0, 0], 56, "J1 Base", 0);
-    addRing(gJ2, [-190, 0, -148], [0, 0, 0], 26, "J2 Skulder", 1);
-    addRing(gJ3, [-100, 0, -155], [0, 0, 0], 22, "J3 Albue", 2);
-    addRing(gJ5, [-182.7, 35.5, -162], [0, 0, 0], 18, "J5 Pitch", 4);
+    addRing(gJ2, [-190, 0, -155.0], [0, 0, 0], 26, "J2 Skulder", 1);
+    addRing(gJ3, [-100, 0, -155.0], [0, 0, 0], 22, "J3 Albue", 2);
+    addRing(gJ5, [-182.703, 35.5, -166.7], [0, 0, 0], 18, "J5 Pitch", 4);
 
     // Selected J6 Tool
     if (cfg.tool === "gripper") {
       const [g1, g2, g3, g4] = await Promise.all(
-        ["G1", "G2", "G3", "G4"].map((n) => loadSTL(`${base}/${n}.stl`))
+        ["G1", "G2", "G3", "G4"].map((n) => loadSTL(`${base}/${n}.stl${dof6Rev}`))
       );
       gJ6.add(makeMesh(g1, m.petgSky));
       gJ6.add(makeMesh(g2, m.petgNavy));
-      gJ6.add(makeMesh(g3, m.petgSky));
-      gJ6.add(makeMesh(g4, m.petgSky));
+      jawG3 = makeMesh(g3, m.petgSky);
+      jawG4 = makeMesh(g4, m.petgSky);
+      gJ6.add(jawG3, jawG4);
     } else if (cfg.tool === "suction") {
-      const sucG = await loadSTL(`${base}/DOF6_OPT_01_Suction_Cup_Tool.stl`);
+      const sucG = await loadSTL(`${base}/DOF6_OPT_01_Suction_Cup_Tool.stl${dof6Rev}`);
       const toolGrp = new THREE.Group();
       toolGrp.position.set(-245, 35.617, -182.364);
       toolGrp.rotation.y = -Math.PI / 2;
@@ -598,7 +612,7 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
       toolGrp.add(vacRing);
       gJ6.add(toolGrp);
     } else {
-      const penG = await loadSTL(`${base}/DOF6_OPT_02_Pen_Calibration_Tool.stl`);
+      const penG = await loadSTL(`${base}/DOF6_OPT_02_Pen_Calibration_Tool.stl${dof6Rev}`);
       const toolGrp = new THREE.Group();
       toolGrp.position.set(-245, 35.617, -182.364);
       toolGrp.rotation.y = -Math.PI / 2;
@@ -614,14 +628,16 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
   function updateJoints(
     deg: [number, number, number, number, number, number],
     toolActive: boolean,
-    _gripperOpen: number
+    gripperOpen: number
   ) {
-    const T1 = T_base.clone().multiply(makePivotMatrix([-190, -33, -182.5], "Y", deg[0]));
-    const T2 = T1.clone().multiply(makePivotMatrix([-190, 0, -182.5], "Z", deg[1]));
-    const T3 = T2.clone().multiply(makePivotMatrix([-100, 0, -182.5], "Z", deg[2]));
-    const T4 = T3.clone().multiply(makePivotMatrix([-152, 35.5, -182.5], "X", deg[3]));
-    const T5 = T4.clone().multiply(makePivotMatrix([-182.703, 35.5, -182.5], "Z", deg[4]));
-    const T6 = T5.clone().multiply(makePivotMatrix([-236, 35.5, -182.5], "X", deg[5]));
+    const clamp = (v: number, [lo, hi]: [number, number]) => Math.max(lo, Math.min(hi, v));
+    const q = deg.map((v, i) => clamp(v, dof6Limits[i]));
+    const T1 = T_base.clone().multiply(makePivotMatrix([-190, -33, -182.5], "Y", q[0]));
+    const T2 = T1.clone().multiply(makePivotMatrix([-190, 0, -182.5], "Z", q[1]));
+    const T3 = T2.clone().multiply(makePivotMatrix([-100, 0, -182.5], "Z", q[2]));
+    const T4 = T3.clone().multiply(makePivotMatrix([-152, 35.5, -182.5], "X", q[3]));
+    const T5 = T4.clone().multiply(makePivotMatrix([-182.703, 35.5, -182.5], "Z", q[4]));
+    const T6 = T5.clone().multiply(makePivotMatrix([-236, 35.617, -182.364], "X", q[5]));
 
     gBase.matrix.copy(T_base);
     gJ1.matrix.copy(T1);
@@ -631,12 +647,18 @@ export function buildDof6Scene(cfg: ConfigState["dof6"]): Dof6Handle {
     gJ5.matrix.copy(T5);
     gJ6.matrix.copy(T6);
 
+    // Animate G3 (+Z) and G4 (-Z) along G1 dovetail rail (0..+4.0 / 0..-4.0 mm)
+    const openClamped = Math.max(0, Math.min(1, gripperOpen));
+    const jawOffset = openClamped * 4.0;
+    if (jawG3) jawG3.position.z = jawOffset;
+    if (jawG4) jawG4.position.z = -jawOffset;
+
     if (vacRing) {
       (vacRing.material as THREE.MeshBasicMaterial).opacity = toolActive ? 0.9 : 0;
     }
   }
 
-  updateJoints([15, -18, 28, 0, -15, 0], false, 0.5);
+  updateJoints([15, 20, -30, 0, -15, 0], false, 0.5);
 
   return { root, jointHandles, ready, updateJoints };
 }
@@ -5026,16 +5048,20 @@ export function buildAsrsScene(cfg: ConfigState["asrs"]): AsrsHandle {
     attach(liftSpecs, lift);
     attach(forkSpecs, fork);
 
-    // Center pallet + puck geometry around local origin (IO STL is exported at X=340, Y=174..230, Z=114.2)
-    palletGeo.translate(-IO_X, -PALLET_RACK_Y0, -IO_Z);
-    puckGeo.translate(-IO_X, -PALLET_RACK_Y0, -IO_Z);
+    // Center pallet + puck geometry on clones (never mutate cached STL BufferGeometry in-place!)
+    const centeredPalletGeo = palletGeo.clone();
+    centeredPalletGeo.userData.isCachedStl = false;
+    centeredPalletGeo.translate(-IO_X, -PALLET_RACK_Y0, -IO_Z);
+    const centeredPuckGeo = puckGeo.clone();
+    centeredPuckGeo.userData.isCachedStl = false;
+    centeredPuckGeo.translate(-IO_X, -PALLET_RACK_Y0, -IO_Z);
 
     occupiedSlots.forEach((slot, i) => {
       const grp = new THREE.Group();
       const sp = slotPos(slot);
       grp.position.set(sp.x, PALLET_RACK_Y0, sp.z);
-      grp.add(makeMesh(palletGeo, m.alu));
-      grp.add(makeMesh(puckGeo, [m.redPuck, m.bluePuck, m.greenPuck][i % 3]));
+      grp.add(makeMesh(centeredPalletGeo, m.alu));
+      grp.add(makeMesh(centeredPuckGeo, [m.redPuck, m.bluePuck, m.greenPuck][i % 3]));
       cad.add(grp);
       pallets.push(grp);
     });

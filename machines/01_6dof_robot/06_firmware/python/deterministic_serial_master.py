@@ -220,13 +220,17 @@ def forward_kinematics(
     return x_mm, y_mm, z_tcp, j4_roll_deg, pitch_deg, j6_roll_deg
 
 
+# Round 2: KOLLISIONSCERTIFICERET arbejdsområde (verify_pakke1_interferences.py, 15°-trin, OCCT + bordplan), ± om hjem (90°):
+#   J1 ±90°, J2 0..+45°, J3 -75..0°, J4 ±90°, J5 -75..+45°, J6 ±90°.
+# Servo-grad = 90° + CAD-vinkel (fortegn bekræftet mod FK: +J2/+J3/+J5 sænker armen/folder ind, jf. verify-rapportens blokerede vinkler;
+# skal stadig bekræftes fysisk ved første opstart).
 JOINT_LIMITS_DEG = (
-    (0.0, 180.0),   # 0: J1 Turret Yaw
-    (15.0, 165.0),  # 1: J2 Shoulder Pitch
-    (15.0, 165.0),  # 2: J3 Elbow Pitch
-    (0.0, 180.0),   # 3: J4 Forearm Roll
-    (15.0, 165.0),  # 4: J5 Wrist Pitch
-    (0.0, 180.0),   # 5: J6 Tool Roll
+    (0.0, 180.0),   # 0: J1 Turret Yaw        (CAD -90..+90)
+    (90.0, 135.0),  # 1: J2 Shoulder Pitch    (CAD  0..+45)
+    (15.0, 90.0),   # 2: J3 Elbow Pitch       (CAD -75..0)
+    (0.0, 180.0),   # 3: J4 Forearm Roll      (CAD -90..+90)
+    (15.0, 135.0),  # 4: J5 Wrist Pitch       (CAD -75..+45)
+    (0.0, 180.0),   # 5: J6 Tool Roll         (CAD -90..+90)
     (39.0, 65.2),   # 6: G1 Gripper
 )
 
@@ -502,11 +506,11 @@ def run_self_tests() -> None:
     # Test gyldige 3D arbejdspunkter over bordplan inkl. J4 != 90° kobling samt grænsekonfigurationer
     joint_cases = [
         (90.0, 90.0, 90.0, 90.0, 90.0, 90.0),
-        (90.0, 75.0, 110.0, 90.0, 80.0, 90.0),
-        (110.0, 70.0, 105.0, 45.0, 75.0, 120.0),
-        (75.0, 80.0, 115.0, 135.0, 105.0, 60.0),
-        (90.0, 60.0, 60.0, 0.0, 120.0, 90.0),
-        (60.0, 80.0, 75.0, 30.0, 110.0, 150.0),
+        (90.0, 100.0, 60.0, 90.0, 80.0, 90.0),
+        (110.0, 95.0, 45.0, 45.0, 75.0, 120.0),
+        (75.0, 110.0, 30.0, 135.0, 105.0, 60.0),
+        (90.0, 120.0, 25.0, 0.0, 120.0, 90.0),
+        (60.0, 105.0, 50.0, 30.0, 110.0, 150.0),
     ]
     max_err_mm = 0.0
     for q in joint_cases:

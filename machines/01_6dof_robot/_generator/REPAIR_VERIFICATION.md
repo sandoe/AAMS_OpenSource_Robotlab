@@ -2,8 +2,7 @@
 
 Run with the user-specified Python venv. Drawing dependencies: numpy, matplotlib,
 trimesh, PyYAML, pypdf, Pillow; command-line latexmk, pdflatex, pdftoppm.
-3MF verification additionally needs lxml. For this run lxml 6.2.1 was loaded
-from a temporary target inside this package, then removed; the venv was unchanged.
+3MF verification (Rev J) uses xml.etree and needs no lxml.
 
 ## Drawings
 
@@ -40,17 +39,22 @@ build transforms and fit X=0..250, Y=0..210, Z=0..220 mm.
 Both `Metadata/PrusaSlicer_config.ini` and native `Metadata/Slic3r_PE.config`
 are embedded. The latter follows Package 2's semicolon-prefixed format.
 Settings: MK4, 0.4 mm nozzle, 0.20 mm layers, PETG, 240/245 C first/other
-layers, 80 C bed, 4 perimeters, 25% gyroid, automatic buildplate-only organic
+layers, 80 C bed, 4 perimeters, 25% gyroid, snug (support_material_style = snug), whole-plate
 support. Existing plate geometry and placement are unchanged. Plate 1 retains
 its legacy PLA filename but now embeds PETG as requested. This is archive and
 mesh validation; PrusaSlicer GUI loading or physical printing was not tested.
 
 | Plate | Objects | Triangles | Size X x Y x Z (mm) | Open / non-manifold edges |
 |---|---:|---:|---|---|
-| Pakke1_Plade1_Base_og_Daeksler_PLA.3mf | 4 | 111518 | 208.3336 x 175.9998 x 79.0000 | 0 / 0 |
+| Pakke1_Plade1_Base_og_Daeksler_PETG.3mf (omdøbt) | 4 | 111518 | 208.3336 x 175.9998 x 79.0000 | 0 / 0 |
 | Pakke1_Plade2_Taarn_Overarm_og_MB2_PETG.3mf | 9 | 242520 | 205.5000 x 183.4997 x 46.0000 | 0 / 0 |
 | Pakke1_Plade3_Underarm_Rinnegan_Haandled_og_Griber.3mf | 9 | 177092 | 205.7027 x 121.9989 x 41.0000 | 0 / 0 |
 | Pakke1_Plade4_4DOF_Mimic_Master_Robot.3mf | 5 | 41710 | 125.1997 x 74.4268 x 64.3294 | 0 / 0 |
 | Pakke1_Testplade0_Tolerance_Lejer_og_Bajonet.3mf | 4 | 54776 | 114.6500 x 30.0000 x 41.0000 | 0 / 0 |
 
 Exact bounds and counts are saved in `prusa_verification.json` and `drawing_verification.json`.
+
+## Rev J (manuelle ændringer – status)
+- Plade-geometri/gap ændret (PLATE_GAP_MM = 10, Round 2); tabellen ovenfor er historisk, aktuelle tal står i `prusa_verification.json`.
+- Plader indeholder nu support-krav (snug, hele pladen, 46°) - se `02_print_files/README.md`.
+- Hvis `audit_pakke1_fasteners_report.txt` viser "ÅBEN POST", er det ikke-omdesignede dele med vægge < 1,60 mm.

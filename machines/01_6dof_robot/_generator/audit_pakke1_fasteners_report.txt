@@ -1,9 +1,12 @@
-=== DETERMINISTIC STL AUDIT OF PAKKE 1 (6DOF_IOT_ROBOT — 27 STLs) ===
-[01/06] All 27 STLs watertight & positive volume [PASS]
-[02/06] J4_RINNEGAN_ROLL (Size-S): OD=(36.0x39.0) mm, L=47.7 mm, hollow_bore=clear [PASS]
-[03/06] J5_RINNEGAN_WRIST & J6_QUICK_CHANGE: J5=(67.8x37.5), J6_OD=29.0 mm, hollow_bore=clear [PASS]
-[04/06] F1/F2 Rinnegan Stator (-152.0 mm) & G1 Quick-Change Collar (-245.0 mm) [PASS]
-[05/06] Rev I 6704ZZ & 625ZZ Bearing Seats: B2_z=26.6, F2_z=26.6, M1_z=19.5, M2_z=46.0 mm, axial_seats=-205.25 mm [PASS]
-[06/06] Master Arm (5x POT_* parts): all watertight & verified [PASS]
+=== DETERMINISTISK STL-AUDIT AF PAKKE 1 (6-DOF robot) ===
+[01] 27 STL + 2 valgfri add-ons: alle watertight med positivt volumen [PASS]
+[02] J4 Ø36.0, J5 68.5x39.7x36.6, J6 Ø29.0, G1 QC-flade x=-245.00; J4/J6 kabelbore fri [PASS]
+[03] Vægtykkelse >= 1.6 mm STRENGT på 29 dele (22 strukturelle + POT_* + DOF6_OPT_*), 60000 ray-cast punkter/del, 0 undtagelser; min [mm]: MB1 1.682; MB1R 1.700; MB2 1.700; MB3 1.600; MB4 1.756; B1 1.600; B2 1.600; S1 1.638; S2 1.629; NS1 3.900; NS2 3.900; M1 2.099; M2 1.700; F1 1.600; F2 1.650; J4_RINNEGAN_ROLL 1.714; J5_RINNEGAN_WRIST 1.636; J6_QUICK_CHANGE 1.762; G1 1.650; G2 1.600; G3 1.700; G4 1.700; POT_B 1.600; POT_FA 1.600; POT_G 1.774; POT_MA_2 1.600; POT_RB 1.600; DOF6_OPT_01_Suction_Cup_Tool 1.700; DOF6_OPT_02_Pen_Calibration_Tool 1.700 [PASS]
+[03b] Ingen 'ÅBEN POST': alle dele >= 1,60 mm [PASS]
+[04] Overhæng > 44°: 26 af 29 dele kræver support i plade-orientering (dokumenteret; slicer: snug support, hele pladen, tærskel 46°); 3 dele uden support: MB1R.stl, NS1.stl, NS2.stl [PASS-dokumenteret]
+[05] G1 M3x10: spidsradius 7.0 mm, J6-spigot r=9.50, fordybningsbund r=6.40 => indgreb i J6 2.50 mm (>= 2,0), frihøjde til bund 0.60 mm; captive M3-lomme 5,75 AF x 2,8 mm (vægge >= 1,60 mm, jf. [03]) [PASS]
+[06] J2/J3 M5x16 8.8 + ISO 4032: B1@x-190: hul Ø5,1 frit, lomme AF 8.31 mm, dybde 6,75 mm (møtrik 4,7 mm); F1@x-100: hul Ø5,1 frit, lomme AF 8.31 mm, dybde 6,75 mm (møtrik 4,7 mm); bolt-spids z=-164.4, 0.51 mm fra servobagside; gevind forbi møtrik-overkant 1.85 mm [PASS]
+[07] tool60 sekskantnøgle (Ø5 mm tube, 60 mm): M5@x-190 +Z fri 60 mm; M5@x-100 +Z fri 60 mm; G1 M3-lås radialt fri 60 mm [PASS]
+     Note: J4/J6 servo-center-skrue nås kun i delmonteret tilstand (J5 / G1 monteres efter horn-skruen) - se samlevejledningen.
 ----------------------------------------------------------------------
 ALL PAKKE 1 (6DOF) FASTENER, GEAR & STL GROUPS PASSED WITH ZERO ERRORS!

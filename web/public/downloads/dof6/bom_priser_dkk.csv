@@ -1,0 +1,18 @@
+Position,Komponent,Model1_Lab_Standard,Model2_Budget,Antal,Model1_linje_DKK_inkl_moms,Model2_linje_DKK_inkl_moms,Leverandoer_kun_DK,Noter
+1,DS3218 20 kg·cm digital metalgear servo (J1/J2/J3),"DS3218 ×3 (J1 Base, J2 Skulder, J3 Albue)",MG996R ×3 (IKKE styrkeverificeret i calc_strength),3,345,195,dk.rs-online.com / 3deksperten.dk (tjek lager),DS3218 anvendes i styrkeberegningen (04_calculations). Priser vejledende.
+2,"TowerPro MG92B digital metalgear servo 13,8 g (J4/J5)","MG92B ×2 (J4 Forearm Roll, J5 Wrist Pitch)",MG92B ×2,2,232,232,modelhobbyshop.dk,"116 kr/stk. inkl. moms × 2 = 232 kr; 3,5 kg·cm @ 6,0 V (3,1 @ 5,0 V); 22,8×12,2×31,0 mm. SF J4 1,99 / J5 1,68 ved 6,0 V; ved 5,0 V J5 = 1,49 (< 1,50) => kræver 6,0 V servo-skinne. https://www.modelhobbyshop.dk/products/mg92b-digital-servo-13-8-gram-med-metalgear"
+3,MG90S metalgear mikroservo (J6/G1),"MG90S ×2 (J6 Tool Roll, G1 Gripper)",MG90S ×2,2,90,90,3deksperten.dk / dk.rs-online.com (tjek lager),"SF J6 8,06 / G1 7,24 (1,8 kg·cm) - se 04_calculations"
+4,Servohorn-skruer M2×8 selvskærende (J4/J6),2 pr. horn × 2 = 4 stk. + reserve (sæt M2×6/8/10),samme,1,25,25,bitbyg.dk / dk.rs-online.com,"Horn-lomme + 2× Ø1,7 pilothuller i J4/J6"
+5,ESP32-DevKitC + PCA9685,ESP32-WROOM-32D + PCA9685,ESP32 direkte LEDC,1,154,28,dk.rs-online.com,Servo-PWM 7 kanaler
+6,"Servo-PSU 6,0 V / 8 A direkte til PCA9685 V+ (+ XT60 & 1000 µF buffer)","6,0 V / 8 A","6,0 V / 4 A (J5-SF 1,49 ved 5 V!)",1,200,60,dk.rs-online.com,"Direkte 6,0 V til PCA9685 V+ servoskinne (IKKE gennem 3 A LM2596S!). ESP32 forsynes separat via 5,0 V USB-C eller separat logikforsyning med fælles GND."
+7,Potentiometre WH148 B10K ×4 + knap (Mimic Master),4× WH148 + 12×12 knap,samme,1,73,73,dk.rs-online.com,"3,3 V kun"
+8,Lejer 6704ZZ (20×27×4) ×2,"2 stk. (B2/F2, -Z side)",samme,2,60,60,dk.rs-online.com / 3deksperten.dk,Tyndringslejer
+9,Lejer 625ZZ (5×16×5) ×2,"2 stk. (M1, +Z side)",samme,2,30,30,dk.rs-online.com / 3deksperten.dk,"Bæres af M5-bolt, ikke printet tap"
+10,M5×16 ISO 4762 8.8 stålskrue ×2 + ISO 4032 M5 møtrik ×2 (J2/J3 momentkobling),2 + 2 stk.,samme,1,20,20,bitbyg.dk / dk.rs-online.com,"Ø5,1 mm hul + sekskantlomme AF 8,3 mm i B1/F1; M5×16 (ikke 25/30: servo-bagside frihøjde 0,5 mm)"
+11,M3×10 ISO 4762 + ISO 4032 M3 møtrik (G1 bajonetlås) ,1 + 1 stk.,samme,1,5,5,bitbyg.dk / dk.rs-online.com,"Captive møtrik 5,75 AF × 2,8 mm; M3×10 går 2,5 mm ned i J6-indeks-fordybning (krav ≥ 2,0 mm)"
+12,M2×10 selvskærende (G2 retainer ×2) + M4×12 ISO 4762 + M3-sortiment + ISO 7091 skiver,"M2×10 ×2, M4×12 efter behov, M3×6/8/12/20",samme,1,60,60,bitbyg.dk / dk.rs-online.com,"M2×10 erstatter M3 i G2/retainer (vægge ≥ 1,6 mm)"
+13,"Kromstålkugler Ø2,8/Ø3,0 G10",12 pr. Size-S led + Size-L,samme,1,60,60,dk.rs-online.com,Rinnegan-kapsler
+14,"Filament PETG (alle 5 plader inkl. snug support, PrusaSlicer 2.9.6)","674,69 g (210,21 + 171,04 + 194,96 + 53,90 + 44,58 g)",samme,1,101,101,3deksperten.dk,Slicet vægt inkl. snug support; ~150 kr/kg vejledende; samlet printtid 52 t 00 m
+15,Vippekontakt + LED + 95×35×2 akryl + kabler/strips,Model 1,udeladt,1,60,0,dk.rs-online.com / bitbyg.dk,Valgfri
+TOTAL_INKL_MOMS,Komplet sæt (vejledende),,,,1515,1039,,
+TOTAL_EKSKL_MOMS,Komplet sæt (25 % moms fratrukket),,,,1212.0,831.2,,

@@ -481,7 +481,7 @@ def generate_all_10_pakke1_steps() -> None:
     horn_25t = make_25t_round_horn_brep()
 
     # 3x Standard Servoer (J1 MG996R, J2 DS3218 20kg, J3 MG996R)
-    xs = [-158.0, -122.0, -86.0]
+    xs = [-158.0, -122.0, -88.5]
     labels_s = [
         "J1: MG996R\n(1470 µs = 90°)",
         "J2: DS3218 20kg\n(1167 µs = 90°)",

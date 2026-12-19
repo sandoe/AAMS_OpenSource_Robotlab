@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef, lazy, Suspense, useTransition } from "react";
+import { Component, type ErrorInfo, type ReactNode, useMemo, useState, useEffect, useRef, lazy, Suspense, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -104,11 +104,48 @@ function readConfig(params: URLSearchParams): ConfigState {
   } catch { return mergeConfig(null); }
 }
 
+class ViewerErrorBoundary extends Component<
+  { fallback?: ReactNode; children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { fallback?: ReactNode; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error.message };
+  }
+  componentDidCatch(_err: Error, _info: ErrorInfo) {
+    // Fejl vises i fallback UI for brugeren.
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        this.props.fallback ?? (
+          <div className="flex h-full w-full items-center justify-center bg-[#0b1120] p-6 text-center text-xs text-rose-200">
+            <div>
+              <div className="font-bold text-rose-300">3D-visningen kunne ikke starte</div>
+              <p className="mt-1 opacity-80">{this.state.message || "Prøv billedvisningen eller genindlæs siden."}</p>
+            </div>
+          </div>
+        )
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const sp = new URLSearchParams(window.location.search);
   const v = sp.get("viewer") as MachineId | null;
   if (v && ["delta", "scara", "stewart", "hexapod", "asrs", "dof6", "conveyor", "house"].includes(v)) {
-    return <Suspense fallback={<SceneLoading />}><Interactive3DViewer fullscreen machineId={v} config={readConfig(sp)} /></Suspense>;
+    return (
+      <ViewerErrorBoundary>
+        <Suspense fallback={<SceneLoading />}>
+          <Interactive3DViewer fullscreen machineId={v} config={readConfig(sp)} />
+        </Suspense>
+      </ViewerErrorBoundary>
+    );
   }
   return <ConfiguratorApp />;
 }
@@ -184,10 +221,17 @@ function ConfiguratorApp() {
   const activeMedia =
     mediaIdx >= 0 ? (activeMachine.media[mediaIdx] ?? activeMachine.media[0]) : null;
 
-  function handleCopyFirmware() {
-    navigator.clipboard.writeText(details.firmware);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
+  async function handleCopyFirmware() {
+    try {
+      await copyText(details.firmware);
+      setCopied(true);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setShareError("Kunne ikke kopiere firmware-udklip.");
+    }
   }
 
   return (
@@ -247,6 +291,8 @@ function ConfiguratorApp() {
               {(["lab", "student"] as PriceMode[]).map((mode) => (
                 <button
                   key={mode}
+                  type="button"
+                  aria-pressed={priceMode === mode}
                   onClick={() => setPriceMode(mode)}
                   className={`relative rounded-lg px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
                     priceMode === mode
@@ -297,7 +343,7 @@ function ConfiguratorApp() {
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400 sm:text-base">
               Vælg værktøj, ophæng og sensorer — 3D-billedet af maskinen opdaterer direkte med dine valg,
-              og nedenfor får du den komplette indkøbsliste samlet hos kun 2 danske leverandører.
+              og nedenfor får du den komplette indkøbsliste fra 100 % danske leverandører.
             </p>
           </div>
 
@@ -312,12 +358,19 @@ function ConfiguratorApp() {
         </div>
 
         {/* Machine Selector Tabs (Sliding Spring Pill) */}
-        <div className="mb-8 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/70 p-1.5 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/60">
+        <div
+          role="tablist"
+          aria-label="Vælg robotlab-maskine"
+          className="mb-8 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/70 p-1.5 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/60"
+        >
           {MACHINES.map((m) => {
             const isActive = m.id === activeId;
             return (
               <button
                 key={m.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => startTransition(() => setActiveId(m.id))}
                 aria-busy={isPending}
                 className={`relative flex-1 min-w-[140px] rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
@@ -363,11 +416,13 @@ function ConfiguratorApp() {
                           transition={{ duration: 0.2 }}
                           className="h-full w-full"
                         >
-                          <Suspense fallback={<SceneLoading />}><Interactive3DViewer
-                            machineId={activeMachine.id}
-                            config={config}
-                            onOpenNewWindow={open3DNewWindow}
-                          /></Suspense>
+                          <ViewerErrorBoundary>
+                            <Suspense fallback={<SceneLoading />}><Interactive3DViewer
+                              machineId={activeMachine.id}
+                              config={config}
+                              onOpenNewWindow={open3DNewWindow}
+                            /></Suspense>
+                          </ViewerErrorBoundary>
                         </motion.div>
                       ) : mediaIdx === -1 ? (
                         <motion.div
@@ -1447,6 +1502,7 @@ function OptionCard({
   return (
     <button
       type="button"
+      aria-pressed={selected}
       onClick={onClick}
       className={`group relative flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
         selected

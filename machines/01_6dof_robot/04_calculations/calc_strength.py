@@ -7,13 +7,22 @@ SSOT-forankret Styrke- og Dimensioneringsberegning (calc_strength.py)
 Indlæser samtlige geometriske og kinematiske nøgleparametre direkte fra:
     ../_generator/robot_params.yaml
 
-Beregner 7 konservative lasttilfælde (LC1-LC7) ved:
-  - Nyttelast:       m_payload = 200 g ved TCP i fuld udstrækning R_reach = 217 mm fra J2
+Beregner 7 konservative lasttilfælde (LC1-LC7) + en fuld LED-MOMENTPROFIL LC1-LC4 (J1..J6 + G1) ved:
+  - Nyttelast:       m_payload = 50 g (SSOT: strength_load_basis.payload_g) ved TCP, R_reach = 217 mm fra J2
   - Bevæget arm:     m_arm     = 235 g (fra SSOT shoulder_torque_analysis)
-  - Dynamik:         a_max     = 5,0 m/s^2 spidsacceleration
+  - Dynamik:         a_max     = 1,5 m/s^2 (SSOT; bord-undervisningsrampe 0->150 mm/s på 0,1 s)
   - Materialer:      PETG (B1/B2/M1/M2: XY=32 MPa / Z=20 MPa)
                      PLA+ (øvrige emner: XY=35 MPa / Z=22 MPa)
-  - Servoer:         DS3218 (20 kg·cm), MG996R (9,4 kg·cm), MG90S (1,8 kg·cm)
+  - Servoer:         J1/J2/J3 = DS3218 (20 kg·cm), J4/J5 = TowerPro MG92B (3,5 kg·cm @ 6,0 V / 3,1 @ 5,0 V), J6/G1 = MG90S (1,8 kg·cm);
+                     MG996R (9,4 kg·cm) kun som budget-sammenligning (model_2)
+
+LED-MOMENTPROFIL (SF = 0,70 · T_servo / T_krævet, krav SF >= 1,50 for ALLE led; worst-pose = arm
+fuldt udstrakt horisontalt, J5 pitch horisontalt, 50 g + værktøjsvægt fra SSOT):
+  LC1  Statisk:        tyngde af arm + håndled + værktøj + 50 g (J1: friktions-/kabelmoment, J4/J6: excentrisk last)
+  LC2  Dynamik:        LC1 + inerti ved a_max (SSOT) ved TCP (alfa = a_max / afstand led->TCP), /eta = 0,90
+  LC3  Løft-worst-pose: alle tyngdebidrag x (g + a_max)/g (opadgående acceleration) + tangentiel inerti, /eta
+  LC4  Nødstop/kollision: bremsning fra 120 deg/s (SSOT max_slew_budget) på 100 ms + statisk tyngde, /eta
+J2 modregner M2-aflastningselastikken (SSOT 1,90 kg·cm) på tyngdeleddet; SF uden elastik rapporteres også.
 
 Genererer `values.tex` med rene LaTeX-makroer (dansk decimalkomma uden enheder
 til brug med \\qty{val}{unit} fra aams_engineering.sty, samt punktum-koordinater
@@ -83,6 +92,26 @@ def main() -> None:
     m_nom_kg = float(torque_ssot["nominal_payload_g"]) / 1000.0                  # 0,050 kg
     t_elastic_kgcm = float(torque_ssot["estimated_elastic_relief_kg_cm"])        # 1,90 kg*cm
 
+    basis = ssot["strength_load_basis"]
+    payload_ssot_kg = float(basis["payload_g"]) / 1000.0
+    if abs(payload_ssot_kg - m_nom_kg) > 1e-9:
+        raise ValueError("SSOT-uoverensstemmelse: strength_load_basis.payload_g != nominal_payload_g")
+    m_tool_kg = float(basis["tool_mass_g"]) / 1000.0              # G1..G4 + J6 + MG90S
+    m_wrist_body_kg = float(basis["wrist_body_mass_g"]) / 1000.0  # J5-krop + J6 MG90S
+    util = float(basis["servo_utilization"])                      # 0,70
+    sf_min = float(basis["sf_min_required"])                      # 1,50
+    cat = {k: float(v) for k, v in basis["servo_stall_torque_kg_cm"].items()}
+
+    def servo_kgcm(actuator_key: str) -> float:
+        act = ssot["actuators"][actuator_key]
+        if "stall_torque_kg_cm" in act:                  # SSOT pr. aktuator har forrang
+            return float(act["stall_torque_kg_cm"])
+        model = act["servo_model"]
+        for name, val in cat.items():
+            if name in model:
+                return val
+        raise ValueError(f"Ukendt servomodel for {actuator_key}: {model}")
+
     # Dimensionerende arbejdsudstrækning fra J2 og underarmslængde fra J3 til TCP
     r_reach_mm = 217.0
     r_reach_m = r_reach_mm / 1000.0
@@ -105,17 +134,17 @@ def main() -> None:
     }
 
     # =========================================================================
-    # 3. DRIFTS- OG DYNAMIKGRUNDLAG (200 g NYTTELAST @ R=217 mm, a_max=5,0 m/s^2)
+    # 3. DRIFTS- OG DYNAMIKGRUNDLAG (50 g NYTTELAST @ R=217 mm, a_max fra SSOT)
     # =========================================================================
     g = 9.81                      # m/s^2
-    m_payload_kg = 0.200          # 200 g dimensionerende nyttelast ved TCP
-    a_max_ms2 = 5.0               # 5,0 m/s^2 dynamisk spidsacceleration
+    m_payload_kg = payload_ssot_kg  # 50 g nyttelast fra SSOT (strength_load_basis.payload_g)
+    a_max_ms2 = float(basis["a_max_ms2"])  # SSOT (1,5 m/s^2)
 
     # Servo-specifikationer (moment i Nm)
-    t_ds3218_kgcm = 20.0
-    t_mg996r_kgcm = 9.4
+    t_ds3218_kgcm = cat["DS3218"]
+    t_mg996r_kgcm = cat["MG996R"]
     t_mg996r_6v_kgcm = 11.0
-    t_mg90s_kgcm = 1.8
+    t_mg90s_kgcm = cat["MG90S"]
     t_ds3218_nm = t_ds3218_kgcm * 0.0981        # 1,962 Nm
     t_mg996r_nm = t_mg996r_kgcm * 0.0981        # 0,922 Nm
     t_mg996r_6v_nm = t_mg996r_6v_kgcm * 0.0981  # 1,079 Nm
@@ -128,7 +157,7 @@ def main() -> None:
     r_arm_com_m = r_arm_com_mm / 1000.0
 
     # =========================================================================
-    # LC3 (FORBEREDT FØRST TIL LASTGRUNDLAG): J2 SKULDERSERVO DS3218 vs. MG996R
+    # LC3 (FORBEREDT FØRST TIL LASTGRUNDLAG): J2 SKULDERSERVO DS3218 vs. MG996R (budget)
     # =========================================================================
     eta_j2 = 0.90                 # Rinnegan kuglekrans + 6704ZZ/625ZZ virkningsgrad
     alpha_j2_rads2 = a_max_ms2 / r_reach_m                                       # 23,04 rad/s^2
@@ -198,7 +227,7 @@ def main() -> None:
     f_j3_stall_ds_n = t_ds3218_nm / l1_m                                         # 21,80 N
     f_j3_dyn_n = t_j2_dyn_nm / l1_m                                              # 13,23 N
 
-    # Ved fuld dynamisk drift (200 g, 5,0 m/s^2)
+    # Ved fuld dynamisk drift (50 g, 5,0 m/s^2)
     mb_m2_dyn_nmm = k_m2_share * (t_j2_dyn_nm * 1000.0)
     tt_m2_dyn_nmm = 0.25 * f_j3_dyn_n * e_z_m2_mm
     sigma_b_m2_dyn = mb_m2_dyn_nmm / w_m2_net_mm3
@@ -215,16 +244,20 @@ def main() -> None:
     sf_lc1_ds = mat["petg_xy_mpa"] / sigma_vm_m2_ds
 
     # =========================================================================
-    # LC2: J2/J3 HYBRIDLEJER (6704ZZ + 625ZZ) & B1 Ø4,90 mm 625ZZ-TAP (Z-LAG)
+    # LC2: J2/J3 HYBRIDLEJER (6704ZZ + 625ZZ) & M5x12 STÅLBOLT (8.8) GENNEM 625ZZ
     # =========================================================================
-    d_trun_mm = 4.90              # Massiv Ø4,90 mm akseltap på B1 og F1
-    a_trun_mm = 3.50              # Konservativ udkragning fra boss-skulder til 625ZZ center
-    a_trun_mm2 = 0.25 * math.pi * (d_trun_mm ** 2)                               # 18,86 mm^2
-    w_trun_mm3 = (math.pi / 32.0) * (d_trun_mm ** 3)                             # 11,55 mm^3
+    # +Z-siden bæres IKKE længere af en printet PETG-tap, men af en ISO 4762 M5x12 8.8 stålbolt
+    # gennem 625ZZ-indervæddet (Ø5,1 mm gennemgående hul i B1/F1 + ISO 4032 M5 møtrik i sekskantlomme).
+    d_trun_mm = 5.0               # M5 skaft (nominel)
+    d_bolt_core_mm = 4.25         # Spændingstværsnitsdiameter (As = 14,2 mm^2 => d_s = 4,25 mm)
+    a_trun_mm = 3.50              # Konservativ udkragning fra B1/F1-bossens skulder til 625ZZ-midte
+    a_trun_mm2 = 14.2             # M5 spændingstværsnit As (ISO 898-1)
+    w_trun_mm3 = (math.pi / 32.0) * (d_bolt_core_mm ** 3)                        # 7,54 mm^3
+    rp_bolt_88_mpa = 640.0        # Flydegrænse 8.8 (Rp0,2)
 
     # Samlet radial skulderreaktion (drift og DS3218 stall + egenvægt)
-    f_r_j2_dyn_n = (m_payload_kg + m_arm_kg) * (g + a_max_ms2)                   # 6,44 N
-    f_r_j2_ds_n = f_j3_stall_ds_n + (m_payload_kg + m_arm_kg) * g                # 26,07 N
+    f_r_j2_dyn_n = (m_payload_kg + m_arm_kg) * (g + a_max_ms2)
+    f_r_j2_ds_n = f_j3_stall_ds_n + (m_payload_kg + m_arm_kg) * g
 
     # Konservativ lejedeling: 6704ZZ (-Z drivside) 60 %, 625ZZ (+Z støtteside) 50 %
     fr_6704_dyn_n = 0.60 * f_r_j2_dyn_n
@@ -232,16 +265,18 @@ def main() -> None:
     fr_625_dyn_n = 0.50 * f_r_j2_dyn_n
     fr_625_ds_n = 0.50 * f_r_j2_ds_n
 
-    # B1 Ø4,90 mm tap i PETG Z-lag (20 MPa)
+    # M5-bolt: udkraget bøjning + tværsnitsforskydning (von Mises), konservativt med spændingstværsnit
     sigma_b_trun_dyn = (fr_625_dyn_n * a_trun_mm) / w_trun_mm3
     tau_trun_dyn = (4.0 / 3.0) * (fr_625_dyn_n / a_trun_mm2)
     sigma_vm_trun_dyn = math.sqrt(sigma_b_trun_dyn ** 2 + 3.0 * tau_trun_dyn ** 2)
-    sf_lc2_trun_dyn = mat["petg_z_mpa"] / sigma_vm_trun_dyn
+    sf_lc2_trun_dyn = rp_bolt_88_mpa / sigma_vm_trun_dyn
 
     sigma_b_trun_ds = (fr_625_ds_n * a_trun_mm) / w_trun_mm3
     tau_trun_ds = (4.0 / 3.0) * (fr_625_ds_n / a_trun_mm2)
     sigma_vm_trun_ds = math.sqrt(sigma_b_trun_ds ** 2 + 3.0 * tau_trun_ds ** 2)
-    sf_lc2_trun_ds = mat["petg_z_mpa"] / sigma_vm_trun_ds
+    sf_lc2_trun_ds = rp_bolt_88_mpa / sigma_vm_trun_ds
+    # Aksial boltlast (kun montage-/sidelast, M5 8.8 aksial flydelast = Rp*As)
+    f_bolt_axial_cap_n = rp_bolt_88_mpa * a_trun_mm2                             # 9 088 N
 
     # 6704ZZ (Ø20xØ27x4 mm): C = 1040 N, C0 = 730 N
     c_6704_n = 1040.0
@@ -261,9 +296,9 @@ def main() -> None:
     s0_625_ds = c0_625_n / fr_625_ds_n
 
     # =========================================================================
-    # LC4: J3 ALBUESERVO MG996R & F1/F2 UNDERARM L-OFFSET (-52, +35,5 mm)
+    # LC4: J3 ALBUESERVO DS3218 & F1/F2 UNDERARM L-OFFSET (-52, +35,5 mm)
     # =========================================================================
-    m_fore_kg = 0.155             # F1/F2 + J4..J6 + G1..G4 + 4x MG90S (~155 g)
+    m_fore_kg = m_arm_kg - 0.080  # F1/F2 + J4..J6 + G1..G4 + 4x MG90S (= 155 g; 80 g = M1/M2 + J3-servo)
     r_fore_com_m = 0.095          # Massemidtpunkt fra J3-akse (~95 mm)
     eta_j3 = 0.90
     alpha_j3_rads2 = a_max_ms2 / l_j3_tcp_m                                      # 23,81 rad/s^2
@@ -280,10 +315,11 @@ def main() -> None:
         + (m_nom_kg * (l_j3_tcp_m ** 2) + m_fore_kg * (r_fore_com_m ** 2)) * alpha_j3_rads2
     ) / eta_j3                                                                   # 0,370 Nm
 
-    sf_lc4_mg_stat = t_mg996r_nm / t_j3_stat_nm                                  # 1,66
-    sf_lc4_mg_dyn_5v = t_mg996r_nm / t_j3_dyn_nm                                 # 1,04
-    sf_lc4_mg_dyn_6v = t_mg996r_6v_nm / t_j3_dyn_nm                              # 1,22
-    sf_lc4_mg_nom = t_mg996r_nm / t_j3_nom_dyn_nm                                # 2,49
+    t_j3_servo_nm = servo_kgcm("j3_elbow_pitch") * 0.0981                        # DS3218 20 kg*cm
+    sf_lc4_mg_stat = t_j3_servo_nm / t_j3_stat_nm
+    sf_lc4_mg_dyn_5v = t_j3_servo_nm / t_j3_dyn_nm
+    sf_lc4_mg_dyn_6v = util * t_j3_servo_nm / t_j3_dyn_nm                        # 70 %-udnyttelse (tidl. 6 V MG996R)
+    sf_lc4_mg_nom = t_j3_servo_nm / t_j3_nom_dyn_nm
 
     # F1/F2 underarms L-knæ (PLA+ XY=35 MPa): konservativt nettosnit ved J3/J4-lomme
     # Total bredde 37,5 mm minus 18,4 mm servolomme og aero-riller -> b_net = 16,0 mm, H_knæ = 26,0 mm
@@ -291,7 +327,7 @@ def main() -> None:
     h_f_knee_mm = 26.0
     w_f_net_mm3 = (b_f_net_mm * (h_f_knee_mm ** 2)) / 6.0                        # 1802,7 mm^3
     kt_l_offset = 1.80            # Kærvfaktor ved indvendigt L-offset hjørne (-52, +35,5 mm)
-    sigma_f_mg_mpa = kt_l_offset * (t_mg996r_nm * 1000.0) / w_f_net_mm3          # 0,92 MPa
+    sigma_f_mg_mpa = kt_l_offset * (t_j3_servo_nm * 1000.0) / w_f_net_mm3          # 0,92 MPa
     sf_lc4_f_xy = mat["pla_xy_mpa"] / sigma_f_mg_mpa                             # 38,0
     sf_lc4_f_z = mat["pla_z_mpa"] / sigma_f_mg_mpa                               # 23,9
 
@@ -304,7 +340,7 @@ def main() -> None:
     w_qc_neck_mm3 = i_qc_neck_mm4 / (0.5 * d_qc_root_mm)                         # 394,2 mm^3
     wt_qc_neck_mm3 = 2.0 * w_qc_neck_mm3                                         # 788,3 mm^3
 
-    m_grip_kg = 0.055             # G1..G4 + MG90S griber (~55 g)
+    m_grip_kg = m_tool_kg         # G1..G4 + J6 + MG90S (SSOT strength_load_basis.tool_mass_g)
     f_tcp_dyn_n = (m_payload_kg + m_grip_kg) * (g + a_max_ms2)                   # 3,78 N
     mb_qc_nmm = f_tcp_dyn_n * l_tool_mm                                          # 279,5 Nmm
     tt_qc_nmm = t_mg90s_nm * 1000.0                                              # 176,6 Nmm (J6 MG90S stall)
@@ -329,7 +365,7 @@ def main() -> None:
     sigma_vm_wing = math.sqrt(sigma_b_wing ** 2 + 3.0 * tau_wing ** 2)
     sf_lc5_wing_z = mat["pla_z_mpa"] / sigma_vm_wing
 
-    # Radial M3x6 sikringsskrue i G1 mod utilsigtet bajonet-oplåsning ved J6 MG90S stall
+    # Radial M3x10 sikringsskrue i G1 mod utilsigtet bajonet-oplåsning ved J6 MG90S stall
     d_m3_core_mm = 2.45
     r_lock_mm = 0.5 * d_qc_root_mm                                               # 8,0 mm
     f_lock_n = tt_qc_nmm / r_lock_mm                                             # 22,07 N
@@ -338,7 +374,6 @@ def main() -> None:
 
     # J4/J5 hollow tube (Ø36/Ø8 mm i J4 -> enormt modstandsmoment; verificér J5-momentnote)
     l_j5_tcp_m = (l3_wrist_mm + l_tool_mm) / 1000.0                              # 0,1273 m
-    t_j5_stat_200g_nm = m_payload_kg * g * l_j5_tcp_m                            # 0,250 Nm
     t_j5_stat_50g_nm = m_nom_kg * g * l_j5_tcp_m                                 # 0,062 Nm
 
     # =========================================================================
@@ -352,7 +387,7 @@ def main() -> None:
     f_pin_mg90s_n = (t_mg90s_nm * 1000.0) / (2.0 * r_horn_mm)                    # 12,33 N pr. stift
     f_clamp_n = eta_yoke * f_pin_mg90s_n                                         # 9,25 N klemmekraft pr. kæbe
 
-    # Grebssikkerhed for 200 g nyttelast ved a_max = 5,0 m/s^2
+    # Grebssikkerhed for 50 g nyttelast ved a_max = 5,0 m/s^2
     mu_jaw = 0.45
     f_pay_dyn_n = m_payload_kg * (g + a_max_ms2)                                 # 2,96 N
     f_grip_hold_n = 2.0 * mu_jaw * f_clamp_n                                     # 8,32 N
@@ -430,6 +465,92 @@ def main() -> None:
     sf_lc7_base_clamp = mat["steel_rp02_mpa"] / sigma_m4_base_mpa                # > 400
 
     # =========================================================================
+    # LED-MOMENTPROFIL LC1-LC4 FOR ALLE LED (J1..J6 + G1) — SF = 0,70*T_servo / T_krævet
+    # =========================================================================
+    eta_j = 0.90
+    omega_stop = math.radians(120.0)                  # SSOT max_slew_budget_deg_per_s
+    t_stop_s = 0.100                                  # bremsetid ved nødstop/kollision
+    alpha_stop = omega_stop / t_stop_s                # 41,9 rad/s^2
+    m_up_kg = m_arm_kg - m_fore_kg                    # M1/M2 + J3-servo (80 g)
+    r_up_m = 0.045
+    l_j2_tcp_m = l1_m + l_j3_tcp_m                    # 0,300 m (SSOT maks. udstrækning)
+    r_fore_j2_m = l1_m + r_fore_com_m
+    r_tool5_m = (l3_wrist_mm + 40.0) / 1000.0         # værktøjs-COM fra J5 (J6-flange + 40 mm)
+    r_body5_m = 0.030
+    sin_j5 = math.sin(math.radians(75.0))             # J5 workspace-grænse ±75 deg -> arm for J4-rulle
+    e_roll_m = 0.020                                  # nyttelast-excentricitet fra J6-akse
+    e_tool_m = 0.005                                  # værktøjs-excentricitet fra J6-akse
+    t_fric_j1_nm = 0.05                               # antaget drejekrans-/kabelfriktion (0,5 kg*cm)
+    r_roll_tcp_m = 0.050                              # alfa_rulle = a_max / 50 mm
+
+    # (masse, gravitationsarm, inertiarm) pr. led — fuldt udstrakt horisontalt, J5 horisontal
+    loads = {
+        "J1": ([(m_up_kg, r_up_m), (m_fore_kg, r_fore_j2_m), (m_payload_kg, l_j2_tcp_m)], l_j2_tcp_m, 0.0),
+        "J2": ([(m_up_kg, r_up_m), (m_fore_kg, r_fore_j2_m), (m_payload_kg, l_j2_tcp_m)], l_j2_tcp_m, 0.0),
+        "J3": ([(m_fore_kg, r_fore_com_m), (m_payload_kg, l_j3_tcp_m)], l_j3_tcp_m, 0.0),
+        "J4": ([(m_wrist_body_kg + m_tool_kg, sin_j5 * 0.045), (m_payload_kg, sin_j5 * l_j5_tcp_m)], sin_j5 * l_j5_tcp_m, 0.0),
+        "J5": ([(m_wrist_body_kg, r_body5_m), (m_tool_kg, r_tool5_m), (m_payload_kg, l_j5_tcp_m)], l_j5_tcp_m, 0.0),
+        "J6": ([(m_tool_kg, e_tool_m), (m_payload_kg, e_roll_m)], r_roll_tcp_m, 0.0),
+    }
+    servo_keys = {"J1": "j1_base_yaw", "J2": "j2_shoulder_pitch", "J3": "j3_elbow_pitch",
+                  "J4": "j4_forearm_roll", "J5": "j5_wrist_pitch", "J6": "j6_tool_roll", "G1": "g1_gripper"}
+    servo_nm = {j: servo_kgcm(k) * 0.0981 for j, k in servo_keys.items()}
+    servo_nm_use = {j: util * v for j, v in servo_nm.items()}
+
+    def joint_lc(j: str, elastic_nm: float = 0.0) -> list[float]:
+        masses, l_tcp, _ = loads[j]
+        t_g = 0.0 if j == "J1" else sum(m * g * r for m, r in masses)  # J1 har lodret akse: intet tyngdemoment
+        i_tot = sum(m * r ** 2 for m, r in masses)                # inerti om leddet
+        alpha = a_max_ms2 / l_tcp
+        fric = t_fric_j1_nm if j == "J1" else 0.0
+        lcs = []
+        lcs.append((t_g - elastic_nm + fric))                                                   # LC1
+        lcs.append(((t_g - elastic_nm + fric) + i_tot * alpha) / eta_j)                         # LC2
+        lcs.append(((t_g * (g + a_max_ms2) / g - elastic_nm + fric) + i_tot * alpha) / eta_j)   # LC3
+        lcs.append(((t_g - elastic_nm + fric) + i_tot * alpha_stop) / eta_j)                    # LC4
+        return [max(x, 1e-6) for x in lcs]
+
+    # LC1 er statisk (ingen virkningsgradsfaktor); G1 beregnes via klemmekraft
+    t_req = {j: joint_lc(j, t_elastic_nm if j == "J2" else 0.0) for j in loads}
+    t_req_j2_noel = joint_lc("J2", 0.0)
+    f_eff_g1 = [m_payload_kg * g,
+                m_payload_kg * math.hypot(g, a_max_ms2),
+                m_payload_kg * (g + a_max_ms2),
+                m_payload_kg * (g + alpha_stop * l_j2_tcp_m)]
+    t_req["G1"] = [max((f / (2.0 * mu_jaw)) * 2.0 * (r_horn_mm / 1000.0) / eta_yoke, 1e-6) for f in f_eff_g1]
+    sf_prof = {j: [servo_nm_use[j] / t for t in ts] for j, ts in t_req.items()}
+    sf_prof_j2_noel = [servo_nm_use["J2"] / t for t in t_req_j2_noel]
+    sf_min_joint = {j: min(v) for j, v in sf_prof.items()}
+    # MG92B ved 5,0 V (3,1 kg*cm) i stedet for 6,0 V (3,5): SF skalerer lineært med servomomentet
+    mg92b_5v = float(basis.get("mg92b_stall_torque_kg_cm_5v", 3.1))
+    sf_min_5v = {j: sf_min_joint[j] * mg92b_5v / servo_kgcm(k)
+                 for j, k in (("J4", "j4_forearm_roll"), ("J5", "j5_wrist_pitch"))}
+    print(f"  MG92B @ 5,0 V ({mg92b_5v} kg*cm): min SF J4={sf_min_5v['J4']:.2f}, J5={sf_min_5v['J5']:.2f}"
+          f" (krav {sf_min:.2f}; 6,0 V forsyning kræves for fuld margin)")
+    prof_ok = all(v >= sf_min for v in sf_min_joint.values())
+
+    # Maks. nyttelast (g) pr. led der giver SF = sf_min i hver LC (kun led med lineær payload-afhængighed)
+    def max_payload_g(j: str) -> list[float]:
+        out = []
+        for lc in range(4):
+            lo, hi = 0.0, 0.5
+            for _ in range(40):
+                mid = 0.5 * (lo + hi)
+                saved = m_payload_kg
+                masses, l_tcp, z = loads[j]
+                new_masses = [(mid if abs(m - saved) < 1e-12 else m, r) for m, r in masses]
+                loads[j] = (new_masses, l_tcp, z)
+                ts = joint_lc(j, t_elastic_nm if j == "J2" else 0.0)
+                loads[j] = (masses, l_tcp, z)
+                if servo_nm_use[j] / ts[lc] >= sf_min:
+                    lo = mid
+                else:
+                    hi = mid
+            out.append(lo * 1000.0)
+        return out
+    pay_max_g = {j: max_payload_g(j) for j in ("J4", "J5")}
+
+    # =========================================================================
     # 4. SKRIV values.tex (RENE VÆRDIER UDEN ENHEDER — DANSK KOMMA)
     # =========================================================================
     macros: list[tuple[str, str]] = [
@@ -485,7 +606,7 @@ def main() -> None:
         ("valSigmaVmArmDs", dk(sigma_vm_m2_ds, 2)),
         ("valSfArmDs", dk(sf_lc1_ds, 2)),
         # LC2: Hybride lejer & B1 Ø4,90 tap
-        ("valDtrun", dk(d_trun_mm, 2)),
+        ("valDtrun", dk(d_trun_mm, 1)),
         ("valAtrun", dk(a_trun_mm, 2)),
         ("valAtrunArea", dk(a_trun_mm2, 2)),
         ("valWtrun", dk(w_trun_mm3, 2)),
@@ -559,7 +680,6 @@ def main() -> None:
         ("valFlock", dk(f_lock_n, 2)),
         ("valTauMthreeLock", dk(tau_m3_lock_mpa, 2)),
         ("valSfMthreeLock", dk(sf_lc5_m3_lock, 1)),
-        ("valTjfiveTwoh", dk(t_j5_stat_200g_nm, 3)),
         ("valTjfiveFifty", dk(t_j5_stat_50g_nm, 3)),
         # LC6: G1..G4 Scotch-Yoke parallelgriber
         ("valStrokeTot", dk(stroke_tot_mm, 1)),
@@ -598,6 +718,34 @@ def main() -> None:
         ("valSfBaseClamp", dk(sf_lc7_base_clamp, 0)),
     ]
 
+    jn = {"J1": "Jone", "J2": "Jtwo", "J3": "Jthree", "J4": "Jfour", "J5": "Jfive", "J6": "Jsix", "G1": "Gone"}
+    lcn = ["One", "Two", "Three", "Four"]
+    for j in servo_keys:
+        macros.append((f"valProfServoKg{jn[j]}", dk(servo_nm[j] / 0.0981, 1)))
+        macros.append((f"valProfServoSeventy{jn[j]}", dk(servo_nm_use[j], 3)))
+        macros.append((f"valProfSfMin{jn[j]}", dk(sf_min_joint[j], 2)))
+        macros.append((f"valProfStatus{jn[j]}", r"\passbadge" if sf_min_joint[j] >= sf_min else r"\failbadge"))
+        for k, lcname in enumerate(lcn):
+            macros.append((f"valProfT{jn[j]}Lc{lcname}", dk(t_req[j][k], 3)))
+            macros.append((f"valProfSf{jn[j]}Lc{lcname}", dk(sf_prof[j][k], 2)))
+    macros += [
+        ("valProfSfMinReq", dk(sf_min, 2)),
+        ("valProfSfMinJfourVfive", dk(sf_min_5v["J4"], 2)),
+        ("valProfSfMinJfiveVfive", dk(sf_min_5v["J5"], 2)),
+        ("valMgBstallFiveV", dk(mg92b_5v, 1)),
+        ("valProfUtil", dk(util * 100.0, 0)),
+        ("valProfToolG", dk(m_tool_kg * 1000.0, 0)),
+        ("valProfWristBodyG", dk(m_wrist_body_kg * 1000.0, 1)),
+        ("valProfJtwoNoElLcFour", dk(sf_prof_j2_noel[3], 2)),
+        ("valProfJtwoNoElLcThree", dk(sf_prof_j2_noel[2], 2)),
+        ("valProfPayMaxJfiveLcOne", dk(pay_max_g["J5"][0], 0)),
+        ("valProfPayMaxJfiveLcThree", dk(pay_max_g["J5"][2], 0)),
+        ("valProfPayMaxJfourLcOne", dk(pay_max_g["J4"][0], 0)),
+        ("valProfPayMaxJfourLcThree", dk(pay_max_g["J4"][2], 0)),
+        ("valFboltAxialCap", dk(f_bolt_axial_cap_n, 0)),
+        ("valRpBolt", dk(rp_bolt_88_mpa, 0)),
+    ]
+
     lines = [
         "% =============================================================================",
         "% AUTO-GENERERET AF calc_strength.py FRA ../_generator/robot_params.yaml",
@@ -627,26 +775,26 @@ def main() -> None:
         f"DS3218 stall={sigma_vm_m2_ds:.2f} MPa (SF={sf_lc1_ds:.2f})"
     )
     print(
-        f"LC2 (6704ZZ/625ZZ & B1 Ø4,90 Z-lag): tap dyn SF={sf_lc2_trun_dyn:.1f}, "
+        f"LC2 (6704ZZ/625ZZ & M5x12 8.8 stålbolt): bolt dyn SF={sf_lc2_trun_dyn:.1f}, "
         f"DS3218 stall={sigma_vm_trun_ds:.2f} MPa (SF={sf_lc2_trun_ds:.2f}) | "
         f"6704ZZ S0={s0_6704_ds:.1f}, L10h={l10h_6704/1e9:.2f}e9 h | "
         f"625ZZ S0={s0_625_ds:.1f}, L10h={l10h_625/1e9:.2f}e9 h"
     )
     print(
-        f"LC3 (J2 DS3218 vs MG996R @ 200 g): T_stat={t_j2_stat_nm:.3f} Nm, T_dyn={t_j2_dyn_nm:.3f} Nm | "
+        f"LC3 (J2 DS3218 vs MG996R @ 50 g): T_stat={t_j2_stat_nm:.3f} Nm, T_dyn={t_j2_dyn_nm:.3f} Nm | "
         f"DS3218 stat={sf_lc3_ds_stat:.2f}, dyn stall={sf_lc3_ds_dyn_stall:.2f}, 70%={sf_lc3_ds_dyn_70:.2f} "
         f"(m. elastik: 70%={sf_lc3_ds_dyn_el_70:.2f}) | "
         f"MG996R dyn stall={sf_lc3_mg_dyn_stall:.2f} (50 g m. elastik: {sf_lc3_mg_nom_stall:.2f} / 70%={sf_lc3_mg_nom_70:.2f})"
     )
     print(
-        f"LC4 (J3 MG996R & F1/F2 L-offset): T_stat={t_j3_stat_nm:.3f} Nm (SF={sf_lc4_mg_stat:.2f}), "
-        f"T_dyn={t_j3_dyn_nm:.3f} Nm (5V={sf_lc4_mg_dyn_5v:.2f}, 6V={sf_lc4_mg_dyn_6v:.2f}, 50g={sf_lc4_mg_nom:.2f}) | "
+        f"LC4 (J3 DS3218 & F1/F2 L-offset): T_stat={t_j3_stat_nm:.3f} Nm (SF_stall={sf_lc4_mg_stat:.2f}), "
+        f"T_dyn={t_j3_dyn_nm:.3f} Nm (stall={sf_lc4_mg_dyn_5v:.2f}, 70%={sf_lc4_mg_dyn_6v:.2f}, 50g={sf_lc4_mg_nom:.2f}) | "
         f"F1/F2 PLA+ sigma={sigma_f_mg_mpa:.2f} MPa (SF_XY={sf_lc4_f_xy:.1f}, SF_Z={sf_lc4_f_z:.1f})"
     )
     print(
         f"LC5 (J4..J6 & J6_QUICK_CHANGE): neck={sigma_vm_qc:.2f} MPa (SF_Z={sf_lc5_qc_neck_z:.1f}) | "
         f"2x vinger={sigma_vm_wing:.2f} MPa (SF_Z={sf_lc5_wing_z:.2f}) | "
-        f"M3x6 sikring={tau_m3_lock_mpa:.2f} MPa (SF={sf_lc5_m3_lock:.1f})"
+        f"M3x10 sikring={tau_m3_lock_mpa:.2f} MPa (SF={sf_lc5_m3_lock:.1f})"
     )
     print(
         f"LC6 (G1..G4 Scotch-Yoke MG90S): F_klem={f_clamp_n:.2f} N, greb SF={sf_lc6_hold:.2f} | "
@@ -658,8 +806,23 @@ def main() -> None:
         f"vælt u/fødder={sf_lc7_tip_no_feet:.2f} | m/S1+S2 stat={sf_lc7_tip_feet_stat:.2f}, "
         f"dyn={sf_lc7_tip_feet_dyn:.2f} | 2xM4 bordspænding SF={sf_lc7_base_clamp:.0f}"
     )
+    print("-" * 80)
+    print(f"LED-MOMENTPROFIL (SF = {util:.2f}*T_servo/T_krævet, krav >= {sf_min:.2f}; nyttelast {m_payload_kg*1000:.0f} g, værktøj {m_tool_kg*1000:.0f} g)")
+    for j in servo_keys:
+        row = "  ".join(f"LC{k+1}: T={t_req[j][k]:.3f} SF={sf_prof[j][k]:.2f}" for k in range(4))
+        print(f"  {j}: 0,7*T_servo={servo_nm_use[j]:.3f} Nm | {row} | min SF={sf_min_joint[j]:.2f} {'OK' if sf_min_joint[j] >= sf_min else 'FEJL'}")
+    for j in servo_keys:
+        req = max(sf_min * t / util / 0.0981 for t in t_req[j])
+        print(f"  {j}: krævet stall-moment for SF>={sf_min:.2f} @ {util*100:.0f} %: {req:.2f} kg*cm (valgt {servo_nm[j]/0.0981:.1f})")
+    print(f"  J2 uden elastik: LC3 SF={sf_prof_j2_noel[2]:.2f}, LC4 SF={sf_prof_j2_noel[3]:.2f}")
+    print(f"  Maks. nyttelast for SF>={sf_min:.2f}: J5 LC1/LC3 = {pay_max_g['J5'][0]:.0f}/{pay_max_g['J5'][2]:.0f} g, J4 LC1/LC3 = {pay_max_g['J4'][0]:.0f}/{pay_max_g['J4'][2]:.0f} g")
+    print(f"  M5x12 8.8 bolt: SF_dyn={sf_lc2_trun_dyn:.0f}, SF_DS3218-stall={sf_lc2_trun_ds:.0f}")
     print("=" * 80)
     print(f"[OK] Skrev {len(macros)} makroer til {VALUES_TEX_PATH}")
+    if not prof_ok:
+        bad = ", ".join(f"{j} (SF={v:.2f})" for j, v in sf_min_joint.items() if v < sf_min)
+        print(f"[FEJL] SF < {sf_min:.2f} ved {util*100:.0f} % servokapacitet: {bad}")
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -109,6 +109,8 @@ static constexpr float   MIMIC_OVERRIDE_DEADBAND_ADC = 50.0f; // ~2.2-3.6° på 
 static constexpr uint8_t MIMIC_OVERRIDE_TICKS        = 3;     // 3 sammenhængende 200 Hz ticks (15 ms debounce)
 
 // Pulsbredde- og vinkelgrænser pr. aktuator (5-Gate OpenCASCADE Rev I + robot_params.yaml)
+// Round 2: min/max_deg = KOLLISIONSCERTIFICERET område: servo-grad = 90 + CAD-vinkel (J1 +-90, J2 0..+45, J3 -75..0, J4 +-90, J5 -75..+45, J6 +-90),
+// jf. verify_pakke1_interferences.py / robot_params.yaml kinematics.certified_workspace_deg. Fortegn skal bekræftes fysisk ved første opstart.
 struct ActuatorConfig {
   uint16_t min_us;
   uint16_t max_us;
@@ -119,13 +121,13 @@ struct ActuatorConfig {
 };
 
 static const ActuatorConfig ACTUATOR_CFG[NUM_ACTUATORS] = {
-  { 540, 2400,  0.0f, 180.0f, 90.0f, (MODEL_2_STUDENT_BUDGET ? 120.0f : 240.0f) }, // J1 Turret Yaw (MG996R)
-  { 500, 2500, 15.0f, 165.0f, 90.0f, (MODEL_2_STUDENT_BUDGET ? 120.0f : 200.0f) }, // J2 Shoulder Pitch (DS3218 / MG996R)
-  { 540, 2400, 15.0f, 165.0f, 90.0f, (MODEL_2_STUDENT_BUDGET ? 120.0f : 240.0f) }, // J3 Elbow Pitch (MG996R)
-  { 600, 2300,  0.0f, 180.0f, 90.0f, (MODEL_2_STUDENT_BUDGET ? 120.0f : 300.0f) }, // J4 Forearm Roll (SG90/MG90S — Size-S Rinnegan)
-  { 600, 2300, 15.0f, 165.0f, 90.0f, (MODEL_2_STUDENT_BUDGET ? 120.0f : 300.0f) }, // J5 Wrist Pitch (SG90/MG90S — Size-S Rinnegan)
-  { 600, 2300,  0.0f, 180.0f, 90.0f, (MODEL_2_STUDENT_BUDGET ? 120.0f : 300.0f) }, // J6 Tool Roll (SG90/MG90S — Size-S Rinnegan Bajonet)
-  { 600, 2300, 39.0f,  65.2f, 40.0f, (MODEL_2_STUDENT_BUDGET ? 120.0f : 300.0f) }  // G1 Parallel-griber (MG90S, 39.0° lukket..65.2° åben)
+  { 540, 2400,  0.0f, 180.0f, 90.0f, 120.0f }, // J1 Turret Yaw (DS3218) - styrkeberegnet maks. 120 deg/s (LC4)
+  { 500, 2500, 90.0f, 135.0f, 90.0f, 120.0f }, // J2 Shoulder Pitch (DS3218) - certificeret CAD 0..+45 deg, maks. 120 deg/s (LC4)
+  { 540, 2400, 15.0f,  90.0f, 90.0f, 120.0f }, // J3 Elbow Pitch (DS3218) - certificeret CAD -75..0 deg, maks. 120 deg/s (LC4)
+  { 600, 2300,  0.0f, 180.0f, 90.0f, 120.0f }, // J4 Forearm Roll (MG92B @ 6.0 V — Size-S Rinnegan), maks. 120 deg/s (LC4)
+  { 600, 2300, 15.0f, 135.0f, 90.0f, 120.0f }, // J5 Wrist Pitch (MG92B @ 6.0 V) - certificeret CAD -75..+45 deg, maks. 120 deg/s (LC4)
+  { 600, 2300,  0.0f, 180.0f, 90.0f, 120.0f }, // J6 Tool Roll (MG90S — Size-S Rinnegan Bajonet), maks. 120 deg/s (LC4)
+  { 600, 2300, 39.0f,  65.2f, 40.0f, 120.0f }  // G1 Parallel-griber (MG90S, 39.0° lukket..65.2° åben), maks. 120 deg/s (LC4)
 };
 
 // ============================================================================

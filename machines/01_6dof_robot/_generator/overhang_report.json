@@ -1,0 +1,383 @@
+{
+  "limit_deg": 44.0,
+  "support_area_threshold_mm2": 15.0,
+  "parts": {
+    "B1.stl": {
+      "plate_orientation_overhang_mm2": 1104.8,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 1104.8,
+      "all_orientations_mm2": {
+        "z+": 1104.8,
+        "z-": 2553.2,
+        "y+": 2576.7,
+        "y-": 2252.6,
+        "x+": 1323.6,
+        "x-": 1549.0
+      }
+    },
+    "B2.stl": {
+      "plate_orientation_overhang_mm2": 525.7,
+      "best_orientation": "z-",
+      "best_overhang_mm2": 525.7,
+      "all_orientations_mm2": {
+        "z+": 1755.9,
+        "z-": 525.7,
+        "y+": 2663.3,
+        "y-": 2435.6,
+        "x+": 1609.4,
+        "x-": 1874.3
+      }
+    },
+    "F1.stl": {
+      "plate_orientation_overhang_mm2": 1936.9,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 1936.9,
+      "all_orientations_mm2": {
+        "z+": 1936.9,
+        "z-": 4235.3,
+        "y+": 2239.8,
+        "y-": 2350.6,
+        "x+": 2698.6,
+        "x-": 2536.6
+      }
+    },
+    "F2.stl": {
+      "plate_orientation_overhang_mm2": 1334.3,
+      "best_orientation": "z-",
+      "best_overhang_mm2": 1334.3,
+      "all_orientations_mm2": {
+        "z+": 3441.6,
+        "z-": 1334.3,
+        "y+": 2271.4,
+        "y-": 2369.9,
+        "x+": 2770.3,
+        "x-": 2648.8
+      }
+    },
+    "G1.stl": {
+      "plate_orientation_overhang_mm2": 1606.1,
+      "best_orientation": "x+",
+      "best_overhang_mm2": 1093.5,
+      "all_orientations_mm2": {
+        "z+": 1606.1,
+        "z-": 1433.1,
+        "y+": 2730.5,
+        "y-": 2384.3,
+        "x+": 1093.5,
+        "x-": 1260.1
+      }
+    },
+    "G2.stl": {
+      "plate_orientation_overhang_mm2": 25.4,
+      "best_orientation": "x+",
+      "best_overhang_mm2": 0.0,
+      "all_orientations_mm2": {
+        "z+": 25.4,
+        "z-": 25.4,
+        "y+": 25.4,
+        "y-": 25.4,
+        "x+": 0.0,
+        "x-": 0.0
+      }
+    },
+    "G3.stl": {
+      "plate_orientation_overhang_mm2": 121.6,
+      "best_orientation": "z-",
+      "best_overhang_mm2": 121.6,
+      "all_orientations_mm2": {
+        "z+": 439.2,
+        "z-": 121.6,
+        "y+": 246.8,
+        "y-": 246.7,
+        "x+": 448.9,
+        "x-": 482.7
+      }
+    },
+    "G4.stl": {
+      "plate_orientation_overhang_mm2": 120.8,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 120.8,
+      "all_orientations_mm2": {
+        "z+": 120.8,
+        "z-": 495.5,
+        "y+": 250.5,
+        "y-": 250.4,
+        "x+": 466.0,
+        "x-": 500.5
+      }
+    },
+    "J4_RINNEGAN_ROLL.stl": {
+      "plate_orientation_overhang_mm2": 1169.7,
+      "best_orientation": "y+",
+      "best_overhang_mm2": 1039.9,
+      "all_orientations_mm2": {
+        "z+": 1169.7,
+        "z-": 1169.6,
+        "y+": 1039.9,
+        "y-": 1047.6,
+        "x+": 1115.5,
+        "x-": 1248.2
+      }
+    },
+    "J5_RINNEGAN_WRIST.stl": {
+      "plate_orientation_overhang_mm2": 2872.2,
+      "best_orientation": "x-",
+      "best_overhang_mm2": 1089.5,
+      "all_orientations_mm2": {
+        "z+": 2872.2,
+        "z-": 2765.2,
+        "y+": 2637.4,
+        "y-": 2995.6,
+        "x+": 1315.9,
+        "x-": 1089.5
+      }
+    },
+    "J6_QUICK_CHANGE.stl": {
+      "plate_orientation_overhang_mm2": 647.3,
+      "best_orientation": "x-",
+      "best_overhang_mm2": 424.8,
+      "all_orientations_mm2": {
+        "z+": 647.3,
+        "z-": 647.6,
+        "y+": 649.6,
+        "y-": 644.7,
+        "x+": 545.7,
+        "x-": 424.8
+      }
+    },
+    "M1.stl": {
+      "plate_orientation_overhang_mm2": 4022.2,
+      "best_orientation": "x+",
+      "best_overhang_mm2": 1154.0,
+      "all_orientations_mm2": {
+        "z+": 4022.2,
+        "z-": 2579.1,
+        "y+": 1232.4,
+        "y-": 1232.4,
+        "x+": 1154.0,
+        "x-": 1154.0
+      }
+    },
+    "M2.stl": {
+      "plate_orientation_overhang_mm2": 698.2,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 698.2,
+      "all_orientations_mm2": {
+        "z+": 698.2,
+        "z-": 4139.1,
+        "y+": 2433.4,
+        "y-": 2328.7,
+        "x+": 2005.6,
+        "x-": 2005.6
+      }
+    },
+    "MB1.stl": {
+      "plate_orientation_overhang_mm2": 11511.6,
+      "best_orientation": "y+",
+      "best_overhang_mm2": 4586.0,
+      "all_orientations_mm2": {
+        "z+": 10373.8,
+        "z-": 10401.8,
+        "y+": 4586.0,
+        "y-": 11511.6,
+        "x+": 7663.4,
+        "x-": 7556.4
+      }
+    },
+    "MB1R.stl": {
+      "plate_orientation_overhang_mm2": 0.0,
+      "best_orientation": "y-",
+      "best_overhang_mm2": 0.0,
+      "all_orientations_mm2": {
+        "z+": 400.3,
+        "z-": 400.3,
+        "y+": 121.4,
+        "y-": 0.0,
+        "x+": 400.3,
+        "x-": 400.3
+      }
+    },
+    "MB2.stl": {
+      "plate_orientation_overhang_mm2": 338.4,
+      "best_orientation": "y-",
+      "best_overhang_mm2": 338.4,
+      "all_orientations_mm2": {
+        "z+": 2134.7,
+        "z-": 2134.7,
+        "y+": 7328.0,
+        "y-": 338.4,
+        "x+": 905.0,
+        "x-": 905.0
+      }
+    },
+    "MB3.stl": {
+      "plate_orientation_overhang_mm2": 96.5,
+      "best_orientation": "y-",
+      "best_overhang_mm2": 96.5,
+      "all_orientations_mm2": {
+        "z+": 280.1,
+        "z-": 280.1,
+        "y+": 526.4,
+        "y-": 96.5,
+        "x+": 265.9,
+        "x-": 451.4
+      }
+    },
+    "MB4.stl": {
+      "plate_orientation_overhang_mm2": 688.2,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 688.2,
+      "all_orientations_mm2": {
+        "z+": 688.2,
+        "z-": 688.2,
+        "y+": 3638.1,
+        "y-": 3626.9,
+        "x+": 3638.0,
+        "x-": 3627.2
+      }
+    },
+    "NS1.stl": {
+      "plate_orientation_overhang_mm2": 0.0,
+      "best_orientation": "y+",
+      "best_overhang_mm2": 0.0,
+      "all_orientations_mm2": {
+        "z+": 39.3,
+        "z-": 39.3,
+        "y+": 0.0,
+        "y-": 0.0,
+        "x+": 39.3,
+        "x-": 39.3
+      }
+    },
+    "NS2.stl": {
+      "plate_orientation_overhang_mm2": 0.0,
+      "best_orientation": "y+",
+      "best_overhang_mm2": 0.0,
+      "all_orientations_mm2": {
+        "z+": 39.3,
+        "z-": 39.3,
+        "y+": 0.0,
+        "y-": 0.0,
+        "x+": 39.3,
+        "x-": 39.3
+      }
+    },
+    "POT_B.stl": {
+      "plate_orientation_overhang_mm2": 247.1,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 247.1,
+      "all_orientations_mm2": {
+        "z+": 247.1,
+        "z-": 922.4,
+        "y+": 717.0,
+        "y-": 712.8,
+        "x+": 775.5,
+        "x-": 774.1
+      }
+    },
+    "POT_FA.stl": {
+      "plate_orientation_overhang_mm2": 960.0,
+      "best_orientation": "y-",
+      "best_overhang_mm2": 776.5,
+      "all_orientations_mm2": {
+        "z+": 960.0,
+        "z-": 999.8,
+        "y+": 898.7,
+        "y-": 776.5,
+        "x+": 1115.8,
+        "x-": 1204.9
+      }
+    },
+    "POT_G.stl": {
+      "plate_orientation_overhang_mm2": 651.7,
+      "best_orientation": "y+",
+      "best_overhang_mm2": 305.0,
+      "all_orientations_mm2": {
+        "z+": 651.7,
+        "z-": 652.6,
+        "y+": 305.0,
+        "y-": 525.7,
+        "x+": 393.8,
+        "x-": 385.2
+      }
+    },
+    "POT_MA_2.stl": {
+      "plate_orientation_overhang_mm2": 942.0,
+      "best_orientation": "x+",
+      "best_overhang_mm2": 522.1,
+      "all_orientations_mm2": {
+        "z+": 942.0,
+        "z-": 942.0,
+        "y+": 551.7,
+        "y-": 667.0,
+        "x+": 522.1,
+        "x-": 697.5
+      }
+    },
+    "POT_RB.stl": {
+      "plate_orientation_overhang_mm2": 255.1,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 255.1,
+      "all_orientations_mm2": {
+        "z+": 255.1,
+        "z-": 466.0,
+        "y+": 587.8,
+        "y-": 493.2,
+        "x+": 779.5,
+        "x-": 787.5
+      }
+    },
+    "S1.stl": {
+      "plate_orientation_overhang_mm2": 21.1,
+      "best_orientation": "y+",
+      "best_overhang_mm2": 0.0,
+      "all_orientations_mm2": {
+        "z+": 82.6,
+        "z-": 206.8,
+        "y+": 0.0,
+        "y-": 21.1,
+        "x+": 97.5,
+        "x-": 239.7
+      }
+    },
+    "S2.stl": {
+      "plate_orientation_overhang_mm2": 21.1,
+      "best_orientation": "y+",
+      "best_overhang_mm2": 0.0,
+      "all_orientations_mm2": {
+        "z+": 206.8,
+        "z-": 82.6,
+        "y+": 0.0,
+        "y-": 21.1,
+        "x+": 97.5,
+        "x-": 239.7
+      }
+    },
+    "DOF6_OPT_01_Suction_Cup_Tool.stl": {
+      "plate_orientation_overhang_mm2": 525.7,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 525.7,
+      "all_orientations_mm2": {
+        "z+": 525.7,
+        "z-": 660.4,
+        "y+": 884.9,
+        "y-": 877.2,
+        "x+": 886.2,
+        "x-": 886.2
+      }
+    },
+    "DOF6_OPT_02_Pen_Calibration_Tool.stl": {
+      "plate_orientation_overhang_mm2": 552.0,
+      "best_orientation": "z+",
+      "best_overhang_mm2": 552.0,
+      "all_orientations_mm2": {
+        "z+": 552.0,
+        "z-": 769.2,
+        "y+": 1214.2,
+        "y-": 1206.5,
+        "x+": 1189.9,
+        "x-": 1193.6
+      }
+    }
+  }
+}
