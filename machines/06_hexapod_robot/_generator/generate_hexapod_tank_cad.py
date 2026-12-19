@@ -269,15 +269,18 @@ def build_tank_foot_slider() -> bd.Part:
                 bd.Rectangle(2.4, 4.6)
         bd.extrude(amount=car_h - 4.0)
 
-        # 5. Subtract T8x2 brass nut barrel bore (Ø10.6 mm) + flange recess (Ø22.4 x 4 mm) + 4x M3 on Ø16 BCD
+        # 5. Subtract T8x2 brass nut barrel bore (Ø10.2 mm; was 10.6 -> wall to M3 holes now >= 1.65 mm) + flange recess (Ø22.4 x 4 mm) + 4x M3 thread-forming pilots Ø2.4 on Ø16 BCD (unchanged bolt circle)
         with bd.BuildSketch(bd.Plane.XY.offset(car_h + 1.0)):
             with bd.Locations((LEADSCREW_X, 0.0)):
-                bd.Circle(10.6 * 0.5)
+                bd.Circle(10.2 * 0.5)
+        bd.extrude(amount=-(car_h + 2.0), mode=bd.Mode.SUBTRACT)
+        with bd.BuildSketch(bd.Plane.XY.offset(car_h + 1.0)):
+            with bd.Locations((LEADSCREW_X, 0.0)):
                 for ang in (45.0, 135.0, 225.0, 315.0):
                     ar = math.radians(ang)
                     with bd.Locations((8.0 * math.cos(ar), 8.0 * math.sin(ar))):
-                        bd.Circle(3.2 * 0.5)
-        bd.extrude(amount=-(car_h + 2.0), mode=bd.Mode.SUBTRACT)
+                        bd.Circle(2.4 * 0.5)
+        bd.extrude(amount=-16.0, mode=bd.Mode.SUBTRACT)  # blind M3 pilots (Z = 41..57), not through the whole carriage
 
         # Top flange recess for T8x2 brass nut (Z = 52..56 mm)
         with bd.BuildSketch(bd.Plane.XY.offset(car_h + 0.5)):

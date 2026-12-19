@@ -1,0 +1,188 @@
+[
+ {
+  "stl": "HEX_CARRIER_01_Chassis_Arc_120deg_x3.stl",
+  "min_mm": 1.188,
+  "p1_mm": 2.072,
+  "frac_below": 0.0025
+ },
+ {
+  "stl": "HEX_CARRIER_02_Belly_Adapter_Delta_6DOF.stl",
+  "min_mm": 2.397,
+  "p1_mm": 2.4,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_CARRIER_02a_Belly_Adapter_Half_A.stl",
+  "min_mm": 2.396,
+  "p1_mm": 2.398,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_CARRIER_02b_Belly_Adapter_Half_B.stl",
+  "min_mm": 2.397,
+  "p1_mm": 2.966,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_CARRIER_02c_Belly_Splice_Strap_x4.stl",
+  "min_mm": 2.799,
+  "p1_mm": 2.804,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_CARRIER_03_Geared_Coxa_Box_x6.stl",
+  "min_mm": 1.253,
+  "p1_mm": 1.999,
+  "frac_below": 0.0034
+ },
+ {
+  "stl": "HEX_CARRIER_04_Gear_14T_Pinion_x6.stl",
+  "min_mm": 0.977,
+  "p1_mm": 1.12,
+  "frac_below": 0.0277
+ },
+ {
+  "stl": "HEX_CARRIER_05_Geared_Femur_42T_x6.stl",
+  "min_mm": 2.05,
+  "p1_mm": 2.697,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_CARRIER_06_Tall_Tibia_240mm_x6.stl",
+  "min_mm": 0.822,
+  "p1_mm": 4.643,
+  "frac_below": 0.0027
+ },
+ {
+  "stl": "HEX_CARRIER_06_Tall_Tibia_275mm_x6.stl",
+  "min_mm": 0.837,
+  "p1_mm": 4.536,
+  "frac_below": 0.0023
+ },
+ {
+  "stl": "HEX_CARRIER_06a_Tibia_Upper_x6.stl",
+  "min_mm": 0.825,
+  "p1_mm": 4.307,
+  "frac_below": 0.0046
+ },
+ {
+  "stl": "HEX_CARRIER_06b_Tibia_Lower_x6.stl",
+  "min_mm": 2.854,
+  "p1_mm": 5.14,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_CARRIER_07_Delta_Drop_Standoff_x3.stl",
+  "min_mm": 5.31,
+  "p1_mm": 5.312,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_HEAVY_01_Chassis_Bottom.stl",
+  "min_mm": 1.75,
+  "p1_mm": 1.799,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_HEAVY_02_Chassis_Top.stl",
+  "min_mm": 2.399,
+  "p1_mm": 2.399,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_HEAVY_03_Chassis_Standoff_x6.stl",
+  "min_mm": 5.349,
+  "p1_mm": 5.351,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_HEAVY_04_Coxa_Bracket_x6.stl",
+  "min_mm": 0.916,
+  "p1_mm": 2.073,
+  "frac_below": 0.0052
+ },
+ {
+  "stl": "HEX_HEAVY_05_Femur_Link_x6.stl",
+  "min_mm": 1.699,
+  "p1_mm": 1.699,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_HEAVY_06_Tibia_Leg_x6.stl",
+  "min_mm": 0.186,
+  "p1_mm": 3.599,
+  "frac_below": 0.0043
+ },
+ {
+  "stl": "HEX_HEAVY_07_Front_Sensor_Head.stl",
+  "min_mm": 3.199,
+  "p1_mm": 3.199,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_MINI_01_Chassis_Bottom.stl",
+  "min_mm": 1.674,
+  "p1_mm": 1.674,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_MINI_02_Chassis_Top.stl",
+  "min_mm": 3.896,
+  "p1_mm": 3.899,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_MINI_03_Chassis_Standoff_x6.stl",
+  "min_mm": 3.349,
+  "p1_mm": 3.35,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_MINI_04_Coxa_Bracket_x6.stl",
+  "min_mm": 1.674,
+  "p1_mm": 1.698,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_MINI_05_Femur_Link_x6.stl",
+  "min_mm": 1.675,
+  "p1_mm": 1.699,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_MINI_06_Tibia_Leg_x6.stl",
+  "min_mm": 0.036,
+  "p1_mm": 2.196,
+  "frac_below": 0.0046
+ },
+ {
+  "stl": "HEX_MINI_07_Front_Sensor_Head.stl",
+  "min_mm": 2.095,
+  "p1_mm": 3.199,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_TANK_01_Vertical_Z_Tower_x6.stl",
+  "min_mm": 0.999,
+  "p1_mm": 3.758,
+  "frac_below": 0.0048
+ },
+ {
+  "stl": "HEX_TANK_01b_Lower_608ZZ_EndCap_x6.stl",
+  "min_mm": 2.924,
+  "p1_mm": 2.946,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_TANK_02_Leadscrew_Foot_Slider_x6.stl",
+  "min_mm": 1.703,
+  "p1_mm": 4.599,
+  "frac_below": 0.0
+ },
+ {
+  "stl": "HEX_TANK_03_Horizontal_Swing_Arm_x6.stl",
+  "min_mm": 1.103,
+  "p1_mm": 3.854,
+  "frac_below": 0.0046
+ }
+]

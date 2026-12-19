@@ -1,8 +1,49 @@
-Pos;Kategori;Varenavn / Specifikation;Antal;Enhedspris_Kit_Andel_DKK_inkl_moms;Total_Komplet_Kit_DKK;Total_Genbrugs_Kit_DKK;Dansk_Leverandoer_Loessalg_og_Varenr;Noter_og_Installationstegning_Rev_A
-1;Servoer Mini (COTS-01);18x MG90S Metal-Gear Mikro-Servo (6 ben x 3 akser: Coxa, Femur, Tibia);18;24,00;432,00;216,00;bitbyg.dk (MG90S / SG90);Heavy-variant opgraderer til 18x MG996R (+690 kr. klassesæt)
-2;Styring (COTS-02);ESP32 DevKit V1 + 2x PCA9685 16-ch I2C PWM (addr 0x40 & 0x41 = 32 kanaler);1;145,00;145,00;75,00;bitbyg.dk (ESP32, PCA9685);Kører 18-DOF analytisk ben-IK + Tripod/Wave/Ripple gait + Web-UI
-3;Strøm (COTS-03);5 V / 10 A (50 W) Switching Strømforsyning + WAGO 221 fordeler (eller 2S LiPo + UBEC);1;115,00;115,00;0,00;bitbyg.dk (strømforsyning);Separat 5 V skinne til venstre (0x40) og højre (0x41) PCA9685
-4;Befæstelse (COTS-04);M3 Skruesæt + M3 Smelteindsatse + 12x 625ZZ modhold-lejer (Heavy) + Strips;1;48,00;48,00;20,00;3deksperten.dk (M3, gevindindsats, 625ZZ);ISO 4762 SHCS + nylon-låsemøtrikker
-5;3D-Print Mini (HEX_MINI_01..07);7 unikke OpenCASCADE STEP/STL-modeller (~0,45 kg PETG/PLA+ til 3 byggeplader);1;55,00;55,00;30,00;3deksperten.dk (PETG filament);Heavy-variant (~1,1 kg PETG, 4 byggeplader) ligger også klar i 02_print_files/
-TOTAL;SUM;SAMLET PRIS INKL. MOMS (KOMPAKT LAB-HEXAPOD 18x MG90S — KLASSESÆT 10+);1;-;795,00;341,00;-;Rev A Kompakt Klassesæt: 795,00 kr. inkl. moms (Enkeltstk. DK ~1.095 kr. / Heavy 18x MG996R ~1.490 kr. klassesæt)
-TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS (AAMS SKOLEBUDGET REV A — KOMPAKT 18-DOF HEXAPOD);1;-;636,00;272,80;-;Lab-Standard ekskl. moms: 636,00 kr. / Studenter-Genbrug ekskl. moms: 272,80 kr.
+Variant;Pos;Kategori;Varenavn_Specifikation;Antal;Enhedspris_DKK_inkl_moms;Linjetotal_DKK_inkl_moms;Leverandoer;Noter
+MINI;1;Servoer;MG90S metal-gear mikroservo;18;24,00;432,00;bitbyg.dk;6 ben x 3 akser
+MINI;2;Styring;ESP32-WROOM-32 DevKit V1 (30-pin);1;69,00;69,00;bitbyg.dk;Firmware: 06_firmware/esp32
+MINI;3;Styring;MPU6050 6-DOF IMU (valgfri men medregnet);1;25,00;25,00;bitbyg.dk;I2C 0x68 - selv-nivellering
+MINI;4;Styring;HC-SR04P ultralyd 3,3 V (front-hoved);1;19,00;19,00;bitbyg.dk;Forhindringsundvigelse
+MINI;5;Styring;PCA9685 16-kanals I2C PWM-driver;2;39,00;78,00;bitbyg.dk;Adresse 0x40 hoejre ben 0-2 og 0x41 venstre ben 3-5
+MINI;6;Stroem;5 V / 10 A switch-stroemforsyning + WAGO 221 fordeler;1;115,00;115,00;bitbyg.dk;Separat 5 V skinne pr. PCA9685
+MINI;7;Befaestigelse;M3 skruesaet + M3 smelteindsatse + nylon-laasemoetrikker + strips;1;48,00;48,00;3deksperten.dk;ISO 4762
+MINI;8;3D-print;PETG filament - 349 g slicet (PrusaSlicer 2.9.6, 4 printkoersler);0,349;190,00;66,31;3deksperten.dk;Antal i kg
+MINI;TOTAL;SUM;SAMLET PRIS INKL. MOMS - Kompakt Lab-Hexapod (18x MG90S);1;-;852,31;-;Estimeret listepris
+MINI;TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS - Kompakt Lab-Hexapod (18x MG90S);1;-;681,85;-;Total / 1,25
+HEAVY;1;Servoer;MG996R metal-gear standardservo;18;62,00;1.116,00;modelhobbyshop.dk;6 ben x 3 akser
+HEAVY;2;Lejer;625ZZ kuglelejer 5x16x5 mm (modhold coxa og femur);12;7,00;84,00;dk.rs-online.com;Heavy: 2 lejer pr. ben
+HEAVY;3;Styring;ESP32-WROOM-32 DevKit V1 (30-pin);1;69,00;69,00;bitbyg.dk;Firmware: 06_firmware/esp32
+HEAVY;4;Styring;MPU6050 6-DOF IMU (valgfri men medregnet);1;25,00;25,00;bitbyg.dk;I2C 0x68 - selv-nivellering
+HEAVY;5;Styring;HC-SR04P ultralyd 3,3 V (front-hoved);1;19,00;19,00;bitbyg.dk;Forhindringsundvigelse
+HEAVY;6;Styring;PCA9685 16-kanals I2C PWM-driver;2;39,00;78,00;bitbyg.dk;Adresse 0x40 hoejre ben 0-2 og 0x41 venstre ben 3-5
+HEAVY;7;Stroem;5 V / 10 A switch-stroemforsyning + WAGO 221 fordeler;1;115,00;115,00;bitbyg.dk;Separat 5 V skinne pr. PCA9685
+HEAVY;8;Befaestigelse;M3 skruesaet + M3 smelteindsatse + nylon-laasemoetrikker + strips;1;58,00;58,00;3deksperten.dk;ISO 4762
+HEAVY;9;3D-print;PETG filament - 796 g slicet (PrusaSlicer 2.9.6, 5 printkoersler);0,796;190,00;151,24;3deksperten.dk;Antal i kg
+HEAVY;TOTAL;SUM;SAMLET PRIS INKL. MOMS - Stor Heavy Hexapod (18x MG996R);1;-;1.715,24;-;Estimeret listepris
+HEAVY;TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS - Stor Heavy Hexapod (18x MG996R);1;-;1.372,19;-;Total / 1,25
+CARRIER;1;Servoer;DS3218 20 kg digital servo 270 grader;18;119,00;2.142,00;modelhobbyshop.dk;3:1 gear paa femur
+CARRIER;2;Lejer;608ZZ kuglelejer 8x22x7 mm (gear og coxa);12;6,00;72,00;dk.rs-online.com;2 lejer pr. ben
+CARRIER;3;Styring;ESP32-WROOM-32 DevKit V1 (30-pin);1;69,00;69,00;bitbyg.dk;Firmware: 06_firmware/esp32
+CARRIER;4;Styring;MPU6050 6-DOF IMU (valgfri men medregnet);1;25,00;25,00;bitbyg.dk;I2C 0x68 - selv-nivellering
+CARRIER;5;Styring;HC-SR04P ultralyd 3,3 V (front-hoved);1;19,00;19,00;bitbyg.dk;Forhindringsundvigelse
+CARRIER;6;Styring;PCA9685 16-kanals I2C PWM-driver;2;39,00;78,00;bitbyg.dk;Adresse 0x40 hoejre ben 0-2 og 0x41 venstre ben 3-5
+CARRIER;7;Stroem;6 V / 20 A switch-stroemforsyning + WAGO 221 fordeler;1;249,00;249,00;let-elektronik.dk;Separat skinne pr. PCA9685
+CARRIER;8;Befaestigelse;M3/M4/M5 skruesaet + M3 smelteindsatse + nylon-laasemoetrikker + strips;1;89,00;89,00;3deksperten.dk;Belly-adapter 8x M4x16
+CARRIER;9;3D-print;PETG filament - 1277 g slicet (PrusaSlicer 2.9.6, 9 printkoersler);1,277;190,00;242,63;3deksperten.dk;Antal i kg
+CARRIER;TOTAL;SUM;SAMLET PRIS INKL. MOMS - Carrier v2 3:1 Gearet (18x DS3218 270 grader);1;-;2.985,63;-;Estimeret listepris
+CARRIER;TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS - Carrier v2 3:1 Gearet (18x DS3218 270 grader);1;-;2.388,50;-;Total / 1,25
+TANK;1;Aktuator;NEMA 17 stepper 1,7 A;6;119,00;714,00;let-elektronik.dk;1 pr. ben - vertikal Z
+TANK;2;Aktuator;TMC2209 stepper-driver (UART);6;49,00;294,00;bitbyg.dk;1600 mikrotrin/mm
+TANK;3;Aktuator;T8x2 trapezspindel 300 mm + messingmoetrik;6;74,00;444,00;3deksperten.dk;Selvlaasende
+TANK;4;Aktuator;2020 V-Slot aluprofil 350 mm;6;35,00;210,00;3deksperten.dk;Z-taarn
+TANK;5;Servoer;MG996R metal-gear standardservo (horisontal swing);6;62,00;372,00;modelhobbyshop.dk;1 pr. ben
+TANK;6;Lejer;608ZZ kuglelejer 8x22x7 mm;18;6,00;108,00;dk.rs-online.com;3 pr. ben
+TANK;7;Styring;ESP32-WROOM-32 DevKit V1 (30-pin);1;69,00;69,00;bitbyg.dk;Firmware: 06_firmware/esp32
+TANK;8;Styring;MPU6050 6-DOF IMU (valgfri men medregnet);1;25,00;25,00;bitbyg.dk;I2C 0x68 - selv-nivellering
+TANK;9;Styring;HC-SR04P ultralyd 3,3 V (front-hoved);1;19,00;19,00;bitbyg.dk;Forhindringsundvigelse
+TANK;10;Styring;PCA9685 16-kanals I2C PWM-driver;1;39,00;39,00;bitbyg.dk;Adresse 0x40 - 6x swing-servo kanal 0-5
+TANK;11;Stroem;24 V / 5 A switch-stroemforsyning (motor);1;189,00;189,00;dk.rs-online.com;TMC2209 motorforsyning
+TANK;12;Stroem;5 V / 5 A UBEC + WAGO 221 fordeler;1;69,00;69,00;let-elektronik.dk;Servo og logik
+TANK;13;Befaestigelse;M3/M4/M5 skruesaet + M3 smelteindsatse + nylon-laasemoetrikker + strips;1;99,00;99,00;3deksperten.dk;Z-taarn og swing-arme
+TANK;14;3D-print;PETG filament - 1732 g slicet (PrusaSlicer 2.9.6, 7 printkoersler);1,732;190,00;329,08;3deksperten.dk;Antal i kg
+TANK;TOTAL;SUM;SAMLET PRIS INKL. MOMS - Tank T8 Spindel (6x NEMA 17 + 6x swing-servo);1;-;2.980,08;-;Estimeret listepris
+TANK;TOTAL_EKSKL_MOMS;SUM;SAMLET PRIS EKSKL. MOMS - Tank T8 Spindel (6x NEMA 17 + 6x swing-servo);1;-;2.384,06;-;Total / 1,25

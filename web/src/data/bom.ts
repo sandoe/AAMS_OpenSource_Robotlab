@@ -276,69 +276,71 @@ export function buildBomLines(
           { label: "TMC2209", query: "TMC2209" },
           { label: "Coupler", query: "coupler" },
         ],
-        priceIncVat: s ? 148 : 277,
+        priceIncVat: s ? 65 : 148,
       },
       {
         id: "s-column",
-        name: "2020 V-Slot Alu-profil (300 mm) + T8×8 Spindel (250 mm) + 5× 608ZZ",
-        spec: "Vertikal søjle + T8 messingmøtrik + dobbelte 608ZZ-lejer i J1, J2 & top",
+        name: "2020 V-Slot Alu-profil (300 mm) + T8×8 Spindel (300 mm) + 1× 608ZZ",
+        spec: "Vertikal søjle + T8 messingmøtrik + 1× 608ZZ i topkappen (koaksial direkte-drev J1/J2/J4)",
         qty: "1 sæt",
-        supplier: "rs-dk",
+        supplier: "3deksperten",
         searchQuery: "2020 aluminium profil",
         links: [
           { label: "2020 Alu", query: "2020 aluminium profil" },
           { label: "608ZZ", query: "608-2RS" },
+          { label: "T8 Spindel", query: "T8" },
         ],
-        priceIncVat: s ? 95 : 165,
+        priceIncVat: s ? 35 : 90,
       },
       {
         id: "s-servos",
-        name: "2× MG996R Metal-Gear (J1 Skulder + J2 Albue) + 1× SG90 (J4 Roll)",
-        spec: "Inkl. 25T horn til L1=150 mm + L2=130 mm arm & 360°-orienterbart håndled",
-        qty: "3 stk.",
+        name: "2× MG996R (J1+J2) + 2× SG90 (J4+Griber) + 2× 25T Alu-Horn",
+        spec: "Koaksial direkte-drev L1=150 mm + L2=130 mm (J1 ±90°, J2 −135..+30°, J4 ±90°) · tjek MG996R vandring (~159–180°)",
+        qty: "1 sæt",
         supplier: "bitbyg",
         searchQuery: "MG996R",
         links: [
           { label: "MG996R", query: "MG996R" },
           { label: "SG90", query: "SG90" },
+          { label: "25T alu horn", query: "25T alu horn" },
         ],
-        priceIncVat: s ? 124 : 187,
+        priceIncVat: s ? 119 : 189,
       },
       {
         id: "s-ctrl",
         name: "ESP32 DevKit V1 + PCA9685 16-ch PWM + LM2596S 5 V Buck + WAGO 221",
-        spec: "Plug-and-play styring i SCARA_09 · klar til 12–24 V lab-PSU (WiFi/USB)",
+        spec: "Analytisk SCARA IK + Wi-Fi/USB (IP 192.168.10.55) · W5500 SPI er valgfri udvidelse",
         qty: "1 sæt",
-        supplier: "bitbyg",
+        supplier: "let-elektronik",
         searchQuery: "ESP32",
         links: [
           { label: "ESP32", query: "ESP32" },
           { label: "PCA9685", query: "PCA9685" },
           { label: "LM2596", query: "LM2596" },
         ],
-        priceIncVat: s ? 95 : 159,
+        priceIncVat: s ? 45 : 95,
       },
       {
         id: "s-fasteners",
-        name: "M3/M4/M5 Skruesæt + M3 Smelteindsatse + T-møtrikker + Ø8 Akselstifter",
-        spec: "ISO 4762 SHCS, messingindsatse & 2× Ø8×35 mm stifter til J1/J2-led",
+        name: "M2/M3/M4/M5 Skruesæt + Ø7 skiver + M3 Smelteindsatse + T-møtrikker",
+        spec: "4× M3 gennem Ø3,3 i PETG ind i 25T alu-horn · 4× M2 selvskærende til J4 SG90-horn (ingen akselstifter)",
         qty: "1 sæt",
-        supplier: "3deksperten",
-        searchQuery: "gevindindsats",
+        supplier: "rs-dk",
+        searchQuery: "M3 ISO 4762",
         links: [
           { label: "Gevindindsats", query: "gevindindsats" },
           { label: "M3 skruer", query: "M3" },
         ],
-        priceIncVat: s ? 42 : 79,
+        priceIncVat: s ? 15 : 38,
       },
       {
         id: "s-filament",
-        name: "PETG & PLA+ Filament (~0,55 kg til 11 dele / 4 plader)",
-        spec: "PETG til base, Z-vogn, overarm/underarm & el-boks + PLA+ til bakke & fingre",
-        qty: "0,55 kg",
+        name: "PETG & PLA+ Filament (789 g slicet til 11 dele / 4 plader)",
+        spec: "PrusaSlicer MK4 (4 perim., 30 % gyroid, 62 t 40 m · budget 200 kr./kg inkl. moms)",
+        qty: "0,79 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        priceIncVat: s ? 65 : 100,
+        priceIncVat: s ? 68 : 158,
       },
     ];
 
@@ -932,18 +934,18 @@ export function buildBomLines(
               },
           {
             id: "x-filament",
-            name: isCarrier
-              ? "PETG Filament (~1,5 kg til 5 Carrier-plader + 3:1 tandhjul & 275 mm tibia)"
+            name: isTank
+              ? "PETG Filament (1.731 g slicet — 7 Tank-kørsler, 128,1 t)"
+              : isCarrier
+              ? "PETG Filament (1.276 g slicet — 9 Carrier-kørsler, 95,5 t)"
               : isHeavy
-              ? "PETG Filament (~1,1 kg til 5 Heavy-plader)"
-              : "PETG Filament (~0,45 kg til 4 Mini-plader)",
-            spec: isCarrier
-              ? "Ø320 mm åben chassisring (Ø264 center), belly-adapter, 48 mm Delta-standoffs, 14T/42T gear & 275 mm tibia"
-              : "Zero-support chassis, 6× coxa, 6× femur, 6× tibia, 6× standoffs & front-visir",
-            qty: isCarrier ? "1,5 kg" : isHeavy ? "1,1 kg" : "0,45 kg",
+              ? "PETG Filament (796 g slicet — 5 Heavy-plader, 58,6 t)"
+              : "PETG Filament (349 g slicet — 4 Mini-plader, 27,1 t)",
+            spec: "PrusaSlicer MK4 (4 perim., 30 % gyroid, snug buildplate-only support på 10/17 plader)",
+            qty: isTank ? "1,73 kg" : isCarrier ? "1,28 kg" : isHeavy ? "0,80 kg" : "0,35 kg",
             supplier: "3deksperten",
             searchQuery: "PETG",
-            priceIncVat: isCarrier ? (s ? 265 : 330) : isHeavy ? (s ? 145 : 180) : s ? 65 : 88,
+            priceIncVat: isTank ? 346 : isCarrier ? 255 : isHeavy ? 159 : 70,
           },
         ];
 
@@ -951,7 +953,7 @@ export function buildBomLines(
       lines.push({
         id: "x-payload-delta",
         name: "Under-bug Payload: Pakke 3 Delta Add-on Kit (på 3× 48 mm Drop-Standoffs)",
-        spec: "Add-on kit til eksisterende Pakke 3-modul (medbringer egen ESP32 + PCA9685 over I2C 0x51; tilkøb ESP32 ved standalone) · ~95–125 mm kollisionsfri Z-vandring · 3× MG996R + 1× MG90S",
+        spec: "Add-on kit til eksisterende Pakke 3-modul (medbringer egen ESP32 + PCA9685 over I2C 0x51; tilkøb ESP32 ved standalone) · 0–35 mm kollisionsfri Z-vandring (0–70 mm center) · 3× MG996R + 1× MG90S",
         qty: "1 modul",
         supplier: "bitbyg",
         searchQuery: "MG996R",

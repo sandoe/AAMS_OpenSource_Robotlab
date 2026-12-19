@@ -5,38 +5,124 @@
 project:
   name: "AAMS 18-DOF Hexapod Robot (Kompakt + Heavy)"
   package_id: "Pakke 6"
-  revision: "Rev A"
+  revision: "Rev B"
   author: "Aarhus Maskinmesterskole (AAMS)"
   license: "MIT / CERN-OHL-S v2"
 
+# -----------------------------------------------------------------------------
+# VARIANTER — SSOT for hofte-geometri (hip), benlaengder og arbejdsrum.
+# Verificeres 1:1 mod CAD-generatorer, hexapod_master.py og ESP32-firmware
+# af  _generator/verify_hexapod.py  (kør:  python _generator/verify_hexapod.py).
+#   hip_radius_mm  = radius fra kropscenter til coxa-pivot (CAD: servoaksel)
+#   hip_xy_mm      = (x, y) pr. ben = hip_radius * (cos a, sin a)  [afledt, verificeres]
+#   workspace      = afledt arbejdsrum for foden (coxa-plan: r fra hofte, Z under hofte)
+# 'Standard' = klassisk 45/0/-45-layout (mini + heavy); 'Delta' er en under-belly
+# payload (Pakke 3) paa carrier/tank, ikke en separat hexapod-variant.
+# -----------------------------------------------------------------------------
 variants:
   mini:
     name: "Kompakt Lab-Hexapod (18x MG90S)"
+    firmware_variant_id: 0
+    firmware_variant_code: "MINI"
     servos: "18x MG90S Metal-Gear Micro Servo (23.2 x 12.6 x 22.5 mm)"
-    r_body_mm: 68.0
+    cad_hip_source: "generate_hexapod_occt_cad.py::MINI_SPEC.r_pivot"
+    hip_radius_mm: 68.0
+    leg_angles_deg: [45.0, 0.0, -45.0, 135.0, 180.0, -135.0]
+    hip_xy_mm: [[48.083, 48.083], [68.0, 0.0], [48.083, -48.083], [-48.083, 48.083], [-68.0, 0.0], [-48.083, -48.083]]
     l_coxa_mm: 32.0
     l_femur_mm: 62.0
     l_tibia_mm: 95.0
     standing_radius_mm: 158.0
-    body_height_mm: 34.0
     standing_z_mm: 68.0
-    leg_angles_deg: [45.0, 0.0, -45.0, 135.0, 180.0, -135.0]
+    sit_z_mm: 26.0
+    step_height_mm: 22.0
+    max_step_x_mm: 28.0
+    max_step_y_mm: 32.0
+    max_step_yaw_deg: 14.0
+    workspace:
+      leg_reach_mm: [34.0, 156.0]       # |Lf-Lt|+1 .. Lf+Lt-1
+      standing_leg_plane_r_mm: 90.0   # standing_radius - hip_radius
   heavy:
     name: "Stor Heavy Hexapod (18x MG996R)"
+    firmware_variant_id: 1
+    firmware_variant_code: "HEAVY"
     servos: "18x MG996R Metal-Gear Standard Servo (40.7 x 20.4 x 38.0 mm)"
-    r_body_mm: 105.0
+    cad_hip_source: "generate_hexapod_occt_cad.py::HEAVY_SPEC.r_pivot"
+    hip_radius_mm: 93.5
+    leg_angles_deg: [45.0, 0.0, -45.0, 135.0, 180.0, -135.0]
+    hip_xy_mm: [[66.114, 66.114], [93.5, 0.0], [66.114, -66.114], [-66.114, 66.114], [-93.5, 0.0], [-66.114, -66.114]]
     l_coxa_mm: 48.0
     l_femur_mm: 96.0
     l_tibia_mm: 148.0
     standing_radius_mm: 255.0
-    body_height_mm: 52.0
     standing_z_mm: 105.0
-    bearing_counter: "625ZZ (5x16x5 mm) opposing pivot bearings on Coxa/Femur"
-    leg_angles_deg: [45.0, 0.0, -45.0, 135.0, 180.0, -135.0]
+    sit_z_mm: 42.0
+    step_height_mm: 34.0
+    max_step_x_mm: 45.0
+    max_step_y_mm: 52.0
+    max_step_yaw_deg: 16.0
+    workspace:
+      leg_reach_mm: [53.0, 243.0]       # |Lf-Lt|+1 .. Lf+Lt-1
+      standing_leg_plane_r_mm: 161.5   # standing_radius - hip_radius
+  carrier_3to1:
+    name: "Carrier v2 3:1 Geared Hexapod (DS3218 270deg + 3:1 Femur)"
+    firmware_variant_id: 2
+    firmware_variant_code: "CARRIER_3TO1"
+    servos: "18x DS3218 270 deg + 3:1 (14T:42T) femur spur gear"
+    cad_hip_source: "generate_hexapod_carrier_cad.py::R_PIVOT"
+    hip_radius_mm: 158.0
+    leg_angles_deg: [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]
+    hip_xy_mm: [[136.832, 79.0], [0.0, 158.0], [-136.832, 79.0], [-136.832, -79.0], [0.0, -158.0], [136.832, -79.0]]
+    l_coxa_mm: 52.0
+    l_femur_mm: 115.0
+    l_tibia_mm: 275.0
+    standing_radius_mm: 320.0
+    standing_z_mm: 330.0
+    sit_z_mm: 210.0
+    step_height_mm: 38.0
+    max_step_x_mm: 42.0
+    max_step_y_mm: 42.0
+    max_step_yaw_deg: 10.0
+    workspace:
+      leg_reach_mm: [161.0, 389.0]       # |Lf-Lt|+1 .. Lf+Lt-1
+      standing_leg_plane_r_mm: 162.0   # standing_radius - hip_radius
+  tank_t8:
+    name: "Tank T8 Leadscrew Hexapod (6x TMC2209 T8x2 + 6x Swing Servo)"
+    firmware_variant_id: 3
+    firmware_variant_code: "TANK_T8"
+    servos: "6x NEMA 17 + T8x2 leadscrew (Z) + 6x horizontal swing servo"
+    cad_hip_source: "generate_hexapod_carrier_cad.py::R_PIVOT (shared Carrier ring) + generate_hexapod_tank_cad.py::SWING_ARM_L/LEADSCREW_X"
+    hip_radius_mm: 158.0
+    leg_angles_deg: [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]
+    hip_xy_mm: [[136.832, 79.0], [0.0, 158.0], [-136.832, 79.0], [-136.832, -79.0], [0.0, -158.0], [136.832, -79.0]]
+    l_coxa_mm: 105.0
+    l_femur_mm: 26.0
+    l_tibia_mm: 275.0
+    standing_radius_mm: 289.0
+    standing_z_mm: 330.0
+    sit_z_mm: 240.0
+    step_height_mm: 12.0
+    max_step_x_mm: 32.0
+    max_step_y_mm: 32.0
+    max_step_yaw_deg: 8.0
+    tank:
+      swing_arm_l_mm: 105.0        # HEX_TANK_03 C-C
+      leadscrew_offset_mm: 26.0    # NEMA17/T8 offset fra 2020 V-Slot
+      swing_effective_radius_mm: 131.0
+      swing_max_deg: 35.0
+      z_max_travel_mm: 140.0
+      cycle_ms: 6000
+      max_z_speed_mm_s: 10.0
+    workspace:
+      swing_radius_mm: 131.0
+      foot_radius_mm: [229.0, 349.0]   # hip_radius + 131 -> |r-131| <= 60 i firmware
+      z_travel_mm: [0.0, 140.0]
 
 electronics:
   mcu: "ESP32-WROOM-32 DevKit V1 (30-pin)"
-  servo_drivers: "2x PCA9685 16-ch I2C PWM (addr 0x40 = Legs 0..2, addr 0x41 = Legs 3..5)"
+  servo_drivers: "2x PCA9685 16-ch I2C PWM (addr 0x40 = hoejre ben 0..2 (+45/0/-45 deg), addr 0x41 = venstre ben 3..5 (+135/180/-135 deg)); Tank T8: 1x PCA9685 @ 0x40 ch 0..5"
+  pca9685_right_addr: 0x40
+  pca9685_left_addr: 0x41
   optional_imu: "MPU6050 6-DOF I2C IMU (addr 0x68) for real-time body leveling"
   optional_front_sensor: "HC-SR04P Ultrasonic or VL53L0X Laser ToF on front head"
   power_lab: "5 V / 10 A (50 W) Switching PSU"

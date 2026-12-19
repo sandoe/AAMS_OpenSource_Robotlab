@@ -1,0 +1,148 @@
+{
+ "Pakke5_Plade1_Base_og_Z_Vogn_PETG.3mf": {
+  "span_x": 226.5,
+  "span_y": 188.0,
+  "steep_mm2": 471.7,
+  "support": true,
+  "parts": [
+   "SCARA_01_Base_Pedestal",
+   "SCARA_03_Z_Carriage_Shoulder",
+   "SCARA_02_Column_Top_Cap"
+  ],
+  "per_part": {
+   "SCARA_01_Base_Pedestal": {
+    "steep_mm2": 320.6489399721648,
+    "flat_ceiling_mm2": 1514.5071717491035,
+    "max_overhang_deg": 80.00002287521905
+   },
+   "SCARA_03_Z_Carriage_Shoulder": {
+    "steep_mm2": 98.9701467176586,
+    "flat_ceiling_mm2": 42.195795724799055,
+    "max_overhang_deg": 78.57167130753095
+   },
+   "SCARA_02_Column_Top_Cap": {
+    "steep_mm2": 52.10710580299113,
+    "flat_ceiling_mm2": 408.33597905176816,
+    "max_overhang_deg": 78.57117483022937
+   }
+  }
+ },
+ "Pakke5_Plade2_Overarm_og_Underarm_PETG.3mf": {
+  "span_x": 190.0,
+  "span_y": 132.0,
+  "steep_mm2": 0.0,
+  "support": false,
+  "parts": [
+   "SCARA_04_Upper_Arm_L1",
+   "SCARA_05_Forearm_L2",
+   "SCARA_06_Wrist_Tool_Flange"
+  ],
+  "per_part": {
+   "SCARA_04_Upper_Arm_L1": {
+    "steep_mm2": 0.0,
+    "flat_ceiling_mm2": 2147.6119097721903,
+    "max_overhang_deg": 0.0
+   },
+   "SCARA_05_Forearm_L2": {
+    "steep_mm2": 0.0,
+    "flat_ceiling_mm2": 740.0498802775764,
+    "max_overhang_deg": 0.0
+   },
+   "SCARA_06_Wrist_Tool_Flange": {
+    "steep_mm2": 0.0,
+    "flat_ceiling_mm2": 0.0,
+    "max_overhang_deg": 0.0
+   }
+  }
+ },
+ "Pakke5_Plade3_Elektronikboks_og_Griber_PETG.3mf": {
+  "span_x": 180.0,
+  "span_y": 182.0,
+  "steep_mm2": 178.1,
+  "support": true,
+  "parts": [
+   "SCARA_09_Electronics_Box_Base",
+   "SCARA_10_Electronics_Box_Lid",
+   "SCARA_07_Mini_Parallel_Gripper_Body",
+   "SCARA_08_Gripper_Fingers_L_R",
+   "SCARA_08_Gripper_Fingers_L_R_5"
+  ],
+  "per_part": {
+   "SCARA_09_Electronics_Box_Base": {
+    "steep_mm2": 47.05916278267083,
+    "flat_ceiling_mm2": 221.0934222187329,
+    "max_overhang_deg": 80.00002287521905
+   },
+   "SCARA_10_Electronics_Box_Lid": {
+    "steep_mm2": 0.0,
+    "flat_ceiling_mm2": 86.51501255307812,
+    "max_overhang_deg": 0.0
+   },
+   "SCARA_07_Mini_Parallel_Gripper_Body": {
+    "steep_mm2": 0.0,
+    "flat_ceiling_mm2": 263.2145575016775,
+    "max_overhang_deg": 0.0
+   },
+   "SCARA_08_Gripper_Fingers_L_R": {
+    "steep_mm2": 65.5335584198267,
+    "flat_ceiling_mm2": 0.0,
+    "max_overhang_deg": 57.30799183006671
+   },
+   "SCARA_08_Gripper_Fingers_L_R_5": {
+    "steep_mm2": 65.5335584198267,
+    "flat_ceiling_mm2": 0.0,
+    "max_overhang_deg": 57.30799183006671
+   }
+  }
+ },
+ "Pakke5_Plade4_Sorteringsbakke_PLA.3mf": {
+  "span_x": 194.1,
+  "span_y": 194.1,
+  "steep_mm2": 0.0,
+  "support": false,
+  "parts": [
+   "SCARA_11_Workpiece_Sorting_Base"
+  ],
+  "per_part": {
+   "SCARA_11_Workpiece_Sorting_Base": {
+    "steep_mm2": 0.0,
+    "flat_ceiling_mm2": 0.0,
+    "max_overhang_deg": 0.0
+   }
+  }
+ },
+ "Pakke5_HeavyDuty_2kg_MGN12H_Opgradering_PETG.3mf": {
+  "span_x": 203.5,
+  "span_y": 176.0,
+  "steep_mm2": 388.1,
+  "support": true,
+  "parts": [
+   "SCARA_HD_04_Upper_Arm_L1_Heavy",
+   "SCARA_HD_05_Forearm_L2_Heavy",
+   "SCARA_HD_03_Z_Carriage_MGN12H",
+   "SCARA_HD_07_Heavy_Gripper_MG996R"
+  ],
+  "per_part": {
+   "SCARA_HD_04_Upper_Arm_L1_Heavy": {
+    "steep_mm2": 0.0,
+    "flat_ceiling_mm2": 2391.7658067763077,
+    "max_overhang_deg": 0.0
+   },
+   "SCARA_HD_05_Forearm_L2_Heavy": {
+    "steep_mm2": 0.0,
+    "flat_ceiling_mm2": 1653.3750367481005,
+    "max_overhang_deg": 0.0
+   },
+   "SCARA_HD_03_Z_Carriage_MGN12H": {
+    "steep_mm2": 94.76649881882636,
+    "flat_ceiling_mm2": 21.86921843623201,
+    "max_overhang_deg": 80.00021144159243
+   },
+   "SCARA_HD_07_Heavy_Gripper_MG996R": {
+    "steep_mm2": 293.29522703073246,
+    "flat_ceiling_mm2": 511.9714405758132,
+    "max_overhang_deg": 45.60578136645665
+   }
+  }
+ }
+}

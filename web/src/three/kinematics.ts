@@ -94,7 +94,7 @@ export function solveDeltaIK(x: number, y: number, z: number): DeltaIKResult {
 export const SCARA_L1 = 150.0;
 export const SCARA_L2 = 130.0;
 export const SCARA_J1_X = 62.0;
-export const SCARA_MIN_REACH = 45.0;
+export const SCARA_MIN_REACH = 108.7; // Matches J2 limit -135..+30 deg (direct-drive coaxial J1/J2/J4)
 export const SCARA_MAX_REACH = SCARA_L1 + SCARA_L2; // 280.0 mm
 export const SCARA_Z_TCP_MIN = 15.0;
 export const SCARA_Z_TCP_MAX = 175.0;

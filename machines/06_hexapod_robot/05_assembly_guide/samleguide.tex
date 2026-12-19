@@ -31,7 +31,7 @@
   \begin{minipage}[t]{0.485\textwidth}
     \centering
     \fcolorbox{aamsborder}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax, height=58mm, keepaspectratio]{images/hexapod_assembled_hero.png}}
-    \caption{\textbf{Kompakt Lab-Hexapod:} 18$\times$ \texttt{MG90S} Metal-Gear ($\varnothing\,320\text{ mm}$, $\approx 0{,}45\text{ kg}$ PETG, 4 \texttt{.3mf}-plader).}
+    \caption{\textbf{Kompakt Lab-Hexapod:} 18$\times$ \texttt{MG90S} Metal-Gear ($\varnothing\,320\text{ mm}$, $\approx 0{,}34\text{ kg}$ PETG (slicet 343{,}2 g), 4 \texttt{.3mf}-plader).}
   \end{minipage}
   \hfill
   \begin{minipage}[t]{0.485\textwidth}
@@ -44,7 +44,7 @@
 \begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE 18-DOF KRAV --- LÆS FØR MONTERING!]
   \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=1.5pt]
     \item \textbf{Dobbelt 5 V strømskinne (høj spidsstrøm):} 18 servoer i samtidig bevægelse kan trække 6--10 A i spidsbelastning. Forsyn de to \texttt{PCA9685}-kort (\texttt{0x40} og \texttt{0x41}) via hver sin korte 5 V-ledning (min.\ $1{,}0\text{ mm}^2$) fra en \textbf{5 V / 10 A PSU} (eller \textbf{2S LiPo + 2$\times$ 5 A step-down}). Forsyn \emph{aldrig} servoer gennem ESP32's USB-port!
-    \item \textbf{I2C-adressebro på PCA9685 \#2:} Lod adresseloddebroen \textbf{\texttt{A0}} på det højre \texttt{PCA9685}-kort (Ben 3--5), så venstre kort har adresse \texttt{0x40} og højre kort har adresse \texttt{0x41}.
+    \item \textbf{I2C-adressebro på PCA9685 \#2:} Lod adresseloddebroen \textbf{\texttt{A0}} på det \textbf{venstre} \texttt{PCA9685}-kort (Ben 3--5), så det højre kort (Ben 0--2) beholder adresse \texttt{0x40} og det venstre kort får adresse \texttt{0x41} (som i firmwaren: \texttt{PCA\_ADDR\_RIGHT = 0x40}, \texttt{PCA\_ADDR\_LEFT = 0x41}).
     \item \textbf{Centrér ALLE 18 servoer til 90$^\circ$ FØR horn monteres:} Kør \texttt{STAND} / centrerings-rutinen i firmwaren inden servohornene skrues på Coxa, Femur og Tibia --- ellers risikerer servoerne mekanisk overbelastning ved første opstart.
     \item \textbf{Krav om PETG til ben og chassis:} Alle 6 Coxa-, Femur- og Tibia-led skal printes i \textbf{PETG} (4 vægge, 25--30\,\% gyroid) for høj slagstyrke og varmebestandighed.
   \end{itemize}
@@ -101,9 +101,9 @@
     \textbf{Egenskab} & \textbf{Kompakt Lab-Hexapod (Mini)} & \textbf{Stor Heavy Hexapod} \\
     \midrule
     Servoer (18 stk.) & 18$\times$ \texttt{MG90S} Metal-Gear (mikro) & 18$\times$ \texttt{MG996R} Metal-Gear (standard) + 12$\times$ \texttt{625ZZ} \\
-    Fodaftryk / Filament & $\varnothing\,320\text{ mm}$ / $\approx 0{,}45\text{ kg}$ PETG (4 plader) & $\varnothing\,520\text{ mm}$ / $\approx 1{,}1\text{ kg}$ PETG (5 plader) \\
+    Fodaftryk / Filament & $\varnothing\,320\text{ mm}$ / $\approx 0{,}34\text{ kg}$ PETG (4 plader, slicet) & $\varnothing\,520\text{ mm}$ / $\approx 0{,}79\text{ kg}$ PETG (5 plader, slicet) \\
     Styring \& Sensorer & \texttt{ESP32} + 2$\times$ \texttt{PCA9685} (\texttt{0x40}/\texttt{0x41}) + valgfri \texttt{MPU6050} / \texttt{HC-SR04P} / \texttt{VL53L0X} & Identisk styring + \texttt{32$\times$18 mm} top-payload dæk \\
-    Klassesæt / Enkeltstk.\ DK & \textbf{$\sim$795 kr.} / \textbf{$\sim$1.095 kr.} inkl.\ moms & \textbf{$\sim$1.490 kr.} / \textbf{$\sim$1.990 kr.} inkl.\ moms \\
+    Stykliste-total (DK) & \textbf{$\sim$850 kr.} inkl.\ moms (est.) & \textbf{$\sim$1.714 kr.} inkl.\ moms (est.) \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -132,7 +132,7 @@
   \fcolorbox{aamsborder}{white}{\includegraphics[width=0.78\textwidth, height=66mm, keepaspectratio]{images/ikea_steps/ikea_step_02.png}}
 \end{figure}
 \begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
-  \item Lod \texttt{A0}-loddebroen på det højre \texttt{PCA9685}-kort (\texttt{0x41}), og skru \texttt{ESP32}, begge \texttt{PCA9685} og evt.\ \texttt{MPU6050} på afstandsbøsningerne i bundpladen.
+  \item Lod \texttt{A0}-loddebroen på det venstre \texttt{PCA9685}-kort (\texttt{0x41}), og skru \texttt{ESP32}, begge \texttt{PCA9685} og evt.\ \texttt{MPU6050} på afstandsbøsningerne i bundpladen.
   \item Forbind den fælles I2C-bus (\pin{GPIO21}=SDA, \pin{GPIO22}=SCL, 3,3 V, GND) til begge \texttt{PCA9685} og \texttt{MPU6050}.
 \end{enumerate}
 
@@ -229,7 +229,7 @@ For et lokalt fodpunkt $(x, y, z)$ målt fra benets Coxa-akse med leddene $L_c, 
 
 Carrier 3:1 v2 kombinerer \textbf{18$\times$ \texttt{DS3218 270$^\circ$}} (20 kg$\cdot$cm) med vores 3D-printede \textbf{3:1 PETG-tandhjulsreduktion} (Modul 1,5: \partid{14T} pinion $\rightarrow$ \partid{42T} sektorhjul, $C = 42{,}0\text{ mm}$, dobbelt \texttt{608ZZ}-leje), \textbf{2-delt boltet 275 mm tibia} ($Z_{\text{chassis}} = 330\text{ mm}$) og en \textbf{åben $\varnothing 264\text{ mm}$ chassiring} ($R_{\text{inner}} = 132\text{ mm}$). Dermed opnås fuld 90$^\circ$ hoftevandring, ca.\ \textbf{5,38 N$\cdot$m} spidsmoment pr.\ ben (SF = 5,54 i Wave-gang ved 4,5 kg) og fri plads til tre udskiftelige under-bug payloads:
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
-  \item \textbf{Pakke 3 Delta Robot:} \partid{HEX\_CARRIER\_02} \textbf{udelades} så centeret er 100\% åbent! \partid{DELTA\_01} hænges i \textbf{3$\times$ 48 mm drop-standoffs} (\partid{HEX\_CARRIER\_07} ved $R = 125\text{ mm}$, $Z_{\text{Delta}} = 282\text{ mm}$) med $\ge 32{,}3\text{ mm}$ ring-frigang og op til 95--125 mm kollisionsfri Z-vandring.
+  \item \textbf{Pakke 3 Delta Robot:} \partid{HEX\_CARRIER\_02} \textbf{udelades} så centeret er 100\% åbent! \partid{DELTA\_01} hænges i \textbf{3$\times$ 48 mm drop-standoffs} (\partid{HEX\_CARRIER\_07} ved $R = 125\text{ mm}$, $Z_{\text{Delta}} = 282\text{ mm}$) med $\ge 32{,}3\text{ mm}$ ring-frigang og verificeret kollisionsfri Z-vandring $Z_{\text{tcp}} = 0$--$35\text{ mm}$ (ved $R \le 65\text{ mm}$, $360^\circ$; centerkuppel op til $70\text{ mm}$).
   \item \textbf{Pakke 1 6-DOF Robotarm:} Boltes inverteret under \partid{HEX\_CARRIER\_02} (10$\times$ M3 \partid{MB2/MB3} + 4$\times$ M4 ved $\pm 24\text{ mm}$).
   \item \textbf{Pakke 7 Stewart 6-DOF Hexapod (Ovenpå Topdæk):} Boltes \textbf{opret ovenpå} \partid{HEX\_CARRIER\_02}'s \textbf{6$\times$ M5 boltcirkel ved $R = 98{,}5\text{ mm}$} ($-29^\circ, 29^\circ, 91^\circ, 149^\circ, 211^\circ, 269^\circ$, forsænket i $\varnothing 264\text{ mm}$-ringen) til aktiv 6-DOF stabilisering af udstyr under gang.
 \end{itemize}
@@ -250,6 +250,8 @@ Carrier 3:1 v2 kombinerer \textbf{18$\times$ \texttt{DS3218 270$^\circ$}} (20 kg
 
 Når \textbf{styrke og 0 W holdevarme} vejer tungere end ganghastighed, udskiftes servo-hofteleddene med \textbf{6$\times$ vertikale \texttt{NEMA 17 + T8$\times$2} trapezspindel-ben} i \texttt{2020 V-Slot} alu-tårne (\partid{HEX\_TANK\_01/01b/02}) styret af 6$\times$ \texttt{TMC2209} på \textbf{24 V}, kombineret med \textbf{6$\times$ horisontale sving-arme} (\partid{HEX\_TANK\_03}, $L = 105\text{ mm}$, 1$\times$ \texttt{PCA9685} ved \texttt{0x40}). Med stigningsvinkel $\lambda = 5{,}20^\circ < 8{,}83^\circ$ er spindlerne \textbf{100\% mekanisk selvlåsende} og yder \textbf{171,6 N/ben} ($\sim 17\text{ kg}$ pr.\ ben!) helt uden strøm i parkeret position — ideel som mobil platform for en \textbf{Pakke 7 Stewart 6-DOF Hexapod} eller tungt laboratorieudstyr!
 
+\textbf{Tank-gangspecifikation (animation og firmware):} svingtid $6{,}0\text{ s}$ ($12\text{ s}$ Tripod, $36\text{ s}$ Wave, $18\text{ s}$ Ripple), fodløft $12\text{ mm}$ $\Rightarrow$ maks.\ Z-hastighed $\pi \cdot 12 / 6{,}0 = 6{,}28\text{ mm/s} \le 10\text{ mm/s}$ (spindelgrænse), horisontal sving $\pm 35^\circ$ om \texttt{90$^\circ$} servocentrum ($55^\circ$--$125^\circ$) ved $R_{\text{sving}} = 105 + 26 = 131\text{ mm}$, \texttt{1600} mikrotrin/mm, Z-vandring $0$--$140\text{ mm}$.
+
 \begin{figure}[H]
   \centering
   \fcolorbox{aamsborder}{white}{%
@@ -269,7 +271,7 @@ Når \textbf{styrke og 0 W holdevarme} vejer tungere end ganghastighed, udskifte
     Lejer / Mål & $\varnothing 320\text{ mm}$ & 12$\times$ \texttt{625ZZ} · $\varnothing 520$ & 12$\times$ \texttt{608ZZ} · $Z=330\text{ mm}$ & \textbf{18$\times$ \texttt{608ZZ} · 6$\times$ 2020 · $Z=330\text{ mm}$} \\
     Nyttelast & $\sim 0{,}3\text{ kg}$ & $\sim 1{,}2\text{ kg}$ & \textbf{2--3 kg} (Delta/6-DOF/Stewart) & \textbf{10--15 kg (selvlåsende, 0 W hold)} \\
     Strøm & 5 V (lab/PSU) & 5 V / 10 A & 6 V / 15--20 A (anb.) & \textbf{24 V / 5 A (motor) + 5 V UBEC} \\
-    Klassesæt / Lab & \textbf{$\sim$680 / 945 kr.} & $\sim$1.375 / 1.840 kr. & $\sim$1.740 / 2.310 kr. & \textbf{$\sim$2.175 / 2.915 kr.} \\
+    Stykliste-total (inkl.\ moms, est.) & \textbf{$\sim$850 kr.} & $\sim$1.714 kr. & $\sim$2.986 kr. & \textbf{$\sim$2.982 kr.} \\
     \bottomrule
   \end{tabularx}
 \end{table}

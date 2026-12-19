@@ -71,15 +71,15 @@ SHEETS: list[SheetSpec] = [
         title="AAMS PAKKE 5: 4-AKSET SCARA ROBOT (RRPR)",
         sub_title="Komplet Samling, Arbejdsrum & Kinematik (L1=150, L2=130, Z=160 mm)",
         step_name=None,
-        material="PETG / PLA+ / 2020 V-Slot Alu / T8x8 / 608ZZ",
+        material="PETG / PLA / 2020 V-Slot Alu / T8x8 / 608ZZ (kun T8-top)",
         is_assembly=True,
         cad_notes=[
             "AAMS PAKKE 5 — 4-AKSET SCARA ROBOT (RRPR, REV A) — KINEMATIK & SAMLING:",
-            "1. Akser: J1 Skulder (±125°, MG996R), J2 Albue (±135°, MG996R), J3 Z-Akse (160 mm, NEMA17 + T8x8), J4 Håndled (±180°, SG90)",
+            "1. Akser: J1 Skulder (±90°, MG996R direkte-drev), J2 Albue (−135..+30°, albue-højre, MG996R direkte-drev), J3 Z-Akse (160 mm, NEMA17 + T8x8), J4 Håndled (±90°, SG90 direkte-drev)",
             "2. Rækkevidde: R_min = 108.7 mm, R_max = 280 mm (L1 = 150,0 mm + L2 = 130,0 mm); Z_TCP = 15..175 mm (rydder Conveyor Rev K2 Z=136)",
             "3. Søjle & Føring: 300 mm 2020 V-Slot (X=0, Y=0) + 300 mm T8x8 føringsskrue (X=+32 mm) + J1 pivot (X=+62 mm)",
             "4. Værktøjsflange: Universal 32×18 mm (4× M3) på SCARA_06 — 100% kompatibel med Delta Robot (Pakke 3) værktøjer",
-            "5. Styring: ESP32 + TMC2209 (StallGuard4 Z-homing) + PCA9685 + W5500 Modbus TCP (502) + opt. PC817 24 V PLC-interface",
+            "5. Styring: ESP32 + TMC2209 (StallGuard4 Z-homing) + PCA9685 + valgfri W5500 SPI (Modbus TCP 502) + opt. PC817 24 V PLC-interface",
         ],
     ),
     SheetSpec(
@@ -123,7 +123,7 @@ SHEETS: list[SheetSpec] = [
         code="AAMS-SCR-UNIT-03",
         filename_stem="AAMS-SCR-UNIT-03_Z_Carriage_Shoulder",
         title="SCARA_03: Z-CARRIAGE & J1 SHOULDER",
-        sub_title="2020 Lineær Slæde, T8 Messingmøtrik-Sæde, J1 2×608ZZ & MG996R",
+        sub_title="2020 Lineær Slæde, T8 Messingmøtrik-Sæde, J1 direkte-drev MG996R (koaksial)",
         step_name="SCARA_03_Z_Carriage_Shoulder",
         material="PETG (35% Gyroid, 4 vægge, 0% support)",
         extra_top_dims=[
@@ -133,7 +133,7 @@ SHEETS: list[SheetSpec] = [
             "SCARA_03 — Z-CARRIAGE & J1 SHOULDER (REV A):",
             "1. 2020 V-Slot føringsbøsning (20,45×20,45 mm) i (0,0) med 4× M4 justeringsskruer og fleks-slids",
             "2. T8 messingmøtrik-sæde i (X=+32, Y=0): Ø10,4 mm boring, Ø22,4×6 mm forsænkning + 4× M3 på Ø16 mm hulcirkel",
-            "3. J1 skulderaksel i (X=+62, Y=0): 2× 608ZZ lejesæder (Ø22,15×7,2 mm top/bund) + offset MG996R servolomme (40,7×20,4 mm)",
+            "3. J1 skulderaksel i (X=+62, Y=0): MG996R servolomme (40,7×20,4 mm) med udgangsaksel koaksial med J1 (ingen 608ZZ/stift)",
         ],
     ),
     SheetSpec(
@@ -141,7 +141,7 @@ SHEETS: list[SheetSpec] = [
         code="AAMS-SCR-UNIT-04",
         filename_stem="AAMS-SCR-UNIT-04_Upper_Arm_L1",
         title="SCARA_04: UPPER ARM L1 (150 MM OVERARM)",
-        sub_title="J1 Nav (0,0) -> J2 Albue (X=150,0 mm), 2×608ZZ & MG996R Lomme",
+        sub_title="J1 Nav (0,0) -> J2 Albue (X=150,0 mm), direkte-drev MG996R-lomme (koaksial)",
         step_name="SCARA_04_Upper_Arm_L1",
         material="PETG (35% Gyroid, 4 vægge, 0% support)",
         extra_top_dims=[
@@ -149,9 +149,9 @@ SHEETS: list[SheetSpec] = [
         ],
         cad_notes=[
             "SCARA_04 — UPPER ARM L1 (REV A):",
-            "1. J1 nav i (X=0, Y=0): Ø8,1 mm boring + Ø25,4×3,2 mm 25T alu-servohorn forsænkning + 4× M3 på Ø14 mm",
-            "2. Stiv kasseprofil med 2 letvægtslommer (5 mm massiv bund) og intern 12×10 mm kabeltunnel til albue/håndled",
-            "3. J2 albue i (X=+150,0, Y=0): 2× 608ZZ lejesæder (Ø22,15×7,2 mm) + inline MG996R servolomme i X=108,0 mm",
+            "1. J1 nav i (X=0, Y=0): Ø6,2 centeradgang + Ø25,4×3,2 horn-lomme + 4× Ø3,3 M3 gennemgang (Ø14), gevind i alu-horn",
+            "2. Kasseprofil 190×36×42 mm (X=−18..172; 32 mm ved J1, 42 mm ved J2), 2 letvægtslommer, kabeltunnel 12×12 mm",
+            "3. J2 albue i (X=+150,0, Y=0): MG996R direkte-drev koaksial lomme (spline nedad); ingen 608ZZ/stift",
         ],
     ),
     SheetSpec(
@@ -159,7 +159,7 @@ SHEETS: list[SheetSpec] = [
         code="AAMS-SCR-UNIT-05",
         filename_stem="AAMS-SCR-UNIT-05_Forearm_L2",
         title="SCARA_05: FOREARM L2 (130 MM UNDERARM)",
-        sub_title="J2 Nav (0,0) -> J4 Håndled (X=130,0 mm), 608ZZ & SG90 Lomme",
+        sub_title="J2 Nav (0,0) -> J4 Håndled (X=130,0 mm), direkte-drev SG90-lomme (koaksial)",
         step_name="SCARA_05_Forearm_L2",
         material="PETG (30% Gyroid, 4 vægge, 0% support)",
         extra_top_dims=[
@@ -167,9 +167,9 @@ SHEETS: list[SheetSpec] = [
         ],
         cad_notes=[
             "SCARA_05 — FOREARM L2 (REV A):",
-            "1. J2 nav i (X=0, Y=0): Ø8,1 mm boring + Ø25,4×3,2 mm 25T horn-forsænkning + 4× M3 bolthuller",
+            "1. J2 nav i (X=0, Y=0): Ø6,2 centeradgang + Ø25,4×3,2 horn-lomme + 4× Ø3,3 M3 gennemgang, gevind i alu-horn",
             "2. Konisk letvægtsprofil (34->30 mm bredde) med 2 letvægtslommer og intern kabelkanal langs underarmen",
-            "3. J4 håndledsaksel i (X=+130,0, Y=0): 2× 608ZZ lejesæder (Ø22,15 mm) + inline SG90 servolomme (23,2×12,6 mm) i X=100 mm",
+            "3. J4 håndledsaksel i (X=+130,0, Y=0): SG90 servolomme (22,8×12,6 mm, spline nedad) koaksial med J4 (ingen 608ZZ)",
         ],
     ),
     SheetSpec(
@@ -177,13 +177,13 @@ SHEETS: list[SheetSpec] = [
         code="AAMS-SCR-UNIT-06",
         filename_stem="AAMS-SCR-UNIT-06_Wrist_Tool_Flange",
         title="SCARA_06: WRIST TOOL FLANGE (VÆRKTØJSFLANGE)",
-        sub_title="Ø8 mm Lejeaksel + Universal 32×18 mm (4× M3) Flange",
+        sub_title="SG90-hornlomme + Universal 32×18 mm (4× M3) Flange",
         step_name="SCARA_06_Wrist_Tool_Flange",
         material="PETG (40% Gyroid, 4 vægge, 0% support)",
         cad_notes=[
             "SCARA_06 — WRIST TOOL FLANGE (REV A):",
-            "1. Nedre værktøjsflange (42×28×6 mm) med 32×18 mm (4× M3, Ø3,3 mm) standardmønster — 100% Delta Robot kompatibel",
-            "2. Øvre Ø7,95 mm (nom. Ø8 mm) akseltap til glidepasning i J4 608ZZ kuglelejer + central Ø3,3 mm M3 gennemføring",
+            "1. Nedre værktøjsflange (42×28×8 mm) med 32×18 mm (4× M3, Ø3,3 mm) standardmønster — 100% Delta Robot kompatibel",
+            "2. SG90 hornlomme Ø20,4 mm, 4× Ø1,9 pilot (BCD14), Ø4,2 centeradgang; ingen aksel/leje",
             "3. Printes med flangen nedad på Z=0 uden support",
         ],
     ),
@@ -209,7 +209,7 @@ SHEETS: list[SheetSpec] = [
         title="SCARA_08: GRIPPER FINGERS L/R (PRINT ×2)",
         sub_title="Fortandet Parallelgriberfinger (36×12×18 mm) m. Føringsskinne",
         step_name="SCARA_08_Gripper_Fingers_L_R",
-        material="PLA+ (40% Gyroid, 4 vægge, 0% support — PRINT 2 STK.)",
+        material="PETG (30% Gyroid, 4 vægge, snug support kun fra byggeplade ved overhæng >44° — PRINT 2 STK.)",
         cad_notes=[
             "SCARA_08 — GRIPPER FINGERS L/R (REV A — PRINT 2 STK.):",
             "1. Præcisions-føringsskinne (5,6 mm tyk) til glidende pasning i SCARA_07",
@@ -227,7 +227,7 @@ SHEETS: list[SheetSpec] = [
         material="PETG (25% Gyroid, 3 vægge, 0% support)",
         cad_notes=[
             "SCARA_09 — ELECTRONICS BOX BASE (REV A):",
-            "1. 4 interne printzoner med 6 mm afstandsstykker: ESP32 DevKit V1, TMC2209, PCA9685 & W5500 SPI Ethernet",
+            "1. 4 interne printzoner med 6 mm afstandsstykker: ESP32 DevKit V1, TMC2209, PCA9685 & valgfri W5500 SPI Ethernet",
             "2. 4× hjørnetårne med Ø4,55 mm M3 smelteindsats-boringer til SCARA_10 låg + kabelgennemføringer for USB, RJ45 og 12 V DC",
             "3. +Y sidevæg: 2× M3 (40 mm C-C) til valgfri PC817 24 V PLC-optokobler | +X væg: 2× M3 (56 mm C-C) til SCARA_01",
         ],
@@ -239,7 +239,7 @@ SHEETS: list[SheetSpec] = [
         title="SCARA_10: ELECTRONICS BOX LID (LÅG)",
         sub_title="Ventileret Låg (116×86×5 mm) m. Køleriller & 4× M3 Forsænkning",
         step_name="SCARA_10_Electronics_Box_Lid",
-        material="PLA+ (25% Gyroid, 3 vægge, 0% support)",
+        material="PETG (30% Gyroid, 4 vægge, snug support kun fra byggeplade ved overhæng >44°)",
         cad_notes=[
             "SCARA_10 — ELECTRONICS BOX LID (REV A):",
             "1. 116×86×5 mm låg med 2 mm indvendig styrekant til præcis centrering i SCARA_09",
@@ -254,12 +254,12 @@ SHEETS: list[SheetSpec] = [
         title="SCARA_11: WORKPIECE SORTING BASE (SORTERINGSBAKKE)",
         sub_title="Buet Arbejdsbakke (R=195 mm, -32°/0°/+32°) m. 3× Ø36 mm Lommer",
         step_name="SCARA_11_Workpiece_Sorting_Base",
-        material="PLA+ (20% Gyroid, 3 vægge, 0% support — 45° på 220×220 bed)",
+        material="PLA (30% Gyroid, 4 vægge, ingen support — 45° på MK4 250×210 bed)",
         cad_notes=[
             "SCARA_11 — WORKPIECE SORTING BASE (REV A):",
             "1. Buet sorteringsbakke (R_in=171 mm, R_out=219 mm, H=14 mm) centreret under J1 skulderaksel (X=+62, Y=0)",
             "2. 3× Ø36,6 mm puck-lommer (8 mm dybe) langs bue R=195,0 mm ved -32°, 0° og +32° + 3× forsænkede indeksslidser",
-            "3. 2× Ø4,4 mm M4 fikseringshuller ved ±16°; roteres 45° på byggeplade (194×194 mm -> passer på 220×220 mm printer)",
+            "3. 2× Ø4,4 mm M4 fikseringshuller ved ±16°; roteres 45° på byggeplade (194×194 mm -> passer på MK4 250×210 mm byggeplade)",
         ],
     ),
 ]

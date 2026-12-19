@@ -102,11 +102,11 @@ MINI_SPEC = VariantSpec(
     t_plate=4.0,
     h_standoff=26.0,
     standoff_af=10.0,
-    servo_l=23.2,
+    servo_l=23.05,  # MG90S body 22.8 + 0.25 mm clearance (23.2 -> 23.05: pocket-to-screw-hole wall >= 1.65 mm)
     servo_w=12.6,
     servo_hole_span=28.0,
     servo_hole_y_span=0.0,
-    servo_screw_d=2.2,
+    servo_screw_d=1.6,  # M2 self-tapping pilot hole in PETG (was 2.2; wall pocket->hole now >= 1.65 mm)
     servo_shaft_offset=5.8,
     use_625zz=False,
     pivot_bore_d=3.2,
@@ -401,9 +401,25 @@ def build_coxa_bracket(s: VariantSpec) -> bd.Part:
             carrier_x = l_c - s.servo_shaft_offset
             with bd.Locations((carrier_x, 0.0)):
                 bd.RectangleRounded(carrier_w * 0.65, h, radius=2.5)
-            # Sleek outer nose around X = +L_COXA
+            # Sleek outer nose around X = +L_COXA (radius grown so servo-pocket corners keep >= 1.8 mm wall)
+            pocket_hx = l_c - s.servo_shaft_offset + s.servo_l * 0.5
+            corner_d = math.hypot(pocket_hx - l_c, s.servo_w * 0.5)
             with bd.Locations((l_c, 0.0)):
-                bd.Circle(h * 0.36)
+                bd.Circle(max(h * 0.36, corner_d + 1.8))
+            # Solid bosses around the servo flange screw holes (>= 1.7 mm wall to hole and to outer edge)
+            boss_r = s.servo_screw_d * 0.5 + 1.7
+            hole_pts = [(carrier_x + dx, dz) for dx in (s.servo_hole_span * 0.5,)  # only the nose-side holes touch the solid (inner holes sit in the relief window)
+                        for dz in ((0.0,) if s.servo_hole_y_span == 0.0 else (-s.servo_hole_y_span * 0.5, s.servo_hole_y_span * 0.5))]
+            for hp in hole_pts:
+                with bd.Locations(hp):
+                    bd.Circle(boss_r)
+            if s.tag == "MINI":
+                # Inner screw boss at X = carrier_x - span/2 (12.2 mm), Z = 0 + full-height web to both ears,
+                # so BOTH MG90S flange ears get solid screw backing (wall >= 1.65 mm around the 1.6 mm pilot)
+                inner_x = carrier_x - s.servo_hole_span * 0.5
+                with bd.Locations((inner_x, 0.0)):
+                    bd.Circle(boss_r)
+                    bd.Rectangle(2.0 * boss_r, h)
         bd.extrude(amount=w)
 
         # 2. Cut vertical coxa pivot bore along Z at (X=0, Y=0)
@@ -443,6 +459,9 @@ def build_coxa_bracket(s: VariantSpec) -> bd.Part:
 
         # 4. Internal weight-relief opening between X=0 and the servo carrier
         relief_w = max(5.0, l_c - s.servo_shaft_offset - s.servo_l * 0.5 - 5.0)
+        if s.tag == "MINI":
+            # relief window must stop at the inner screw web (X = 12.2 - boss_r): keep the boss/web solid
+            relief_w = (l_c - s.servo_shaft_offset - s.servo_hole_span * 0.5 - (s.servo_screw_d * 0.5 + 1.7)) - 4.0
         if relief_w > 4.0:
             with bd.BuildSketch(bd.Plane.XZ.offset(-w * 0.5 - 1.0)):
                 with bd.Locations((relief_w * 0.5 + 4.0, 0.0)):
@@ -514,22 +533,28 @@ def build_femur_link(s: VariantSpec) -> bd.Part:
                             bd.Circle(s.servo_screw_d * 0.5)
         bd.extrude(amount=ft + 2.0, mode=bd.Mode.SUBTRACT)
 
-        # Weight-saving truss pocket + longitudinal cable channel on +Y face (leaves 3.5 mm solid web!)
+        # Weight-saving truss pocket on the -Y face (depth ft-4.7) and the servo cable channel on the OPPOSITE +Y face
+        # (3.0 mm deep, centred on Z=0): they overlap in plan, so web under both = ft-4.7-3.0 = ft-7.7 -> 1.7 mm solid, no membrane!
+        chan_d = 3.0
         pocket_start = fw * 0.72
-        pocket_end = knee_cx - s.servo_l * 0.5 - 4.5
+        # truss pocket / cable channel stop 1.7 mm before the knee-servo screw holes (no thin walls to the holes)
+        hole_limit = knee_cx - s.servo_hole_span * 0.5 - s.servo_screw_d * 0.5 - 1.7
+        pocket_end = hole_limit
         if pocket_end - pocket_start > 8.0:
             p_len = pocket_end - pocket_start
             p_cx = 0.5 * (pocket_start + pocket_end)
             with bd.BuildSketch(bd.Plane.XZ.offset(ft * 0.5)):
                 with bd.Locations((p_cx, 0.0)):
                     bd.SlotOverall(p_len, fw * 0.48)
-            bd.extrude(amount=-(ft - 3.6), mode=bd.Mode.SUBTRACT)
+            bd.extrude(amount=-(ft - chan_d - 1.7), mode=bd.Mode.SUBTRACT)
 
-        # Longitudinal servo cable channel along bottom Z edge (-Z) on +Y face
-        with bd.BuildSketch(bd.Plane.XZ.offset(ft * 0.5)):
-            with bd.Locations((l_f * 0.42, -fw * 0.34)):
-                bd.SlotOverall(l_f * 0.58, 3.2 if s.tag == "MINI" else 4.5)
-        bd.extrude(amount=-3.0, mode=bd.Mode.SUBTRACT)
+        # Longitudinal servo cable channel on the +Y face (stops 1.7 mm before the knee servo screw holes)
+        chan_x0 = l_f * 0.13
+        chan_x1 = min(l_f * 0.71, hole_limit)
+        with bd.BuildSketch(bd.Plane.XZ.offset(-ft * 0.5)):
+            with bd.Locations((0.5 * (chan_x0 + chan_x1), 0.0)):
+                bd.SlotOverall(chan_x1 - chan_x0, 3.2 if s.tag == "MINI" else 4.5)
+        bd.extrude(amount=chan_d, mode=bd.Mode.SUBTRACT)
 
     return bp.part
 

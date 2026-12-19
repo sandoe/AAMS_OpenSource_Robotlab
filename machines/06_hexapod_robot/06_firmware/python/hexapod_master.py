@@ -7,7 +7,7 @@ Supports all 4 modular hardware editions:
   - mini         : Kompakt Lab-Hexapod (18x MG90S)
                    R=68, Lc=32, Lf=62, Lt=95 mm, R_stand=158, Z_stand=68 mm
   - heavy        : Stor Heavy Hexapod (18x MG996R)
-                   R=105, Lc=48, Lf=96, Lt=148 mm, R_stand=255, Z_stand=105 mm
+                   R=93.5, Lc=48, Lf=96, Lt=148 mm, R_stand=255, Z_stand=105 mm
   - carrier_3to1 : Carrier v2 3:1 Geared Heavy Hexapod (DS3218 270° + 3:1 Femur)
                    R_pivot=158, R_inner=132, Lc=52, Lf=115, Lt=275 mm, Z_stand=330 mm
   - tank_t8      : Tank T8 Leadscrew Heavy Hexapod (24 V motor PSU)
@@ -16,7 +16,7 @@ Supports all 4 modular hardware editions:
 
 Supports all 3 under-belly payloads (sync handshake Park & Lock):
   - delta   (Pakke 3 Clavel Delta, 3x 48 mm drop-standoffs -> Z_DELTA_TOP=282 mm)
-  - dof6    (Pakke 1 6-DOF Arm, MB1 4x M4 @ ±28 mm)
+  - dof6    (Pakke 1 6-DOF Arm, MB1 4x M4 @ ±24 mm)
   - stewart (Pakke 7 Stewart 6-UPS, Ø212 mm, 6x M5 @ R=98.5 mm) — TOP-MOUNTED upright on
              HEX_CARRIER_02 at Z = 330 mm (Carrier & Tank), verified by --test-carrier CHECK 2/3
 
@@ -62,7 +62,7 @@ LEG_NAMES: Tuple[str, ...] = LEG_NAMES_CLASSIC
 UNDER_PAYLOADS: Dict[str, Dict[str, object]] = {
     "none": {"id": 0, "i2c_addr": 0x00, "desc": "No under-belly payload"},
     "delta": {"id": 1, "i2c_addr": 0x51, "desc": "Pakke 3 Clavel Delta (3x 48 mm standoffs, Z_top=282 mm)"},
-    "dof6": {"id": 2, "i2c_addr": 0x52, "desc": "Pakke 1 6-DOF Arm (MB1 4x M4 @ ±28 mm)"},
+    "dof6": {"id": 2, "i2c_addr": 0x52, "desc": "Pakke 1 6-DOF Arm (MB1 4x M4 @ ±24 mm)"},
     "stewart": {"id": 3, "i2c_addr": 0x53, "desc": "Pakke 7 Stewart 6-UPS (Ø212 mm, 6x M5 @ R=98.5 mm)"},
 }
 
@@ -126,7 +126,7 @@ VARIANTS: Dict[str, HexapodGeometry] = {
     ),
     "heavy": HexapodGeometry(
         name="Stor Heavy Hexapod (18x MG996R)",
-        r_body_mm=105.0,
+        r_body_mm=93.5,  # = CAD HEAVY_SPEC.r_pivot
         l_coxa_mm=48.0,
         l_femur_mm=96.0,
         l_tibia_mm=148.0,

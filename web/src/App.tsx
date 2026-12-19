@@ -1102,7 +1102,7 @@ function ConfiguratorApp() {
                                         hexapod: { ...c.hexapod, underPayload: "delta" },
                                       }))
                                     }
-                                    title="Delta (~95–125 mm Z-slag)"
+                                    title="Delta (0–35 mm Z-slag)"
                                     subtitle="Pakke 3 på 3× 48 mm drop-standoffs (Z_DELTA_TOP = 282 mm)"
                                     badge={priceMode === "student" ? "+385 kr." : "+525 kr."}
                                     badgeGreen
@@ -1134,7 +1134,7 @@ function ConfiguratorApp() {
                                 </div>
                                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
                                   <strong>Åbent Ø264 mm center &amp; universelt mave-interface:</strong>{" "}
-                                  Ved <strong>Delta</strong> udelades mavepladen og <code>DELTA_01</code> hænges under bugen i 3× 48 mm drop-standoffs (<code>R=125 mm</code>, <code>Z_DELTA_TOP=282 mm</code>) for ~95–125 mm kollisionsfri Z-vandring. Ved <strong>6-DOF</strong> (<code>4× M4 @ ±24 mm</code> under bugen) og <strong>Stewart 6-DOF</strong> (<strong>ovenpå</strong> <code>HEX_CARRIER_02</code>, <code>6× M5 @ R=98,5 mm</code> til aktiv 6-DOF stabilisering) bruges mave-/toppladen <code>HEX_CARRIER_02</code>. Tank kører <strong>6× sving-servoer + 6× NEMA 17 T8×2</strong> (24 V). Plade 1/1B kræver 220×220 mm printbed.
+                                  Ved <strong>Delta</strong> udelades mavepladen og <code>DELTA_01</code> hænges under bugen i 3× 48 mm drop-standoffs (<code>R=125 mm</code>, <code>Z_DELTA_TOP=282 mm</code>) for <strong>0–35 mm</strong> verificeret kollisionsfri Z-vandring i cylinder R≤65 mm (0–70 mm i center). Ved <strong>6-DOF</strong> (<code>4× M4 @ ±24 mm</code> under bugen) og <strong>Stewart 6-DOF</strong> (<strong>ovenpå</strong> <code>HEX_CARRIER_02</code>, <code>6× M5 @ R=98,5 mm</code> til aktiv 6-DOF stabilisering) bruges mave-/toppladen <code>HEX_CARRIER_02</code>. Tank kører <strong>6× sving-servoer + 6× NEMA 17 T8×2</strong> (24 V). <strong>17/17 plader passer Prusa MK4 (250×210 mm inkl. brim).</strong>
                                 </div>
                               </div>
                             </motion.div>

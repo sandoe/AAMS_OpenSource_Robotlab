@@ -161,18 +161,18 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "scara",
-    education: {"courses": ["Robotkinematik", "PLC", "Motion control"], "difficulty": "Mellem", "buildTime": "8–12 t", "printTime": "30–50 t", "filamentKg": "1,0–1,5 kg"},
+    education: {"courses": ["Robotkinematik", "PLC", "Motion control"], "difficulty": "Mellem", "buildTime": "8–12 t", "printTime": "62,7 t", "filamentKg": "0,79 kg"},
     badge: "Pakke 5 · 4-Akset RRPR SCARA",
     shortName: "SCARA Robot",
     title: "4-Akset SCARA Pick & Place Robot",
     tagline:
-      "Hurtig horisontal RRPR Pick & Place-robot med 280 mm rækkevidde, lydløs T8×8 Z-spindel (TMC2209 StallGuard4), analytisk IK og 100 % Delta-kompatibel 32 × 18 mm værktøjsflange.",
+      "Direkte-drevet RRPR Pick & Place-robot (R = 108,7–280 mm, L1=150/L2=130 mm), T8×8 Z-spindel (300 mm, StallGuard4 fail-safe homing), 25T alu-horn & 32×18 mm værktøjsflange. SF_min = 2,84 @ 100 g.",
     accent: "from-violet-500 to-fuchsia-400",
     specs: [
-      { label: "Rækkevidde", value: "R = 280 mm" },
-      { label: "Z-løft", value: "15–175 mm (T8)" },
-      { label: "Værktøjsflange", value: "32 × 18 mm (Delta)" },
-      { label: "Styring", value: "TMC2209 + PCA9685" },
+      { label: "Rækkevidde", value: "108,7–280 mm" },
+      { label: "Z-løft", value: "T8×8 · 300 mm (1× 608ZZ)" },
+      { label: "Styrke / Accel", value: "SF ≥ 2,84 · ≤ 1,39 m/s²" },
+      { label: "Filament / Tid", value: "789 g / 62,7 t" },
     ],
     media: [
       {
@@ -186,8 +186,8 @@ export const MACHINES: MachineSpec[] = [
         type: "image",
       },
     ],
-    guideUrl: `${BLOB}/machines/05_scara_robot/05_assembly_guide/samleguide.pdf`,
-    drawingsUrl: `${BLOB}/machines/05_scara_robot/03_cad_and_drawings/2d_pdf/AAMS_SCARA_Robot_Tegningssaet_Komplet.pdf`,
+    guideUrl: "/downloads/scara/samleguide.pdf",
+    drawingsUrl: "/downloads/scara/AAMS_SCARA_Robot_Tegningssaet_Komplet.pdf",
     drawingsLabel: "2D A3 Tegninger (12 ark)",
   },
   {
@@ -274,8 +274,8 @@ export const MACHINES: MachineSpec[] = [
         type: "image",
       },
     ],
-    guideUrl: `${BLOB}/machines/06_hexapod_robot/05_assembly_guide/samleguide.pdf`,
-    drawingsUrl: `${BLOB}/machines/06_hexapod_robot/03_cad_and_drawings/2d_pdf/AAMS_Hexapod_18DOF_Tegningssaet_Komplet.pdf`,
+    guideUrl: "/downloads/hexapod/samleguide.pdf",
+    drawingsUrl: "/downloads/hexapod/AAMS_Hexapod_18DOF_Tegningssaet_Komplet.pdf",
     drawingsLabel: "2D A3 Tegninger (10 ark)",
   },
   {
@@ -666,38 +666,54 @@ function computeMachineDetailsRaw(
     if (c.plc24v) {
       tips.push("PC817 4-ch 24 V→3,3 V optokobler boltes direkte på SCARA_09's +Y side-interface (2× M3 @ 40 mm C-C).");
     }
+    tips.push("Direkte-drev begrænsning: MG996R's interne udgangsleje bærer hele armlasten (ukendt producent-bøjningsmoment) — hold nyttelast ≤ 100 g. MG996R-vandring kan variere ~159°–180° mellem batches; verificér ved indkøb.");
 
     const downloads: DownloadItem[] = [
       {
-        label: "Plade 1 (Base, Top-Cap & Z-Vogn PETG)",
-        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_Plade1_Base_og_Z_Vogn_PETG.3mf`,
+        label: "Plade 1 (Base, Top-Cap & Z-Vogn · PETG 366 g)",
+        url: "/downloads/scara/prusa/Pakke5_Plade1_Base_og_Z_Vogn_PETG.3mf",
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 2 (Overarm L1 & Underarm L2 PETG)",
-        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_Plade2_Overarm_og_Underarm_PETG.3mf`,
+        label: "Plade 2 (Overarm L1 & Underarm L2 · PETG 199 g)",
+        url: "/downloads/scara/prusa/Pakke5_Plade2_Overarm_og_Underarm_PETG.3mf",
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 3 (Elektronikboks & Griber PETG)",
-        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_Plade3_Elektronikboks_og_Griber_PETG.3mf`,
+        label: "Plade 3 (Elektronikboks & Griber · PETG 135 g)",
+        url: "/downloads/scara/prusa/Pakke5_Plade3_Elektronikboks_og_Griber_PETG.3mf",
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 4 (Sorteringsbakke PLA+)",
-        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_Plade4_Sorteringsbakke_PLA.3mf`,
+        label: "Plade 4 (Sorteringsbakke · PLA+ 89 g)",
+        url: "/downloads/scara/prusa/Pakke5_Plade4_Sorteringsbakke_PLA.3mf",
         kind: "plate",
         download: true,
+      },
+      {
+        label: "Samleguide (PDF)",
+        url: "/downloads/scara/samleguide.pdf",
+        kind: "doc",
+      },
+      {
+        label: "2D Tegningssæt (PDF)",
+        url: "/downloads/scara/AAMS_SCARA_Robot_Tegningssaet_Komplet.pdf",
+        kind: "doc",
+      },
+      {
+        label: "Dansk Stykliste BOM (CSV)",
+        url: "/downloads/scara/bom_priser_dkk.csv",
+        kind: "doc",
       },
     ];
 
     if (isHD) {
       downloads.push({
-        label: "Heavy Duty 2 kg · MGN12H Opgradering (PETG)",
-        url: `${RAW}/machines/05_scara_robot/02_print_files/${printer}/Pakke5_HeavyDuty_2kg_MGN12H_Opgradering_PETG.3mf`,
+        label: "Heavy Duty 2 kg · MGN12H Opgradering (PETG 543 g)",
+        url: "/downloads/scara/prusa/Pakke5_HeavyDuty_2kg_MGN12H_Opgradering_PETG.3mf",
         kind: "addon",
         download: true,
       });
@@ -1020,7 +1036,7 @@ function computeMachineDetailsRaw(
 
     const payloadTag =
       supportsPayload && c.underPayload === "delta"
-        ? "+ Delta (~95–125 mm Z-slag)"
+        ? "+ Delta (0–35 mm Z-slag)"
         : supportsPayload && c.underPayload === "dof6"
         ? "+ 6-DOF under bugen"
         : supportsPayload && c.underPayload === "stewart"
@@ -1048,14 +1064,14 @@ function computeMachineDetailsRaw(
         "Tank T8-Spindel bruger 6× horisontale sving-servoer (1× PCA9685) + 6× NEMA 17 på 24 V (TMC2209 UART + T8×2 vertikale spindelben, 10–15 kg selvlåsende ved 0 W holdevarme) på den åbne Ø264 mm chassisring (Z = 330 mm)."
       );
       tips.push(
-        "Carrier/Tank Plade 1 & 1B kræver 220×220 mm printbed (Bambu A1/P1/X1, Ender 3; Prusa MK4 har 210 mm Y-akse)."
+        "17/17 plader passer Prusa MK4 (250×210 mm inkl. brim · 10/17 m. snug buildplate-only support). Tank total: 1.731 g PETG (7 kørsler, 128,1 t). Svingtid 6,0 s (12 s Tripod, 36 s Wave, 18 s Ripple)."
       );
     } else if (isCarrier) {
       tips.push(
         "Carrier 3:1 Gear v2 bruger 14T/42T PETG-tandhjul (m=1,5), 275 mm høje tibia-ben (Z = 330 mm frihøjde) og 18× DS3218 270° (20 kg·cm) servoer + 12× 608ZZ-lejer til 2–3 kg payload (anbefalet strømforsyning: 6 V / 15–20 A eller dual 5 V / 10 A skinner)."
       );
       tips.push(
-        "Carrier Plade 1 & 1B kræver 220×220 mm printbed (Bambu A1/P1/X1, Ender 3; Prusa MK4 har 210 mm Y-akse)."
+        "17/17 plader passer Prusa MK4 (250×210 mm inkl. brim · 10/17 m. snug buildplate-only support). Carrier total: 1.276 g PETG (9 kørsler, 95,5 t)."
       );
     } else if (isHeavy) {
       tips.push(
@@ -1070,7 +1086,7 @@ function computeMachineDetailsRaw(
     if (supportsPayload) {
       if (c.underPayload === "delta") {
         tips.push(
-          "Åbent Ø264 mm center: HEX_CARRIER_02 udelades, og Pakke 3 Delta-modulet (DELTA_01) ophænges i 3× 48 mm drop-standoffs (HEX_CARRIER_07 @ R=125 mm, 60°/180°/300°) — giver ~95–125 mm kollisionsfri Z-vandring (L_forearm = 225 mm, Z_DELTA_TOP = 282 mm) fra gulv til Conveyor Rev L1!"
+          "Åbent Ø264 mm center: HEX_CARRIER_02 udelades, og Pakke 3 Delta-modulet (DELTA_01) ophænges i 3× 48 mm drop-standoffs (HEX_CARRIER_07 @ R=125 mm, 60°/180°/300°) — giver 0–35 mm verificeret kollisionsfri Z-vandring i cylinder R≤65 mm (0–70 mm i center, L_forearm = 225 mm)."
         );
       } else if (c.underPayload === "dof6") {
         tips.push(
@@ -1108,31 +1124,31 @@ function computeMachineDetailsRaw(
       ? [
           {
             label: "Chassis Plade 1A (Belly Adapter Halvdel A & 3× Delta Standoffs PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade1a_Belly_Adapter_Halvdel_A_og_3x_Standoffs_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade1a_Belly_Adapter_Halvdel_A_og_3x_Standoffs_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Chassis Plade 1B (Ø320 mm Åben Chassis Arc 120° ×3 PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade1b_Chassis_Arc_x3_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade1b_Chassis_Arc_x3_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Chassis Plade 1C (Belly Adapter Halvdel B & 4× Splejsning PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade1c_Belly_Adapter_Halvdel_B_og_4x_Splejsning_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade1c_Belly_Adapter_Halvdel_B_og_4x_Splejsning_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Tank Plade 1 (6× Vertikale Z-Tårne, EndCaps & Sliders PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Tank_Plade1_6x_ZTower_og_Sliders_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Tank_Plade1_6x_ZTower_og_Sliders_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Tank Plade 2 (6× Horisontale Sving-Arme PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Tank_Plade2_6x_SwingArme_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Tank_Plade2_6x_SwingArme_PETG.3mf`,
             kind: "plate",
             download: true,
           },
@@ -1141,37 +1157,37 @@ function computeMachineDetailsRaw(
       ? [
           {
             label: "Carrier Plade 1A (Belly Adapter Halvdel A & 3× Delta Standoffs PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade1a_Belly_Adapter_Halvdel_A_og_3x_Standoffs_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade1a_Belly_Adapter_Halvdel_A_og_3x_Standoffs_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Carrier Plade 1B (Ø320 mm Åben Chassis Arc 120° ×3 PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade1b_Chassis_Arc_x3_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade1b_Chassis_Arc_x3_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Carrier Plade 1C (Belly Adapter Halvdel B & 4× Splejsning PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade1c_Belly_Adapter_Halvdel_B_og_4x_Splejsning_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade1c_Belly_Adapter_Halvdel_B_og_4x_Splejsning_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Carrier Plade 2 (6× Gearet Coxa & 14T Tandhjul PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade2_6x_Coxa_og_14T_Tandhjul_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade2_6x_Coxa_og_14T_Tandhjul_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Carrier Plade 3 (6× Gearet Femur 42T PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade3_6x_Gearet_Femur_42T_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade3_6x_Gearet_Femur_42T_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Carrier Plade 4 (6× Lang Tibia 275 mm PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Carrier_Plade4_6x_Lang_Tibia_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Carrier_Plade4_6x_Lang_Tibia_PETG.3mf`,
             kind: "plate",
             download: true,
           },
@@ -1180,31 +1196,31 @@ function computeMachineDetailsRaw(
       ? [
           {
             label: "Heavy Plade 1 (Chassis Bund & 6× Standoffs PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade1_Chassis_Bund_og_Standoffs_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Heavy_Plade1_Chassis_Bund_og_Standoffs_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Heavy Plade 2 (Chassis Top m. 625ZZ-sæder PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade2_Chassis_Top_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Heavy_Plade2_Chassis_Top_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Heavy Plade 3A (6× Coxa & Sensorhoved PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade3a_6x_Coxa_og_Hoved_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Heavy_Plade3a_6x_Coxa_og_Hoved_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Heavy Plade 3B (6× Femur-arme PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade3b_6x_Femur_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Heavy_Plade3b_6x_Femur_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Heavy Plade 4 (6× Tibia-ben PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Heavy_Plade4_6x_Tibia_Ben_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Heavy_Plade4_6x_Tibia_Ben_PETG.3mf`,
             kind: "plate",
             download: true,
           },
@@ -1212,25 +1228,25 @@ function computeMachineDetailsRaw(
       : [
           {
             label: "Mini Plade 1 (Chassis Bund, Standoffs & Hoved PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Mini_Plade1_Chassis_og_Hoved_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Mini_Plade1_Chassis_og_Hoved_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Mini Plade 1B (Chassis Topplade PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Mini_Plade1b_Chassis_Top_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Mini_Plade1b_Chassis_Top_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Mini Plade 2 (6× Coxa & 6× Femur PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Mini_Plade2_6x_Coxa_og_Femur_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Mini_Plade2_6x_Coxa_og_Femur_PETG.3mf`,
             kind: "plate",
             download: true,
           },
           {
             label: "Mini Plade 3 (6× Tibia-ben PETG)",
-            url: `${RAW}/machines/06_hexapod_robot/02_print_files/${printer}/Pakke6_Mini_Plade3_6x_Tibia_Ben_PETG.3mf`,
+            url: `/downloads/hexapod/prusa/Pakke6_Mini_Plade3_6x_Tibia_Ben_PETG.3mf`,
             kind: "plate",
             download: true,
           },

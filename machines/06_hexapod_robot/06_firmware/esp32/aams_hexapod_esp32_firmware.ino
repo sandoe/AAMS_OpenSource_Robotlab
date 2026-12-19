@@ -6,7 +6,7 @@
  *   - 0 = MINI         : Kompakt Lab-Hexapod (18x MG90S)
  *       R=68, Lc=32, Lf=62, Lt=95 mm, R_stand=158, Z_stand=68 mm
  *   - 1 = HEAVY        : Stor Heavy Hexapod (18x MG996R)
- *       R=105, Lc=48, Lf=96, Lt=148 mm, R_stand=255, Z_stand=105 mm
+ *       R=93.5, Lc=48, Lf=96, Lt=148 mm, R_stand=255, Z_stand=105 mm
  *   - 2 = CARRIER_3TO1 : Carrier v2 3:1 Geared Heavy Hexapod (DS3218 270 deg + 3:1 Femur)
  *       R_pivot=158, R_inner=132, Lc=52, Lf=115, Lt=275 mm, R_stand=320, Z_stand=330 mm
  *       Legs at 30, 90, 150, 210, 270, 330 deg (interleaved 30 deg from Delta biceps)
@@ -201,7 +201,7 @@ static const char* WIFI_AP_PASS = "aams2026";
 #elif HEXAPOD_VARIANT == HEXAPOD_HEAVY
   static const char* VARIANT_NAME        = "Stor Heavy Hexapod (18x MG996R)";
   static const char* VARIANT_CODE        = "HEAVY";
-  static constexpr float R_BODY_MM       = 105.0f;
+  static constexpr float R_BODY_MM       = 93.5f; // CAD HEAVY_SPEC.r_pivot (Ø211 mm chassis)
   static constexpr float R_INNER_MM      = 0.0f;
   static constexpr float L_COXA_MM       = 48.0f;
   static constexpr float L_FEMUR_MM      = 96.0f;

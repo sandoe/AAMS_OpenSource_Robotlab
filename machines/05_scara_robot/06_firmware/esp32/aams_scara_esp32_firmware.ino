@@ -49,12 +49,19 @@ constexpr float Z_MIN_MM           = 15.0f;   // Laveste TCP Z (når bord-pucks 
 constexpr float Z_MAX_MM           = 175.0f;  // Højeste TCP Z (klarer Conveyor Rev K2 ved 136 mm)
 constexpr float Z_SAFE_PARK_MM     = 150.0f;  // Sikker parkeringshøjde efter homing
 
-constexpr float J1_MIN_DEG         = -125.0f;
-constexpr float J1_MAX_DEG         =  125.0f;
+// Direkte servoled: MG996R (J1/J2) og SG90 (J4) har ærligt kun 0..180 deg mekanisk vandring.
+// J1 og J4: +/-90 deg om neutral (servo 90 deg = led 0 deg).
+// J2: 165 deg vandring (-135..+30 deg, kun albue-HØJRE); horn indekseres så servo 0 deg = -135 deg.
+constexpr float J1_MIN_DEG         = -90.0f;
+constexpr float J1_MAX_DEG         =  90.0f;
 constexpr float J2_MIN_DEG         = -135.0f;
-constexpr float J2_MAX_DEG         =  135.0f;
-constexpr float J4_MIN_DEG         = -180.0f;
-constexpr float J4_MAX_DEG         =  180.0f;
+constexpr float J2_MAX_DEG         =   30.0f;
+constexpr float J4_MIN_DEG         = -90.0f;
+constexpr float J4_MAX_DEG         =  90.0f;
+constexpr float SERVO_MAX_TRAVEL_DEG = 180.0f; // Hardware-grænse for 25T MG996R / SG90
+static_assert((J1_MAX_DEG - J1_MIN_DEG) <= SERVO_MAX_TRAVEL_DEG, "J1 overskrider servovandring");
+static_assert((J2_MAX_DEG - J2_MIN_DEG) <= SERVO_MAX_TRAVEL_DEG, "J2 overskrider servovandring");
+static_assert((J4_MAX_DEG - J4_MIN_DEG) <= SERVO_MAX_TRAVEL_DEG, "J4 overskrider servovandring");
 
 // T8x8 trapezspindel: 200 full steps/rev * 16 microsteps / 8 mm/rev = 400 steps/mm
 constexpr float Z_STEPS_PER_MM     = 400.0f;
@@ -125,10 +132,13 @@ struct ServoCal {
   bool invert;
 };
 
-// Tilpas minUs/maxUs ved finjustering af 25T servohorn
-const ServoCal CAL_J1 = { -125.0f, 125.0f, 550, 2450, false };
-const ServoCal CAL_J2 = { -135.0f, 135.0f, 550, 2450, false };
-const ServoCal CAL_J4 = { -180.0f, 180.0f, 500, 2500, false };
+// 500..2500 us = 0..180 deg servovandring (11,11 us/deg). Tilpas ved finjustering af hornet.
+// J1: -90..+90 deg -> 500..2500 us (neutral 1500 us)
+// J2: -135..+30 deg (165 deg) -> 500..2333 us (servo 0 deg = -135 deg)
+// J4: -90..+90 deg -> 500..2500 us
+const ServoCal CAL_J1 = {  -90.0f,  90.0f, 500, 2500, false };
+const ServoCal CAL_J2 = { -135.0f,  30.0f, 500, 2333, false };
+const ServoCal CAL_J4 = {  -90.0f,  90.0f, 500, 2500, false };
 constexpr uint16_t GRIP_OPEN_US   = 1100;     // 0 % (åben)
 constexpr uint16_t GRIP_CLOSED_US = 1950;     // 100 % (lukket)
 
@@ -268,19 +278,19 @@ const Waypoint DEMO_SEQUENCE[] = {
   { 200.0f, -70.0f,  17.0f,  0.0f,   0, false, true,  200 },
   { 200.0f, -70.0f,  17.0f,  0.0f,  85, false, true,  300 },
   { 200.0f, -70.0f, 100.0f,  0.0f,  85, false, true,  150 },
-  { 200.0f,  70.0f, 100.0f, 90.0f,  85, false, true,  150 },
-  { 200.0f,  70.0f,  17.0f, 90.0f,  85, false, true,  200 },
-  { 200.0f,  70.0f,  17.0f, 90.0f,   0, false, true,  250 },
+  { 200.0f,  70.0f, 100.0f, 40.0f,  85, false, true,  150 },
+  { 200.0f,  70.0f,  17.0f, 40.0f,  85, false, true,  200 },
+  { 200.0f,  70.0f,  17.0f, 40.0f,   0, false, true,  250 },
   { 200.0f,  70.0f, 100.0f,  0.0f,   0, false, true,  150 },
-  // Puck 2: hent fra midt-front, læg på venstre-bag
+  // Puck 2: hent fra midt-front, læg på venstre-bag (albue-HØJRE; J2 kun -135..+30 deg)
   { 245.0f,   0.0f,  90.0f,  0.0f,   0, false, true,  150 },
   { 245.0f,   0.0f,  17.0f,  0.0f,   0, false, true,  200 },
   { 245.0f,   0.0f,  17.0f,  0.0f,  85, false, true,  300 },
   { 245.0f,   0.0f, 100.0f,  0.0f,  85, false, true,  150 },
-  { 170.0f,  95.0f, 100.0f, 45.0f,  85, false, false, 150 },
-  { 170.0f,  95.0f,  17.0f, 45.0f,  85, false, false, 200 },
-  { 170.0f,  95.0f,  17.0f, 45.0f,   0, false, false, 250 },
-  { 170.0f,  95.0f, 110.0f,  0.0f,   0, false, false, 150 },
+  { 190.0f,  60.0f, 100.0f, 20.0f,  85, false, true,  150 },
+  { 190.0f,  60.0f,  17.0f, 20.0f,  85, false, true,  200 },
+  { 190.0f,  60.0f,  17.0f, 20.0f,   0, false, true,  250 },
+  { 190.0f,  60.0f, 110.0f, 20.0f,   0, false, true,  150 },
   // Puck 3: hent fra Conveyor Rev K2 højde (Z = 136 mm), læg på bord (Z = 17 mm)
   { 220.0f, -90.0f, 170.0f,  0.0f,   0, false, true,  150 },
   { 220.0f, -90.0f, 136.0f,  0.0f,   0, false, true,  200 },
@@ -322,7 +332,7 @@ ScaraIKResult solveScaraIK(float x, float y, float z, float phiDeg, bool elbowRi
 
   // 3. Arbejdsområde (indre/ydre rækkevidde)
   if (r < MIN_REACH_MM || r > MAX_REACH_MM) {
-    res.errorMsg = "XY out of reach [45..280 mm from J1]";
+    res.errorMsg = "XY out of reach [108.7..280 mm from J1]";
     return res;
   }
 
@@ -351,15 +361,15 @@ ScaraIKResult solveScaraIK(float x, float y, float z, float phiDeg, bool elbowRi
 
   // 7. Ledgrænsebeskyttelse
   if (theta1Deg < J1_MIN_DEG || theta1Deg > J1_MAX_DEG) {
-    res.errorMsg = "J1 limit exceeded [-125..+125 deg]";
+    res.errorMsg = "J1 limit exceeded [-90..+90 deg]";
     return res;
   }
   if (theta2Deg < J2_MIN_DEG || theta2Deg > J2_MAX_DEG) {
-    res.errorMsg = "J2 limit exceeded [-135..+135 deg]";
+    res.errorMsg = "J2 limit exceeded [-135..+30 deg]";
     return res;
   }
   if (theta4Deg < J4_MIN_DEG || theta4Deg > J4_MAX_DEG) {
-    res.errorMsg = "J4 limit exceeded [-180..+180 deg]";
+    res.errorMsg = "J4 limit exceeded [-90..+90 deg]";
     return res;
   }
 
@@ -476,6 +486,7 @@ bool homeZAxisSensorless() {
   g_demoRunning   = false;
   g_wpPlaying     = false;
   g_stallDetected = false;
+  g_homed         = false;   // Ugyldiggør reference indtil homing faktisk lykkes
 
   digitalWrite(PIN_Z_EN, LOW);
   tmcDriver.SGTHRS(TMC_SG_THRS);
@@ -505,10 +516,14 @@ bool homeZAxisSensorless() {
   }
 
   if (!stalled) {
-    Serial.println("[HOME] ADVARSEL: Intet StallGuard4-stop detekteret (antager Z_MAX).");
-  } else {
-    Serial.println("[HOME] StallGuard4 topstop detekteret!");
+    // FAIL-SAFE: ingen stall inden for den fulde søgning => Z-referencen er ukendt.
+    g_homed = false;
+    g_stallDetected = false;
+    digitalWrite(PIN_Z_EN, HIGH);   // Frakobl Z-driver (aktiv LAV) så akslen ikke kører videre
+    Serial.println("[HOME] FEJL: Ingen StallGuard4-stop inden for søgeafstand — Z IKKE homet (g_homed=false).");
+    return false;
   }
+  Serial.println("[HOME] StallGuard4 topstop detekteret!");
 
   // Sæt øvre reference og kør 2 mm fri af stoppet
   g_curZSteps = (long)((Z_MAX_MM + Z_HOME_BACKOFF_MM) * Z_STEPS_PER_MM);
@@ -555,6 +570,10 @@ bool commandMoveCartesian(float x, float y, float z, float phiDeg, bool elbowRig
     Serial.println("[ERR] E-STOP aktiv — nulstil med RESET først");
     return false;
   }
+  if (!g_homed) {
+    Serial.println("[ERR] Afvist: Z er ikke homet (g_homed=false) — kør HOME først");
+    return false;
+  }
 
   ScaraIKResult ik = solveScaraIK(x, y, z, phiDeg, elbowRight);
   if (!ik.valid) {
@@ -571,7 +590,15 @@ bool commandMoveCartesian(float x, float y, float z, float phiDeg, bool elbowRig
 
   // Beregn harmonisk varighed baseret på største led- og Z-bevægelse
   float maxJointDeg = fmaxf(dj1, fmaxf(dj2, dj4 * 0.7f));
-  float tJointMs = (maxJointDeg / 90.0f) * 650.0f;
+  // Matematik: quintic smoothstep har a_max = 5,7735*dTheta/T^2 -> ved R = 280 mm og 1350 ms pr. 90 deg
+  // er a_tan = 5,7735*(pi/2)/1,35^2*0,28 = 1,39 m/s^2 <= 1,50 m/s^2 (gammel 650 ms gav 6,01 m/s^2).
+  // Lineaer 1350 ms/90 deg alene overskrider grænsen ved små bevægelser (a ~ 1/dTheta), så der tages
+  // max med konstant-acceleration-loven T = sqrt(5,7735*dTheta*R/A_TCP_MAX) (= 1,35 s ved 90 deg).
+  const float A_TCP_DESIGN = 1.40f;          // m/s^2 (<= 1,50 inkl. centripetal-margin)
+  float dThetaRad = maxJointDeg * (float)M_PI / 180.0f;
+  float tLinMs  = (maxJointDeg / 90.0f) * 1350.0f;
+  float tAccMs  = sqrtf(5.7735f * dThetaRad * 0.280f / A_TCP_DESIGN) * 1000.0f;
+  float tJointMs = fmaxf(tLinMs, tAccMs);
   float tZMs     = (dz / (Z_MAX_SPEED_MM_S * 0.75f)) * 1000.0f;
   uint32_t durMs = (uint32_t)constrain((int)lroundf(fmaxf(tJointMs, tZMs)), 220, 4500);
 

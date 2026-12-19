@@ -5,7 +5,7 @@ Komplet modulær firmware til **ESP32-WROOM-32 DevKit V1** samt tilhørende Pyth
 | Variant | `#define HEXAPOD_VARIANT` | Aktuatorer | $R$ (mm) | $L_c$ (mm) | $L_f$ (mm) | $L_t$ (mm) | $R_{\text{stand}}$ (mm) | $Z_{\text{stand}}$ (mm) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Kompakt Lab-Hexapod** | `0` (`MINI`) | `18× MG90S` | `68` | `32` | `62` | `95` | `158` | `68` |
-| **Stor Heavy Hexapod** | `1` (`HEAVY`) | `18× MG996R` | `105` | `48` | `96` | `148` | `255` | `105` |
+| **Stor Heavy Hexapod** | `1` (`HEAVY`) | `18× MG996R` | `93,5` | `48` | `96` | `148` | `255` | `105` |
 | **Carrier v2 3:1 Gearet** | `2` (`CARRIER_3TO1`) | `DS3218 270°` + `3:1` Femur (`2× PCA9685`) | `158` | `52` | `115` | `275` | `320` | `330` |
 | **Tank T8 Leadscrew** | `3` (`TANK_T8`) | `6× TMC2209 T8×2` (`1600 µstep/mm`, `24 V PSU`) + `6×` swing-servoer (`1× PCA9685 @ 0x40`) | `158` | `105` *(swing)* | `26` *(offset)* | `275` | `289` | `330` |
 

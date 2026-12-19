@@ -4,7 +4,7 @@
 AAMS Pakke 5: 4-Akset SCARA Robot (RRPR, Rev A)
 OpenCASCADE B-Rep Solid CAD Generator (build123d) -> .STEP (AP214) & binary .STL
 ==============================================================================
-Generates all 11 single-solid (Solids=1), zero-support, 3D-printable parts
+Generates all 11 single-solid (Solids=1), 3D-printable (snug build-plate-only support where overhang > 44 deg) parts
 with exact local coordinate conventions synchronized across CAD, Blender,
 Three.js, .3mf plates, and ISO A3 2D technical drawings.
 """
@@ -44,7 +44,12 @@ from build123d import (
     make_face,
 )
 
+import sys
+
 GEN_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(GEN_DIR))
+from scara_joints import horn_recess, servo_pocket_down, servo_pocket_up  # noqa: E402
+
 ROOT_DIR = GEN_DIR.parent
 REPO_ROOT = ROOT_DIR.parent.parent
 PARAMS_PATH = GEN_DIR / "scara_params.yaml"
@@ -58,6 +63,10 @@ with open(PARAMS_PATH, "r", encoding="utf-8") as fh:
 
 KIN = PARAMS["kinematics"]
 TOL = PARAMS["tolerances"]
+SERVOS = PARAMS["servos"]
+HORNS = PARAMS["horns"]
+ARM_Z = float(KIN["arm_underside_z_mm"])          # 54.5 — J1 overarm-underside
+J1_CASE_TOP = float(KIN["j1_case_top_z_mm"])      # 52.5
 
 # Key SSOT dimensions (mm)
 L1 = float(KIN["l1_upper_arm_mm"])            # 150.0
@@ -71,7 +80,9 @@ VSLOT_SQ = float(TOL["vslot_2020_pocket_mm"]) # 20.40
 M3_CLR = float(TOL["m3_clearance_mm"])        # 3.30
 M3_INS = float(TOL["m3_heatset_bore_mm"])     # 4.55
 M4_CLR = float(TOL["m4_clearance_mm"])        # 4.35
-M5_CLR = float(TOL["m5_clearance_mm"])        # 5.40
+M5_CLR = float(TOL["m5_clearance_mm"])
+M3_PILOT = float(TOL["m3_selftap_pilot_mm"])   # 2.40
+M2_PILOT = float(TOL["m2_selftap_pilot_mm"])   # 1.80        # 5.40
 MG_X, MG_Y, MG_Z = [float(v) for v in TOL["mg996r_body_mm"]]  # 40.7, 20.4, 38.0
 SG_X, SG_Y, SG_Z = [float(v) for v in TOL["sg90_body_mm"]]    # 23.2, 12.6, 22.5
 
@@ -160,6 +171,8 @@ def build_scara_01_base_pedestal():
 
         # 7. NEMA 17 bottom motor pocket at (X=+32, Y=0): 42.4x42.4 mm, Z=0..40 mm
         _rbox(LS_X, 0.0, -1.0, 42.4, 42.4, 41.0, r=1.5, mode=Mode.SUBTRACT)
+        # Fjern 0.6 mm tynd væg mellem 2020-sokkel (X<=10.2) og NEMA-lomme (X>=10.8): samlet hulrum Z=0..40
+        _rbox(10.5, 0.0, -1.0, 2.6, 22.0, 41.0, r=0.3, mode=Mode.SUBTRACT)
         # NEMA 17 Ø23.0 mm pilot bore through top deck (Z=39..47)
         _cyl_z(LS_X, 0.0, 38.0, 23.0 / 2.0, 10.0, mode=Mode.SUBTRACT)
         # NEMA 17 4x M3 mounting holes on 31x31 mm pattern
@@ -222,23 +235,19 @@ def build_scara_03_z_carriage_shoulder():
     Local Z = 0..54 mm.
     - Wrap-around 2020 V-Slot linear carriage sleeve at (0, 0) (20.45 mm + 4x M4 tension slots).
     - Flanged T8 brass leadscrew nut seat at (X=+32, Y=0) (Ø10.4 bore + 4x M3 on Ø16 circle).
-    - J1 Shoulder Pivot at (X=+62, Y=0) with 2x 608ZZ bearing seats (Ø22.15 top & bottom).
-    - MG996R servo pocket (40.7x20.4 mm) offset cleanly beside J1 shaft at (X=+50, Y=+29).
+    - J1 DIREKTE SERVOLED: MG996R-udgangsaksel KOAKSIAL på J1-aksen (X=+62, Y=0), spline OP.
+      Servohus X in [41, 103]; kropstop Z = 52.5, spline-bosse 2.0 -> 25T horn-bund Z = 54.5
+      (= overarmens underside). Ingen akselstift, ingen J1-608ZZ.
     """
     with BuildPart() as p:
         # 1. Main wrap-around 2020 sleeve + T8 bridge: X in [-18, +62], Y in [-19, +19], Z = 0..54
         _rbox(22.0, 0.0, 0.0, 80.0, 38.0, 54.0, r=6.0)
 
-        # 2. J1 Shoulder Pivot cylindrical boss at (X=+62, Y=0): Ø38 mm, Z = 0..54
-        _cyl_z(J1_X, 0.0, 0.0, 19.0, 54.0)
-
-        # 3. MG996R side-mounted servo housing cleanly offset at (X=+50, Y=+29), Z = 0..42
-        # Servo body 40.7x20.4 spans X in [29.65, 70.35], Y in [18.8, 39.2]
-        # Housing spans X in [22, 78] (56 mm), Y in [14, 44] (30 mm)
-        _rbox(50.0, 29.0, 0.0, 56.0, 30.0, 42.0, r=5.0)
+        # 2. J1 servo housing (koaksialt): X in [41, 103], Y in [-16, +16], Z = 0..52.5
+        _rbox(72.0, 0.0, 0.0, 62.0, 32.0, J1_CASE_TOP, r=5.0)
 
         # --- SUBTRACTIONS ---
-        # 4. 2020 V-Slot linear carriage through-sleeve (20.45x20.45 mm) at (0, 0)
+        # 3. 2020 V-Slot linear carriage through-sleeve (20.45x20.45 mm) at (0, 0)
         _rbox(0.0, 0.0, -1.0, 20.45, 20.45, 56.0, r=0.6, mode=Mode.SUBTRACT)
         # 4x M4 tension bolt holes + side relief slots on ±Y faces (Z=12 and Z=42)
         for cz in (12.0, 42.0):
@@ -246,31 +255,17 @@ def build_scara_03_z_carriage_shoulder():
         # Vertical flexure/tension slot on -X wall (2.0 mm wide)
         _rbox(-14.0, 0.0, 8.0, 10.0, 2.0, 38.0, r=0.5, mode=Mode.SUBTRACT)
 
-        # 5. T8 flanged brass leadscrew nut seat at (X=+32, Y=0)
-        # Center bore Ø10.4 mm all the way through
-        _cyl_z(LS_X, 0.0, -1.0, 10.4 / 2.0, 56.0, mode=Mode.SUBTRACT)
-        # Top recess Ø22.4 x 6.0 mm for T8 brass flange nut (Z=48..54)
-        _cyl_z(LS_X, 0.0, 48.0, 22.4 / 2.0, 7.0, mode=Mode.SUBTRACT)
-        # 4x M3 mounting holes on Ø16.0 mm bolt circle (45°, 135°, 225°, 315°)
+        # 4. T8 flanged brass leadscrew nut seat at (X=+32, Y=0)
+        _cyl_z(LS_X, 0.0, -1.0, 10.2 / 2.0, 56.0, mode=Mode.SUBTRACT)   # Ø10.2: T8-møtrikkens Ø10 tønde
+        _cyl_z(LS_X, 0.0, 48.0, 22.2 / 2.0, 7.0, mode=Mode.SUBTRACT)
         for deg in (45.0, 135.0, 225.0, 315.0):
             rad = math.radians(deg)
             hx = LS_X + 8.0 * math.cos(rad)
             hy = 8.0 * math.sin(rad)
-            _cyl_z(hx, hy, 30.0, M3_CLR / 2.0, 25.0, mode=Mode.SUBTRACT)
+            _cyl_z(hx, hy, 30.0, M3_PILOT / 2.0, 25.0, mode=Mode.SUBTRACT)  # M3 selvskærende pilot Ø2.4
 
-        # 6. J1 Shoulder Pivot at (X=+62, Y=0): 2x 608ZZ bearing seats + Ø12 mm through-bore
-        _cyl_z(J1_X, 0.0, -0.5, B608_OD / 2.0, 7.7, mode=Mode.SUBTRACT)       # Bottom seat Z=0..7.2
-        _cyl_z(J1_X, 0.0, 46.8, B608_OD / 2.0, 7.7, mode=Mode.SUBTRACT)       # Top seat Z=46.8..54
-        _cyl_z(J1_X, 0.0, -1.0, 12.0 / 2.0, 56.0, mode=Mode.SUBTRACT)         # Shaft clearance bore
-
-        # 7. MG996R servo pocket (40.7x20.4 mm) at (X=+50, Y=+29)
-        _rbox(50.0, 29.0, 4.0, MG_X, MG_Y, 40.0, r=1.0, mode=Mode.SUBTRACT)
-        # Bottom ventilation / cable exit slot under servo pocket
-        _rbox(50.0, 29.0, -1.0, 28.0, 12.0, 6.0, r=2.0, mode=Mode.SUBTRACT)
-        # 4x M3 MG996R ear holes (49.5 x 10.0 mm pattern) from top of servo housing (Z=26..43)
-        for sx in (-24.75, 24.75):
-            for sy in (-5.0, 5.0):
-                _cyl_z(50.0 + sx, 29.0 + sy, 24.0, M3_CLR / 2.0, 20.0, mode=Mode.SUBTRACT)
+        # 5. J1 MG996R servopocket — udgangsaksel PRÆCIS på (J1_X, 0), spline op, kropstop Z=52.5
+        servo_pocket_up(J1_X, 0.0, J1_CASE_TOP, SERVOS["mg996r"], direction=+1)
 
     return p.part
 
@@ -280,49 +275,33 @@ def build_scara_03_z_carriage_shoulder():
 # =============================================================================
 def build_scara_04_upper_arm_l1():
     """
-    Local Z = 0..32 mm.
-    - J1 pivot bore (Ø8.1 mm + 25T horn recess) at (X=0, Y=0).
-    - Rigid hollow-ribbed boxed structural arm with lightening pockets & internal cable tunnel
-      extending along +X to J2 Elbow Pivot at (X=+150.0, Y=0).
-    - 2x 608ZZ bearing seats (Ø22.15 mm) at J2 (X=150, Y=0) + inline MG996R elbow servo pocket.
+    Local Z = 0..32 mm (J2-enden 0..42 mm).
+    - J1 (X=0): 25T horn-lomme Ø25.4 x 3.2 på undersiden + 4x M3 (BCD14) + Ø8.1 skrueadgang (center-skrue).
+      Armen boltes direkte på J1-servoens horn (koaksialt, se SCARA_03).
+    - Kasseformet arm med letningsfelter + intern kabeltunnel til J2 (X=+150.0).
+    - J2 DIREKTE SERVOLED: MG996R i J2-enden, spline NED, udgangsaksel KOAKSIAL på (X=150, Y=0),
+      udgangsflade = armens underside (Z=0). Underarmen (SCARA_05) hænger under og bærer hornet.
     """
     with BuildPart() as p:
         # 1. Main boxed structural beam from X=0 to X=150, width 36 mm, Z=0..32
         _rbox(L1 / 2.0, 0.0, 0.0, L1, 36.0, 32.0, r=4.0)
-        # Cylindrical end bosses at J1 (0,0) and J2 (150,0), Ø36 mm
         _cyl_z(0.0, 0.0, 0.0, 18.0, 32.0)
-        _cyl_z(L1, 0.0, 0.0, 18.0, 32.0)
+        # J2 servo block (koaksialt): X in [112, 172], Z=0..40 + Ø36 boss
+        _rbox(142.0, 0.0, 0.0, 60.0, 36.0, 42.0, r=6.0)
+        _cyl_z(L1, 0.0, 0.0, 18.0, 42.0)
 
         # --- SUBTRACTIONS ---
-        # 2. J1 Pivot at (0, 0): Ø8.1 mm through-bore + Ø25.4 x 3.2 mm 25T horn recess on underside
-        _cyl_z(0.0, 0.0, -1.0, 8.1 / 2.0, 34.0, mode=Mode.SUBTRACT)
-        _cyl_z(0.0, 0.0, -0.5, 25.4 / 2.0, 3.7, mode=Mode.SUBTRACT)
-        # 4x M3 horn retention holes on Ø14.0 mm bolt circle
-        for deg in (0.0, 90.0, 180.0, 270.0):
-            rad = math.radians(deg)
-            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 70.0, mode=Mode.SUBTRACT)
+        # 2. J1 horn-interface (underside): Ø25.4 x 3.2 recess + 4x M3 + Ø8.1 skrueadgang
+        horn_recess(0.0, 0.0, 0.0, HORNS["alu25t"], facing="bottom")
 
         # 3. Lightening pockets (cut from top down to Z=5.0 mm solid floor -> zero-support!)
-        # 2 pockets between X=22 and X=78 (separated by 6 mm structural cross-rib at X=50)
         _rbox(34.5, 0.0, 5.0, 25.0, 24.0, 28.0, r=4.0, mode=Mode.SUBTRACT)
         _rbox(65.5, 0.0, 5.0, 25.0, 24.0, 28.0, r=4.0, mode=Mode.SUBTRACT)
-        # Internal cable tunnel slot through the cross-rib & toward servo pocket (Z=6..18, width 12 mm)
-        _rbox(50.0, 0.0, 6.0, 72.0, 12.0, 12.0, r=2.0, mode=Mode.SUBTRACT)
+        # Internal cable tunnel (Z=6..18, width 12 mm) fra J1-enden til J2-servoen
+        _rbox(70.0, 0.0, 6.0, 110.0, 12.0, 12.0, r=2.0, mode=Mode.SUBTRACT)
 
-        # 4. Inline MG996R elbow servo pocket centered at (X=108.0, Y=0.0)
-        # Spans X in [87.65, 128.35], ear holes at X = 108 ± 24.75 = [83.25, 132.75] (6.15 mm clear of J2 bore!)
-        _rbox(108.0, 0.0, 4.0, MG_X, MG_Y, 29.0, r=1.0, mode=Mode.SUBTRACT)
-        # Bottom cable/airflow slot under servo
-        _rbox(108.0, 0.0, -1.0, 26.0, 12.0, 6.0, r=2.0, mode=Mode.SUBTRACT)
-        # 4x M3 MG996R ear holes
-        for sx in (-24.75, 24.75):
-            for sy in (-5.0, 5.0):
-                _cyl_z(108.0 + sx, sy, 12.0, M3_CLR / 2.0, 22.0, mode=Mode.SUBTRACT)
-
-        # 5. J2 Elbow Pivot at (X=150.0, Y=0): 2x 608ZZ bearing seats + Ø12 mm through-bore
-        _cyl_z(L1, 0.0, -0.5, B608_OD / 2.0, 7.7, mode=Mode.SUBTRACT)         # Bottom seat Z=0..7.2
-        _cyl_z(L1, 0.0, 24.8, B608_OD / 2.0, 7.7, mode=Mode.SUBTRACT)         # Top seat Z=24.8..32
-        _cyl_z(L1, 0.0, -1.0, 12.0 / 2.0, 34.0, mode=Mode.SUBTRACT)           # Center bore
+        # 4. J2 MG996R pocket — spline NED, udgangsaksel PRÆCIS på (L1, 0), udgangsflade Z=0
+        servo_pocket_down(L1, 0.0, 0.0, SERVOS["mg996r"], direction=-1)
 
     return p.part
 
@@ -332,45 +311,33 @@ def build_scara_04_upper_arm_l1():
 # =============================================================================
 def build_scara_05_forearm_l2():
     """
-    Local Z = 0..28 mm.
-    - J2 pivot bore (Ø8.1 mm + 25T horn recess) at (X=0, Y=0).
-    - Sleek tapered hollow structural forearm extending along +X to J4 Wrist Pivot at (X=+130.0, Y=0).
-    - 608ZZ bearing seat (Ø22.15 mm) at J4 + inline SG90 wrist-roll servo pocket (23.2x12.6 mm).
+    Local Z = 0..28 mm. Hænger UNDER overarmen (underslung).
+    - J2 (X=0): 25T horn-lomme Ø25.4 x 3.2 på OVERSIDEN + 4x M3 (BCD14, gennemgående, bolte indefra undersiden)
+      + Ø8.1 skrueadgang. Hornet sidder på J2-servoens spline (servo i SCARA_04) -> koaksialt.
+    - Tapered hul arm til J4 (X=+130.0).
+    - J4 DIREKTE SERVOLED: SG90 i spidsen, spline NED, udgangsaksel KOAKSIAL på (X=130, Y=0),
+      udgangsflade = underside (Z=0). Værktøjsflangen (SCARA_06) hænger under og bærer SG90-hornet.
     """
     with BuildPart() as p:
         # 1. Tapered structural hull from J2 (width 34 mm) to J4 (width 30 mm), Z = 0..28 mm
         with BuildSketch(Plane.XY) as sk:
             Polygon([(0.0, -17.0), (L2, -15.0), (L2, 15.0), (0.0, 17.0)], align=None)
         extrude(sk.sketch, amount=28.0)
-        # End bosses: Ø34 mm at J2 (0,0), Ø30 mm at J4 (130,0)
         _cyl_z(0.0, 0.0, 0.0, 17.0, 28.0)
         _cyl_z(L2, 0.0, 0.0, 15.0, 28.0)
 
         # --- SUBTRACTIONS ---
-        # 2. J2 Pivot at (0, 0): Ø8.1 mm through-bore + Ø25.4 x 3.2 mm 25T horn recess on underside
-        _cyl_z(0.0, 0.0, -1.0, 8.1 / 2.0, 30.0, mode=Mode.SUBTRACT)
-        _cyl_z(0.0, 0.0, -0.5, 25.4 / 2.0, 3.7, mode=Mode.SUBTRACT)
-        for deg in (0.0, 90.0, 180.0, 270.0):
-            rad = math.radians(deg)
-            _cyl_z(7.0 * math.cos(rad), 7.0 * math.sin(rad), -1.0, M3_CLR / 2.0, 70.0, mode=Mode.SUBTRACT)
+        # 2. J2 horn-interface på OVERSIDEN (Z=28): recess + 4x M3 + Ø8.1 adgang
+        horn_recess(0.0, 0.0, 28.0, HORNS["alu25t"], facing="top")
 
         # 3. Two lightening pockets + cable channel (solid 4.5 mm bottom floor -> zero-support!)
-        _rbox(34.0, 0.0, 4.5, 26.0, 20.0, 24.5, r=4.0, mode=Mode.SUBTRACT)
-        _rbox(66.0, 0.0, 4.5, 26.0, 18.0, 24.5, r=4.0, mode=Mode.SUBTRACT)
-        # Cable pass-through channel through cross-rib toward SG90 pocket
-        _rbox(56.0, 0.0, 5.5, 68.0, 10.0, 10.0, r=2.0, mode=Mode.SUBTRACT)
+        #    Åbne fra TOP; lommer holdes uden for horn-zonen (r > 15 fra J2).
+        _rbox(38.0, 0.0, 4.5, 26.0, 20.0, 24.5, r=4.0, mode=Mode.SUBTRACT)
+        _rbox(68.0, 0.0, 4.5, 26.0, 18.0, 24.5, r=4.0, mode=Mode.SUBTRACT)
+        _rbox(78.0, 0.0, 5.5, 100.0, 10.0, 10.0, r=2.0, mode=Mode.SUBTRACT)  # kabelkanal til SG90
 
-        # 4. Inline SG90 wrist-roll servo pocket centered at (X=100.0, Y=0.0)
-        # SG90 body 23.2x12.6 spans X in [88.4, 111.6], ear holes at X = 100 ± 14.0 = [86.0, 114.0]
-        _rbox(100.0, 0.0, 4.0, SG_X, SG_Y, 25.0, r=0.8, mode=Mode.SUBTRACT)
-        _rbox(100.0, 0.0, -1.0, 14.0, 8.0, 6.0, r=1.5, mode=Mode.SUBTRACT)
-        for sx in (-14.0, 14.0):
-            _cyl_z(100.0 + sx, 0.0, 10.0, 2.4 / 2.0, 20.0, mode=Mode.SUBTRACT)
-
-        # 5. J4 Wrist Pivot at (X=130.0, Y=0): 608ZZ bearing seats (top & bottom) + Ø12 mm bore
-        _cyl_z(L2, 0.0, -0.5, B608_OD / 2.0, 7.7, mode=Mode.SUBTRACT)
-        _cyl_z(L2, 0.0, 20.8, B608_OD / 2.0, 7.7, mode=Mode.SUBTRACT)
-        _cyl_z(L2, 0.0, -1.0, 12.0 / 2.0, 30.0, mode=Mode.SUBTRACT)
+        # 4. J4 SG90 pocket — spline NED, udgangsaksel PRÆCIS på (L2, 0), udgangsflade Z=0
+        servo_pocket_down(L2, 0.0, 0.0, SERVOS["sg90"], direction=-1, ear_d=M2_PILOT)
 
     return p.part
 
@@ -380,29 +347,21 @@ def build_scara_05_forearm_l2():
 # =============================================================================
 def build_scara_06_wrist_tool_flange():
     """
-    Local Z = 0..22 mm, centered at (0, 0).
-    - Lower universal tool flange (42x28x6 mm, 32x18 mm 4x M3 hole pattern — 100% Delta Robot compatible!).
-    - Stepped collar (Ø16 mm, Z=6..11 mm) + upper Ø8 mm shaft hub (Ø7.95 mm slip fit into 608ZZ, Z=11..22 mm).
+    Local Z = 0..8 mm, centered at (0, 0) = J4-aksen. Hænger under forearm (SCARA_05).
+    - Universal værktøjsflange (42x28x8 mm, 32x18 mm 4x M3 hulmønster — 100% Delta Robot-kompatibel).
+    - J4 SG90 rundhorn-lomme Ø20.4 x 2.2 på OVERSIDEN (Z=8) + 4x Ø1.9 pilothuller (BCD14) + Ø4.2 central
+      skrueadgang (M2). Servoens spline er koaksial med flangen -> direkte moment, ingen hub/stift.
     """
     with BuildPart() as p:
-        # Lower universal tool flange Z = 0..6 mm
-        _rbox(0.0, 0.0, 0.0, 42.0, 28.0, 6.0, r=5.0)
-        # Transition collar Z = 6..11 mm (bearing inner race seat)
-        _cyl_z(0.0, 0.0, 6.0, 7.5, 5.0)
-        # Upper Ø8 mm shaft hub Z = 11..22 mm (7.95 mm for smooth 608ZZ ID=8.00 fit)
-        _cyl_z(0.0, 0.0, 11.0, 7.95 / 2.0, 28.0)
+        _rbox(0.0, 0.0, 0.0, 42.0, 28.0, 8.0, r=5.0)
 
-        # 4x M3 tool flange holes on 32 x 18 mm pattern
+        # 4x M3 tool flange holes on 32 x 18 mm pattern (gennemgående fra undersiden)
         for sx in (-16.0, 16.0):
             for sy in (-9.0, 9.0):
-                _cyl_z(sx, sy, -1.0, M3_CLR / 2.0, 8.0, mode=Mode.SUBTRACT)
-        # Bolted metal 25T disc horn: OD25 x3, BCD14, M3 clearance.
-        _cyl_z(0, 0, -0.5, 25.4 / 2, 3.7, mode=Mode.SUBTRACT)
-        for deg in (0, 90, 180, 270):
-            a = math.radians(deg)
-            _cyl_z(7*math.cos(a), 7*math.sin(a), -1, M3_CLR/2, 12, mode=Mode.SUBTRACT)
-        # Central M3 axial retention bolt hole all the way through
-        _cyl_z(0.0, 0.0, -1.0, M3_CLR / 2.0, 24.0, mode=Mode.SUBTRACT)
+                _cyl_z(sx, sy, -1.0, M3_CLR / 2.0, 10.0, mode=Mode.SUBTRACT)
+
+        # SG90 rundhorn-interface på oversiden (pilothuller Ø1.9 x 6 mm, blinde)
+        horn_recess(0.0, 0.0, 8.0, HORNS["sg90_round"], facing="top")
 
     return p.part
 
@@ -430,10 +389,10 @@ def build_scara_07_mini_parallel_gripper_body():
         _rbox(0.0, 0.0, 6.0, SG_X, SG_Y, 17.0, r=0.8, mode=Mode.SUBTRACT)
         # 2x M2.5 SG90 ear holes at X = ±14.0 mm
         for sx in (-14.0, 14.0):
-            _cyl_z(sx, 0.0, 10.0, 2.5 / 2.0, 13.0, mode=Mode.SUBTRACT)
+            _cyl_z(sx, 0.0, 10.0, M2_PILOT / 2.0, 13.0, mode=Mode.SUBTRACT)
 
         # Twin horizontal finger guide slots along X (front/back rails at Z=1.5..7.5, Y=±7.0)
-        _rbox(0.0, 0.0, 1.5, 46.0, 12.4, 6.0, r=0.5, mode=Mode.SUBTRACT)
+        _rbox(0.0, 0.0, 1.7, 46.0, 12.4, 6.0, r=0.5, mode=Mode.SUBTRACT)
         # Bottom drive linkage clearance slot
         _rbox(0.0, 0.0, -1.0, 34.0, 6.0, 4.0, r=1.0, mode=Mode.SUBTRACT)
 
@@ -499,7 +458,7 @@ def build_scara_09_electronics_box_base():
                 _cyl_z(cx, cy, 3.0, 4.5, 32.0)
                 _cyl_z(cx, cy, 25.0, M3_INS / 2.0, 12.0, mode=Mode.SUBTRACT)
 
-        # 3. Internal PCB standoffs (Z = 3..9 mm, OD 5.5 mm, ID 2.5 mm)
+        # 3. Internal PCB standoffs (Z = 3..9 mm, OD 5.8 mm, ID 2.4 mm)
         # Zone 1: ESP32 DevKit V1 (top-left), Zone 2: TMC2209 (bottom-left),
         # Zone 3: PCA9685 (top-right), Zone 4: W5500 (bottom-right)
         standoffs = [
@@ -513,7 +472,7 @@ def build_scara_09_electronics_box_base():
             (12.0, -30.0), (12.0, -10.0), (44.0, -30.0), (44.0, -10.0),
         ]
         for sx, sy in standoffs:
-            _cyl_z(sx, sy, 3.0, 2.75, 6.0)
+            _cyl_z(sx, sy, 3.0, 2.9, 6.0)
             _cyl_z(sx, sy, 3.5, 2.4 / 2.0, 6.5, mode=Mode.SUBTRACT)
 
         # --- SIDE CUTOUTS & INTERFACES ---
@@ -542,29 +501,29 @@ def build_scara_09_electronics_box_base():
 # =============================================================================
 def build_scara_10_electronics_box_lid():
     """
-    Vented snap/screw lid (116x86x5 mm, Z = 0..5 mm, centered at (0,0)).
-    - Outer plate 116x86x3 mm + inner alignment lip (109.2x79.2x2 mm, Z=3..5 mm) for clean seating.
+    Vented snap/screw lid (116x86x5.4 mm, Z = 0..5.4 mm, centered at (0,0)).
+    - Outer plate 116x86x3.4 mm + inner alignment lip (109x79x2 mm, Z=3.4..5.4 mm) for clean seating.
     - Cooling louver ventilation slots across the center.
-    - 4x M3 corner countersunk holes matching SCARA_09 bosses.
+    - 4x M3 corner countersunk holes matching SCARA_09 bosses (min. 1.8 mm materiale over forsænkning).
     """
     with BuildPart() as p:
-        # 1. Outer lid plate Z = 0..3.0 mm
-        _rbox(0.0, 0.0, 0.0, 116.0, 86.0, 3.0, r=5.0)
-        # 2. Inner perimeter alignment lip Z = 3.0..5.0 mm (ring, cut out center & corners)
-        _rbox(0.0, 0.0, 3.0, 109.0, 79.0, 2.0, r=3.0)
-        _rbox(0.0, 0.0, 2.8, 103.0, 73.0, 2.5, r=2.0, mode=Mode.SUBTRACT)
+        # 1. Outer lid plate Z = 0..3.4 mm
+        _rbox(0.0, 0.0, 0.0, 116.0, 86.0, 3.4, r=5.0)
+        # 2. Inner perimeter alignment lip Z = 3.4..5.4 mm (ring, cut out center & corners)
+        _rbox(0.0, 0.0, 3.4, 109.0, 79.0, 2.0, r=3.0)
+        _rbox(0.0, 0.0, 3.4, 103.0, 73.0, 2.5, r=2.0, mode=Mode.SUBTRACT)
         # Clear corner boss areas in lip
         for cx in (-51.0, 51.0):
             for cy in (-36.0, 36.0):
-                _cyl_z(cx, cy, 2.8, 6.2, 2.6, mode=Mode.SUBTRACT)
+                _cyl_z(cx, cy, 3.4, 6.2, 2.6, mode=Mode.SUBTRACT)
 
         # 3. Cooling louver slots (2 banks of 8 slots)
         for bank_y in (-18.0, 18.0):
             for i in range(8):
                 sx = -35.0 + i * 10.0
-                _rbox(sx, bank_y, -1.0, 4.0, 26.0, 5.0, r=1.8, mode=Mode.SUBTRACT)
+                _rbox(sx, bank_y, -1.0, 4.0, 26.0, 6.0, r=1.8, mode=Mode.SUBTRACT)
 
-        # 4. 4x M3 corner countersunk screw holes
+        # 4. 4x M3 corner screw holes + Ø6.2 x 1.6 mm forsænkning (3.4 - 1.6 = 1.8 mm tilbage)
         for cx in (-51.0, 51.0):
             for cy in (-36.0, 36.0):
                 _cyl_z(cx, cy, -1.0, M3_CLR / 2.0, 7.0, mode=Mode.SUBTRACT)
@@ -622,7 +581,7 @@ def build_scara_11_workpiece_sorting_base():
             sy = (r_in + 5.0) * math.sin(rad)
             with BuildSketch(Plane.XY.offset(10.0)) as slsk:
                 with Locations((sx, sy)):
-                    SlotOverall(18.0, 4.5, rotation=deg + 90.0)
+                    SlotOverall(12.0, 4.5, rotation=deg + 90.0)
             extrude(slsk.sketch, amount=5.0, mode=Mode.SUBTRACT)
 
         # 3. 2x Ø4.4 mm workbench alignment/fixing holes midway between pockets (-16°, +16°)
@@ -641,10 +600,10 @@ BUILDERS = [
     ("SCARA_05_Forearm_L2", "PETG", build_scara_05_forearm_l2),
     ("SCARA_06_Wrist_Tool_Flange", "PETG", build_scara_06_wrist_tool_flange),
     ("SCARA_07_Mini_Parallel_Gripper_Body", "PETG", build_scara_07_mini_parallel_gripper_body),
-    ("SCARA_08_Gripper_Fingers_L_R", "PLA+", build_scara_08_gripper_fingers),
+    ("SCARA_08_Gripper_Fingers_L_R", "PETG", build_scara_08_gripper_fingers),
     ("SCARA_09_Electronics_Box_Base", "PETG", build_scara_09_electronics_box_base),
-    ("SCARA_10_Electronics_Box_Lid", "PLA+", build_scara_10_electronics_box_lid),
-    ("SCARA_11_Workpiece_Sorting_Base", "PLA+", build_scara_11_workpiece_sorting_base),
+    ("SCARA_10_Electronics_Box_Lid", "PETG", build_scara_10_electronics_box_lid),
+    ("SCARA_11_Workpiece_Sorting_Base", "PLA", build_scara_11_workpiece_sorting_base),
 ]
 
 

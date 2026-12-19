@@ -36,9 +36,9 @@ Z_TRAY_PUCK_MM = 17.0       # SCARA_11_Workpiece_Sorting_Base puck-højde
 Z_CONVEYOR_K2_MM = 136.0    # Pakke 2 Transportbånd Rev K2 puck-højde
 Z_CLEARANCE_MM = 170.0      # Sikker transithøjde over transportbånd
 
-J1_RANGE_DEG = (-125.0, 125.0)
-J2_RANGE_DEG = (-135.0, 135.0)
-J4_RANGE_DEG = (-180.0, 180.0)
+J1_RANGE_DEG = (-90.0, 90.0)
+J2_RANGE_DEG = (-135.0, 30.0)
+J4_RANGE_DEG = (-90.0, 90.0)
 
 # Modbus TCP Holding Register offsets (0-baseret for 40001..40010)
 REG_CMD_MODE = 0
