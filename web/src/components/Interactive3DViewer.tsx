@@ -52,6 +52,73 @@ interface Props {
   onOpenNewWindow?: () => void;
 }
 
+const DEFAULT_CONV_SENSORS: ConveyorSensorStatus = {
+  encoderPulses: 0,
+  irBlocked: false,
+  metalDetected: false,
+  colorDetected: "Ingen",
+  tofHeightMm: 0,
+  ultrasonicDetected: false,
+};
+
+function ConveyorSensorsHud({
+  sensorsConfig,
+  listenerRef,
+}: {
+  sensorsConfig: ConfigState["conveyor"]["sensors"];
+  listenerRef: React.MutableRefObject<((s: ConveyorSensorStatus) => void) | null>;
+}) {
+  const [convSensors, setConvSensors] = useState<ConveyorSensorStatus>(DEFAULT_CONV_SENSORS);
+  useEffect(() => {
+    listenerRef.current = setConvSensors;
+    return () => {
+      listenerRef.current = null;
+    };
+  }, [listenerRef]);
+  return (
+    <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+      <span className="rounded-lg border border-white/15 bg-slate-950/80 px-2 py-1 text-[10px] font-mono text-slate-200 backdrop-blur-md">
+        ENC: {convSensors.encoderPulses}
+      </span>
+      <span
+        className={`rounded-lg border px-2 py-1 text-[10px] font-bold backdrop-blur-md ${
+          convSensors.irBlocked
+            ? "border-emerald-400/60 bg-emerald-500/25 text-emerald-200"
+            : "border-white/15 bg-slate-950/80 text-slate-400"
+        }`}
+      >
+        IR: {convSensors.irBlocked ? "EMNE" : "FRI"}
+      </span>
+      {sensorsConfig.inductiveM12 && (
+        <span
+          className={`rounded-lg border px-2 py-1 text-[10px] font-bold backdrop-blur-md ${
+            convSensors.metalDetected
+              ? "border-amber-400/70 bg-amber-500/30 text-amber-200"
+              : "border-white/15 bg-slate-950/80 text-slate-400"
+          }`}
+        >
+          M12 METAL: {convSensors.metalDetected ? "JA!" : "NEJ"}
+        </span>
+      )}
+      {sensorsConfig.colorTcs && (
+        <span className="rounded-lg border border-emerald-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-emerald-200 backdrop-blur-md">
+          FARVE: {convSensors.colorDetected}
+        </span>
+      )}
+      {sensorsConfig.tofVl53 && (
+        <span className="rounded-lg border border-sky-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-sky-200 backdrop-blur-md">
+          ToF: {convSensors.tofHeightMm > 0 ? `${convSensors.tofHeightMm} mm` : "Bånd"}
+        </span>
+      )}
+      {sensorsConfig.ultrasonic && (
+        <span className="rounded-lg border border-indigo-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-indigo-200 backdrop-blur-md">
+          ULTRALYD: {convSensors.ultrasonicDetected ? "DETEKTERET" : "FRI"}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function Interactive3DViewer({
   machineId,
   config,
@@ -99,14 +166,7 @@ export default function Interactive3DViewer({
   // Conveyor state
   const [convSpeed, setConvSpeed] = useState(75); // mm/s
   const [convRunning, setConvRunning] = useState(true);
-  const [convSensors, setConvSensors] = useState<ConveyorSensorStatus>({
-    encoderPulses: 0,
-    irBlocked: false,
-    metalDetected: false,
-    colorDetected: "Ingen",
-    tofHeightMm: 0,
-    ultrasonicDetected: false,
-  });
+  const convSensorListenerRef = useRef<((s: ConveyorSensorStatus) => void) | null>(null);
 
   // House state
   const [houseState, setHouseState] = useState<HouseState>({
@@ -713,7 +773,7 @@ export default function Interactive3DViewer({
         sensorUiAccum += dt;
         if (sensorUiAccum > 0.12) {
           sensorUiAccum = 0;
-          setConvSensors(status);
+          convSensorListenerRef.current?.(status);
         }
       }
 
@@ -1231,48 +1291,12 @@ export default function Interactive3DViewer({
         );
       })()}
 
-      {/* Live Conveyor Sensor Readout Bar (Bottom Left) */}
+      {/* Live Conveyor Sensor Readout Bar (isolated component to avoid 8 Hz root re-renders) */}
       {machineId === "conveyor" && (
-        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-1.5">
-          <span className="rounded-lg border border-white/15 bg-slate-950/80 px-2 py-1 text-[10px] font-mono text-slate-200 backdrop-blur-md">
-            ENC: {convSensors.encoderPulses}
-          </span>
-          <span
-            className={`rounded-lg border px-2 py-1 text-[10px] font-bold backdrop-blur-md ${
-              convSensors.irBlocked
-                ? "border-emerald-400/60 bg-emerald-500/25 text-emerald-200"
-                : "border-white/15 bg-slate-950/80 text-slate-400"
-            }`}
-          >
-            IR: {convSensors.irBlocked ? "EMNE" : "FRI"}
-          </span>
-          {config.conveyor.sensors.inductiveM12 && (
-            <span
-              className={`rounded-lg border px-2 py-1 text-[10px] font-bold backdrop-blur-md ${
-                convSensors.metalDetected
-                  ? "border-amber-400/70 bg-amber-500/30 text-amber-200"
-                  : "border-white/15 bg-slate-950/80 text-slate-400"
-              }`}
-            >
-              M12 METAL: {convSensors.metalDetected ? "JA!" : "NEJ"}
-            </span>
-          )}
-          {config.conveyor.sensors.colorTcs && (
-            <span className="rounded-lg border border-emerald-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-emerald-200 backdrop-blur-md">
-              FARVE: {convSensors.colorDetected}
-            </span>
-          )}
-          {config.conveyor.sensors.tofVl53 && (
-            <span className="rounded-lg border border-sky-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-sky-200 backdrop-blur-md">
-              ToF: {convSensors.tofHeightMm > 0 ? `${convSensors.tofHeightMm} mm` : "Bånd"}
-            </span>
-          )}
-          {config.conveyor.sensors.ultrasonic && (
-            <span className="rounded-lg border border-indigo-400/40 bg-slate-950/80 px-2 py-1 text-[10px] font-bold text-indigo-200 backdrop-blur-md">
-              ULTRALYD: {convSensors.ultrasonicDetected ? "DETEKTERET" : "FRI"}
-            </span>
-          )}
-        </div>
+        <ConveyorSensorsHud
+          sensorsConfig={config.conveyor.sensors}
+          listenerRef={convSensorListenerRef}
+        />
       )}
 
       {/* Interactive Actuator Control Panel (HUD) — hidden for ASRS (controlled from top bar) */}
@@ -1747,10 +1771,10 @@ export default function Interactive3DViewer({
             <div className="space-y-2">
               {(
                 [
-                  ["doorOpen", "Hoveddør (Servo)"],
-                  ["windowOpen", "Stuevindue (Servo)"],
-                  ["damperOpen", "Tagspjæld (Servo)"],
-                  ["heaterOn", "Varmelegeme (12 V)"],
+                  ["doorOpen", "Hoveddør (0–95°)"],
+                  ["windowOpen", "Stuevindue (0–65°)"],
+                  ["damperOpen", "Tagspjæld (0–90°)"],
+                  ["heaterOn", "Varmelegeme (60 % cap)"],
                   ["lightsOn", "WS2812B Rumlys"],
                 ] as const
               ).map(([key, label]) => (

@@ -26,7 +26,7 @@ Anlægget forsynes fra en dobbeltisoleret \qty{\ValVsup}{V} DC SELV-strømforsyn
 
 \begin{table}[H]
 \centering
-\caption{Komplet 12\,V DC SELV effektbudget ved samtidig maksimal belastning (worst-case peak).}
+\caption{12\,V DC SELV effektbudget (Rev D): 3 samtidige SG90-servoer (bevægelse og stall) fordelt på to separate 5\,V-regulatorer.}
 \label{tab:power_budget}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -37,21 +37,36 @@ Anlægget forsynes fra en dobbeltisoleret \qty{\ValVsup}{V} DC SELV-strømforsyn
 Keramisk varmeelement (\qty{\ValRheater}{\Omega}, 10\,W) & AOD4184 Ch2 (GPIO 26) & \qty{\ValVsup}{V} & \qty{\ValIheater}{A} & \qty{\ValPheater}{W} & \qty{\ValPheater}{W} \\
 HVAC-udsugningsblæser (4010 PWM) & AOD4184 Ch1 (GPIO 25) & \qty{\ValVsup}{V} & \qty{\ValIfan}{A} & \qty{\ValPfan}{W} & \qty{\ValPfan}{W} \\
 \midrule
-ESP32 DevKit V1 + I2C-sensorer + PIR + buzzer & LM2596S 5\,V skinne & \qty{\ValVbuck}{V} & \qty{\ValIespFive}{A} & \qty{1{,}50}{W} & --- \\
-8$\times$ WS2812B RGB LED (Zone 1+2, 100\,\% hvid) & GPIO 16 via 330\,\unit{\Omega} & \qty{\ValVbuck}{V} & \qty{\ValIledsFive}{A} & \qty{2{,}40}{W} & --- \\
-2$\times$ SG90 mikroservoer (dør + tagspjæld) & GPIO 32/33 (spidslast) & \qty{\ValVbuck}{V} & \qty{\ValIservosFive}{A} & \qty{2{,}70}{W} & --- \\
+ESP32 DevKit V1 + I2C-sensorer + PIR + buzzer & Buck A (LM2596S) & \qty{\ValVbuck}{V} & \qty{\ValIespFive}{A} & \qty{1{,}50}{W} & --- \\
+20$\times$ WS2812B RGB LED (6 zoner, 60\,\% firmware-cap) & GPIO 16 via 330\,\unit{\Omega} (Buck A) & \qty{\ValVbuck}{V} & \qty{\ValIledsFive}{A} & \qty{3{,}60}{W} & --- \\
+\rowcolor{aamslight}
+\textbf{Buck A (logik) i alt} & \textbf{LM2596S \#1, \ValBuckUtilLogic\,\% af \ValIbuckRating\,A} & \textbf{\qty{\ValVbuck}{V}} & \textbf{\qty{\ValIlogicFive}{A}} & \textbf{\qty{5{,}10}{W}} & --- \\
+\midrule
+\ValNservo$\times$ SG90, \textbf{samtidig bevægelse} (\qty{\ValIservoMove}{A} pr. stk.) & Buck B, GPIO 14/32/33 & \qty{\ValVbuck}{V} & \qty{\ValIservosMoveFive}{A} & \qty{3{,}75}{W} & --- \\
+\ValNservo$\times$ SG90, \textbf{samtidig stall} (\qty{\ValIservoStall}{A} pr. stk.) & Buck B (worst-case) & \qty{\ValVbuck}{V} & \qty{\ValIservosFive}{A} & \qty{9{,}75}{W} & --- \\
+\rowcolor{aamslight}
+\textbf{Buck B (servoer, stall) i alt} & \textbf{LM2596S \#2, \ValBuckUtilServo\,\% af \ValIbuckRating\,A} & \textbf{\qty{\ValVbuck}{V}} & \textbf{\qty{\ValIservosFive}{A}} & \textbf{\qty{9{,}75}{W}} & --- \\
 \rowcolor{aamsgray}
-\textbf{Subtotal 5,00\,V skinne (inkl.\ $\eta=\ValEtaBuck\,\%$)} & \textbf{LM2596S (tab \qty{\ValPbuckLoss}{W})} & \textbf{\qty{\ValVbuck}{V}} & \textbf{\qty{\ValIfivePeak}{A}} & \textbf{\qty{\ValPfivePeak}{W}} & \textbf{\qty{\ValPbuckIn}{W}} \\
+\textbf{Begge 5\,V-skinner, stall (inkl.\ $\eta=\ValEtaBuck\,\%$)} & \textbf{tab \qty{\ValPbuckLoss}{W}} & \textbf{\qty{\ValVbuck}{V}} & \textbf{\qty{\ValIfivePeak}{A}} & \textbf{\qty{\ValPfivePeak}{W}} & \textbf{\qty{\ValPbuckIn}{W}} \\
 \midrule
 \rowcolor{aamslight}
-\textbf{TOTAL 12\,V DC PEAK-BELASTNING} & \textbf{Målt via INA219 (0x40)} & \textbf{\qty{\ValVsup}{V}} & \textbf{\qty{\ValIpeak}{A}} & --- & \textbf{\qty{\ValPpeakExact}{W}} \\
+\textbf{12\,V TOTAL --- normal peak (3 servoer i bevægelse)} & \textbf{INA219 (0x40)} & \textbf{\qty{\ValVsup}{V}} & \textbf{\qty{\ValIpeakNormal}{A}} & --- & \textbf{\qty{\ValPpeakNormal}{W}} \\
+\rowcolor{aamslight}
+\textbf{12\,V TOTAL --- worst-case (3 servoer i stall)} & \textbf{INA219 (0x40)} & \textbf{\qty{\ValVsup}{V}} & \textbf{\qty{\ValIpeak}{A}} & --- & \textbf{\qty{\ValPpeakExact}{W}} \\
 \rowcolor{aamsgreenbg}
-\textbf{PSU-kapacitet \& effektmargin} & \textbf{12\,V / \ValIpsuMax\,A SELV PSU} & \textbf{\qty{\ValVsup}{V}} & \textbf{\qty{\ValIpsuMax}{A}} & \textbf{Margin:} & \textbf{\qty{\ValPsuMargin}{\%}} \\
+\textbf{PSU-margin: normal / worst-case} & \textbf{12\,V / \ValIpsuMax\,A SELV PSU} & \textbf{\qty{\ValVsup}{V}} & \textbf{\qty{\ValIpsuMax}{A}} & \textbf{Margin:} & \textbf{\ValPsuMarginNormal\,\% / $\approx 0\,\%$} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Ved typisk kontinuerlig CTS-drift (ESP32 aktiv Wi-Fi, 50\,\% LED-dæmpning, 60\,\% varmelast og 30\,\% ventilation) er det samlede forbrug blot \qty{\ValPtyp}{W} (\qty{\ValItyp}{A}). Selv ved absolut worst-case peak (\qty{\ValPpeak}{W} / \qty{\ValIpeak}{A}) bevares en effektmargin på \qty{\ValPsuMargin}{\%} ($> 40\,\%$) mod \qty{\ValIpsuMax}{A}-forsyningen.
+Ved typisk kontinuerlig CTS-drift (ESP32 aktiv Wi-Fi, 50\,\% LED-dæmpning, 60\,\% varmelast og 30\,\% ventilation) er det samlede forbrug \qty{\ValPtyp}{W} (\qty{\ValItyp}{A}). Normal peak med 3 servoer i bevægelse er \qty{\ValPpeakNormal}{W} / \qty{\ValIpeakNormal}{A} (margin \ValPsuMarginNormal\,\%).
+
+\begin{sikkerhed}[Ærlig PSU- og regulator-vurdering]
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Én 5\,V-regulator er utilstrækkelig:} logik (\qty{\ValIlogicFive}{A}) + 3 servoer i stall (\qty{\ValIservosFive}{A}) giver \qty{\ValIfivePeak}{A} = \ValBuckUtilSingle\,\% af LM2596S' \qty{\ValIbuckRating}{A}. Derfor to separate regulatorer: Buck A (logik, \ValBuckUtilLogic\,\%) og Buck B (servoer, \ValBuckUtilServo\,\%).
+  \item \textbf{12\,V / 24\,W PSU er på grænsen ved 3$\times$ stall:} worst-case er \qty{\ValPpeakExact}{W} / \qty{\ValIpeak}{A} af \qty{\ValPpsuMax}{W} / \qty{\ValIpsuMax}{A} ($\approx 0\,\%$ margin). Stall er en fejltilstand (mekanisk blokering), ikke normal drift; firmwaren slukker varmeren ved INA219 $>\qty{\ValIshed}{A}$. En 12\,V / 3\,A forsyning anbefales, hvis den er tilgængelig.
+\end{itemize}
+\end{sikkerhed}
 
 \subsection{INA219 Strøm-Shunt \& MOSFET-Verifikation}
 Energimåling foretages på højsiden af \qty{\ValVsup}{V}-forsyningen med en INA219 (I2C-adresse \texttt{0x40}) monteret med en \qty{\ValRshunt}{\Omega} (2512 SMD, \qty{1{,}0}{W}) shunt-modstand og 12-bit ADC ($\pm\qty{320}{mV}$ fuldskala):
@@ -193,13 +208,16 @@ Den tvungne konvektive køleledningsevne er $G_{\text{blæser}} = \rho c_{\mathr
 % =============================================================================
 \section{Termisk Sikkerhed: PETG vs.\ PLA+ \& Varmeafstand}
 % =============================================================================
-Selvom stue-zonens lufttemperatur stabiliserer sig ved \qty{\ValTss}{^\circ C}, er den lokale overfladetemperatur på den keramiske \qty{\ValRheater}{\Omega} / 10\,W effektmodstand væsentligt højere. Ved \qty{\ValPheater}{W} køres modstanden med en effektnedgradering (derating) på \qty{\ValResDerat}{\%}, hvilket i stillestående zoneluft giver en maksimal keramik-overfladetemperatur på ca.\ \qty{\ValTresSurf}{^\circ C}.
+Selvom stue-zonens lufttemperatur stabiliserer sig ved \qty{\ValTss}{^\circ C} (100\,\% PWM), er den lokale overfladetemperatur på den keramiske \qty{\ValRheater}{\Omega} / 10\,W effektmodstand væsentligt højere. Ved \qty{\ValPheater}{W} (derating \qty{\ValResDerat}{\%}) giver modellen ca.\ \qty{\ValTresSurf}{^\circ C} på keramiklegemet ved 100\,\% PWM og \qty{\ValTresSurfCap}{^\circ C} ved firmware-loftet på \ValHeaterCap\,\% PWM.
 
-\begin{sikkerhed}[Materialevalg \& Termisk Beskyttelsesstrategi]
+\begin{sikkerhed}[Varmeholder \texttt{HOUSE\_12a} --- faktisk CAD-geometri og ærlig margin]
 \begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
-  \item \textbf{PETG-holder med luftspalte (\texttt{HOUSE\_12}):} Varmeelementet monteres i en termisk isoleret PETG-standoff (HDT \qty{\ValTpetgMin}{}--\qty{\ValTpetgMax}{^\circ C}) med minimum \qty{10}{mm} fri luftspalte til det underliggende PLA+-dæk (\texttt{HOUSE\_03}). Punktberøring ved modstandens køligere endekapper begrænser kontaktpunkttemperaturen til ca.\ \qty{\ValTpetgCont}{^\circ C}, svarende til en margin på \qty{\ValMarginPetg}{K} under PETG's HDT-grænse.
-  \item \textbf{PLA+ zoner \& firmware-afbryder:} Øvrige vægge og dæk printes i PLA+ ($T_{\mathrm{g}} \approx \qty{\ValTplaTg}{^\circ C}$). ESP32-firmwaren håndhæver en ubetinget termisk nødafbrydelse ved $T_{\mathrm{BME280}} \ge \qty{\ValTfwCut}{^\circ C}$, som slukker MOSFET Ch2 og aktiverer 4010-blæseren på 100\,\%. Dette sikrer mindst \qty{\ValMarginFwPla}{K} margin til PLA+ blødgøring og \qty{\ValMarginFwPetg}{K} margin til PETG HDT, samtidig med at normal drift (\qty{\ValTss}{^\circ C}) ligger \qty{\ValMarginSsFw}{K} under afbrydergrænsen.
-  \item \textbf{Ventileret PETG-teknikkælder (\texttt{HOUSE\_01}/\texttt{HOUSE\_02}):} LM2596S-konverteren afsætter op til \qty{\ValPbuckLoss}{W} ved spidslast; derfor printes hele teknikkælderen og frontpladen i PETG med køleriller.
+  \item \textbf{Hævede endekappe-støtter:} Modstanden hviler \emph{kun} på to kontaktpuder (\qty{\ValPadArea}{mm^2} i alt); \qty{\ValGapFloor}{mm} luft til gulvet og \qty{\ValGapRail}{mm} til holderens nærmeste materiale. Sadelvægge \qty{2{,}0}{mm}, endelæber \qty{2{,}2}{mm}. Geometrien læses fra \texttt{house\_params.yaml} og testes 1:1 mod CAD af \texttt{verify\_rev\_f.py}.
+  \item \textbf{Støttens temperatur (model):} Endekappen antages at køre ved \ValFcap\,\% af legemets overtemperatur (\emph{antagelse --- skal måles med termoelement}). Tør kontakt (800\,W/m$^2$K) over to puder og strålings-/luftkobling til sadelvæggene, ledet ned gennem PETG-støtten (1D-finnemodel), giver $T_{\text{støtte}}=\qty{\ValTpetgCont}{^\circ C}$ ved 100\,\% PWM (margin \qty{\ValMarginPetg}{K} til PETG HDT \qty{\ValTpetgMin}{^\circ C}) og $\qty{\ValTpostCap}{^\circ C}$ ved \ValHeaterCap\,\% PWM (margin \qty{\ValMarginPostCap}{K}). Margenen ved 100\,\% er \emph{for tynd} til ubemandet drift.
+  \item \textbf{DHT22 måler kun rumluft:} Ved 100\,\% PWM viser DHT22 kun ca.\ \qty{\ValTss}{^\circ C}, mens PETG-støtten er \qty{\ValDhtBlind}{K} varmere. Firmware-nødstoppet på luft $\ge\qty{\ValTfwCut}{^\circ C}$ kan derfor \textbf{ikke} beskytte holderen --- det beskytter PLA+-zonerne (margin \qty{\ValMarginFwPla}{K} til $T_g$).
+  \item \textbf{Påkrævet: uafhængig termosikring før ubemandet drift.} Montér en \qty{\ValTfuse}{^\circ C} NC bimetal-termosikring (KSD9700-type) i serie med varmerens $+12\,\mathrm{V}$ \emph{på holderens støtte} (og evt.\ en NTC til firmwaren). Den må \emph{ikke} sidde på modstandslegemet (\qty{\ValTresSurfCap}{^\circ C}--\qty{\ValTresSurf}{^\circ C} i normal drift). Med \ValHeaterCap\,\% duty-loft er støtten \qty{\ValMarginFuseCap}{K} under udløsning; sikringen afbryder ved ca.\ \ValDutyFuse\,\% duty (fx hvis firmware-loftet omgås).
+  \item \textbf{Forudsætning:} Zonemodellen (\qty{\ValZoneVol}{L}, \qty{\ValTauHeat}{s}) forudsætter en \emph{lukket front} (rude/folie, ikke en del af printdelene). Loftet (PLA+, \texttt{HOUSE\_04L}) \qty{50}{mm} over modstanden er \emph{ikke} modelleret --- mål med termoelement under testprotokol pkt.~6.
+  \item \textbf{Ventileret PETG-teknikkælder (\texttt{HOUSE\_01}/\texttt{HOUSE\_02}):} Buck A/B afsætter samlet op til \qty{\ValPbuckLoss}{W} ved stall; derfor PETG med køleriller.
 \end{enumerate}
 \end{sikkerhed}
 
@@ -244,19 +262,21 @@ Tabel~\ref{tab:verdict} opsummerer samtlige verificerede konstruktions-, effekt-
 \toprule
 \textbf{Område} & \textbf{Verificeret parameter} & \textbf{Beregnet} & \textbf{Krav / Grænse} & \textbf{Status} \\
 \midrule
-12\,V SELV PSU & Peak-effekt / strøm (margin \ValPsuMargin\,\%) & \qty{\ValPpeak}{W} / \qty{\ValIpeak}{A} & $\le \qty{\ValPpsuMax}{W}$ / \qty{\ValIpsuMax}{A} & \textcolor{aamsgreen}{\textbf{OK}} \\
+12\,V SELV PSU & Normal peak (3 servoer i bevægelse, margin \ValPsuMarginNormal\,\%) & \qty{\ValPpeakNormal}{W} / \qty{\ValIpeakNormal}{A} & $\le \qty{\ValPpsuMax}{W}$ / \qty{\ValIpsuMax}{A} & \textcolor{aamsgreen}{\textbf{OK}} \\
+12\,V SELV PSU & Worst-case (3 servoer i stall) & \qty{\ValPpeakExact}{W} / \qty{\ValIpeak}{A} & $\le \qty{\ValPpsuMax}{W}$ / \qty{\ValIpsuMax}{A} & \textcolor{orange}{\textbf{GRÆNSE}} \\
+5\,V regulatorer & Buck A / Buck B (stall) & \ValBuckUtilLogic\,\% / \ValBuckUtilServo\,\% af \ValIbuckRating\,A & $< 80\,\%$ (én regulator: \ValBuckUtilSingle\,\%) & \textcolor{aamsgreen}{\textbf{OK (2 stk.)}} \\
 INA219 Shunt & Shunt-tab ved peak (\qty{\ValVshuntPeak}{mV}) & \qty{\ValPshuntPeak}{W} & $\le \qty{1{,}00}{W}$ (SF \ValSfShunt) & \textcolor{aamsgreen}{\textbf{OK}} \\
 Termisk PID & Stue-zone $\Delta T_{\mathrm{ss}}$ / $\tau_{\mathrm{varme}}$ & \qty{\ValDtSS}{K} / \qty{\ValTauHeat}{s} & Målbar PID ($T_{\mathrm{ss}} < \ValTfwCut\,^\circ\mathrm{C}$) & \textcolor{aamsgreen}{\textbf{OK}} \\
 4010 Køling & Luftskift \& køletidskonstant & \qty{\ValAcMin}{min^{-1}} / \qty{\ValTauCool}{s} & Aktiv køling $> 3\times$ passiv & \textcolor{aamsgreen}{\textbf{OK}} \\
-Termisk sikkerhed & PETG-holder kontakt / FW cutoff & \qty{\ValTpetgCont}{^\circ C} / \qty{\ValTfwCut}{^\circ C} & $< \qty{\ValTpetgMin}{^\circ C}$ / $< \qty{\ValTplaTg}{^\circ C}$ & \textcolor{aamsgreen}{\textbf{OK}} \\
+Termisk sikkerhed & PETG-støtte @100\,\% / @\ValHeaterCap\,\% PWM & \qty{\ValTpetgCont}{^\circ C} / \qty{\ValTpostCap}{^\circ C} & $< \qty{\ValTpetgMin}{^\circ C}$ (HDT) & \textcolor{orange}{\textbf{BETINGET: termosikring \ValTfuse\,$^\circ$C påkrævet}} \\
 Væg-knækning & 4\,mm gavl (25\,N håndtryk) & $\mathrm{SF} = \ValSfBuckHand$ & $\mathrm{SF} \ge 20$ & \textcolor{aamsgreen}{\textbf{OK}} \\
 Dæk-bøjning & 4\,mm dæk (20\,N punktlast) & $\mathrm{SF} = \ValSfBendHand$ ($\delta=\ValDeltaFloor\,\unit{mm}$) & $\mathrm{SF} \ge 20$, $\delta < \ValDeltaLimit\,\unit{mm}$ & \textcolor{aamsgreen}{\textbf{OK}} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{resultat}[GODKENDT KONSTRUKTION --- \ProjCode\ (\ProjRev)]
-Samtlige elektriske, termiske og mekaniske krav er opfyldt med solid sikkerhedsmargin: \qty{\ValPsuMargin}{\%} strømforsyningsmargin ved absolut spidslast, stabil og pædagogisk PID-termisk respons ($\tau_{\text{varme}} = \qty{\ValTauHeat}{s}$, $\tau_{\text{køl}} = \qty{\ValTauCool}{s}$), flerlags termisk beskyttelse (PETG-standoff + \qty{\ValTfwCut}{^\circ C} firmware-cutoff) samt mekanisk sikkerhedsfaktor $\mathrm{SF} > 20$ selv under konservativ håndteringslast.
+\begin{resultat}[BETINGET GODKENDT --- \ProjCode\ (\ProjRev)]
+Mekanik, strømbudget og PID-respons opfylder kravene (normal margin \ValPsuMarginNormal\,\%, $\tau_{\text{varme}} = \qty{\ValTauHeat}{s}$, $\tau_{\text{køl}} = \qty{\ValTauCool}{s}$, $\mathrm{SF} > 20$). \textbf{Ærlige forbehold:} (1) 12\,V / 24\,W PSU har $\approx 0\,\%$ margin ved 3 servoer i stall; (2) PETG-holderen under varmemodstanden når \qty{\ValTpetgCont}{^\circ C} ved 100\,\% PWM --- firmware-loft \ValHeaterCap\,\% og en \textbf{uafhængig \qty{\ValTfuse}{^\circ C} termosikring} er påkrævet før ubemandet drift, da DHT22 kun måler rumluft; (3) støttetemperaturen er en model og skal verificeres med termoelement.
 \end{resultat}
 
 \end{document}

@@ -46,7 +46,7 @@ function createMaterials() {
     redPuck: new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.34, metalness: 0.08 }),
     greenPuck: new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.30, metalness: 0.48 }),
     bluePuck: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.34, metalness: 0.08 }),
-    houseShell: new THREE.MeshStandardMaterial({ color: 0xe5e9f0, roughness: 0.52, metalness: 0.05 }),
+    houseShell: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.68, metalness: 0.04 }),
     houseDoor: new THREE.MeshStandardMaterial({ color: 0x1b3e66, roughness: 0.38, metalness: 0.12 }),
     houseWin: new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.48, roughness: 0.10, metalness: 0.08 }),
   };
@@ -2773,14 +2773,14 @@ export function buildHouseScene(): HouseHandle {
   dampGrp.matrixAutoUpdate = false;
   asm.add(doorGrp, winGrp, dampGrp);
 
-  // Spinning 4010 Fan + Glowing Heater + WS2812B Room Light
+  // Spinning 4010 Fan (CAD: HOUSE_04L at -115, 88, 130) + Glowing 27 Ohm Heater (HOUSE_12a at -118, 86, 64.6) + WS2812B Room Light
   const fanBlades = new THREE.Group();
-  fanBlades.position.set(-115, 174, 145);
+  fanBlades.position.set(-115, 88, 130);
   for (let i = 0; i < 5; i++) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(16, 4, 4), m.petgSky);
     const a = (i * Math.PI * 2) / 5;
-    b.position.set(Math.cos(a) * 8, 0, Math.sin(a) * 8);
-    b.rotation.y = a;
+    b.position.set(Math.cos(a) * 8, Math.sin(a) * 8, 0);
+    b.rotation.z = a;
     fanBlades.add(b);
   }
   asm.add(fanBlades);
@@ -2790,11 +2790,11 @@ export function buildHouseScene(): HouseHandle {
     emissive: 0x000000,
     emissiveIntensity: 0,
   });
-  const heater = new THREE.Mesh(new THREE.BoxGeometry(36, 14, 14), heaterMat);
-  heater.position.set(-85, 130, 56);
+  const heater = new THREE.Mesh(new THREE.BoxGeometry(50, 10.4, 10), heaterMat);
+  heater.position.set(-118, 86, 64.6);
   asm.add(heater);
 
-  const roomLight = new THREE.PointLight(0x38bdf8, 1.0, 0.55);
+  const roomLight = new THREE.PointLight(0x38bdf8, 0.55, 320, 1.8);
   roomLight.position.set(0, 90, 105);
   asm.add(roomLight);
 
@@ -2817,21 +2817,21 @@ export function buildHouseScene(): HouseHandle {
   let dampDeg = 0;
 
   function step(dt: number, st: HouseState) {
-    doorDeg += ((st.doorOpen ? 85 : 0) - doorDeg) * Math.min(1, dt * 8);
-    winDeg += ((st.windowOpen ? 52 : 0) - winDeg) * Math.min(1, dt * 8);
-    dampDeg += ((st.damperOpen ? 75 : 0) - dampDeg) * Math.min(1, dt * 8);
+    doorDeg += ((st.doorOpen ? 95 : 0) - doorDeg) * Math.min(1, dt * 8);
+    winDeg += ((st.windowOpen ? 65 : 0) - winDeg) * Math.min(1, dt * 8);
+    dampDeg += ((st.damperOpen ? 90 : 0) - dampDeg) * Math.min(1, dt * 8);
 
     doorGrp.matrix.copy(makePivotMatrix([168, 44, 53], "Z", -doorDeg));
     winGrp.matrix.copy(makePivotMatrix([-168, 78, 105], "Y", -winDeg));
     dampGrp.matrix.copy(makePivotMatrix([-115, 148.645, 209.266], "X", dampDeg));
 
-    fanBlades.rotation.y -= (st.fanPwm / 100) * dt * 24;
+    fanBlades.rotation.z -= (st.fanPwm / 100) * dt * 24;
 
     heaterMat.emissive.setHex(st.heaterOn ? 0xff4500 : 0x000000);
     heaterMat.emissiveIntensity = st.heaterOn ? 2.2 : 0;
 
     roomLight.color.setHex(st.rgbHex);
-    roomLight.intensity = st.lightsOn ? 1.6 : 0;
+    roomLight.intensity = st.lightsOn ? 0.55 : 0;
   }
 
   step(0, {

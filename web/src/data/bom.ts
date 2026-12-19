@@ -1,6 +1,6 @@
 import type { ConfigState, MachineId, PriceMode } from "./machines";
 
-export type SupplierKey = "bitbyg" | "3deksperten" | "rs-dk" | "modelhobbyshop";
+export type SupplierKey = "bitbyg" | "3deksperten" | "rs-dk" | "modelhobbyshop" | "let-elektronik";
 
 export interface SupplierInfo {
   key: SupplierKey;
@@ -38,6 +38,13 @@ export const SUPPLIERS: Record<SupplierKey, SupplierInfo> = {
     tagline: "TowerPro MG92B digitale metalgear-mikroservoer (3,5 kg·cm @ 6,0 V, DK-lager)",
     badgeClass: "border-violet-500/35 bg-violet-500/10 text-violet-700 dark:text-violet-300",
     searchUrl: (q) => `https://www.modelhobbyshop.dk/search?q=${encodeURIComponent(q)}`,
+  },
+  "let-elektronik": {
+    key: "let-elektronik",
+    name: "Let-Elektronik.dk",
+    tagline: "ESP32, sensorer, DC-DC buck, WAGO, NTC & dansk skolefakturering (DK-lager)",
+    badgeClass: "border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
+    searchUrl: (q) => `https://www.let-elektronik.dk/search?q=${encodeURIComponent(q)}`,
   },
 };
 
@@ -1752,7 +1759,7 @@ export function buildBomLines(
       name: "60 °C NC Bimetal Termosikring (KSD9700) + NTC + 10 kΩ Pulldown",
       spec: "PÅKRÆVET uafhængig hardware-sikring på PETG-støtten HOUSE_12a (ikke på modstandslegemet)",
       qty: "1 sæt",
-      supplier: "rs",
+      supplier: "rs-dk",
       searchQuery: "KSD9700",
       links: [
         { label: "Termosikring", query: "termosikring 60" },
@@ -1765,7 +1772,7 @@ export function buildBomLines(
       name: "DuPont + 0,5 mm² silikoneledning + M3/M2 skruesortiment & fingerskruer",
       spec: "Kabelskakter, X=0 samling & værktøjsfri frontplader (02L/02R)",
       qty: "1 sæt",
-      supplier: "rs",
+      supplier: "rs-dk",
       searchQuery: "M3 skruer",
       links: [
         { label: "M3 skruer", query: "M3 ISO 4762" },

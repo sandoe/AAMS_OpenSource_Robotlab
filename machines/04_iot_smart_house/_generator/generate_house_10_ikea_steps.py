@@ -252,7 +252,7 @@ def main() -> None:
 
         fig.savefig(IKEA_DIR / f"house_ikea_step_{snum:02d}.png", dpi=260, facecolor="white")
         plt.close(fig)
-        print(f"  [OK] Genereret Rev C house_ikea_step_{snum:02d}.png")
+        print(f"  [OK] Genereret Rev D house_ikea_step_{snum:02d}.png")
 
 
 if __name__ == "__main__":

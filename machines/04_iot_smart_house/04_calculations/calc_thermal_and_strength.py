@@ -6,11 +6,17 @@ Single Source of Truth (SSOT) Termisk, Elektrisk & Mekanisk Beregningsscript.
 Læser alle geometriske og elektriske parametre fra ../_generator/house_params.yaml,
 udfører fuld dimensions- og sikkerhedsverifikation og eksporterer LaTeX-makroer til
 generated_values.tex.
+
+Rev D (Codex P0/P1): strømbudget med 3 samtidige SG90 (bevægelse + stall) fordelt på to separate
+5 V-regulatorer, varmeholder-termik beregnet ud fra den FAKTISKE CAD-geometri (heater_holder i YAML,
+verificeret 1:1 mod generate_house_occt_cad.py af verify_rev_f.py) og en SSOT-sync-kontrol: afviger YAML
+fra de beregnede værdier (stuevolumen, tidskonstant, strømme), afslutter scriptet med EXIT 1.
 """
 
 from __future__ import annotations
 
 import math
+import sys
 from pathlib import Path
 import yaml
 
@@ -21,7 +27,7 @@ def fmt_dk(value: float, decimals: int = 2) -> str:
     return formatted.replace(".", "{,}")
 
 
-def main() -> None:
+def main() -> int:
     here = Path(__file__).resolve().parent
     params_path = here.parent / "_generator" / "house_params.yaml"
     out_tex_path = here / "generated_values.tex"
@@ -32,6 +38,8 @@ def main() -> None:
     proj = params["project"]
     env = params["envelope_mm"]
     elec = params["electrical_and_thermal"]
+    zone = params["living_zone_mm"]
+    hh = params["heater_holder"]
 
     # =========================================================================
     # 1. 12 V DC SELV Effektbudget & INA219 Shunt-verifikation
@@ -44,7 +52,7 @@ def main() -> None:
 
     # 12 V direkte laster (via 2-kanals AOD4184 MOSFET)
     r_heater = float(elec["heater_resistance_ohm"])  # 27.0 Ohm
-    p_heater = (v_sup ** 2) / r_heater               # 5.333 W
+    p_heater = (v_sup ** 2) / r_heater               # 5.333 W (100 % PWM)
     i_heater = v_sup / r_heater                      # 0.444 A
 
     p_fan = float(elec["fan_4010_power_w"])          # 1.20 W
@@ -53,21 +61,41 @@ def main() -> None:
     p_12v_direct = p_heater + p_fan                  # 6.533 W
     i_12v_direct = i_heater + i_fan                  # 0.544 A
 
-    # 5,00 V DC skinne (peak samtidig belastning — Rev C: 20x WS2812B med 60% firmware-cap)
+    # Rev D: TO separate 5,00 V skinner (hver sin LM2596S) så servo-spidser/stall ikke trækker ESP32/LED-skinnen ned
+    #   Skinne A (logik): ESP32 + I2C + PIR + buzzer + 20x WS2812B (60 % firmware-cap)
+    #   Skinne B (servo): 3x SG90 samtidigt
+    n_servo = int(elec["servo_count"])               # 3
+    i_servo_move = float(elec["servo_moving_current_a"])   # 0.25 A pr. SG90 belastet bevægelse
+    i_servo_stall = float(elec["servo_stall_current_a"])   # 0.65 A pr. SG90 stall (mekanisk blokering)
+    i_buck_rating = float(elec["buck_rating_a"])           # 3.0 A (LM2596S datablad); 2.0 A uden køleprofil
     i_esp32_5v = 0.30   # ESP32 Wi-Fi TX peak + I2C sensorer + PIR + buzzer
     i_leds_5v = 0.72    # 20x WS2812B i 6 rum @ 60% firmware-cap (~36 mA/LED)
-    i_servos_5v = 0.54  # 2x SG90 samtidig bevægelse/spids
-    i_5v_peak = i_esp32_5v + i_leds_5v + i_servos_5v  # 1.56 A
-    p_5v_peak = v_buck * i_5v_peak                    # 6.60 W
+    i_logic_5v = i_esp32_5v + i_leds_5v              # 1.02 A (skinne A)
+    i_servos_move_5v = n_servo * i_servo_move        # 0.75 A (3 samtidigt i bevægelse)
+    i_servos_stall_5v = n_servo * i_servo_stall      # 1.95 A (3 samtidigt i stall = fejltilstand)
+    i_servos_5v = i_servos_stall_5v                  # bevaret makronavn: worst-case servo-strøm
+    i_5v_peak = i_logic_5v + i_servos_stall_5v       # 2.97 A samlet 5 V (kun hvis ÉN regulator)
+    p_5v_peak = v_buck * i_5v_peak                   # 14.85 W
+    single_buck_util_pct = 100.0 * i_5v_peak / i_buck_rating   # 99 % af 3 A -> UTILSTRÆKKELIGT med én regulator
+    util_buck_logic_pct = 100.0 * i_logic_5v / i_buck_rating   # 34 %
+    util_buck_servo_pct = 100.0 * i_servos_stall_5v / i_buck_rating  # 65 %
 
-    p_buck_in = p_5v_peak / eta_buck                 # 7.765 W
-    p_buck_loss = p_buck_in - p_5v_peak              # 1.165 W
-    i_buck_in = p_buck_in / v_sup                    # 0.647 A
+    def p_buck_in_for(i5: float) -> float:
+        return v_buck * i5 / eta_buck
 
-    # Samlet 12 V peak-belastning
-    p_12v_peak = p_12v_direct + p_buck_in            # 14.30 W
-    i_12v_peak = p_12v_peak / v_sup                  # 1.19 A
-    psu_margin_pct = (1.0 - i_12v_peak / i_psu_max) * 100.0  # 40.4 %
+    p_buck_in = p_buck_in_for(i_logic_5v + i_servos_stall_5v)   # 17.47 W (begge skinner, stall)
+    p_buck_loss = p_buck_in - p_5v_peak              # 2.62 W
+    i_buck_in = p_buck_in / v_sup
+
+    # Scenarier på 12 V-forsyningen
+    p_12v_normal = p_12v_direct + p_buck_in_for(i_logic_5v + i_servos_move_5v)   # 3 servoer i bevægelse
+    i_12v_normal = p_12v_normal / v_sup
+    p_12v_peak = p_12v_direct + p_buck_in            # 3 servoer i stall (worst-case)
+    i_12v_peak = p_12v_peak / v_sup
+    psu_margin_normal_pct = (1.0 - i_12v_normal / i_psu_max) * 100.0
+    psu_margin_pct = (1.0 - i_12v_peak / i_psu_max) * 100.0   # ~0 %: PSU på grænsen ved 3x stall
+    i_shed_a = float(elec["psu_shed_threshold_a"])    # firmware-load-shedding (INA219) ved 1.9 A
+    heater_cap_pct = float(elec["heater_duty_cap_pct"])       # firmware-loft på varmer-PWM
 
     # Typisk CTS-drift (ESP32 0.12 A, LEDs 50% 0.24 A, servo idle 0.02 A; varme 60%, blæser 30%)
     p_5v_typ = v_buck * (0.12 + 0.24 + 0.02)
@@ -92,18 +120,23 @@ def main() -> None:
     p_mosfet_mw = (i_heater ** 2) * r_ds_on * 1000.0  # 3.0 mW
 
     # =========================================================================
-    # 2. Termisk PID-anlægsmodel (Stue-zone 115 x 142 x 66 mm ≈ 1,08 L)
+    # 2. Termisk PID-anlægsmodel (Stue-zone fra CAD: 100 x 176 x 71 mm)
     # =========================================================================
     wall_t_mm = float(env["wall_thickness"])         # 4.0 mm
     floor_t_mm = float(env["floor_thickness"])       # 4.0 mm
-    depth_y_mm = float(env["depth_y"])               # 150.0 mm
-    ground_h_mm = float(env["ground_h"])             # 70.0 mm
+    depth_y_mm = float(env["depth_y"])               # 180.0 mm
+    ground_h_mm = float(env["ground_h"])             # 75.0 mm
 
-    zone_x_mm = 100.0                                # Stuebredde Rev C (100 mm x 172 mm x 71 mm = 1,22 L)
-    zone_y_mm = depth_y_mm - 2.0 * wall_t_mm         # 172.0 mm
-    zone_z_mm = ground_h_mm - floor_t_mm             # 71.0 mm
+    # Stuen er i CAD: x = 100 mm (HOUSE_06 indvendigt -> HOUSE_08a), y = 0..176 mm (front åben ved Y=0 ->
+    # bagvæg HOUSE_05 ved Y=176), z = 49..120 mm (HOUSE_03L overside -> HOUSE_04L underside) = 71 mm.
+    zone_x_mm = float(zone["x"])
+    zone_y_mm = float(zone["y"])
+    zone_z_mm = float(zone["z"])
+    assert abs(zone_y_mm - (depth_y_mm - wall_t_mm)) < 1e-9, "living_zone_mm.y skal være D - T"
+    assert abs(zone_z_mm - (float(env["basement_h"]) + ground_h_mm - (float(env["basement_h"]) + floor_t_mm))
+               - floor_t_mm * 0.0) < 1e-9 or abs(zone_z_mm - (ground_h_mm - floor_t_mm)) < 1e-9, "living_zone_mm.z skal være ground_h - T"
     zone_vol_m3 = (zone_x_mm * zone_y_mm * zone_z_mm) * 1e-9
-    zone_vol_l = zone_vol_m3 * 1000.0                # 1.078 L
+    zone_vol_l = zone_vol_m3 * 1000.0                # 1.250 L
 
     # Luftens varmekapacitet
     rho_air = 1.20                                   # kg/m^3
@@ -125,10 +158,10 @@ def main() -> None:
     c_wall_tot = m_wall_kg * cp_pla                  # 529 J/K
 
     # Effektiv varmekapacitet (luft + 10 W keramikmodstand + indre vægskin)
-    m_res_kg = 0.011                                 # 11 g keramik/cement
+    m_res_kg = float(hh["resistor_mass_g"]) / 1000.0  # 14 g (SQP 10 W, 50 mm legeme)
     cp_res = 880.0                                   # J/(kg*K)
     c_res = m_res_kg * cp_res                        # 9.68 J/K
-    f_wall_skin = 0.022                              # ~2.2% indre overfladelag ved tau~90 s
+    f_wall_skin = 0.022                              # KALIBRERINGSPARAMETER (andel af væg-C der følger luften); verificeres med trinrespons (testprotokol pkt. 6)
     c_wall_eff = f_wall_skin * c_wall_tot            # 11.6 J/K
     c_eff = c_air + c_res + c_wall_eff               # 22.6 J/K
 
@@ -138,7 +171,7 @@ def main() -> None:
     r_wall_spec = (1.0 / h_in) + ((wall_t_mm * 1e-3) / k_pla) + (1.0 / h_out)
     u_wall = 1.0 / r_wall_spec                       # 3.10 W/(m^2*K)
     g_wall = u_wall * a_wall_m2                      # 0.183 W/K
-    g_inf = 0.065                                    # W/K (overføringsåbning + kabelskakt)
+    g_inf = 0.065                                    # W/K (overføringsåbning + kabelskakt + FORUDSAT lukket front)
     g_tot = g_wall + g_inf                           # 0.248 W/K
     r_th_zone = 1.0 / g_tot                          # 4.03 K/W
 
@@ -164,18 +197,62 @@ def main() -> None:
     # =========================================================================
     p_res_rated = 10.0                               # W
     res_derating_pct = (p_heater / p_res_rated) * 100.0  # 53.3 %
-    r_th_res_amb = 21.0                              # K/W (10 W cementmodstand i fri luft)
-    t_res_surf_max = t_ss + p_heater * r_th_res_amb  # ~155.5 °C på keramikoverfladen
+    r_th_res_amb = 21.0                              # K/W (10 W cementmodstand i FRI luft — gyldigt fordi HOUSE_12a
+                                                     #      holder legemet hævet på kun 2 endekappe-støtter)
     t_petg_hdt_min = 75.0                            # °C (PETG HDT 75-80 °C)
     t_petg_hdt_max = 80.0                            # °C
     t_pla_tg = 60.0                                  # °C (PLA+ glasovergang)
-    t_fw_cutoff = 55.0                               # °C (BME280 hard cutoff)
-    # PETG-standoff kontaktpunkt (punktberøring ved endekapper m. 10 mm luftspalte til gulv)
-    t_petg_contact = t_ss + 0.18 * (t_res_surf_max - t_ss)  # ~63.7 °C
-    margin_petg_contact_k = t_petg_hdt_min - t_petg_contact # 11.3 K
-    margin_fw_pla_k = t_pla_tg - t_fw_cutoff                # 5.0 K
-    margin_fw_petg_k = t_petg_hdt_min - t_fw_cutoff         # 20.0 K
-    margin_ss_fw_k = t_fw_cutoff - t_ss                     # 11.5 K
+    t_fw_cutoff = 55.0                               # °C (firmware-cutoff på DHT22 = RUMLUFT, ikke modstand/holder!)
+    t_fuse = float(elec["thermal_fuse_trip_c"])      # 60 °C uafhængig bimetal/NTC på holderens støtte
+
+    # --- Varmeholder HOUSE_12a: geometri fra CAD (heater_holder i YAML, verificeret af verify_rev_f.py) ---
+    gap_floor_mm = float(hh["gap_to_floor_mm"])      # 10.6 mm modstandens underside -> gulv
+    gap_rail_mm = float(hh["gap_to_holder_rail_mm"]) # 8.6 mm -> holderens nærmeste materiale
+    pad_area_mm2 = float(hh["contact_area_total_mm2"])   # 2.88 mm^2 (2 puder à 1,2 x 1,2 mm)
+    sup_len_mm = float(hh["support_len_mm"])         # 7.0 mm
+    lip_mm = float(hh["lip_mm"])                     # 2.2 mm
+    post_w_mm = float(hh["groove_width_mm"]) + 2.0 * float(hh["support_wall_mm"])   # 17.4 mm
+    post_h_mm = float(hh["post_height_mm"])          # 14.0 mm
+    wall_above_pad_mm = float(hh["groove_depth_mm"]) - float(hh["pad_height_mm"])   # 3.4 mm sidevæg over pude
+    n_sup = int(hh["supports"])                      # 2
+
+    def zone_air_c(d: float) -> float:
+        return t_amb + d * dt_ss                     # zoneluft ved PWM-duty d (0..1)
+
+    def res_body_rise_k(d: float) -> float:
+        return d * p_heater * r_th_res_amb           # modstandslegemets overtemp. over zoneluft
+
+    f_cap = 0.60        # ANTAGELSE: endekappen kører ved 60 % af legemets overtemperatur (SKAL måles m. termoelement)
+    h_contact = 800.0   # W/(m^2 K) tør kontakt keramik/PETG (konservativt)
+    h_cw = 25.0         # W/(m^2 K) modstand -> sadelvæg (1,5 mm luft + stråling)
+    k_petg_eff = 0.20   # W/(m K) PETG med 25 % gyroid/2 mm vægge
+    h_conv = 8.0        # W/(m^2 K) naturlig konvektion + stråling fra støtten
+    a_pad_m2 = (pad_area_mm2 / n_sup) * 1e-6                       # pr. støtte
+    a_wall_m2 = 2.0 * sup_len_mm * wall_above_pad_mm * 1e-6        # begge sidevægge pr. støtte
+    g_in = h_contact * a_pad_m2 + h_cw * a_wall_m2                 # modstand -> støtte [W/K]
+    a_post_m2 = ((sup_len_mm + lip_mm) * post_w_mm) * 1e-6
+    p_post_m = 2.0 * ((sup_len_mm + lip_mm) + post_w_mm) * 1e-3
+    m_fin = math.sqrt(h_conv * p_post_m / (k_petg_eff * a_post_m2))
+    g_fin = math.sqrt(h_conv * p_post_m * k_petg_eff * a_post_m2) * math.tanh(m_fin * post_h_mm * 1e-3)
+    frac_post = (1.0 / g_fin) / ((1.0 / g_in) + (1.0 / g_fin))      # andel af endekap-overtemp. der når støttens top
+
+    def t_post_c(d: float) -> float:
+        return zone_air_c(d) + frac_post * f_cap * res_body_rise_k(d)
+
+    d_cap = heater_cap_pct / 100.0
+    t_res_surf_max = zone_air_c(1.0) + res_body_rise_k(1.0)          # legemet ved 100 % PWM (~155 °C)
+    t_res_surf_cap = zone_air_c(d_cap) + res_body_rise_k(d_cap)      # legemet ved firmware-loft
+    t_petg_contact = t_post_c(1.0)                   # støttens top ved 100 % PWM (worst-case)
+    t_post_cap = t_post_c(d_cap)                     # ... ved firmware-duty-loft
+    margin_petg_contact_k = t_petg_hdt_min - t_petg_contact
+    margin_post_cap_k = t_petg_hdt_min - t_post_cap
+    margin_fuse_cap_k = t_fuse - t_post_cap          # afstand mellem normal drift og termosikringens udløsning
+    margin_fw_pla_k = t_pla_tg - t_fw_cutoff
+    margin_fw_petg_k = t_petg_hdt_min - t_fw_cutoff
+    margin_ss_fw_k = t_fw_cutoff - t_ss
+    # DHT22 måler luften: ved 100 % PWM ser den kun t_ss, mens støtten er t_petg_contact (> t_ss + margin)
+    dht_blind_k = t_petg_contact - t_ss              # så meget varmere end DHT22-aflæsningen er PETG-støtten
+    duty_fuse_trip_pct = 100.0 * max(d for d in [i / 1000.0 for i in range(0, 1001)] if t_post_c(d) <= t_fuse)
 
     # =========================================================================
     # 4. Mekanisk styrkekontrol (4 mm PETG/PLA+ væg-knækning & dæk-bøjning)
@@ -232,6 +309,20 @@ def main() -> None:
         "ValIespFive": fmt_dk(i_esp32_5v, 2),
         "ValIledsFive": fmt_dk(i_leds_5v, 2),
         "ValIservosFive": fmt_dk(i_servos_5v, 2),
+        "ValNservo": f"{n_servo}",
+        "ValIservoMove": fmt_dk(i_servo_move, 2),
+        "ValIservoStall": fmt_dk(i_servo_stall, 2),
+        "ValIservosMoveFive": fmt_dk(i_servos_move_5v, 2),
+        "ValIlogicFive": fmt_dk(i_logic_5v, 2),
+        "ValIbuckRating": fmt_dk(i_buck_rating, 1),
+        "ValBuckUtilSingle": fmt_dk(single_buck_util_pct, 0),
+        "ValBuckUtilLogic": fmt_dk(util_buck_logic_pct, 0),
+        "ValBuckUtilServo": fmt_dk(util_buck_servo_pct, 0),
+        "ValPpeakNormal": fmt_dk(p_12v_normal, 2),
+        "ValIpeakNormal": fmt_dk(i_12v_normal, 2),
+        "ValPsuMarginNormal": fmt_dk(psu_margin_normal_pct, 1),
+        "ValIshed": fmt_dk(i_shed_a, 1),
+        "ValHeaterCap": fmt_dk(heater_cap_pct, 0),
         "ValIfivePeak": fmt_dk(i_5v_peak, 2),
         "ValPfivePeak": fmt_dk(p_5v_peak, 2),
         "ValPbuckIn": fmt_dk(p_buck_in, 2),
@@ -285,6 +376,17 @@ def main() -> None:
         # Thermal safety
         "ValResDerat": fmt_dk(res_derating_pct, 1),
         "ValTresSurf": fmt_dk(t_res_surf_max, 0),
+        "ValTresSurfCap": fmt_dk(t_res_surf_cap, 0),
+        "ValTfuse": fmt_dk(t_fuse, 0),
+        "ValFcap": fmt_dk(f_cap * 100.0, 0),
+        "ValGapFloor": fmt_dk(gap_floor_mm, 1),
+        "ValGapRail": fmt_dk(gap_rail_mm, 1),
+        "ValPadArea": fmt_dk(pad_area_mm2, 2),
+        "ValTpostCap": fmt_dk(t_post_cap, 1),
+        "ValMarginPostCap": fmt_dk(margin_post_cap_k, 1),
+        "ValMarginFuseCap": fmt_dk(margin_fuse_cap_k, 1),
+        "ValDhtBlind": fmt_dk(dht_blind_k, 1),
+        "ValDutyFuse": fmt_dk(duty_fuse_trip_pct, 0),
         "ValTpetgMin": fmt_dk(t_petg_hdt_min, 0),
         "ValTpetgMax": fmt_dk(t_petg_hdt_max, 0),
         "ValTplaTg": fmt_dk(t_pla_tg, 0),
@@ -332,15 +434,49 @@ def main() -> None:
 
     out_tex_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    # =========================================================================
+    # 6. SSOT-sync: YAML-værdier SKAL matche beregningen 1:1 (ellers EXIT 1)
+    # =========================================================================
+    sync = [
+        ("living_zone_volume_l", float(elec["living_zone_volume_l"]), zone_vol_l, 0.005),
+        ("estimated_thermal_tau_s", float(elec["estimated_thermal_tau_s"]), tau_heat_s, 0.5),
+        ("peak_12v_current_normal_a", float(elec["peak_12v_current_normal_a"]), i_12v_normal, 0.005),
+        ("peak_12v_power_normal_w", float(elec["peak_12v_power_normal_w"]), p_12v_normal, 0.05),
+        ("peak_12v_current_a (3x stall)", float(elec["peak_12v_current_a"]), i_12v_peak, 0.005),
+        ("peak_12v_power_w (3x stall)", float(elec["peak_12v_power_w"]), p_12v_peak, 0.05),
+        ("heater_power_w", float(elec["heater_power_w"]), p_heater, 0.005),
+        ("heater_holder.post_temp_at_cap_c", float(hh["post_temp_at_duty_cap_c"]), t_post_cap, 0.1),
+        ("heater_holder.post_temp_full_duty_c", float(hh["post_temp_full_duty_c"]), t_petg_contact, 0.1),
+    ]
+    sync_fail = []
+    print("SSOT-sync (YAML vs. beregning):")
+    for name, y, c, tol in sync:
+        ok = abs(y - c) <= tol
+        print(f"  [{'OK ' if ok else 'FEJL'}] {name:38s} YAML={y:9.3f}  beregnet={c:9.3f}")
+        if not ok:
+            sync_fail.append(name)
+
     # Konsol-opsummering
     print(f"[OK] Skrev {len(macros)} SSOT-makroer til {out_tex_path}")
-    print(f"  12V Peak:    {p_12v_peak:.2f} W / {i_12v_peak:.2f} A (PSU margin: {psu_margin_pct:.1f}%)")
+    print(f"  12V normal:  {p_12v_normal:.2f} W / {i_12v_normal:.2f} A (3 servoer i bevægelse; PSU-margin {psu_margin_normal_pct:.1f} %)")
+    print(f"  12V worst:   {p_12v_peak:.2f} W / {i_12v_peak:.2f} A (3 servoer i STALL; PSU-margin {psu_margin_pct:.1f} %) -> PSU på grænsen")
+    print(f"  5V skinner:  logik {i_logic_5v:.2f} A ({util_buck_logic_pct:.0f} % af {i_buck_rating:.0f} A) | servo {i_servos_stall_5v:.2f} A ({util_buck_servo_pct:.0f} %) | "
+          f"EN regulator ville være {i_5v_peak:.2f} A ({single_buck_util_pct:.0f} %) -> to separate LM2596S kræves")
     print(f"  INA219:      V_shunt={v_shunt_peak_mv:.1f} mV, P_shunt={p_shunt_peak_w:.3f} W (I_max={i_ina_max:.2f} A)")
     print(f"  Stue-zone:   {zone_vol_l:.2f} L, dT_ss={dt_ss:.1f} K (T_ss={t_ss:.1f} C), tau_heat={tau_heat_s:.1f} s")
     print(f"  4010 Blæser: {q_fan_eff_lmin:.1f} L/min -> {ac_per_min:.1f} skift/min ({ach_per_h:.0f} ACH), tau_cool={tau_cool_s:.1f} s")
-    print(f"  Termisk sik: PETG kontakt={t_petg_contact:.1f} C (margin {margin_petg_contact_k:.1f} K til 75 C), FW cutoff={t_fw_cutoff:.1f} C")
+    print(f"  HOUSE_12a:   luftspalte {gap_floor_mm:.1f} mm (gulv) / {gap_rail_mm:.1f} mm (holder), kontakt {pad_area_mm2:.2f} mm2; "
+          f"legeme {t_res_surf_max:.0f} C @100 %, {t_res_surf_cap:.0f} C @{heater_cap_pct:.0f} %")
+    print(f"  PETG-støtte: {t_petg_contact:.1f} C @100 % (margin {margin_petg_contact_k:.1f} K til HDT {t_petg_hdt_min:.0f} C) | "
+          f"{t_post_cap:.1f} C @{heater_cap_pct:.0f} % (margin {margin_post_cap_k:.1f} K) | termosikring {t_fuse:.0f} C trips ved duty > {duty_fuse_trip_pct:.0f} %")
+    print(f"  ADVARSEL:    DHT22 måler kun rumluft ({t_ss:.1f} C @100 %); PETG-støtten er {dht_blind_k:.1f} K varmere -> uafhængig termosikring KRÆVES før ubemandet drift")
+    print(f"  FW cutoff (luft): {t_fw_cutoff:.1f} C — beskytter IKKE holderen; frontdæksel forudsat lukket i zonemodellen")
     print(f"  Struktur:    Knækning SF={sf_buck_hand:.1f} (25 N), Bøjning SF={sf_bend_hand:.1f} (20 N, d={delta_floor_mm:.2f} mm)")
+    if sync_fail:
+        print(f"[FEJL] YAML ude af sync med beregning: {', '.join(sync_fail)}")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,6 +1,6 @@
 /*
  * =============================================================================
- * AAMS CTS/BMS 6-Rums IoT Smart House — ESP32 Firmware (Rev C)
+ * AAMS CTS/BMS 6-Rums IoT Smart House — ESP32 Firmware (Rev D)
  * =============================================================================
  * Institution : Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. sem.
  * Hardware    : ESP32-WROOM-32D DevKit V1 (30-pin) | 12 V DC SELV + 5,00 V Buck
@@ -30,12 +30,24 @@
  *   - GPIO27 : Magnetic Door Reed Switch (INPUT_PULLUP, LOW = Closed, Gang)
  *   - GPIO13 : Damper Endstop / Manual Override Microswitch (INPUT_PULLUP)
  *
- * Reserved (100% Free for Optional W5500 Ethernet):
- *   - VSPI: GPIO5 (CS), GPIO18 (SCK), GPIO19 (MISO), GPIO23 (MOSI)
+ * Reserved (NOT implemented in this firmware):
+ *   - VSPI: GPIO5 (CS), GPIO18 (SCK), GPIO19 (MISO), GPIO23 (MOSI) are kept free
+ *     for an OPTIONAL W5500 SPI Ethernet extension. v1 has NO W5500 driver and NO
+ *     Ethernet code path: network = Wi-Fi only.
  *
- * Protocols:
+ * Protocols (v1, Wi-Fi only):
  *   - Wi-Fi + MQTT (`aams/house/#`) + Home Assistant Auto-Discovery
- *   - Native Modbus TCP Server on Port 502 (FC01, FC02, FC03, FC04, FC05, FC06)
+ *   - Modbus TCP Server on Port 502 over Wi-Fi (FC01..FC06) with MBAP length framing
+ *
+ * Safety architecture (read this):
+ *   - Sensor read + thermal/leak failsafe run FIRST in every loop() pass, before any
+ *     Modbus/MQTT work. MQTT connect is non-blocking-ish (500 ms TCP probe, 1 s
+ *     socket timeout, 5 s backoff) -> worst case ~1.5 s stall every 5 s, far below
+ *     the 10 s TEMP_SENSOR_TIMEOUT_MS heater cutoff.
+ *   - DHT22 measures ROOM AIR only, not the resistor surface. This software cutoff
+ *     does NOT replace an independent hardware over-temperature protection
+ *     (50-60 C bimetal / PTC / NTC comparator on the resistor), which is required
+ *     before unattended operation.
  *
  * Required Arduino Libraries:
  *   - DHT sensor library (Adafruit) + Adafruit Unified Sensor
@@ -129,10 +141,16 @@ constexpr float    FAILSAFE_MAX_TEMP_C    = 55.0f;  // Hard thermal shutdown
 constexpr uint32_t TEMP_SENSOR_TIMEOUT_MS = 10000;  // Heater cutoff if no valid temp for > 10 s
 constexpr uint16_t WATER_LEAK_THRESHOLD   = 1200;   // ADC1 12-bit (0..4095)
 constexpr uint32_t CONTROL_PERIOD_MS     = 500;    // 2 Hz PID & sensor loop
+// INA219 load shedding: 12 V / 2 A PSU is at its limit with 3 servos stalled at once.
+constexpr float    INA_OVERCURRENT_MA     = 1900.0f; // heater forced OFF while exceeded
+// Heater duty cap (applies to PID AND manual MQTT/Modbus commands). 60 % = 3.2 W keeps the HOUSE_12a PETG
+// support at ~50 C (calc: 04_calculations). 100 % would reach ~69 C (PETG HDT 75 C) — never bypass this cap;
+// the independent 60 C thermal fuse on the holder is still REQUIRED for unattended operation.
+constexpr uint8_t  HEATER_MAX_PCT        = 60;
 constexpr uint32_t DHT_MIN_PERIOD_MS     = 2000;   // DHT22 max 0.5 Hz sampling rate
 constexpr uint32_t TELEMETRY_PERIOD_MS   = 2000;   // 0.5 Hz MQTT publish
 
-// PID Parameters for Living Zone / Stue (1.22 L, tau ~ 89 s, 5.33 W heater)
+// PID Parameters for Living Zone / Stue (~1.25 L, 5.33 W heater; tau: see 04_calculations)
 struct PidController {
   float kp = 18.0f;
   float ki = 0.25f;
@@ -140,7 +158,7 @@ struct PidController {
   float integral = 0.0f;
   float prevError = 0.0f;
   float outMin = 0.0f;
-  float outMax = 100.0f;
+  float outMax = static_cast<float>(HEATER_MAX_PCT);
 
   void reset() {
     integral = 0.0f;
@@ -408,6 +426,15 @@ void updateControlAndActuators(float dtSec) {
     leds.show();
   }
 
+  // Duty cap (PID output is already limited; this also clamps manual Modbus/MQTT heater commands)
+  if (st.heaterPct > HEATER_MAX_PCT) st.heaterPct = HEATER_MAX_PCT;
+
+  // INA219 overcurrent load shedding: drop the heater (largest switchable 12 V load) while above limit
+  if (st.inaOk && st.currentMa > INA_OVERCURRENT_MA) {
+    st.heaterPct = 0;
+    heaterPid.reset();
+  }
+
   // Failsafe heater cutoff on temperature sensor loss (overrides both auto PID and manual commands)
   if (st.tempSensorFault) {
     st.heaterPct = 0;
@@ -427,7 +454,7 @@ void updateControlAndActuators(float dtSec) {
 }
 
 // -----------------------------------------------------------------------------
-// 8. Modbus TCP Server (Port 502) — Register & Coil Maps (Rev C)
+// 8. Modbus TCP Server (Port 502) — Register & Coil Maps (Rev D)
 // -----------------------------------------------------------------------------
 // Input Registers (FC04, Read-Only):
 //   0: Temp (x10, signed int16, 0.1 C)
@@ -552,65 +579,127 @@ bool setCoil(uint16_t addr, bool val) {
   }
 }
 
+// ==BEGIN MBAP FRAMING (pure logic, host-tested)==
+constexpr uint16_t MBAP_BUF_SZ = 260;
+
+// Validates range [start, start+count) against size; count already checked 1..16
+static bool mbapRangeOk(uint16_t start, uint16_t count, uint16_t size) {
+  return start < size && count <= size && start <= size - count;
+}
+
+static uint16_t mbapException(const uint8_t* req, uint8_t* resp, uint8_t fc, uint8_t code) {
+  resp[0] = req[0]; resp[1] = req[1]; resp[2] = 0; resp[3] = 0;
+  resp[4] = 0; resp[5] = 3;
+  resp[6] = req[6]; resp[7] = fc | 0x80; resp[8] = code;
+  return 9;
+}
+
+// Handles ONE complete frame (total = 6 + MBAP length). Returns response bytes (<= 6+3+32).
+static uint16_t mbapHandleFrame(const uint8_t* req, uint16_t total, uint8_t* resp) {
+  uint8_t fc = req[7];
+  bool known = (fc >= 1 && fc <= 6);
+  if (!known) return mbapException(req, resp, fc, 0x01);
+  if (total != 12) return mbapException(req, resp, fc, 0x03);  // FC01-06 all carry 4 data bytes
+
+  uint16_t start = (static_cast<uint16_t>(req[8]) << 8) | req[9];
+  uint16_t param = (static_cast<uint16_t>(req[10]) << 8) | req[11];
+  resp[0] = req[0]; resp[1] = req[1]; resp[2] = 0; resp[3] = 0; resp[6] = req[6]; resp[7] = fc;
+  uint16_t pduLen = 0;
+
+  if (fc <= 0x04) {
+    if (param < 1 || param > 16) return mbapException(req, resp, fc, 0x03);
+    uint16_t size = (fc == 0x01) ? 5 : (fc == 0x02) ? 6 : (fc == 0x03) ? 13 : 10;
+    if (!mbapRangeOk(start, param, size)) return mbapException(req, resp, fc, 0x02);
+    if (fc <= 0x02) {
+      uint8_t byteCount = (param + 7) / 8;
+      resp[8] = byteCount;
+      for (uint8_t b = 0; b < byteCount; ++b) resp[9 + b] = 0;
+      for (uint16_t i = 0; i < param; ++i) {
+        bool v = (fc == 0x01) ? getCoil(start + i) : getDiscreteInput(start + i);
+        if (v) resp[9 + (i / 8)] |= (1U << (i % 8));
+      }
+      pduLen = 2 + byteCount;
+    } else {
+      resp[8] = static_cast<uint8_t>(param * 2);
+      for (uint16_t i = 0; i < param; ++i) {
+        uint16_t r = (fc == 0x03) ? getHoldingRegister(start + i) : getInputRegister(start + i);
+        resp[9 + i * 2] = static_cast<uint8_t>(r >> 8);
+        resp[10 + i * 2] = static_cast<uint8_t>(r & 0xFF);
+      }
+      pduLen = 2 + param * 2;
+    }
+  } else if (fc == 0x05) {
+    if (param != 0x0000 && param != 0xFF00) return mbapException(req, resp, fc, 0x03);
+    if (start > 4) return mbapException(req, resp, fc, 0x02);
+    setCoil(start, param == 0xFF00);
+    memcpy(&resp[8], &req[8], 4);
+    pduLen = 5;
+  } else {  // 0x06
+    if (start > 12) return mbapException(req, resp, fc, 0x02);
+    setHoldingRegister(start, param);
+    memcpy(&resp[8], &req[8], 4);
+    pduLen = 5;
+  }
+  // MBAP length = unitId(1) + PDU (fc + data)
+  uint16_t mbapLen = 1 + pduLen;
+  resp[4] = static_cast<uint8_t>(mbapLen >> 8);
+  resp[5] = static_cast<uint8_t>(mbapLen & 0xFF);
+  return 6 + mbapLen;
+}
+
+// Consumes complete frames from rxBuf (handles merged + fragmented TCP data).
+// Returns -1 => protocol violation, caller must drop the connection. Otherwise #frames handled.
+// Responses are appended to out (outLen); out must hold >= maxFrames * 41 bytes.
+static int mbapPump(uint8_t* rxBuf, uint16_t& rxLen, uint8_t* out, uint16_t& outLen, uint8_t maxFrames) {
+  int handled = 0;
+  outLen = 0;
+  while (handled < maxFrames && rxLen >= 7) {
+    if (rxBuf[2] != 0 || rxBuf[3] != 0) return -1;
+    uint16_t L = (static_cast<uint16_t>(rxBuf[4]) << 8) | rxBuf[5];
+    if (L < 2 || L > 254) return -1;
+    uint16_t total = 6 + L;
+    if (rxLen < total) break;  // wait for the rest of the frame
+    outLen += mbapHandleFrame(rxBuf, total, out + outLen);
+    rxLen -= total;
+    if (rxLen > 0) memmove(rxBuf, rxBuf + total, rxLen);
+    ++handled;
+  }
+  return handled;
+}
+// ==END MBAP FRAMING==
+
+uint8_t       mbRx[MBAP_BUF_SZ];
+uint16_t      mbRxLen = 0;
+unsigned long mbLastActivityMs = 0;
+
 void handleModbusTcp() {
   if (!modbusClient || !modbusClient.connected()) {
     modbusClient = modbusServer.available();
+    mbRxLen = 0;
+    mbLastActivityMs = millis();
+    if (!modbusClient) return;
   }
-  if (!modbusClient || !modbusClient.connected() || modbusClient.available() < 12) {
+  if (millis() - mbLastActivityMs > 30000UL) {  // idle timeout
+    modbusClient.stop();
+    mbRxLen = 0;
     return;
   }
-
-  uint8_t req[260];
-  int len = modbusClient.read(req, sizeof(req));
-  if (len < 12) return;
-
-  uint8_t fc     = req[7];
-  uint16_t start = (static_cast<uint16_t>(req[8]) << 8) | req[9];
-  uint16_t param = (static_cast<uint16_t>(req[10]) << 8) | req[11];
-
-  uint8_t resp[260];
-  resp[0] = req[0]; // Transaction ID Hi
-  resp[1] = req[1]; // Transaction ID Lo
-  resp[2] = 0x00;   // Protocol ID Hi
-  resp[3] = 0x00;   // Protocol ID Lo
-  resp[6] = req[6]; // Unit ID
-  resp[7] = fc;
-
-  uint16_t pduLen = 0;
-
-  if ((fc == 0x01 || fc == 0x02) && param >= 1 && param <= 16) {
-    uint8_t byteCount = (param + 7) / 8;
-    resp[8] = byteCount;
-    for (uint8_t b = 0; b < byteCount; ++b) resp[9 + b] = 0;
-    for (uint16_t i = 0; i < param; ++i) {
-      bool bitVal = (fc == 0x01) ? getCoil(start + i) : getDiscreteInput(start + i);
-      if (bitVal) resp[9 + (i / 8)] |= (1U << (i % 8));
+  int avail = modbusClient.available();
+  if (avail > 0) {
+    int room = MBAP_BUF_SZ - mbRxLen;
+    if (room > 0) {
+      int n = modbusClient.read(mbRx + mbRxLen, min(avail, room));
+      if (n > 0) { mbRxLen += n; mbLastActivityMs = millis(); }
     }
-    pduLen = 3 + byteCount;
-  } else if ((fc == 0x03 || fc == 0x04) && param >= 1 && param <= 16) {
-    resp[8] = static_cast<uint8_t>(param * 2);
-    for (uint16_t i = 0; i < param; ++i) {
-      uint16_t reg = (fc == 0x03) ? getHoldingRegister(start + i) : getInputRegister(start + i);
-      resp[9 + i * 2]     = static_cast<uint8_t>((reg >> 8) & 0xFF);
-      resp[9 + i * 2 + 1] = static_cast<uint8_t>(reg & 0xFF);
-    }
-    pduLen = 3 + param * 2;
-  } else if (fc == 0x05 && setCoil(start, param == 0xFF00)) {
-    memcpy(&resp[8], &req[8], 4);
-    pduLen = 6;
-  } else if (fc == 0x06 && setHoldingRegister(start, param)) {
-    memcpy(&resp[8], &req[8], 4);
-    pduLen = 6;
-  } else {
-    resp[7] = fc | 0x80;
-    resp[8] = 0x02; // Illegal Data Address / Function
-    pduLen = 3;
   }
-
-  uint16_t mbapLen = pduLen;
-  resp[4] = static_cast<uint8_t>((mbapLen >> 8) & 0xFF);
-  resp[5] = static_cast<uint8_t>(mbapLen & 0xFF);
-  modbusClient.write(resp, 6 + pduLen);
+  uint8_t out[4 * 41];
+  uint16_t outLen = 0;
+  int r = mbapPump(mbRx, mbRxLen, out, outLen, 4);
+  if (outLen > 0) modbusClient.write(out, outLen);
+  if (r < 0 || (mbRxLen >= MBAP_BUF_SZ)) {  // bad framing or buffer full without a complete frame
+    modbusClient.stop();
+    mbRxLen = 0;
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -692,11 +781,21 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
   }
 }
 
+// MQTT connect with 5 s backoff and 500 ms TCP pre-probe.
+// NOTE: PubSubClient's socketTimeout is per-byte (not whole-packet), and
+// mqtt.connect() opens a new TCP socket after the probe closes, so a slow/broken
+// broker can theoretically stall longer than 1.5 s. Therefore the independent
+// 60 C hardware thermal fuse on HOUSE_12a is REQUIRED for unattended operation.
+// MQTT_HOST MUST be an IP address (a DNS lookup could block for seconds).
 void ensureMqttConnected() {
   if (WiFi.status() != WL_CONNECTED || mqtt.connected()) return;
   unsigned long now = millis();
   if (now - lastMqttRetryMs < 5000) return;
   lastMqttRetryMs = now;
+
+  WiFiClient probe;
+  if (!probe.connect(MQTT_HOST, MQTT_PORT, 500 /*ms*/)) return;  // broker down: skip, retry in 5 s
+  probe.stop();
 
   bool ok = (strlen(MQTT_USER) > 0)
                 ? mqtt.connect(DEVICE_ID, MQTT_USER, MQTT_PASS)
@@ -742,9 +841,17 @@ void publishTelemetry() {
 // 10. Setup & Main Loop
 // -----------------------------------------------------------------------------
 void setup() {
+  // FIRST action: heater and fan OFF before anything else can fail.
+  // Hardware: fit a 10 kOhm pull-down on each AOD4184 gate so outputs stay OFF during
+  // reset / flashing / ESP32 boot (GPIO26 floats briefly otherwise).
+  pinMode(PIN_HEATER_PWM, OUTPUT);
+  digitalWrite(PIN_HEATER_PWM, LOW);
+  pinMode(PIN_FAN_PWM, OUTPUT);
+  digitalWrite(PIN_FAN_PWM, LOW);
+
   Serial.begin(115200);
   delay(200);
-  Serial.println(F("\n=== AAMS CTS/BMS 6-Rums IoT Smart House (Rev C) ==="));
+  Serial.println(F("\n=== AAMS CTS/BMS 6-Rums IoT Smart House (Rev D) ==="));
 
   // Digital I/O (VSPI 5/18/19/23 untouched)
   pinMode(PIN_PIR_OCCUPANCY, INPUT);
@@ -798,6 +905,7 @@ void setup() {
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setBufferSize(640);
+  mqtt.setSocketTimeout(1);  // seconds: bounds CONNACK wait
   mqtt.setCallback(onMqttMessage);
   modbusServer.begin();
 
@@ -806,23 +914,28 @@ void setup() {
   lastTelemetryMs = millis();
 }
 
-void loop() {
+// Safety-critical: sensors + failsafe + actuators. Must never wait on the network.
+void safetyAndControlStep() {
   unsigned long now = millis();
-
-  // 1. Non-blocking Modbus TCP & MQTT servicing
-  handleModbusTcp();
-  ensureMqttConnected();
-  mqtt.loop();
-
-  // 2. Deterministic 2 Hz Sensor + Safety + PID Control Loop
   if (now - lastControlMs >= CONTROL_PERIOD_MS) {
     float dtSec = (now - lastControlMs) / 1000.0f;
     lastControlMs = now;
     readSensors();
     updateControlAndActuators(dtSec);
   }
+}
+
+void loop() {
+  // 1. Safety FIRST (sensor read, thermal/leak cutoff, heater output)
+  safetyAndControlStep();
+
+  // 2. Communications (backoff 5 s + 500 ms TCP probe; see note above on PubSubClient timeout)
+  handleModbusTcp();
+  ensureMqttConnected();
+  mqtt.loop();
 
   // 3. Telemetry Publish (0.5 Hz)
+  unsigned long now = millis();
   if (now - lastTelemetryMs >= TELEMETRY_PERIOD_MS) {
     lastTelemetryMs = now;
     publishTelemetry();

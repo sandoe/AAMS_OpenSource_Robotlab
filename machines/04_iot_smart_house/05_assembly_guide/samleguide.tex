@@ -8,7 +8,7 @@
 % --- Dokument-metadata ---
 \aamsmachine{Pakke 4: AAMS 6-Rums IoT Smart House}
 \aamsdoctype{Samle- og Idriftsættelsesguide}
-\aamsrev{Rev C}
+\aamsrev{Rev D}
 \aamsdate{2026-11-25}
 \aamsauthor{AAMS Open-Source Robotlab}
 
@@ -46,7 +46,7 @@
 % SIDE 1: FORSIDE, HERO-BILLEDE, SIKKERHEDSKRAV & OVERBLIKSTABEL
 % =============================================================================
 \aamstitlebanner{Step-by-Step Samle- og Idriftsættelsesguide}{%
-  AAMS Pakke 4 --- 6-Rums CTS/BMS IoT Smart House Testbænk (AAMS-IOT-340, Rev C)%
+  AAMS Pakke 4 --- 6-Rums CTS/BMS IoT Smart House Testbænk (AAMS-IOT-340, Rev D)%
 }
 
 \begin{figure}[H]
@@ -54,7 +54,7 @@
   \fcolorbox{aamsborder}{white}{%
     \includegraphics[width=0.90\textwidth, height=64mm, keepaspectratio]{images/house_photoreal_hero.png}%
   }
-  \caption{Færdigsamlet AAMS Pakke 4 6-Rums CTS/BMS IoT Smart House (Rev C, $340 \times 180 \times \qty{228}{mm}$, 24 modulære OpenCASCADE 8.0 B-Rep dele $\le 185 \times \qty{185}{mm}$): 4 stuerum (\textbf{Stue, Køkken, Toilet, Gang}), 2 værelser på 1.\ sal (\textbf{Værelse 1 \& 2}), 2-delt PETG teknikkælder (Power/Logik), 4 bageste kabelskakter, 3$\times$ SG90, 4010 VAV-blæser, DHT22, PIR, BH1750, Vandlækage og 20$\times$ WS2812B i 6 lyszoner.}
+  \caption{Færdigsamlet AAMS Pakke 4 6-Rums CTS/BMS IoT Smart House (Rev D, $340 \times 180 \times \qty{228}{mm}$, 24 modulære OpenCASCADE 8.0 B-Rep dele $\le 185 \times \qty{185}{mm}$): 4 stuerum (\textbf{Stue, Køkken, Toilet, Gang}), 2 værelser på 1.\ sal (\textbf{Værelse 1 \& 2}), 2-delt PETG teknikkælder (Power/Logik), 4 bageste kabelskakter, 3$\times$ SG90, 4010 VAV-blæser, DHT22, PIR, BH1750, Vandlækage og 20$\times$ WS2812B i 6 lyszoner.}
 \end{figure}
 
 \begin{sikkerhed}[SIKKERHED \& OBLIGATORISKE REV C-KRAV --- LÆS FØR MONTERING!]
@@ -62,7 +62,9 @@
   \begin{itemize}[leftmargin=1.3em, itemsep=1.5pt, topsep=1pt]
     \item \textbf{Kun lavspænding ($< \qty{24}{V}$ DC SELV):} Hele anlægget forsynes fra en enkelt kortslutningssikret \textbf{\qty{12}{V} DC / \qty{2}{A} (\qty{24}{W}) SELV} netdel via 5,5$\times$\qty{2{,}1}{mm} DC-jack. Tilslut \emph{aldrig} \qty{230}{V} AC til teknikkælderen (\partid{HOUSE\_01L/01R}).
     \item \textbf{OBLIGATORISK \texttt{LM2596S}-kalibrering til \qty{5{,}00}{V} DC:} Indstil \emph{altid} step-down modulet (\texttt{LM2596S}) til eksakt \textbf{\qty{5{,}00}{V} DC ($\pm \qty{0{,}05}{V}$)} målt med multimeter på \texttt{OUT+/OUT-} \textbf{FØR} \texttt{ESP32 DevKit V1}, servoer og \texttt{WS2812B} tilsluttes. En ujusteret \qty{12}{V} udgang ødelægger øjeblikkeligt ESP32!
-    \item \textbf{Krav om PETG til varmebelastede dele (\qty{27}{\Omega} / \qty{10}{W} varmeelement):} \partid{HOUSE\_01L/01R} (teknikkælder), \partid{HOUSE\_02L/02R} (frontplader) og \partid{HOUSE\_12a/12b} (varmeelement-holder + skorstensspjæld) \textbf{skal printes i PETG} (ikke PLA). Den keramiske \qty{27}{\Omega} modstand afsætter $P = 12^2 / 27 = \qty{5{,}33}{W}$ (overfladetemp.\ op til $\approx 75\,^\circ\text{C}$); rør aldrig modstanden under drift, og før varmekablerne direkte ned gennem $\varnothing \qty{6}{mm}$ hullet i \partid{HOUSE\_03L}.
+    \item \textbf{Krav om PETG til varmebelastede dele (\qty{27}{\Omega} / \qty{10}{W} varmeelement):} \partid{HOUSE\_01L/01R} (teknikkælder), \partid{HOUSE\_02L/02R} (frontplader) og \partid{HOUSE\_12a/12b} (varmeelement-holder + skorstensspjæld) \textbf{skal printes i PETG} (ikke PLA). Den keramiske \qty{27}{\Omega} modstand afsætter $P = 12^2 / 27 = \qty{5{,}33}{W}$ (legemet $\approx 153\,^\circ\text{C}$ ved $100\,\%$ PWM; firmwaren begrænser til $60\,\%$ $\approx 101\,^\circ\text{C}$); rør aldrig modstanden under drift, og før varmekablerne direkte ned gennem $\varnothing \qty{6}{mm}$ hullet i \partid{HOUSE\_03L}.
+    \item \textbf{OBLIGATORISK uafhængig termosikring før ubemandet drift:} \texttt{DHT22} måler \emph{kun rumluften} (ca.\ $41{,}5\,^\circ\text{C}$ ved $100\,\%$ PWM), men PETG-støtten under modstanden når ca.\ $68{,}8\,^\circ\text{C}$ (PETG HDT $75\,^\circ\text{C}$). Firmware-nødstoppet (luft $\ge 55\,^\circ\text{C}$) kan derfor \textbf{ikke} beskytte \partid{HOUSE\_12a}. Montér en \textbf{$60\,^\circ\text{C}$ NC bimetal-termosikring} (KSD9700-type) i serie med varmerens $+12\,\text{V}$ \emph{på \partid{HOUSE\_12a}-støtten} (ikke på modstandslegemet, som er $>100\,^\circ\text{C}$ i normal drift) samt $10\,\text{k}\Omega$ gate-pulldown på MOSFET Ch2. Uden denne sikring må huset \textbf{ikke} efterlades tændt.
+    \item \textbf{To separate $5{,}00\,\text{V}$ regulatorer:} \textbf{Buck A} forsyner logik ($\text{ESP32}$ + $20\times$ WS2812B, $1{,}02\,\text{A}$) og \textbf{Buck B} forsyner de 3 servoer (stall $3\times 0{,}65 = 1{,}95\,\text{A}$). \'En regulator ville ligge på $2{,}97\,\text{A}$ ($99\,\%$ af $3\,\text{A}$). $12\,\text{V}/2\,\text{A}$-PSU'en er \textbf{på grænsen} ved 3 servoer i stall ($2{,}00\,\text{A}$, $0\,\%$ margin); normal peak er $1{,}41\,\text{A}$. Firmwaren slukker varmeren ved $\text{INA219} > 1{,}9\,\text{A}$.
     \item \textbf{Nulstil alle 3 \texttt{SG90} servoer FØR horn-montering:} Kør spjæld-servo (\pin{GPIO 32}, $0^\circ$), dør-servo (\pin{GPIO 33}, $0^\circ$) og vindues-servo (\pin{GPIO 14}, $0^\circ$) til lukket stilling før servohorn fastgøres, så mekaniske stop ikke overbelastes.
     \item \textbf{\qty{3{,}3}{V} logik \& Wi-Fi sikker \texttt{ADC1}:} Alle sensorer (\texttt{DHT22} på \pin{GPIO 4}, \texttt{BH1750}, \texttt{INA219}, \texttt{AM312 PIR}, vandlækage på \pin{GPIO 34}) forsynes udelukkende fra \textbf{\qty{3{,}3}{V}}. \texttt{VSPI} (\pin{GPIO 18, 19, 23, 5}) holdes 100\,\% fri til valgfri \texttt{W5500} Ethernet.
   \end{itemize}
@@ -133,7 +135,7 @@
   % Ekstra note om skiver, fingerskruer, SG90 skruer, strips & kondensator
   \fill[aamsgray] (6,38) rectangle (93,74);
   \draw[aamsborder, line width=0.5pt] (6,38) rectangle (93,74);
-  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (8.5,70) {Øvrig standard-befæstelse \& passive (Rev C):};
+  \node[anchor=west, font=\bfseries\footnotesize, color=aamsnavy] at (8.5,70) {Øvrig standard-befæstelse \& passive (Rev D):};
   \node[anchor=west, font=\scriptsize, align=left, color=gray!85!black] at (8.5,52.5) {%
     $\bullet$ \textbf{6$\times$ SG90 skruer} (3 servoer, M2$\times$6/8 selvsk.)\\
     $\bullet$ \textbf{4$\times$ M3 fingerskruer} (\partid{HOUSE\_02L/02R} frontpl.)\\
@@ -194,13 +196,13 @@
   \node[anchor=west, font=\scriptsize, align=left, color=gray!85!black] at (100,77) {%
     $\bullet$ Effekt ved \qty{12}{V} DC: $P = \frac{12^2}{27} = \mathbf{\qty{5{,}33}{W}}$\\
     $\bullet$ Monteres \textbf{KUN} i \partid{HOUSE\_12a} (\textbf{PETG}, Stue)\\
-    $\bullet$ Mindst \qty{5}{mm} luftspalte til PLA-dæk/vægge\\
+    $\bullet$ \qty{10,6}{mm} luft til gulv, \qty{8,6}{mm} til holderen\\
     $\bullet$ Styres via \texttt{AOD4184} MOSFET Ch2 (\pin{GPIO 26})
   };
 
   % 24 unikke printdele & tolerance-test bemærkning
   \node[anchor=west, font=\scriptsize, align=left, color=aamsblue] at (100,50) {%
-    \textbf{24 unikke printdele (Rev C, $\le 185\times\qty{185}{mm}$):}\\
+    \textbf{24 unikke printdele (Rev D, $\le 185\times\qty{185}{mm}$):}\\
     Inkl.\ \texttt{HOUSE\_12a\_Heater\_Mount} (PETG) \&\\
     \texttt{HOUSE\_12b\_Roof\_Damper} (PETG). Print\\
     \texttt{Plate\_00\_Tolerance\_Test.3mf} før fuldt print!
@@ -227,7 +229,7 @@
 
   % Optælling i højre side af bundbjælken
   \draw[aamsborder, line width=0.5pt] (105,4) -- (105,30);
-  \node[anchor=west, font=\bfseries\scriptsize, color=aamsblue] at (108,26.5) {Hardware-nøgle (Pakke 4 Rev C):};
+  \node[anchor=west, font=\bfseries\scriptsize, color=aamsblue] at (108,26.5) {Hardware-nøgle (Pakke 4 Rev D):};
   \node[anchor=west, font=\scriptsize, align=left] at (108,14) {%
     $\bullet$ \textbf{40$\times$ M3} (6/8/10/12/16) + \textbf{4$\times$ M3 fingerskruer}\\
     $\bullet$ \textbf{24 unikke printdele} (\texttt{12a} varmer + \texttt{12b} spjæld)\\
@@ -245,7 +247,7 @@
 
 \begin{sikkerhed}[PETG OG PLA+ MÅ ALDRIG BLANDES PÅ SAMME PLADE]
   \small
-  De varmebelastede dele \partid{HOUSE\_01L/01R} (kælder), \partid{HOUSE\_02L/02R} (frontplader) og \partid{HOUSE\_12a/12b} (varmeholder + spjæld) ligger udelukkende på de \textbf{4 PETG-plader} \texttt{Plate\_00}, \texttt{Plate\_01}, \texttt{Plate\_02} og \texttt{Plate\_17}. Alle \texttt{.3mf}-filer i \texttt{02\_print\_files/prusa/} indeholder en indlejret \textbf{Prusa MK4}-profil (\texttt{Metadata/Slic3r\_PE.config}) med korrekt filament: \textbf{PETG} $240\,^\circ\text{C}$\,/\,$80\,^\circ\text{C}$ eller \textbf{PLA+} $215\,^\circ\text{C}$\,/\,$60\,^\circ\text{C}$.
+  De varmebelastede dele \partid{HOUSE\_01L/01R} (kælder), \partid{HOUSE\_02L/02R} (frontplader) og \partid{HOUSE\_12a/12b} (varmeholder + spjæld) ligger udelukkende på de \textbf{4 PETG-plader} \texttt{Plate\_00}, \texttt{Plate\_01}, \texttt{Plate\_02} og \texttt{Plate\_17}. \textbf{Support (ærligt):} 9 af 18 plader (\texttt{Plate\_00, 05, 06, 10--15}) kræver \textbf{snug support kun fra byggeplade} (aktiveret i profilen); de øvrige 9 er målt support-frie i PrusaSlicer. Alle \texttt{.3mf}-filer i \texttt{02\_print\_files/prusa/} indeholder en indlejret \textbf{Prusa MK4}-profil (\texttt{Metadata/Slic3r\_PE.config}) med korrekt filament: \textbf{PETG} $240\,^\circ\text{C}$\,/\,$80\,^\circ\text{C}$ eller \textbf{PLA+} $215\,^\circ\text{C}$\,/\,$60\,^\circ\text{C}$.
 \end{sikkerhed}
 
 \vspace{1mm}
@@ -254,7 +256,7 @@
   \toprule
   \textbf{Plade (\texttt{.3mf})} & \textbf{Materiale} & \textbf{Dele} & \textbf{Areal [mm]} \\
   \midrule
-  \texttt{Plate\_00\_Tolerance\_Test} & \textbf{\color{red!70!black}PETG} & \texttt{HOUSE\_11}, \texttt{HOUSE\_13}, \texttt{HOUSE\_12a}, \texttt{HOUSE\_12b} & $159 \times 78$ \\
+  \texttt{Plate\_00\_Tolerance\_Test} & \textbf{\color{red!70!black}PETG} & \texttt{HOUSE\_11}, \texttt{HOUSE\_13}, \texttt{HOUSE\_12a}, \texttt{HOUSE\_12b} & $164 \times 79$ \\
   \texttt{Plate\_01\_PETG\_Basement\_Power\_L} & \textbf{\color{red!70!black}PETG} & \texttt{HOUSE\_01L\_Basement\_Power} & $170 \times 180$ \\
   \texttt{Plate\_02\_PETG\_Basement\_Logic\_R} & \textbf{\color{red!70!black}PETG} & \texttt{HOUSE\_01R\_Basement\_Logic} & $170 \times 180$ \\
   \texttt{Plate\_03\_PLA\_Floors\_Left} & PLA+ & \texttt{HOUSE\_03L\_Ground\_Floor\_L} & $173 \times 184$ \\
@@ -313,7 +315,7 @@
   \ikeapanel[0.90\linewidth]{house_ikea_step_03.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
     \item \chk \textbf{Fastgør \partid{HOUSE\_03L} + \partid{03R} (12$\times$ \texttt{M3$\times$10}) \& klik 3 skillevægge:} Skru stuegulvets to halvdele ned i kælderens 12 M3-møtrikker med de \textbf{4 bageste $16\times\qty{16}{mm}$ kabelskakter} (én i hvert stuerum) bagtil. Klik skillevæggene \partid{HOUSE\_08a} (Stue$|$Køkken), \partid{HOUSE\_08b} (Midte $X=0$, boltes m.\ 2$\times$ \texttt{M3$\times$12}) og \partid{HOUSE\_08c} (Toilet$|$Gang) i bund-slidserne.
-    \item \chk \textbf{Montér \qty{27}{\Omega} varmer i Stue \& vandlækage i Toilet:} Fastgør varmeelementet i \textbf{PETG} \partid{HOUSE\_12a} (\texttt{HOUSE\_12a\_Heater\_Mount}, \textbf{2$\times$ \texttt{M3$\times$8}}) i \textbf{Stue} med silikonekabler direkte ned til \texttt{MOSFET Ch2}. Placér vandlækage-sensoren i \textbf{Toilet} (\textbf{KUN \qty{3{,}3}{V}} $\rightarrow$ \pin{GPIO 34 / ADC1}) med kabel direkte ned i kælderen.
+    \item \chk \textbf{Montér \qty{27}{\Omega} varmer i Stue \& vandlækage i Toilet:} Læg varmeelementet (legeme $\le 50\times 10{,}4\times 10\,\text{mm}$) i de to endekappe-sadler i \textbf{PETG} \partid{HOUSE\_12a} (\texttt{HOUSE\_12a\_Heater\_Mount}, \textbf{2$\times$ \texttt{M3$\times$8}} i fodpladerne, cc $64{,}8\,\text{mm}$) i \textbf{Stue}; kun to små puder ($2{,}88\,\text{mm}^2$) må røre, og legemet skal \emph{ikke} klemmes. Montér $60\,^\circ\text{C}$ termosikringen på støtten og med silikonekabler direkte ned til \texttt{MOSFET Ch2}. Placér vandlækage-sensoren i \textbf{Toilet} (\textbf{KUN \qty{3{,}3}{V}} $\rightarrow$ \pin{GPIO 34 / ADC1}) med kabel direkte ned i kælderen.
   \end{itemize}
   \dwg{AAMS-IOT-PART-03L, AAMS-IOT-PART-03R, AAMS-IOT-PART-08a/b/c, AAMS-IOT-PART-12a}
 \end{samletrin}
@@ -334,7 +336,7 @@
   \ikeapanel[0.90\linewidth]{house_ikea_step_05.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
     \item \chk \textbf{Montér venstre gavl (\partid{HOUSE\_06}):} Klik bund-tapperne i \partid{HOUSE\_03L} og skru gavlen fast i de indvendige M3-klodser på \partid{HOUSE\_05L} med \textbf{2$\times$ \texttt{M3$\times$10}}.
-    \item \chk \textbf{Montér vindues-\texttt{SG90} (\pin{GPIO 14}) \& \partid{HOUSE\_13} i Stue:} Skru den nulstillede \texttt{SG90} ($0^\circ$ lukket) i konsollen over vinduet (2$\times$ \texttt{M2$\times$6}). Klik \partid{HOUSE\_13} i top-hængslet så servohornet/skubbestiften styrer $0^\circ\text{--}65^\circ$ kip-bevægelsen frit, og før servokablet i gavl-rillen til venstre skakt.
+    \item \chk \textbf{Montér vindues-\texttt{SG90} (\pin{GPIO 14}) \& \partid{HOUSE\_13} i Stue:} Skru den nulstillede \texttt{SG90} ($0^\circ$ lukket) i konsollen over vinduet (2$\times$ \texttt{M2$\times$6} selvskærende i $\varnothing 1{,}6\,\text{mm}$ pilothuller i servo-ørerne). Klik \partid{HOUSE\_13} i top-hængslet så servohornet/skubbestiften styrer $0^\circ\text{--}65^\circ$ kip-bevægelsen frit, og før servokablet i gavl-rillen til venstre skakt.
   \end{itemize}
   \dwg{AAMS-IOT-PART-06, AAMS-IOT-PART-13}
 \end{samletrin}
@@ -344,7 +346,7 @@
   \ikeapanel[0.90\linewidth]{house_ikea_step_06.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
     \item \chk \textbf{Montér højre gavl (\partid{HOUSE\_07}) \& Reed-kontakt i Gang:} Klik bund-tapperne i \partid{HOUSE\_03R} og spænd \textbf{2$\times$ \texttt{M3$\times$10}} i \partid{HOUSE\_05R}. Klik Reed-kontakten i karm-rillen (\pin{GPIO 27} til \pin{GND}) og pres $\varnothing 6\times\qty{2}{mm}$ magneten i \partid{HOUSE\_11}.
-    \item \chk \textbf{Montér koaksial dør-\texttt{SG90} (\pin{GPIO 33}) \& \partid{HOUSE\_11}:} Skru den nulstillede \texttt{SG90} ($0^\circ$ lukket) i konsollen over dørhængslet (2$\times$ \texttt{M2$\times$6}), klik \partid{HOUSE\_11} i bundhængslet så hornet griber i dørens top-slids ($0^\circ\text{--}95^\circ$), og før kablerne i gavl-rillerne til højre skakt.
+    \item \chk \textbf{Montér koaksial dør-\texttt{SG90} (\pin{GPIO 33}) \& \partid{HOUSE\_11}:} Skru den nulstillede \texttt{SG90} ($0^\circ$ lukket) i konsollen over dørhængslet (2$\times$ \texttt{M2$\times$6}, $\varnothing 1{,}6\,\text{mm}$ pilothuller), klik \partid{HOUSE\_11}s printede $\varnothing 3{,}0\,\text{mm}$ tap i det $\varnothing 3{,}4\,\text{mm}$ bundhul så hornet griber i dørens hornslids-tap på indersiden ($0^\circ\text{--}95^\circ$), og før kablerne i gavl-rillerne til højre skakt.
   \end{itemize}
   \dwg{AAMS-IOT-PART-07, AAMS-IOT-PART-11}
 \end{samletrin}
@@ -375,7 +377,7 @@
 \begin{samletrin}{9}{Bageste Tag (\partid{HOUSE\_10L/10R}): Skorsten + Spjæld (\partid{12b}), Endestop (\pin{13}) \& Buzzer (\pin{17})}{20 min}
   \ikeapanel[0.90\linewidth]{house_ikea_step_09.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
-    \item \chk \textbf{Montér skorstens-\texttt{SG90} (\pin{GPIO 32}) \& PETG-spjæld (\partid{HOUSE\_12b}) i \partid{HOUSE\_10L}:} Skru den 3.\ nulstillede \texttt{SG90} ($0^\circ$ lukket) i sædet ved skorstenen på \partid{HOUSE\_10L} (2$\times$ \texttt{M2$\times$6}) og fastgør \texttt{HOUSE\_12b\_Roof\_Damper} (PETG, $0^\circ\text{--}90^\circ$) på servohornet.
+    \item \chk \textbf{Montér skorstens-\texttt{SG90} (\pin{GPIO 32}) \& PETG-spjæld (\partid{HOUSE\_12b}) i \partid{HOUSE\_10L}:} Læg \texttt{HOUSE\_12b\_Roof\_Damper} (PETG) ned i skorstenens indføringsslidser så $\varnothing 3{,}0\,\text{mm}$ akslen ligger i de $\varnothing 3{,}4\,\text{mm}$ lejehuller (spjældet skal dreje frit $0^\circ\text{--}90^\circ$). Skru derefter den nulstillede \texttt{SG90} i servopladen (2$\times$ \texttt{M2$\times$6}, $\varnothing 1{,}6\,\text{mm}$ pilothuller), klip hornets arm af og tryk hubben i spjældets $\varnothing 7{,}4\,\text{mm}$ hornnav (aksen er koaksial med spjældakslen). Sikr akslen mod at løfte sig med et stykke tape over indføringsslidsen.
     \item \chk \textbf{Montér spjæld-endestop (\pin{GPIO 13}) i \partid{HOUSE\_10L} \& buzzer (\pin{GPIO 17}) i \partid{HOUSE\_10R}:} Montér mikroswitchen i \partid{HOUSE\_10L} ved skorstenen (\texttt{COM/NO} til \pin{ESP32 GND} \& \pin{GPIO 13}, statusinput for lukket spjæld) og klik den aktive \qty{3{,}3}{V} piezo alarm-buzzer i $\varnothing \qty{12{,}5}{mm}$ hullet i \partid{HOUSE\_10R}; strip alle ledninger ned i bagskakterne.
   \end{itemize}
   \dwg{AAMS-IOT-PART-10L, AAMS-IOT-PART-10R, AAMS-IOT-PART-12b}
@@ -385,7 +387,7 @@
 \begin{samletrin}{10}{Luk Frontplader (\partid{HOUSE\_02L/02R}), \qty{12}{V} SELV Tjek \& 7-Punkts FAT}{15 min}
   \ikeapanel[0.90\linewidth]{house_ikea_step_10.png}
   \begin{itemize}[leftmargin=0em, label={}, itemsep=1.2pt, topsep=0.5pt]
-    \item \chk \textbf{Spændings-, kortslutnings- \& \texttt{INA219}-kontrol:} Mål modstand mellem \qty{12}{V} og \pin{GND} før opstart, tænd \qty{12}{V} DC / \qty{2}{A} SELV, bekræft \texttt{LM2596S = \qty{5{,}00}{V}}, hvileeffekt ($\approx \qty{1{,}0}{}\text{--}\qty{2{,}0}{W}$) og spidsbelastning $\le \qty{15{,}8}{W}$.
+    \item \chk \textbf{Spændings-, kortslutnings- \& \texttt{INA219}-kontrol:} Mål modstand mellem \qty{12}{V} og \pin{GND} før opstart, tænd \qty{12}{V} DC / \qty{2}{A} SELV, bekræft \texttt{Buck A = Buck B = \qty{5{,}00}{V}}, hvileeffekt ($\approx \qty{1{,}0}{}\text{--}\qty{2{,}0}{W}$) og normal spidsbelastning $\le \qty{16{,}95}{W}$ ($1{,}41\,\text{A}$; worst-case $3\times$ servo-stall $\approx \qty{24}{W}$ = PSU-grænsen).
     \item \chk \textbf{Luk \partid{HOUSE\_02L} + \partid{02R} \& kør 7-punkts FAT (Afsnit~\ref{sec:fat}):} Fastgør begge PETG frontplader med \textbf{4$\times$ M3 fingerskruer}, upload firmware og test alle 3 servoer (dør, vindue, spjæld), 4010-blæser, PID-varme, 6 LED-zoner samt \texttt{MQTT} og nativ \texttt{Modbus TCP} (port \texttt{502}).
   \end{itemize}
   \dwg{AAMS-IOT-PART-02L, AAMS-IOT-PART-02R, AAMS-IOT-ASM-00}
@@ -462,7 +464,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     \node[draw=aamsorange, fill=yellow!20, rounded corners=1pt, font=\tiny\bfseries] at (170,104) {WS2812B Loftskinner (GP16): Z1 Stue $\rightarrow$ Z2 Køkken $\rightarrow$ Z3 Toilet $\rightarrow$ Z4 Gang};
     \node[draw=aamsorange, fill=yellow!20, rounded corners=1pt, font=\tiny\bfseries] at (255,146) {WS2812B 1.\ sal: Z5 V1 + Z6 V2};
   \end{tikzpicture}
-  \caption{Komplet 6-rums placerings- og kabelføringskort (Rev C, $340 \times 180 \times 228\text{ mm}$). De 4 orange skakter (\texttt{S1}--\texttt{S4}) er $16 \times 16\text{ mm}$ gennemføringer gennem alle etager; stue-varmer og toilet-vandlækage har egne direkte $\varnothing 6\text{ mm}$ gulvhuller ned til kælderen.}
+  \caption{Komplet 6-rums placerings- og kabelføringskort (Rev D, $340 \times 180 \times 228\text{ mm}$). De 4 orange skakter (\texttt{S1}--\texttt{S4}) er $16 \times 16\text{ mm}$ gennemføringer gennem alle etager; stue-varmer og toilet-vandlækage har egne direkte $\varnothing 6\text{ mm}$ gulvhuller ned til kælderen.}
   \label{fig:6rum_kort}
 \end{figure}
 
@@ -475,9 +477,9 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 }{%
   \begin{tabularx}{\linewidth}{@{} l l X @{}}
     \textbf{WAGO-klemme (5-polet)} & \textbf{Belægning} & \textbf{Tilsluttede ledere (én spænding pr.\ WAGO!)} \\ \hline
-    \textbf{WAGO \#1 (KUN \qty{+12}{V})} & \texttt{3/5} pladser & \texttt{INA219 VIN-}, \texttt{LM2596S IN+}, \texttt{AOD4184 DC+} (2 ledige) \\
-    \textbf{WAGO \#2 (KUN \qty{+5{,}00}{V})} & \texttt{5/5} pladser & \texttt{LM2596S OUT+}, \texttt{ESP32 VIN}, \texttt{WS2812B 5V}, \texttt{2$\times$ SG90 V+} (samlet), \texttt{1$\times$ SG90 V+} \\
-    \textbf{WAGO \#3 (KUN 0 V / Power-GND)} & \texttt{5/5} pladser & DC-jack \pin{-}, \texttt{LM2596S IN-/OUT-}, \texttt{AOD4184 DC-}, \texttt{ESP32 GND}, \texttt{5V}-aktuator fælles \pin{GND} \\
+    \textbf{WAGO \#1 (KUN \qty{+12}{V})} & \texttt{4/5} pladser & \texttt{INA219 VIN-}, \texttt{Buck A IN+}, \texttt{Buck B IN+}, \texttt{AOD4184 DC+} (1 ledig) \\
+    \textbf{WAGO \#2 (KUN \qty{+5{,}00}{V})} & \texttt{5/5} pladser & \texttt{Buck A OUT+}, \texttt{ESP32 VIN}, \texttt{WS2812B 5V} (\emph{ingen servoer — de sidder på Buck B}) \\
+    \textbf{WAGO \#3 (KUN 0 V / Power-GND)} & \texttt{5/5} pladser & DC-jack \pin{-}, \texttt{Buck A/B IN-/OUT-}, \texttt{AOD4184 DC-}, \texttt{ESP32 GND}, \texttt{3$\times$ SG90 GND} (stjernepunkt; bruges videre til ekstra klemme ved behov) \\
   \end{tabularx}
 }{%
   Mål polaritet (center = \pin{+12V}) og bekræft med multimeter at \textbf{WAGO \#1, \#2 og \#3} er 100\,\% adskilte. Alle 3,3 V-sensorer (\texttt{INA219, DHT22, AM312, Vandlækage, Reed, BH1750, Mikroswitch, Buzzer}) tilsluttes \texttt{ESP32}'s øvrige \pin{GND}-ben / DuPont-skinne.
@@ -501,7 +503,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 \komponentkort{3}{LM2596S Step-Down Buck Converter (\qty{12}{V} $\rightarrow$ \qty{5{,}00}{V} DC)}{%
   Skrues på standoffs bagerst til venstre i \partid{HOUSE\_01L} (PETG!) med 2$\times$ \texttt{M3$\times$6} så messing-potentiometeret er frit tilgængeligt oppefra med lille skruetrækker.
 }{%
-  \texttt{IN+}/\texttt{IN-} forsynes fra \texttt{WAGO \#1 (+12V)} og \texttt{WAGO \#3 (Power-GND)}. \texttt{OUT+} (\textbf{5,00 V}) føres til \texttt{WAGO \#2 (+5,00 V)}, som forsyner \texttt{ESP32 VIN}, 3$\times$ \texttt{SG90} samt \texttt{20$\times$ WS2812B} (m.\ \qty{470}{\mu F} kondensator over \texttt{5 V/GND}).
+  \texttt{IN+}/\texttt{IN-} forsynes fra \texttt{WAGO \#1 (+12V)} og \texttt{WAGO \#3 (Power-GND)}. \texttt{OUT+} (\textbf{5,00 V}) føres til \texttt{WAGO \#2 (+5,00 V)}, som forsyner \texttt{ESP32 VIN} samt \texttt{20$\times$ WS2812B} (m.\ \qty{470}{\mu F} kondensator over \texttt{5 V/GND}). De 3 \texttt{SG90} forsynes fra en \textbf{separat \texttt{Buck B}} (2.\ \texttt{LM2596S}, \qty{1000}{\mu F} over udgangen, direkte $\text{OUT+}\to$ servoernes røde ledninger): stall $3\times 0{,}65 = \qty{1{,}95}{A}$.
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{LM2596S-ben} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Note} \\ \hline
@@ -634,7 +636,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 \subsection{C. Aktuatorer, Varme, Ventilation, 6-Rums Belysning \& Alarm}
 
 \komponentkort{12}{27 $\Omega$ / 10 W Keramisk PID-Varmeelement (\qty{5{,}33}{W}, \pin{GPIO 26} --- Stue)}{%
-  Lægges i den \textbf{PETG-printede} varmeholder \partid{HOUSE\_12a\_Heater\_Mount} midt på gulvet i \textbf{Stuen} ($X = -118\text{ mm}$, $Y = 86\text{ mm}$, skruet med 2$\times$ \texttt{M3$\times$10}), med \qty{6}{mm} luftspalte under keramikken.
+  Lægges i den \textbf{PETG-printede} varmeholder \partid{HOUSE\_12a\_Heater\_Mount} midt på gulvet i \textbf{Stuen} ($X = -118\text{ mm}$, $Y = 86\text{ mm}$, skruet med 2$\times$ \texttt{M3$\times$10}), med \qty{10,6}{mm} luft under keramikken (kun 2 endekappe-puder rører).
 }{%
   \textbf{Varmefast $0{,}5\text{ mm}^2$ silikoneledning} (\qty{15}{cm}, krympeflex på benene!) føres \textbf{direkte ned gennem $\varnothing 6\text{ mm}$ gulvhullet} midt under \partid{HOUSE\_12a} lige ned i \texttt{AOD4184 OUT2} i \partid{HOUSE\_01L}!
 }{%
@@ -643,7 +645,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     Ben A / Ben B (upol.) & Rød / Sort (silikone) & \texttt{AOD4184 OUT2+} / \pin{OUT2-} & $P = 12^2 / 27 = \qty{5{,}33}{W}$ ($I = \qty{0{,}44}{A}$), styret via \pin{GPIO 26} \\
   \end{tabularx}
 }{%
-  \textbf{SIKKERHED:} Holder \partid{HOUSE\_12a} \textbf{skal være PETG} (ikke PLA). Mål $27\,\Omega \pm 5\,\%$ før tilkobling; rør ikke under drift!
+  \textbf{SIKKERHED:} Holder \partid{HOUSE\_12a} \textbf{skal være PETG} (ikke PLA). Mål $27\,\Omega \pm 5\,\%$ og legemets mål ($\le 50\times 10{,}4\times 10\,\text{mm}$) før print/tilkobling; rør ikke under drift! \textbf{Uafhængig $60\,^\circ\text{C}$ termosikring på støtten er påkrævet} (se sikkerhedsboksen), og \texttt{DHT22} måler kun rumluft.
 }
 
 \komponentkort{13}{4010 12 V DC VAV-Udsugningsblæser (\pin{GPIO 25} --- Værelse 1)}{%
@@ -660,11 +662,11 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
 }
 
 \komponentkort{14}{3$\times$ SG90 Mikro-Servoer (Vindue \pin{GP14} $\cdot$ Dør \pin{GP33} $\cdot$ Spjæld \pin{GP32})}{%
-  \textbf{1) Vindue (Stue):} Indvendig konsol på \partid{HOUSE\_06} ($Z = 112{,}8\text{ mm}$, 2$\times$ M2 skruer), horn peger nedad med \texttt{M2$\times$10} skubbestift i vinduesøret \partid{HOUSE\_13}.
-  \textbf{2) Dør (Gang):} Indvendig konsol på \partid{HOUSE\_07}, koaksialt 1-arms horn klikkes direkte i top-slidsen på \partid{HOUSE\_11}.
-  \textbf{3) Spjæld (Værelse 1 tag):} Sædet ved siden af skorstenen i \partid{HOUSE\_10L}, kobles på PETG-spjæld \partid{HOUSE\_12b}.
+  \textbf{1) Vindue (Stue):} Indvendig konsol på \partid{HOUSE\_06} ($Z = 112{,}8\text{ mm}$, 2$\times$ M2 skruer), horn peger nedad og griber i skubbeslidsen i vinduesøret \partid{HOUSE\_13}; $\varnothing 3{,}0\,\text{mm}$ hængseltappe i $\varnothing 3{,}4\,\text{mm}$ huller (ingen metalstift).
+  \textbf{2) Dør (Gang):} Indvendig konsol på \partid{HOUSE\_07}, koaksialt 1-arms horn klikkes i hornslids-tappen på indersiden af \partid{HOUSE\_11}.
+  \textbf{3) Spjæld (Værelse 1 tag):} Servopladen ved siden af skorstenen i \partid{HOUSE\_10L}; hubben (arm klippet af) trykkes i hornnavet på PETG-spjældet \partid{HOUSE\_12b} (koaksial med akslen).
 }{%
-  Vindues-servo (\qty{30}{cm}): vandret gavl-rille på \partid{06} $\rightarrow$ \textbf{Skakt S1}. Dør-servo (\qty{30}{cm}): øvre gavl-rille på \partid{07} $\rightarrow$ \textbf{Skakt S4}. Spjæld-servo (\qty{35}{cm}): under taget $\rightarrow$ \textbf{Skakt S2}. Alle 3 får \qty{5{,}00}{V} fra \texttt{LM2596S} (aldrig fra ESP32 \pin{3V3}!).
+  Vindues-servo (\qty{30}{cm}): vandret gavl-rille på \partid{06} $\rightarrow$ \textbf{Skakt S1}. Dør-servo (\qty{30}{cm}): øvre gavl-rille på \partid{07} $\rightarrow$ \textbf{Skakt S4}. Spjæld-servo (\qty{35}{cm}): under taget $\rightarrow$ \textbf{Skakt S2}. Alle 3 får \qty{5{,}00}{V} fra den separate \texttt{Buck B} (aldrig fra ESP32 \pin{3V3} eller logik-bucken!).
 }{%
   \begin{tabularx}{\linewidth}{@{} l l l X @{}}
     \textbf{SG90-ledning} & \textbf{Farve} & \textbf{Tilsluttes} & \textbf{Arbejdsområde} \\ \hline
@@ -810,7 +812,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     \fill[aamsblue] (48,11) circle (1.0);
     \node[anchor=west, font=\scriptsize\bfseries, color=aamsblue] at (55,6.5) {WAGO \#3 (Power-GND: PSU, Buck, FET, ESP32, 5V-akt.) + ESP32 GND-ben (3,3 V-sensorer)};
   \end{tikzpicture}
-  \caption{Elektrisk systemoversigt for AAMS Pakke 4 (Rev C). \texttt{INA219} måler totalt \qty{12}{V} effektforbrug ($\le \qty{15{,}8}{W}$ peak); \texttt{LM2596S} leverer kalibreret \textbf{\qty{5{,}00}{V}} til \texttt{ESP32}, 3$\times$ \texttt{SG90} (\pin{GPIO 14/32/33}) og 20$\times$ \texttt{WS2812B} (6 rum, \qty{330}{\Omega} + \qty{470}{\mu F}). \texttt{DHT22} (\pin{GPIO 4}) er primær klima-sensor (\texttt{BME280} valgfri).}
+  \caption{Elektrisk systemoversigt for AAMS Pakke 4 (Rev D). \texttt{INA219} måler totalt \qty{12}{V} effektforbrug ($\le \qty{15{,}8}{W}$ peak); \texttt{LM2596S} leverer kalibreret \textbf{\qty{5{,}00}{V}} til \texttt{ESP32}, 3$\times$ \texttt{SG90} (\pin{GPIO 14/32/33}) og 20$\times$ \texttt{WS2812B} (6 rum, \qty{330}{\Omega} + \qty{470}{\mu F}). \texttt{DHT22} (\pin{GPIO 4}) er primær klima-sensor (\texttt{BME280} valgfri).}
 \end{figure}
 
 \subsection{Komplet Konfliktfri ESP32 DevKit V1 Pinout-tabel (VSPI 100\,\% fri til W5500)}
@@ -826,7 +828,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     \textcolor{white}{\textbf{GPIO}} &
     \textcolor{white}{\textbf{Spænding}} &
     \textcolor{white}{\textbf{Adr. / Mode}} &
-    \textcolor{white}{\textbf{Komponent, placering \& sikkerhedsnote (Rev C)}} \\
+    \textcolor{white}{\textbf{Komponent, placering \& sikkerhedsnote (Rev D)}} \\
     \midrule
     I$^2$C Bus (SDA / SCL) & \textbf{21 / 22} & \qty{3{,}3}{V} & 0x23/40 & \texttt{BH1750} (\texttt{0x23}, Værelse 1 tag), \texttt{INA219} (\texttt{0x40}); valgfri \texttt{BME280} (\texttt{0x76}) / \texttt{SGP30} (\texttt{0x58}). \\
     \rowcolor{aamsgray}
@@ -851,7 +853,7 @@ Dette afsnit fungerer som \textbf{komplet arbejdsmanual ved bordet}: Først vise
     W5500 Ethernet (VSPI) & \textbf{18/19/23/5} & \qty{3{,}3}{V} & RESERVERET & \textbf{100\,\% fri} (\pin{SCK=18}, \pin{MISO=19}, \pin{MOSI=23}, \pin{CS=5}) til \texttt{W5500} LAN. \\
     \bottomrule
   \end{tabularx}
-  \caption{Konfliktfri Rev C pinout for \texttt{ESP32 DevKit V1} (jf.\ \texttt{\_generator/house\_params.yaml}). Ingen strapping-pin konflikter, 4 bageste kabelskakter og ingen ADC2-kollision ved aktiv Wi-Fi.}
+  \caption{Konfliktfri Rev D pinout for \texttt{ESP32 DevKit V1} (jf.\ \texttt{\_generator/house\_params.yaml}). Ingen strapping-pin konflikter, 4 bageste kabelskakter og ingen ADC2-kollision ved aktiv Wi-Fi.}
 \end{table}
 
 % =============================================================================

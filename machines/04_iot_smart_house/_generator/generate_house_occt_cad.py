@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-AAMS Pakke 4: 100% Parametrisk OpenCASCADE 8.0 B-Rep CAD Generator (Rev C — 6 Rum!)
+AAMS Pakke 4: 100% Parametrisk OpenCASCADE 8.0 B-Rep CAD Generator (Rev D — 6 Rum!)
 ===================================================================================
 Modulær 2-halvdel skandinavisk Smart House (340 x 180 mm, boltet ved X=0):
   - 6 åbne rum mod fronten (Y=0) med fuld fingeradgang:
       Stueetage: Stue (100 mm) | Køkken (61 mm) | Toilet (86 mm) | Gang (75 mm)
       1. sal:    Værelse 1 (164 mm) | Værelse 2 (164 mm)
-  - Alle 24 unikke printdele er flad-printbare, support-fri og <= 185 x 185 mm!
+  - Alle 24 unikke printdele er flad-printbare og <= 185 x 185 mm; 9 af 18 plader kræver snug support (se 02_print_files/README.md)!
   - 4 bageste kabelskakter (16x16 mm) — én i hvert stuerum — + gavl-riller & gulvhuller
   - 3x SG90 (Dør i Gang, Vindue i Stue, Tagspjæld over Værelse 1) + 4010 VAV-blæser
   - 20x WS2812B LEDs på 1 GPIO (6 uafhængige lyszoner!), DHT22, PIR, BH1750, Reed, Vandlækage
@@ -15,6 +15,7 @@ Modulær 2-halvdel skandinavisk Smart House (340 x 180 mm, boltet ved X=0):
 
 from __future__ import annotations
 
+import itertools
 import math
 from pathlib import Path
 import sys
@@ -53,7 +54,8 @@ IKEA_DIR = IMG_DIR / "ikea_steps"
 
 sys.path.insert(0, str(REPO_ROOT))
 
-# Hoveddimensioner (matcher house_params.yaml Rev C — 6 rum!)
+# Hoveddimensioner (matcher house_params.yaml Rev D — 6 rum!)
+DHT_X = -88.0
 W = 340.0
 W_HALF = W / 2.0        # 170.0 mm pr. modul
 D = 180.0
@@ -72,6 +74,23 @@ DIV3_X = 89.5           # Toilet | Gang
 CHASES_X = (-148.0, -32.0, 44.0, 148.0)  # 4 bageste kabelskakter (1 pr. rum)
 ROOF_ANG = math.degrees(math.atan2(Z_RIDGE - Z3, D / 2.0))
 
+# ---- Rev D konstanter (Codex P0/P1-fund) -------------------------------------------------
+MIN_WALL = 1.65            # mm: mindste vægtykkelse på alle udpegede tynde detaljer
+M2_PILOT_D = 1.6           # mm: M2 selvskærende pilothul i SG90-ørene
+SG90_HOLE_HALF_SPACING = 13.75   # mm: SG90 monteringshuller cc 27,5 mm
+SG90_POCKET_L, SG90_POCKET_W = 23.0, 12.4   # mm: lomme til SG90-krop 22,8 x 12,2 mm
+# Varmeholder HOUSE_12a (27 Ohm / 10 W keramisk cementmodstand, 12 V -> 5,33 W)
+HEATER_CX, HEATER_CY = -118.0, 86.0
+Z_FLOOR = Z1 + T                 # 49,0 mm: øverside HOUSE_03L
+RES_L, RES_W, RES_H = 50.0, 10.4, 10.0     # modstandslegeme (SQP 10 W, maks. mål inkl. endekapper)
+H_RES_BOTTOM = 10.6              # modstandens underside over gulv (hævet på endekappe-støtter)
+H_RAIL = 2.0                     # holderens bund-skinner/fødder (kun mekanisk forbindelse)
+GROOVE_W, GROOVE_D, PAD_H, PAD = 13.4, 4.0, 0.6, 1.2
+SUP_WALL = 2.0                   # vægtykkelse på støttesadel
+SUP_X0, SUP_LEN, LIP_T = RES_L / 2.0 - 7.0, 7.0, 2.2   # støtte x=18..25 + endelæbe 2,2 mm
+POST_H = H_RES_BOTTOM - PAD_H + GROOVE_D               # 14,0 mm
+FOOT_HOLE_X = 32.4               # M3-hul cc 64,8 mm
+
 
 def _make_standoff(x: float, y: float, z0: float, h: float = 6.0, r_out: float = 3.2, r_in: float = 1.45) -> bd.Part:
     with BuildPart() as p:
@@ -79,6 +98,22 @@ def _make_standoff(x: float, y: float, z0: float, h: float = 6.0, r_out: float =
             Cylinder(radius=r_out, height=h)
             Cylinder(radius=r_in, height=h + 0.5, mode=Mode.SUBTRACT)
     return p.part
+
+
+# Loft-LED-skinne (HOUSE_04L/R): åben nedad U-profil. Alle vægge >= MIN_WALL (1,65 mm):
+#   sidevægge (14,0 - 10,4)/2 = 1,80 mm | endevægge 1,70 mm | loft-tykkelse 1,70 mm (+ 4 mm dæk).
+LED_RAIL_W, LED_RAIL_H, LED_CH_W, LED_END_WALL, LED_TOP_WALL = 14.0, 7.0, 10.4, 1.7, 1.7
+LED_RAIL_Y = 26.0
+
+
+def _led_rail_ceiling(lx: float, lw: float) -> None:
+    """Kaldes inde i en BuildPart: tilføjer skinne under dækket + åben kanal (mode=SUBTRACT)."""
+    with Locations((lx, LED_RAIL_Y, Z2 - LED_RAIL_H / 2.0 + 0.2)):
+        Box(lw, LED_RAIL_W, LED_RAIL_H + 0.4)
+    ch_h = LED_RAIL_H + 2.0
+    with Locations((lx, LED_RAIL_Y, Z2 - LED_TOP_WALL - ch_h / 2.0)):
+        Box(lw - 2.0 * LED_END_WALL, LED_CH_W, ch_h, mode=Mode.SUBTRACT)
+
 
 
 def make_cots_sg90() -> bd.Part:
@@ -133,6 +168,35 @@ def make_cots_pcb(w: float, d: float, h: float = 10.0) -> bd.Part:
             Box(w * 0.65, d * 0.65, h - 1.6)
     return p.part
 
+
+
+# Skorsten & spjæld i HOUSE_10L (lokale tagplan-koordinater: x langs kip, y op ad taget, z normalt)
+CHIM_X, CHIM_Y = -115.0, 0.0
+CHIM_Z_AX = T + 12.0              # spjældets drejeakse-højde (z = 16 mm)
+DAMP_W, DAMP_T = 37.6, 3.0        # spjældplade i 40 x 40 mm kanal
+DAMP_PIN_D, BEAR_D = 3.0, 3.4     # aksel Ø3,0 i lejehul Ø3,4 (0,2 mm spil)
+BOSS_D, BOSS_X0, BOSS_X1 = 11.0, -90.6, -83.6     # hornnav uden for skorstenens +X-væg (x = -91)
+HUB_D, HUB_DEPTH = 7.4, 4.0
+SERVO_PLATE_X0, SERVO_PLATE_X1 = -82.5, -77.5     # servoplade (5,0 mm) med SG90-lomme og 2x M2 pilothuller
+SERVO_PLATE_Y0, SERVO_PLATE_Y1 = -14.0, 25.0
+SERVO_Y_CENTER = 5.5              # lommens midte (aksel ved y = 0, 5,5 mm fra kropsenden)
+
+
+def _build_damper() -> bd.Part:
+    x0 = CHIM_X
+    with BuildPart() as pd:
+        with Locations((x0, CHIM_Y, CHIM_Z_AX)):
+            Box(DAMP_W, DAMP_W, DAMP_T)
+        # aksel: fra -X lejehul (x = -136,8) til hornnav (x = -90,6), Ø3,0 mm
+        ax_x0, ax_x1 = -136.8, BOSS_X0 + 0.5
+        with Locations(((ax_x0 + ax_x1) / 2.0, CHIM_Y, CHIM_Z_AX)):
+            Cylinder(radius=DAMP_PIN_D / 2.0, height=ax_x1 - ax_x0, rotation=(0, 90, 0))
+        # hornnav Ø11 med Ø7,4 x 4,0 mm lomme til SG90-hub (klip hornets arm af)
+        with Locations(((BOSS_X0 + BOSS_X1) / 2.0, CHIM_Y, CHIM_Z_AX)):
+            Cylinder(radius=BOSS_D / 2.0, height=BOSS_X1 - BOSS_X0, rotation=(0, 90, 0))
+        with Locations((BOSS_X1 - HUB_DEPTH / 2.0 + 0.25, CHIM_Y, CHIM_Z_AX)):
+            Cylinder(radius=HUB_D / 2.0, height=HUB_DEPTH + 0.5, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+    return pd.part
 
 # ==============================================================================
 # BYG ALLE 24 UNIKKE OPENCASCADE 8.0 B-REP DELE (REV C — 6 RUM!)
@@ -265,11 +329,11 @@ def build_all_house_parts() -> dict[str, bd.Part]:
                 with Locations((cx_ch, D - 16.0, Z1 + T / 2.0)):
                     Box(16.0, 16.0, T + 2.0, mode=Mode.SUBTRACT)
             if side == "L":
-                # Stue: 2x M3 + Ø6 mm varmekabel-hul til 27 Ohm PID-varmer (-118, 86)
-                for hx in (-131.0, -105.0):
-                    with Locations((hx, 86.0, Z1 + T / 2.0)):
+                # Stue: 2x M3 (cc 64,8 mm) + Ø6 mm varmekabel-hul til HOUSE_12a varmeholder (-118, 86)
+                for hx in (HEATER_CX - FOOT_HOLE_X, HEATER_CX + FOOT_HOLE_X):
+                    with Locations((hx, HEATER_CY, Z1 + T / 2.0)):
                         Cylinder(radius=1.7, height=T + 2.0, mode=Mode.SUBTRACT)
-                with Locations((-118.0, 86.0, Z1 + T / 2.0)):
+                with Locations((HEATER_CX, HEATER_CY, Z1 + T / 2.0)):
                     Cylinder(radius=3.0, height=T + 2.0, mode=Mode.SUBTRACT)
             else:
                 # Toilet: forsænket 30x26 mm vandlækage-brønd (+44, 52) + Ø6 mm gulvhul bag brønden.
@@ -301,21 +365,11 @@ def build_all_house_parts() -> dict[str, bd.Part]:
                             Cylinder(radius=1.7, height=16.0, mode=Mode.SUBTRACT)
                 # Loft-LED skinner i Stue (-116) & Køkken (-33)
                 for lx, lw in [(-116.0, 86.0), (-33.0, 50.0)]:
-                    with Locations((lx, 26.0, Z2 - 3.5)):
-                        Box(lw, 13.0, 7.0)
-                    # Issue #12: LED-kanalen var et lukket hulrum (negativ skal). Nu åben nedad (U-profil),
-                    # så WS2812B-strippen klikkes ind nedefra og lyser ned i rummet; 1 mm loft mod dækket.
-                    with Locations((lx, 26.0, Z2 - 3.5 - 1.0)):
-                        Box(lw - 2.0, 10.4, 7.0, mode=Mode.SUBTRACT)
+                    _led_rail_ceiling(lx, lw)
             else:
                 # Loft-LED skinner i Toilet (+45) & Gang (+128)
                 for lx, lw in [(45.0, 72.0), (128.0, 62.0)]:
-                    with Locations((lx, 26.0, Z2 - 3.5)):
-                        Box(lw, 13.0, 7.0)
-                    # Issue #12: LED-kanalen var et lukket hulrum (negativ skal). Nu åben nedad (U-profil),
-                    # så WS2812B-strippen klikkes ind nedefra og lyser ned i rummet; 1 mm loft mod dækket.
-                    with Locations((lx, 26.0, Z2 - 3.5 - 1.0)):
-                        Box(lw - 2.0, 10.4, 7.0, mode=Mode.SUBTRACT)
+                    _led_rail_ceiling(lx, lw)
             # Finger-tap slidser til skillevægge (08a/08b/08c nedefra + 08d oppefra)
             div_x = DIV1_X if side == "L" else DIV3_X
             for sy in (44.0, 130.0):
@@ -349,25 +403,26 @@ def build_all_house_parts() -> dict[str, bd.Part]:
                         Cylinder(radius=1.65, height=12.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
             if side == "L":
                 # DHT22 snap-in holder i Stue (-88, Z=95) + AM312 PIR hul (-126, Z=96)
-                with Locations((-88.0, D - T - 5.0, 95.0)):
-                    Box(20.0, 10.0, 24.0)
-                # Issue #12: lommen var lukket (negativ skal). Nu åben i toppen (DHT22 skydes ned i
-                # lommen) + 11x16 mm luftvindue i fronten mod Stuen + 8x4 mm kabel-slids i bunden.
-                with Locations((-88.0, D - T - 5.0, 95.0 + 2.0)):
+                # Rev D: alle vægge >= 1,65 mm: front 1,8 | bund 1,7 | sider 2,2 | bag 2,0 + bagvæg 4,0.
+                with Locations((DHT_X, D - T - 6.0, 95.0)):
+                    Box(20.0, 12.0, 24.0)
+                # Lommen åben i toppen (DHT22 skydes ned) + 11x16 mm luftvindue i fronten mod Stuen
+                # + 8x4 mm kabel-slids i bunden. Lomme y = 165,8..174,0 (8,2 mm til DHT22 7,7 mm).
+                with Locations((DHT_X, D - T - 6.1, 95.0 + 2.0)):
                     Box(15.6, 8.2, 24.6, mode=Mode.SUBTRACT)
-                with Locations((-88.0, D - T - 9.5, 95.0)):
-                    Box(11.0, 2.0, 16.0, mode=Mode.SUBTRACT)
-                with Locations((-88.0, D - T - 5.0, 95.0 - 11.25)):
+                with Locations((DHT_X, D - T - 10.0, 95.0)):
+                    Box(11.0, 4.0, 16.0, mode=Mode.SUBTRACT)
+                with Locations((DHT_X, D - T - 6.1, 95.0 - 11.25)):
                     Box(8.0, 4.0, 3.0, mode=Mode.SUBTRACT)
                 with Locations((-126.0, D - T / 2.0, 96.0)):
                     Cylinder(radius=6.25, height=T + 2.0, rotation=(90, 0, 0), mode=Mode.SUBTRACT)
-            # 1. sals LED-skinne i Værelse 1 (L) og Værelse 2 (R)
-            with Locations((x0, D - T - 5.5, 148.0)):
-                Box(110.0, 11.0, 7.0)
-            # Issue #12: LED-kanalen var lukket (negativ skal). Nu åben mod rummet (-Y) som U-profil,
-            # så strippen trykkes ind forfra og lyser ind i Værelse 1/2.
-            with Locations((x0, D - T - 5.5 - 1.5, 148.0)):
-                Box(108.0, 11.0, 5.0, mode=Mode.SUBTRACT)
+            # 1. sals LED-skinne i Værelse 1 (L) og Værelse 2 (R): åben mod rummet (-Y) som U-profil.
+            # Rev D: skinne 110 x 6,0 x 13,8 mm; kanal 106,6 x 4,3 x 10,4 mm -> ende-/over-/underside 1,70 mm,
+            # bagplade 1,70 mm (+ 4 mm bagvæg). Strip (10 mm bred) klikkes ind forfra.
+            with Locations((x0, D - T - 3.0 + 0.4, 148.0)):
+                Box(110.0, 6.8, 13.8)
+            with Locations((x0, D - T - 6.0 - 0.05 + 2.15 - 1.1, 148.0)):
+                Box(110.0 - 2.0 * 1.7, 4.3 + 2.0, 10.4, mode=Mode.SUBTRACT)
             # 2 lodrette 6x2 mm kabelriller + strip-øjer pr. bagvægshalvdel
             ch_pair = CHASES_X[:2] if side == "L" else CHASES_X[2:]
             for cx_ch in ch_pair:
@@ -397,9 +452,13 @@ def build_all_house_parts() -> dict[str, bd.Part]:
         # Indvendig 5x5 mm bæreliste under 1. sals dæk HOUSE_04L (Z = Z2 - 2.6)
         with Locations((-W_HALF + T + 2.5, 88.0, Z2 - 2.6)):
             Box(5.0, 168.0, 5.0)
-        with Locations((-W_HALF + T + 7.5, 78.0, 112.8)):
-            Box(15.0, 34.0, 13.6)
-            Box(16.0, 23.4, 12.6, mode=Mode.SUBTRACT)
+        # SG90-konsol (vindue): 15 x 34 x 15,8 mm, lomme 23,0 x 12,4 mm (vægge 1,7 mm) + 2x M2 pilothul i ørerne
+        with Locations((-W_HALF + T + 7.5, 78.0, 112.0)):
+            Box(15.0, 34.0, 15.8)
+            Box(16.0, SG90_POCKET_L, SG90_POCKET_W, mode=Mode.SUBTRACT)
+        for dy in (-SG90_HOLE_HALF_SPACING, SG90_HOLE_HALF_SPACING):
+            with Locations((-W_HALF + T + 7.5, 78.0 + dy, 112.0)):
+                Cylinder(radius=M2_PILOT_D / 2.0, height=16.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
         for sz in (84.0, 142.0):
             with Locations((-W_HALF + T / 2.0, D - T - 5.0, sz)):
                 Cylinder(radius=1.7, height=T + 2.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
@@ -425,9 +484,13 @@ def build_all_house_parts() -> dict[str, bd.Part]:
         # Indvendig 5x5 mm bæreliste under 1. sals dæk HOUSE_04R (Z = Z2 - 2.6)
         with Locations((W_HALF - T - 2.5, 88.0, Z2 - 2.6)):
             Box(5.0, 168.0, 5.0)
-        with Locations((W_HALF - T - 7.5, 60.0, 112.5)):
-            Box(15.0, 34.0, 14.0)
-            Box(16.0, 23.4, 12.6, mode=Mode.SUBTRACT)
+        # SG90-konsol (dør): 15 x 34 x 15,8 mm, lomme 23,0 x 12,4 mm (vægge 1,7 mm) + 2x M2 pilothul i ørerne
+        with Locations((W_HALF - T - 7.5, 60.0, 112.0)):
+            Box(15.0, 34.0, 15.8)
+            Box(16.0, SG90_POCKET_L, SG90_POCKET_W, mode=Mode.SUBTRACT)
+        for dy in (-SG90_HOLE_HALF_SPACING, SG90_HOLE_HALF_SPACING):
+            with Locations((W_HALF - T - 7.5, 60.0 + dy, 112.0)):
+                Cylinder(radius=M2_PILOT_D / 2.0, height=16.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
         with Locations((W_HALF - T / 2.0, 84.0, 79.0)):
             Box(T + 2.0, 4.0, 16.0, mode=Mode.SUBTRACT)
         for sz in (84.0, 142.0):
@@ -457,7 +520,7 @@ def build_all_house_parts() -> dict[str, bd.Part]:
             with Locations((dx, 64.0, Z1 + T + 18.0)):
                 Box(thick + 2.0, 24.0, 32.0, mode=Mode.SUBTRACT)
             with Locations((dx, 26.0, Z2 - 4.0)):
-                Box(thick + 2.0, 14.0, 8.0, mode=Mode.SUBTRACT)
+                Box(thick + 2.0, LED_RAIL_W + 1.0, 8.0, mode=Mode.SUBTRACT)
         parts[dname] = pd.part
 
     # 08d: 1. sals skillevæg ved X=0 (Værelse 1 | Værelse 2) m. 2 bund-tapper ned i 04L/R!
@@ -504,8 +567,23 @@ def build_all_house_parts() -> dict[str, bd.Part]:
                     Box(48.0, 48.0, 24.0)
                 with Locations((-115.0, 0.0, T + 8.0)):
                     Box(40.0, 40.0, 36.0, mode=Mode.SUBTRACT)
-                with Locations((-80.0, 0.0, T / 2.0)):
-                    Box(12.4, 23.2, T + 2.0, mode=Mode.SUBTRACT)
+                # Rev D: lejehuller til spjældakslen (Ø3,4 mm hul + indføringsslids fra toppen; -X væg blind 2,0 mm,
+                # +X væg gennemgående til drivstump) + SG90-servoplade koaksial med spjældakslen.
+                for xa, xb, thru in ((CHIM_X - 20.0, CHIM_X - 20.0 - 2.0, False), (CHIM_X + 20.0, CHIM_X + 24.0 + 0.1, True)):
+                    xm = (xa + xb) / 2.0
+                    ln = abs(xb - xa) + (0.1 if thru else 0.0)
+                    with Locations((xm, CHIM_Y, CHIM_Z_AX)):
+                        Cylinder(radius=BEAR_D / 2.0, height=ln, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
+                    with Locations((xm, CHIM_Y, CHIM_Z_AX + 8.0)):
+                        Box(ln, BEAR_D, 16.0, mode=Mode.SUBTRACT)
+                with Locations(((SERVO_PLATE_X0 + SERVO_PLATE_X1) / 2.0, (SERVO_PLATE_Y0 + SERVO_PLATE_Y1) / 2.0, 16.0 - 0.0)):
+                    Box(SERVO_PLATE_X1 - SERVO_PLATE_X0, SERVO_PLATE_Y1 - SERVO_PLATE_Y0, 32.0)
+                with Locations(((SERVO_PLATE_X0 + SERVO_PLATE_X1) / 2.0, SERVO_Y_CENTER, CHIM_Z_AX)):
+                    Box(SERVO_PLATE_X1 - SERVO_PLATE_X0 + 2.0, SG90_POCKET_L, SG90_POCKET_W, mode=Mode.SUBTRACT)
+                for hy in (SERVO_Y_CENTER - SG90_HOLE_HALF_SPACING, SERVO_Y_CENTER + SG90_HOLE_HALF_SPACING):
+                    with Locations(((SERVO_PLATE_X0 + SERVO_PLATE_X1) / 2.0, hy, CHIM_Z_AX)):
+                        Cylinder(radius=M2_PILOT_D / 2.0, height=SERVO_PLATE_X1 - SERVO_PLATE_X0 + 2.0,
+                                 rotation=(0, 90, 0), mode=Mode.SUBTRACT)
             else:
                 with Locations((95.0, 0.0, T / 2.0)):
                     Cylinder(radius=6.25, height=T + 2.0, mode=Mode.SUBTRACT)
@@ -516,33 +594,60 @@ def build_all_house_parts() -> dict[str, bd.Part]:
     with BuildPart() as p11:
         with Locations((W_HALF - T / 2.0, 60.0, 79.0)):
             Box(T, 35.6, 51.6)
-        with Locations((W_HALF - T / 2.0, 60.0, 91.0)):
-            Box(T + 2.0, 20.0, 16.0, mode=Mode.SUBTRACT)
+        with Locations((W_HALF - T / 2.0, 60.0, 87.5)):
+            Box(T + 2.0, 20.0, 14.0, mode=Mode.SUBTRACT)
         with Locations((W_HALF + 1.5, 72.0, 77.0)):
             Box(4.0, 3.0, 10.0)
         with Locations((W_HALF - T / 2.0, 44.0, 53.0)):
             Cylinder(radius=1.5, height=8.0)
-        with Locations((W_HALF - T / 2.0, 50.0, 103.5)):
-            Box(4.0, 14.0, 4.4)
-            Box(4.4, 13.0, 2.4, mode=Mode.SUBTRACT)
+        # Rev D: SG90 hornslids-tap på dørens INDERSIDE (x = 160,0..166,5; z = 95,5..103,5 -> frirum 0,5 mm til
+        # servokonsollen i HOUSE_07 ved z >= 104,1). Tap 18 x 8 mm, slids 13,0 x 2,4 mm gennem tappens
+        # tykkelse: ende-vægge 2,5 mm | over/under 2,8 mm (alle >= 1,65 mm).
+        with Locations((W_HALF - T - 2.75 + 0.25, 52.0, 99.5)):
+            Box(6.5, 18.0, 8.0)
+            Box(7.0, 13.0, 2.4, mode=Mode.SUBTRACT)
         with Locations((W_HALF - T / 2.0, 75.5, 79.0)):
             Cylinder(radius=3.1, height=3.0, rotation=(0, 90, 0), mode=Mode.SUBTRACT)
     parts["HOUSE_11_Motorized_Door"] = p11.part
 
-    # 12a: PETG 27 Ohm varmemodstandsholder i Stue (åben top-lomme 26x11x9,5 mm + 2x gennemgående M3)
+    # 12a (Rev D): PETG-holder til 27 Ohm / 10 W keramisk cementmodstand (5,33 W @ 12 V).
+    # Modstanden hviler KUN på 2 endekappe-støtter (1 pr. ende) via 2 små 1,2 x 1,2 mm kontaktpuder.
+    # Modstandens underside er H_RES_BOTTOM = 10,6 mm over gulvet og 8,6 mm over holderens nærmeste
+    # materiale (2,0 mm skinner) -> aldrig kontakt med massiv PETG. Sidevægge 2,0 mm, endelæbe 2,2 mm.
     with BuildPart() as p12a:
-        with Locations((-118.0, 86.0, Z1 + T + 6.0)):
-            Box(38.0, 18.0, 12.0)
-        with Locations((-118.0, 86.0, Z1 + T + 7.5)):
-            Box(26.0, 11.0, 10.0, mode=Mode.SUBTRACT)
-        for hx in (-131.0, -105.0):
-            with Locations((hx, 86.0, Z1 + T + 6.0)):
-                Cylinder(radius=1.7, height=14.0, mode=Mode.SUBTRACT)
+        for sgn in (-1.0, 1.0):
+            x_c = sgn * (SUP_X0 + (SUP_LEN + LIP_T) / 2.0)
+            post_w = GROOVE_W + 2.0 * SUP_WALL
+            with Locations((HEATER_CX + x_c, HEATER_CY, Z_FLOOR + POST_H / 2.0)):
+                Box(SUP_LEN + LIP_T, post_w, POST_H)
+            # fod med M3-hul (2,0 mm tyk)
+            fx0, fx1 = SUP_X0 + SUP_LEN + LIP_T - 0.5, FOOT_HOLE_X + 5.0
+            with Locations((HEATER_CX + sgn * (fx0 + fx1) / 2.0, HEATER_CY, Z_FLOOR + H_RAIL / 2.0)):
+                Box(fx1 - fx0, post_w, H_RAIL)
+        # to bundskinner (|y| = 4..6 mm) mellem støtterne; holder Ø6-kabelhullet i gulvet frit
+        for sy in (-5.0, 5.0):
+            with Locations((HEATER_CX, HEATER_CY + sy, Z_FLOOR + H_RAIL / 2.0)):
+                Box(2.0 * (SUP_X0 + 1.0), 2.0, H_RAIL)
+        # sadel (åben top) i hver støtte + ledningsslids i endelæben
+        for sgn in (-1.0, 1.0):
+            gx0, gx1 = SUP_X0 - 0.1, RES_L / 2.0 + 0.2          # lomme x = 18,0..25,2 mm (modstand 24,5..25,0)
+            with Locations((HEATER_CX + sgn * (gx0 + gx1) / 2.0, HEATER_CY, Z_FLOOR + POST_H - GROOVE_D / 2.0 + 0.5)):
+                Box(gx1 - gx0, GROOVE_W, GROOVE_D + 1.0, mode=Mode.SUBTRACT)
+            lx = sgn * (RES_L / 2.0 + 0.2 + LIP_T / 2.0)
+            with Locations((HEATER_CX + lx, HEATER_CY, Z_FLOOR + POST_H - GROOVE_D / 2.0 + 0.5)):
+                Box(LIP_T + 0.4, 3.0, GROOVE_D + 1.0, mode=Mode.SUBTRACT)
+            with Locations((HEATER_CX + sgn * FOOT_HOLE_X, HEATER_CY, Z_FLOOR + H_RAIL / 2.0)):
+                Cylinder(radius=1.7, height=H_RAIL + 1.0, mode=Mode.SUBTRACT)
+        # 2 kontaktpuder (1,2 x 1,2 x 0,6 mm) i bunden af hver sadel
+        for sgn in (-1.0, 1.0):
+            with Locations((HEATER_CX + sgn * (SUP_X0 + 3.5), HEATER_CY, Z_FLOOR + POST_H - GROOVE_D + PAD_H / 2.0)):
+                Box(PAD, PAD, PAD_H)
     parts["HOUSE_12a_Heater_Mount"] = p12a.part
 
-    # 12b: PETG proportionalt skorstens-spjæld (centreret i 40x40 skorstenen med 1,2 mm spillerum!)
-    p12b_local = Box(37.6, 37.6, 3.0).moved(Pos(-115.0, 0.0, T + 12.0))
-    parts["HOUSE_12b_Roof_Damper"] = p12b_local.moved(Rot(-ROOF_ANG, 0, 0)).moved(
+    # 12b (Rev D): PETG proportionalt skorstens-spjæld med ægte drejeaksel, lejehuller (se HOUSE_10L) og
+    # SG90-hornslomme. Plade 37,6 x 37,6 x 3,0 mm; Ø3,0 mm aksel langs X i Ø3,4 mm lejehul (0,2 mm spil/side);
+    # drivstump gennem skorstenens +X-væg til en Ø11 mm hornnav (Ø7,4 x 4,0 mm lomme til SG90-hub; klip armen af).
+    parts["HOUSE_12b_Roof_Damper"] = _build_damper().moved(Rot(-ROOF_ANG, 0, 0)).moved(
         Pos(0.0, 3.0 * D / 4.0 + 4.0, (Z3 + Z_RIDGE) / 2.0 + 2.5)
     )
 
@@ -561,7 +666,7 @@ def build_all_house_parts() -> dict[str, bd.Part]:
             with Locations((-W_HALF + T / 2.0, 78.0 + dy, 103.5)):
                 Box(3.0, 4.0, 4.0)
         with Locations((-W_HALF + T + 5.0, 78.0, 85.0)):
-            Box(10.0, 4.0, 8.0)
+            Box(10.8, 4.0, 8.0)                       # Rev D: sidevægge (10,8 - 7,0)/2 = 1,9 mm, over/under 2,8 mm
             Box(7.0, 5.0, 2.4, mode=Mode.SUBTRACT)
     parts["HOUSE_13_Motorized_Window"] = p13.part
 
@@ -570,21 +675,21 @@ def build_all_house_parts() -> dict[str, bd.Part]:
 
 def _export_flat_for_print(part: bd.Part, name: str) -> bd.Part:
     p = part
-    if name.startswith(("HOUSE_02", "HOUSE_05")):
+    if name.startswith("HOUSE_02"):
         p = p.moved(Rot(90, 0, 0))
-    elif name.startswith(("HOUSE_06", "HOUSE_07", "HOUSE_08", "HOUSE_11", "HOUSE_13")):
+    elif name.startswith("HOUSE_05"):
+        # Rev D: bagvæggen printes med rummets side (-Y: LED-kanal, DHT22-lomme, M3-klodser) OPAD, så
+        # alle fremspring står oven på pladen -> ingen support nødvendig (målt med PrusaSlicer).
+        p = p.moved(Rot(-90, 0, 0))
+    elif name == "HOUSE_06_Wall_Left":
+        # Rev D: indersiden (servokonsol, bærelister) opad; kun den 4 mm udvendige vinduesramme under pladen
+        p = p.moved(Rot(0, -90, 0))
+    elif name.startswith(("HOUSE_07", "HOUSE_08", "HOUSE_11", "HOUSE_13")):
         p = p.moved(Rot(0, 90, 0))
     elif name.startswith("HOUSE_09"):
         p = p.moved(Rot(-ROOF_ANG, 0, 0))
     elif name.startswith("HOUSE_10") or name == "HOUSE_12b_Roof_Damper":
         p = p.moved(Rot(ROOF_ANG, 0, 0))
-    bb = p.bounding_box()
-    return p.moved(Pos(-0.5 * (bb.min.X + bb.max.X), -0.5 * (bb.min.Y + bb.max.Y), -bb.min.Z))
-
-
-def _flip_x180(part: bd.Part) -> bd.Part:
-    """Phase 1 zero-support: vend delen 180 deg om X og læg den fladt på Z=0 (kun på .3mf-pladen; STL/STEP urørt)."""
-    p = part.moved(Rot(180, 0, 0))
     bb = p.bounding_box()
     return p.moved(Pos(-0.5 * (bb.min.X + bb.max.X), -0.5 * (bb.min.Y + bb.max.Y), -bb.min.Z))
 
@@ -665,10 +770,35 @@ _FILAMENT_PROFILES = {
 }
 
 
+# Plader hvor PrusaSlicer-målinger (auto-support-probe, se 02_print_files/README.md) viser at overhæng
+# IKKE kan printes uden support. Alle øvrige plader er målt support-frie (0 support-linjer i G-code).
+SUPPORT_PLATES = {
+    "Plate_00_Tolerance_Test.3mf",          # HOUSE_12b spjæld (plade hviler på aksel/hornnav) m.fl.
+    "Plate_05_PLA_Upper_Floor_L.3mf",       # HOUSE_04L loft-LED-skinner + blæserkrave
+    "Plate_06_PLA_Upper_Floor_R.3mf",       # HOUSE_04R loft-LED-skinner
+    "Plate_10_PLA_Gable_Left.3mf",          # HOUSE_06 udvendig vinduesramme (4 mm under pladen)
+    "Plate_11_PLA_Gable_Right.3mf",         # HOUSE_07 udvendig dørramme/servokonsol
+    "Plate_12_PLA_Roof_Front_L.3mf",        # HOUSE_09L anslags-stopklods under taget
+    "Plate_13_PLA_Roof_Back_L.3mf",         # HOUSE_10L stopklods + skorsten/servoplade
+    "Plate_14_PLA_Roof_Front_R.3mf",        # HOUSE_09R
+    "Plate_15_PLA_Roof_Back_R.3mf",         # HOUSE_10R
+}
+_SUPPORT_CFG = {
+    "support_material": "1",
+    "support_material_auto": "1",
+    "support_material_style": "snug",
+    "support_material_buildplate_only": "1",
+    "support_material_threshold": "0",
+    "support_material_contact_distance": "0.2",
+}
+
+
 def _slic3r_pe_config(material: str, plate_name: str) -> str:
     """Bygger en PrusaSlicer-kompatibel Metadata/Slic3r_PE.config ('; key = value' linjer)."""
     cfg = dict(_MK4_PRINTER)
     cfg.update(_FILAMENT_PROFILES[material])
+    if plate_name in SUPPORT_PLATES:
+        cfg.update(_SUPPORT_CFG)    # snug support, KUN fra byggeplade
     lines = [f"; generated by AAMS Pakke 4 generator for {plate_name} ({material}, Prusa MK4 0.4)"]
     lines += [f"; {k} = {v}" for k, v in sorted(cfg.items())]
     return "\n".join(lines) + "\n"
@@ -877,7 +1007,7 @@ def _draw_a3_frame_and_titleblock(
     ax.text(tx0 + 2.5, 50.6, part_name, fontsize=7.0, color="#334155", ha="left", va="center", zorder=50)
 
     ax.text(354.5, 59.8, "PROJEKT / REV / DATO", fontsize=5.2, color="#64748B", ha="left", va="top", zorder=50)
-    ax.text(354.5, 55.2, "AAMS Pakke 4 · Rev C", fontsize=7.2, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
+    ax.text(354.5, 55.2, "AAMS Pakke 4 · Rev D", fontsize=7.2, fontweight="bold", color="#0F172A", ha="left", va="center", zorder=50)
     ax.text(354.5, 50.6, f"Dato: {DRAWING_DATE}", fontsize=6.8, color="#334155", ha="left", va="center", zorder=50)
 
     # Række 2 (y = 35..48): Materiale (fremhævet for PETG!) | Printretning
@@ -1070,6 +1200,14 @@ def _part_color(k: str) -> str:
     return "#D97706"
 
 
+def _sg90_damper_cots() -> bd.Part:
+    """SG90 med aksel langs -X, koaksial med spjældakslen (lokale tagplan-koordinater)."""
+    srv = make_cots_sg90().moved(Rot(0, -90, 0)).moved(Rot(-90, 0, 0))
+    bb = srv.bounding_box()
+    # flange (ører) ligger ved x = SERVO_PLATE_X1; kroppen hænger ud i +X
+    return srv.moved(Pos(SERVO_PLATE_X1 - bb.min.X + 0.0, SERVO_Y_CENTER, CHIM_Z_AX))
+
+
 def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]) -> None:
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     PDF_2D_DIR.mkdir(parents=True, exist_ok=True)
@@ -1078,10 +1216,11 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
     cots = {
         "SG90_Door": make_cots_sg90().moved(Rot(180, 0, 90)).moved(Pos(W_HALF - 13.0, 50.0, 112.0)),
         "SG90_Window": make_cots_sg90().moved(Rot(180, 0, -90)).moved(Pos(-W_HALF + 13.0, 78.0, 111.5)),
-        "SG90_Damper": make_cots_sg90().moved(Rot(-ROOF_ANG, 0, 0)).moved(Pos(-80.0, 3.0 * D / 4.0 + 4.0, (Z3 + Z_RIDGE) / 2.0 + 4.0)),
+        "SG90_Damper": _sg90_damper_cots().moved(Rot(-ROOF_ANG, 0, 0)).moved(Pos(0.0, 3.0 * D / 4.0 + 4.0, (Z3 + Z_RIDGE) / 2.0 + 2.5)),
         "FAN_4010": make_cots_fan4010().moved(Pos(-115.0, 88.0, Z2 + T + 6.0)),
-        "DHT22": make_cots_dht22().moved(Pos(-88.0, D - T - 5.0, 95.0)),
+        "DHT22": make_cots_dht22().moved(Pos(DHT_X, D - T - 6.1, 95.0)),
         "LED_Stue": make_cots_led_strip(80.0).moved(Pos(-116.0, 26.0, Z2 - 3.0)),
+        "RES_27R": Box(RES_L, RES_W, RES_H).moved(Pos(HEATER_CX, HEATER_CY, Z_FLOOR + H_RES_BOTTOM + RES_H / 2.0)),
         "LED_Koekken": make_cots_led_strip(46.0).moved(Pos(-33.0, 26.0, Z2 - 3.0)),
         "LED_Toilet": make_cots_led_strip(66.0).moved(Pos(45.0, 26.0, Z2 - 3.0)),
         "LED_Gang": make_cots_led_strip(58.0).moved(Pos(128.0, 26.0, Z2 - 3.0)),
@@ -1095,7 +1234,7 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
     tgt_iso = (0.0, 90.0, 110.0)
     p_tgt, u_v, v_v = _cam_basis(cam_iso, tgt_iso)
 
-    # 1. Rev C 6-Rums Hero-render med alle 6 rum-callouts (0 overlap!)
+    # 1. Rev D 6-Rums Hero-render med alle 6 rum-callouts (0 overlap!)
     fig, ax = plt.subplots(figsize=(12.4, 7.2), dpi=240, facecolor="white")
     ax.set_aspect("equal"); ax.axis("off")
     for k, shp in parts.items():
@@ -1116,7 +1255,7 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
     _callout(ax, (45, 52, 65), (95, -95), "TOILET (86 mm)\nVandlækage-brønd & LED Zone 3", p_tgt, u_v, v_v, "#0F172A", "#38BDF8")
     _callout(ax, (170, 60, 88), (105, -2), "GANG (75 mm)\nHoveddør+SG90, Reed & LED 4", p_tgt, u_v, v_v, "#0369A1", "#38BDF8")
 
-    ax.set_title("AAMS Pakke 4 — 6-Rums CTS/BMS IoT Smart House (Rev C: 340×180×228 mm, 24 dele ≤185 mm, 0,0 mm³ kollision)",
+    ax.set_title("AAMS Pakke 4 — 6-Rums CTS/BMS IoT Smart House (Rev D: 340×180×228 mm, 24 dele ≤185 mm, 0,0 mm³ kollision)",
                  fontsize=10.5, fontweight="bold", color="#0F172A", pad=8)
     fig.tight_layout()
     fig.savefig(IMG_DIR / "house_assembled_hero.png", dpi=240, facecolor="white")
@@ -1239,7 +1378,7 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
 
             part_note = ""
             if pname == "HOUSE_12a_Heater_Mount":
-                part_note = "NOTE: Åben 26×11 mm lomme til 27 Ω 10W modstand · 2× Ø3,4 mm M3 (cc 26,0 mm) til HOUSE_03L · Print i PETG"
+                part_note = "NOTE: 2 stolper (saddel 50×10,4 mm modstand, 10,6 mm luft til gulv) · 2× Ø3,4 mm M3 (cc 64,8 mm) til HOUSE_03L · Print i PETG"
 
             _draw_a3_frame_and_titleblock(
                 fig,
@@ -1247,7 +1386,7 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
                 part_name=pname,
                 material=mat_str,
                 is_petg=is_petg,
-                print_orient="Liggende i XY, support-fri",
+                print_orient="Liggende i XY (support: se printguide)",
                 scale_label=scale_lbl,
                 sheet_num=idx_p + 1,
                 total_sheets=total_sheets,
@@ -1259,23 +1398,21 @@ def render_all_visuals(parts: dict[str, bd.Part], flat_parts: dict[str, bd.Part]
 
 
 def main() -> None:
-    print("Bygger alle 24 OpenCASCADE 8.0 B-Rep emner til AAMS 6-Rums IoT Smart House (Rev C)...")
-    plates_only = "--plates-only" in sys.argv  # regenerér kun .3mf-plader (rør ikke STEP/STL/render/PDF)
-    if not plates_only:
-        STEP_DIR.mkdir(parents=True, exist_ok=True)
-        STL_DIR.mkdir(parents=True, exist_ok=True)
-        # Ryd gamle Rev B STEP/STL så mappen kun indeholder aktuelle Rev C dele
-        for old in list(STEP_DIR.glob("HOUSE_*.step")) + list(STL_DIR.glob("HOUSE_*.stl")):
-            old.unlink()
+    fast = "--fast" in sys.argv
+    print("Bygger alle 24 OpenCASCADE 8.0 B-Rep emner til AAMS 6-Rums IoT Smart House (Rev D)...")
+    STEP_DIR.mkdir(parents=True, exist_ok=True)
+    STL_DIR.mkdir(parents=True, exist_ok=True)
+    # Ryd gamle Rev B STEP/STL så mappen kun indeholder aktuelle Rev D dele
+    for old in list(STEP_DIR.glob("HOUSE_*.step")) + list(STL_DIR.glob("HOUSE_*.stl")):
+        old.unlink()
 
     parts = build_all_house_parts()
     flat_parts: dict[str, bd.Part] = {}
     for name, part in parts.items():
         fp = _export_flat_for_print(part, name)
         flat_parts[name] = fp
-        if not plates_only:
-            bd.export_step(fp, str(STEP_DIR / f"{name}.step"))
-            bd.export_stl(fp, str(STL_DIR / f"{name}.stl"))
+        bd.export_step(fp, str(STEP_DIR / f"{name}.step"))
+        bd.export_stl(fp, str(STL_DIR / f"{name}.stl"))
         bb = fp.bounding_box()
         print(f"  [OK] {name:38s} | Print BBox = {bb.size.X:5.1f} x {bb.size.Y:5.1f} x {bb.size.Z:4.1f} mm")
         assert max(bb.size.X, bb.size.Y) <= 190.0, f"Part {name} exceeds 190 mm bed limit: {bb.size}"
@@ -1283,10 +1420,10 @@ def main() -> None:
     # 3MF printplader — ALLE plader garanteret <= 210x210 mm (passer alle 220x220 printbeds!)
     plates = {
         "Plate_00_Tolerance_Test.3mf": [
-            ("HOUSE_11_Motorized_Door", flat_parts["HOUSE_11_Motorized_Door"].moved(Pos(-60, 0, 0))),
-            ("HOUSE_13_Motorized_Window", flat_parts["HOUSE_13_Motorized_Window"].moved(Pos(0, 0, 0))),
-            ("HOUSE_12a_Heater_Mount", flat_parts["HOUSE_12a_Heater_Mount"].moved(Pos(52, -25, 0))),
-            ("HOUSE_12b_Roof_Damper", flat_parts["HOUSE_12b_Roof_Damper"].moved(Pos(52, 25, 0))),
+            ("HOUSE_11_Motorized_Door", flat_parts["HOUSE_11_Motorized_Door"].moved(Pos(-54.35, 0, 0))),
+            ("HOUSE_13_Motorized_Window", flat_parts["HOUSE_13_Motorized_Window"].moved(Pos(1.3, 0, 0))),
+            ("HOUSE_12b_Roof_Damper", flat_parts["HOUSE_12b_Roof_Damper"].moved(Pos(55.65, 0, 0))),
+            ("HOUSE_12a_Heater_Mount", flat_parts["HOUSE_12a_Heater_Mount"].moved(Pos(0, 43.7, 0))),
         ],
         "Plate_01_PETG_Basement_Power_L.3mf": [
             ("HOUSE_01L_Basement_Power", flat_parts["HOUSE_01L_Basement_Power"]),
@@ -1304,15 +1441,15 @@ def main() -> None:
             ("HOUSE_04L_Upper_Floor_L", flat_parts["HOUSE_04L_Upper_Floor_L"]),
         ],
         "Plate_06_PLA_Upper_Floor_R.3mf": [
-            ("HOUSE_04R_Upper_Floor_R", _flip_x180(flat_parts["HOUSE_04R_Upper_Floor_R"])),
+            ("HOUSE_04R_Upper_Floor_R", flat_parts["HOUSE_04R_Upper_Floor_R"]),
         ],
         # Issue #12a: den tidligere blandede Plate_07_PLA_BackWall_L_and_Fronts er splittet, så de
         # varmebelastede PETG-frontplader HOUSE_02L/02R ikke længere printes i PLA+.
         "Plate_07_PLA_BackWall_L.3mf": [
-            ("HOUSE_05L_Wall_Back_L", _flip_x180(flat_parts["HOUSE_05L_Wall_Back_L"])),
+            ("HOUSE_05L_Wall_Back_L", flat_parts["HOUSE_05L_Wall_Back_L"]),
         ],
         "Plate_08_PLA_BackWall_R.3mf": [
-            ("HOUSE_05R_Wall_Back_R", _flip_x180(flat_parts["HOUSE_05R_Wall_Back_R"])),
+            ("HOUSE_05R_Wall_Back_R", flat_parts["HOUSE_05R_Wall_Back_R"]),
         ],
         "Plate_09_PLA_Dividers_Ground.3mf": [
             ("HOUSE_08a_Divider_Stue_Koekken", flat_parts["HOUSE_08a_Divider_Stue_Koekken"].moved(Pos(-44, 0, 0))),
@@ -1331,10 +1468,10 @@ def main() -> None:
             ("HOUSE_10L_Roof_Back_L", flat_parts["HOUSE_10L_Roof_Back_L"]),
         ],
         "Plate_14_PLA_Roof_Front_R.3mf": [
-            ("HOUSE_09R_Roof_Front_R", _flip_x180(flat_parts["HOUSE_09R_Roof_Front_R"])),
+            ("HOUSE_09R_Roof_Front_R", flat_parts["HOUSE_09R_Roof_Front_R"]),
         ],
         "Plate_15_PLA_Roof_Back_R.3mf": [
-            ("HOUSE_10R_Roof_Back_R", _flip_x180(flat_parts["HOUSE_10R_Roof_Back_R"])),
+            ("HOUSE_10R_Roof_Back_R", flat_parts["HOUSE_10R_Roof_Back_R"]),
         ],
         "Plate_16_PLA_Dividers_Gang_and_Upper.3mf": [
             ("HOUSE_08c_Divider_Toilet_Gang", flat_parts["HOUSE_08c_Divider_Toilet_Gang"].moved(Pos(-50, 0, 0))),
@@ -1358,6 +1495,9 @@ def main() -> None:
         for pname, prt in plist:
             assert not (mat == "PLA" and pname.startswith(PETG_PREFIXES)), f"{pname} kræver PETG men ligger på {fname}"
         bbs = [prt.bounding_box() for _, prt in plist]
+        for (n1, _), (n2, _), b1, b2 in ((a[0], b[0], a[1], b[1]) for a, b in itertools.combinations(list(zip(plist, bbs)), 2)):
+            gap = max(b2.min.X - b1.max.X, b1.min.X - b2.max.X, b2.min.Y - b1.max.Y, b1.min.Y - b2.max.Y)
+            assert gap >= 7.99, f"{fname}: {n1} og {n2} er kun {gap:.1f} mm fra hinanden (min. 8 mm; PrusaSlicer path-conflict under ~5 mm)"
         sx = max(b.max.X for b in bbs) - min(b.min.X for b in bbs)
         sy = max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs)
         assert sx <= MK4_BED_X and sy <= MK4_BED_Y, f"{fname} ({sx:.1f} x {sy:.1f}) passer ikke Prusa MK4"
@@ -1365,10 +1505,11 @@ def main() -> None:
     print(f"  [OK] Genereret 3x{len(plates)} .3mf printplader ({n_petg} PETG + {len(plates) - n_petg} PLA+, "
           f"Prusa-plader m. indlejret MK4 Slic3r_PE.config)")
 
-    if plates_only:
+    if fast:
+        print("  [SKIP] --fast: render + A3 tegningssæt springes over")
         return
     render_all_visuals(parts, flat_parts)
-    print("  [OK] Genereret Rev C 6-Rums Hero-render & 25-siders ISO A3 Tegningssæt PDF")
+    print("  [OK] Genereret Rev D 6-Rums Hero-render & 25-siders ISO A3 Tegningssæt PDF")
 
 
 if __name__ == "__main__":

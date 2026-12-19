@@ -1,7 +1,8 @@
 # ==============================================================================
 # Single Source of Truth: AAMS Pakke 4 — 6-Rums IoT Smart House (CTS/BMS Testbænk)
 # ==============================================================================
-# Revision: Rev C (2026-11-27) — 100% AAMS OpenCASCADE 8.0 B-Rep (24 unikke dele / 25 A3-ark)
+# Revision: Rev D (2026-12-19) — Codex P0/P1 (varmeholder, servobudget, DK-BOM, support-ærlighed)
+# Tidligere: Rev C (2026-11-27) — 100% AAMS OpenCASCADE 8.0 B-Rep (24 unikke dele / 25 A3-ark)
 # Modulær 2-halvdel skandinavisk villa (340 x 180 mm, boltet ved X=0, alle dele <= 185x185 mm)
 # 6 Rum: Stue, Køkken, Toilet, Gang (stueetage) + Værelse 1 & Værelse 2 (1. sal)
 # ==============================================================================
@@ -9,8 +10,8 @@
 project:
   name: "AAMS CTS/BMS 6-Rums IoT Smart House"
   code: "AAMS-IOT-340"
-  revision: "C"
-  date: "2026-11-25"
+  revision: "D"
+  date: "2026-12-19"
   institution: "Aarhus Maskinmesterskole (AAMS) — Automationsteknolog 3. semester"
   cad_engine: "OpenCASCADE 8.0 (build123d B-Rep STEP ISO 10303-21 + STL + 3MF)"
   printable_unique_models: 24
@@ -81,20 +82,57 @@ gpio_map:
   damper_endstop: 13   # Microswitch damper closed / override (INPUT_PULLUP)
   reserved_vspi_w5500: [18, 19, 23, 5] # 100% fri til W5500 Ethernet
 
+# Stuens indvendige luftvolumen fra CAD: x = 100 mm (HOUSE_06 -> HOUSE_08a), y = 0..176 mm (åben front Y=0 ->
+# bagvæg HOUSE_05), z = 49..120 mm (HOUSE_03L overside -> HOUSE_04L underside). Volumen = 100 x 176 x 71 mm.
+# FORUDSÆTNING (ærligt): zonemodellen forudsætter en lukket front (akryl-/PETG-rude, IKKE en del af de 24 printdele).
+living_zone_mm:
+  x: 100.0
+  y: 176.0
+  z: 71.0
+  front_cover_assumed: true
+
+# HOUSE_12a varmeholder — SKAL matche _generator/generate_house_occt_cad.py (verify_rev_f.py tester 1:1)
+heater_holder:
+  resistor_body_mm: [50.0, 10.4, 10.0]  # 27 ohm / 10 W SQP keramisk cementmodstand (maks. legeme inkl. endekapper)
+  resistor_mass_g: 14.0
+  supports: 2                           # 2 hævede endekappe-støtter (1 pr. ende)
+  gap_to_floor_mm: 10.6                 # modstandens underside -> HOUSE_03L overside
+  gap_to_holder_rail_mm: 8.6            # modstandens underside -> holderens nærmeste materiale (2,0 mm skinner)
+  contact_area_total_mm2: 2.88          # 2 kontaktpuder à 1,2 x 1,2 mm — eneste kontakt mellem modstand og PETG
+  pad_height_mm: 0.6
+  groove_width_mm: 13.4
+  groove_depth_mm: 4.0
+  support_wall_mm: 2.0                  # sadelvægge (side) — mindst 1,80 mm krævet
+  support_len_mm: 7.0
+  lip_mm: 2.2
+  post_height_mm: 14.0
+  min_wall_mm: 1.99                     # målt på B-Rep (verify_rev_f.py)
+  post_temp_at_duty_cap_c: 50.1
+  post_temp_full_duty_c: 68.8
+
 electrical_and_thermal:
   supply_voltage_v: 12.0
   supply_current_max_a: 2.0
   buck_output_v: 5.00
+  buck_rating_a: 3.0                    # LM2596S datablad; 2 stk. (logik-skinne + servo-skinne)
   heater_resistance_ohm: 27.0
   heater_power_w: 5.33
+  heater_duty_cap_pct: 60               # firmware-loft på varmer-PWM (HEATER_MAX_PCT)
+  thermal_fuse_trip_c: 60               # uafhængig bimetal/NTC på HOUSE_12a-støtten (IKKE på modstandslegemet)
   fan_4010_power_w: 1.20
-  peak_12v_current_a: 1.32
-  peak_12v_power_w: 15.8
-  living_zone_volume_l: 1.35
-  estimated_thermal_tau_s: 105.0
+  servo_count: 3
+  servo_moving_current_a: 0.25          # pr. SG90 under belastet bevægelse
+  servo_stall_current_a: 0.65           # pr. SG90 ved stall
+  psu_shed_threshold_a: 1.9             # firmware sluk varmer ved INA219 > 1,9 A
+  peak_12v_current_normal_a: 1.41
+  peak_12v_power_normal_w: 16.95
+  peak_12v_current_a: 2.00
+  peak_12v_power_w: 24.00
+  living_zone_volume_l: 1.25
+  estimated_thermal_tau_s: 98.8
 
 bom_summary_dkk:
-  class_set_10plus_ex_vat_dkk: 396.00
-  class_set_10plus_inc_vat_dkk: 495.00
-  single_unit_ex_vat_dkk: 672.00
-  single_unit_inc_vat_dkk: 840.00
+  class_set_10plus_ex_vat_dkk: 570.40
+  class_set_10plus_inc_vat_dkk: 713.00
+  single_unit_ex_vat_dkk: 872.80
+  single_unit_inc_vat_dkk: 1091.00
