@@ -28,10 +28,10 @@ kinematics:
   joint_architecture: "direct_drive_coaxial"   # servo-spline = ledakse; INGEN akselstift / joint-608ZZ
   bearing_count: 1                              # kun T8-top (608ZZ) — J1/J2/J4 er direkte servoled
   j1_pivot_offset_x_mm: 62.0
-  z_travel_min_mm: 55.0
-  z_travel_max_mm: 215.0
-  z_tcp_min_mm: 15.0    # Reaches floor sorting tray pucks (Z = 17 mm)
-  z_tcp_max_mm: 175.0   # Clears Conveyor Rev K2 pucks (Z = 136 mm) easily!
+  z_travel_min_mm: 72.0          # Clears Ø19x25 mm 5x8 coupler (Z=46..71 mm) -> 0.000 mm³ overlap
+  z_travel_max_mm: 190.0         # Clears SCARA_02 TopCap (Z=284..306 mm) -> 0.000 mm³ overlap (118 mm slag)
+  z_tcp_min_mm: 32.0             # z_carr = z_tcp + 40 -> [72, 190] mm
+  z_tcp_max_mm: 150.0            # Clears Conveyor Rev K2 pucks (Z = 136 mm)
   # Ærlig servovandring: MG996R / SG90 = 0..180 deg mekanisk. J1/J4: +/-90 om neutral.
   # J2: 165 deg (-135..+30), kun albue-HØJRE; hornet indekseres så servo 0 deg = -135 deg.
   j1_range_deg: [-90.0, 90.0]

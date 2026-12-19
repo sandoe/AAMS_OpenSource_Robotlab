@@ -45,8 +45,8 @@ constexpr float J1_OFFSET_X_MM     = 62.0f;   // X-offset fra søjlecenter til J
 constexpr float MIN_REACH_MM       = 108.7f;   // Indre sikkerhedsradius om J1
 constexpr float MAX_REACH_MM       = 280.0f;  // Ydre rækkevidde (L1 + L2)
 
-constexpr float Z_MIN_MM           = 15.0f;   // Laveste TCP Z (når bord-pucks ved 17 mm)
-constexpr float Z_MAX_MM           = 175.0f;  // Højeste TCP Z (klarer Conveyor Rev K2 ved 136 mm)
+constexpr float Z_MIN_MM           = 32.0f;   // Laveste TCP Z (z_carr = 72 mm, fri af Ø19x25 5x8 kobling)
+constexpr float Z_MAX_MM           = 150.0f;  // Højeste TCP Z (z_carr = 190 mm, fri af SCARA_02 topkappe; 118 mm slag)
 constexpr float Z_SAFE_PARK_MM     = 150.0f;  // Sikker parkeringshøjde efter homing
 
 // Direkte servoled: MG996R (J1/J2) og SG90 (J4) har ærligt kun 0..180 deg mekanisk vandring.
@@ -271,34 +271,34 @@ bool g_seqWaitingDwell   = false;
 
 // Indbygget 3-puck Pick & Place demo (SCARA_11 sorteringsbakke ved Z = 17 mm)
 const Waypoint DEMO_SEQUENCE[] = {
-  // { x,     y,     z,     phi, grip, aux, elbowR, dwellMs }
+  // { x,     y,     z,     phi, grip, aux, elbowR, dwellMs } — alle Z strengt i [32..150 mm] (z_carr [72..190])
   { 210.0f,   0.0f, 150.0f,  0.0f,   0, false, true,  300 }, // Sikker start
   // Puck 1: hent fra venstre, læg på højre
   { 200.0f, -70.0f,  90.0f,  0.0f,   0, false, true,  150 },
-  { 200.0f, -70.0f,  17.0f,  0.0f,   0, false, true,  200 },
-  { 200.0f, -70.0f,  17.0f,  0.0f,  85, false, true,  300 },
+  { 200.0f, -70.0f,  32.0f,  0.0f,   0, false, true,  200 },
+  { 200.0f, -70.0f,  32.0f,  0.0f,  85, false, true,  300 },
   { 200.0f, -70.0f, 100.0f,  0.0f,  85, false, true,  150 },
   { 200.0f,  70.0f, 100.0f, 40.0f,  85, false, true,  150 },
-  { 200.0f,  70.0f,  17.0f, 40.0f,  85, false, true,  200 },
-  { 200.0f,  70.0f,  17.0f, 40.0f,   0, false, true,  250 },
+  { 200.0f,  70.0f,  32.0f, 40.0f,  85, false, true,  200 },
+  { 200.0f,  70.0f,  32.0f, 40.0f,   0, false, true,  250 },
   { 200.0f,  70.0f, 100.0f,  0.0f,   0, false, true,  150 },
   // Puck 2: hent fra midt-front, læg på venstre-bag (albue-HØJRE; J2 kun -135..+30 deg)
   { 245.0f,   0.0f,  90.0f,  0.0f,   0, false, true,  150 },
-  { 245.0f,   0.0f,  17.0f,  0.0f,   0, false, true,  200 },
-  { 245.0f,   0.0f,  17.0f,  0.0f,  85, false, true,  300 },
+  { 245.0f,   0.0f,  32.0f,  0.0f,   0, false, true,  200 },
+  { 245.0f,   0.0f,  32.0f,  0.0f,  85, false, true,  300 },
   { 245.0f,   0.0f, 100.0f,  0.0f,  85, false, true,  150 },
   { 190.0f,  60.0f, 100.0f, 20.0f,  85, false, true,  150 },
-  { 190.0f,  60.0f,  17.0f, 20.0f,  85, false, true,  200 },
-  { 190.0f,  60.0f,  17.0f, 20.0f,   0, false, true,  250 },
+  { 190.0f,  60.0f,  32.0f, 20.0f,  85, false, true,  200 },
+  { 190.0f,  60.0f,  32.0f, 20.0f,   0, false, true,  250 },
   { 190.0f,  60.0f, 110.0f, 20.0f,   0, false, true,  150 },
-  // Puck 3: hent fra Conveyor Rev K2 højde (Z = 136 mm), læg på bord (Z = 17 mm)
-  { 220.0f, -90.0f, 170.0f,  0.0f,   0, false, true,  150 },
+  // Puck 3: hent fra Conveyor Rev K2 højde (Z = 136 mm), læg ved min. sikker Z (32 mm)
+  { 220.0f, -90.0f, 150.0f,  0.0f,   0, false, true,  150 },
   { 220.0f, -90.0f, 136.0f,  0.0f,   0, false, true,  200 },
   { 220.0f, -90.0f, 136.0f,  0.0f,  85, false, true,  300 },
-  { 220.0f, -90.0f, 170.0f,  0.0f,  85, false, true,  150 },
-  { 230.0f,  45.0f, 170.0f,  0.0f,  85, false, true,  150 },
-  { 230.0f,  45.0f,  17.0f,  0.0f,  85, false, true,  200 },
-  { 230.0f,  45.0f,  17.0f,  0.0f,   0, false, true,  250 },
+  { 220.0f, -90.0f, 150.0f,  0.0f,  85, false, true,  150 },
+  { 230.0f,  45.0f, 150.0f,  0.0f,  85, false, true,  150 },
+  { 230.0f,  45.0f,  32.0f,  0.0f,  85, false, true,  200 },
+  { 230.0f,  45.0f,  32.0f,  0.0f,   0, false, true,  250 },
   { 210.0f,   0.0f, 150.0f,  0.0f,   0, false, true,  200 }  // Retur til park
 };
 constexpr size_t DEMO_SEQUENCE_LEN = sizeof(DEMO_SEQUENCE) / sizeof(DEMO_SEQUENCE[0]);
@@ -320,7 +320,7 @@ ScaraIKResult solveScaraIK(float x, float y, float z, float phiDeg, bool elbowRi
 
   // 1. Z-grænser
   if (z < Z_MIN_MM || z > Z_MAX_MM) {
-    res.errorMsg = "Z out of range [15..175 mm]";
+    res.errorMsg = "Z out of range [32..150 mm]";
     return res;
   }
 
@@ -1048,7 +1048,7 @@ pre{background:#020617;padding:10px;border-radius:6px;overflow:auto;font-size:.8
 <div class="card">
   <div class="row"><label>X (mm)</label><input id="x" type="range" min="110" max="340" value="220"><span class="val" id="xv">220</span></div>
   <div class="row"><label>Y (mm)</label><input id="y" type="range" min="-240" max="240" value="0"><span class="val" id="yv">0</span></div>
-  <div class="row"><label>Z (mm)</label><input id="z" type="range" min="15" max="175" value="150"><span class="val" id="zv">150</span></div>
+  <div class="row"><label>Z (mm)</label><input id="z" type="range" min="32" max="150" value="120"><span class="val" id="zv">120</span></div>
   <div class="row"><label>Phi (deg)</label><input id="phi" type="range" min="-180" max="180" value="0"><span class="val" id="phiv">0</span></div>
   <div class="row"><label>Griber (%)</label><input id="grip" type="range" min="0" max="100" value="0"><span class="val" id="gripv">0</span></div>
   <div class="row">

@@ -170,7 +170,7 @@ export const MACHINES: MachineSpec[] = [
     accent: "from-violet-500 to-fuchsia-400",
     specs: [
       { label: "Rækkevidde", value: "108,7–280 mm" },
-      { label: "Z-løft", value: "T8×8 · 300 mm (1× 608ZZ)" },
+      { label: "Z-løft", value: "32–150 mm (118 mm slag)" },
       { label: "Styrke / Accel", value: "SF ≥ 2,84 · ≤ 1,39 m/s²" },
       { label: "Filament / Tid", value: "789 g / 62,7 t" },
     ],

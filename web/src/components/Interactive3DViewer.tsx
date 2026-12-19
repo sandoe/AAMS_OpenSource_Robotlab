@@ -153,7 +153,7 @@ export default function Interactive3DViewer({
 
   const [asrsSlot, setAsrsSlot] = useState(0);
 
-  // SCARA state (J1 at X=62 mm, L1=150, L2=130, Z_tcp in [15, 175] mm)
+  // SCARA state (J1 at X=62 mm, L1=150, L2=130, Z_tcp in [32, 150] mm -> z_carr [72, 190])
   const [scaraPos, setScaraPos] = useState<[number, number, number]>([245, 0, 85]);
   const [scaraPhi, setScaraPhi] = useState(0);
   const [scaraElbowRight, setScaraElbowRight] = useState(config.scara.elbowRight);
@@ -544,7 +544,7 @@ export default function Interactive3DViewer({
         if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
           const rx = hitPoint.x * 1000;
           const ry = -hitPoint.z * 1000;
-          const rz = Math.max(15, Math.min(175, hitPoint.y * 1000));
+          const rz = Math.max(32, Math.min(150, hitPoint.y * 1000));
           const dx = rx - 62;
           const rad = Math.hypot(dx, ry);
           const clampedRad = Math.max(48, Math.min(276, rad));
@@ -1392,7 +1392,7 @@ export default function Interactive3DViewer({
                 [
                   ["X", 115, 330],
                   ["Y", -220, 220],
-                  ["Z", 15, 175],
+                  ["Z", 32, 150],
                 ] as const
               ).map(([axis, minV, maxV], idx) => (
                 <div key={axis}>
