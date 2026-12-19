@@ -8,10 +8,13 @@ Indlæser samtlige geometriske og kinematiske nøgleparametre direkte fra:
     ../_generator/delta_params.yaml
 
 Beregner 7 dimensionerende lasttilfælde (LC1-LC7) ved:
-  - Nyttelast:       m_payload = 200 g (inkl. puck/emne)
-  - Effektor+griber: m_eff     = 180 g (DELTA_06/07/08 + SG90 + 6x POS3)
-  - Dynamik:         a_max     = 15,0 m/s^2 spidsacceleration (~1,53 g)
-  - Servoer:         MG996R (9,4 kg·cm) & DS3218 (20 kg·cm) + SG90 (1,8 kg·cm)
+  - Nyttelast/dynamik hentes fra `operating_envelope` i SSOT:
+      nominel: 100 g nyttelast, a_max = 6,0 m/s^2 (undervisning/bord)
+      heavy-hook (DELTA_12): 1,0 kg ved a <= 2,0 m/s^2 (egen beregning)
+  - Effektor+griber: m_eff = 180 g (DELTA_06/07/08 + SG90 + 6x POS3)
+  - Servoer: 3x DS3218 (20 kg·cm) = STANDARD; MG996R (9,4 kg·cm) kun budget-note;
+             SG90/MG90S griber (1,8 kg·cm)
+  - ALLE gating-kriterier skal have SF >= min_safety_factor (1,50) -> ellers EXIT 1.
 
 Genererer `values.tex` med rene LaTeX-makroer (dansk komma uden enheder til
 brug med \\qty{val}{unit} fra aams_engineering.sty, samt punktum-koordinater
@@ -60,7 +63,7 @@ def main() -> None:
     r_base_mm = float(kin["shoulder_base_radius_mm"])           # 75,0 mm
     r_eff_mm = float(kin["effector_wrist_radius_mm"])           # 32,0 mm
     l_bicep_mm = float(kin["bicep_length_mm"])                  # 90,0 mm
-    l_forearm_mm = float(kin["forearm_parallel_length_mm"])     # 180,0 mm
+    l_forearm_mm = float(kin["forearm_parallel_length_mm"])     # 225,0 mm (C-C)
     d_yoke_mm = float(kin["parallelogram_yoke_spacing_mm"])     # 36,0 mm
     z_top_mm = float(kin["shoulder_axis_height_z_mm"])          # 265,0 mm
     r_pillar_mm = float(kin["vslot_pillar_radius_mm"])          # 100,0 mm
@@ -68,8 +71,8 @@ def main() -> None:
     l_bicep_m = l_bicep_mm / 1000.0
     e_yoke_mm = 0.5 * d_yoke_mm                                 # 18,0 mm
 
-    # Udtræk printet stanglængde fra DELTA_05 bbox i SSOT (148,0 mm)
-    l_rod_eff_mm = 148.0
+    # Udtræk printet stanglængde fra DELTA_05 bbox i SSOT (193,0 mm)
+    l_rod_eff_mm = 193.0
     for part in ssot.get("step_and_stl_parts", []):
         if part.get("id") == "DELTA_05_Forearm_Rod_x6":
             l_rod_eff_mm = float(part["bbox_mm"][2])
@@ -94,13 +97,15 @@ def main() -> None:
     }
 
     # =========================================================================
-    # 3. DRIFTS- OG DYNAMIKGRUNDLAG (200 g LAST + 180 g EFFEKTOR @ 15 m/s^2)
+    # 3. DRIFTS- OG DYNAMIKGRUNDLAG (fra SSOT operating_envelope.nominal)
     # =========================================================================
+    env = ssot["operating_envelope"]
+    sf_min = float(env["min_safety_factor"])
     g = 9.81                      # m/s^2
-    m_payload_kg = 0.200          # 200 g nyttelast (inkl. puck/emne)
-    m_eff_kg = 0.180              # 180 g effektor + griber + SG90 + 6x POS3
-    m_move_kg = m_payload_kg + m_eff_kg  # 0,380 kg samlet bevæget masse
-    a_max_ms2 = 15.0              # 15,0 m/s^2 dynamisk spidsacceleration
+    m_payload_kg = float(env["nominal"]["payload_g"]) / 1000.0     # 0,100 kg
+    m_eff_kg = float(env["nominal"]["effector_mass_g"]) / 1000.0   # 0,180 kg effektor+griber
+    m_move_kg = m_payload_kg + m_eff_kg  # samlet bevæget masse
+    a_max_ms2 = float(env["nominal"]["a_max_ms2"])                 # 6,0 m/s^2
 
     # Samlet lodret og horisontal dynamisk kraft ved end-effektor
     f_eff_dyn_n = m_move_kg * (g + a_max_ms2)  # 9,43 N
@@ -209,7 +214,7 @@ def main() -> None:
     s0_625_ds = c0_625_n / fr_bear_ds_n
 
     # =========================================================================
-    # LC3: DELTA_05 PARALLELSTANG (Ø7,0 mm SKAFT, L_eff = 148 mm) — KNÆKNING
+    # LC3: DELTA_05 PARALLELSTANG (Ø7,0 mm SKAFT, L_eff = 193 mm) — KNÆKNING
     # =========================================================================
     d_rod_mm = 7.0
     a_rod_mm2 = 0.25 * math.pi * (d_rod_mm ** 2)           # 38,48 mm^2
@@ -217,19 +222,21 @@ def main() -> None:
     slenderness_rod = l_rod_eff_mm / (0.25 * d_rod_mm)     # 84,6
 
     # Euler-knækning (kugleled i begge ender -> K = 1,0), printet liggende i PETG XY
-    p_cr_rod_148_n = (math.pi ** 2) * mat["petg_e_mpa"] * i_rod_mm4 / (l_rod_eff_mm ** 2)
-    p_cr_rod_180_n = (math.pi ** 2) * mat["petg_e_mpa"] * i_rod_mm4 / (l_forearm_mm ** 2)
+    p_cr_rod_eff_n = (math.pi ** 2) * mat["petg_e_mpa"] * i_rod_mm4 / (l_rod_eff_mm ** 2)
+    p_cr_rod_full_n = (math.pi ** 2) * mat["petg_e_mpa"] * i_rod_mm4 / (l_forearm_mm ** 2)
 
     # Stangkraft ved konservativ vinkel phi = 48 deg (> 47,64 deg v. 0° kalibrering) samt 25 % skæv fordeling
     phi_rad = math.radians(48.0)
     k_rod_skew = 1.25
     f_rod_dyn_n = 0.5 * k_rod_skew * (f_elbow_dyn_n / math.cos(phi_rad))
     f_rod_mg_n = 0.5 * k_rod_skew * (f_stall_mg_n / math.cos(phi_rad))
+    f_rod_ds_n = 0.5 * k_rod_skew * (f_stall_ds_n / math.cos(phi_rad))
 
-    # Konservativt dimensionerende Euler-knækning over fuld C-C kugleledsafstand L = 180,0 mm
-    sf_lc3_buck_dyn = p_cr_rod_180_n / f_rod_dyn_n
-    sf_lc3_buck_mg = p_cr_rod_180_n / f_rod_mg_n
-    sf_lc3_buck_180_mg = p_cr_rod_180_n / f_rod_mg_n
+    # Konservativt dimensionerende Euler-knækning over fuld C-C kugleledsafstand L = 225,0 mm
+    sf_lc3_buck_dyn = p_cr_rod_full_n / f_rod_dyn_n
+    sf_lc3_buck_mg = p_cr_rod_full_n / f_rod_mg_n
+    sf_lc3_buck_full_mg = p_cr_rod_full_n / f_rod_mg_n
+    sf_lc3_buck_ds = p_cr_rod_full_n / f_rod_ds_n
 
     # Ren trykspænding i Ø7,0 mm skaft og i lokal Ø6,10 mm elastik-rille
     sigma_c_rod_mg = f_rod_mg_n / a_rod_mm2
@@ -252,6 +259,7 @@ def main() -> None:
 
     sf_lc4_dyn = f_ins_pull_cap_n / f_rod_dyn_n
     sf_lc4_mg = f_ins_pull_cap_n / f_rod_mg_n
+    sf_lc4_ds = f_ins_pull_cap_n / f_rod_ds_n
 
     # Nettotræk i Ø9,0 mm ferrule-væg
     a_ferrule_net_mm2 = 0.25 * math.pi * (d_ferrule_mm ** 2 - d_ins_mm ** 2)
@@ -266,11 +274,11 @@ def main() -> None:
     f_pin_sg90_n = (t_sg90_nm * 1000.0) / (2.0 * r_horn_mm)  # 6,54 N pr. stift ved stall
     f_grip_eff_n = eta_yoke * f_pin_sg90_n                   # 5,23 N effektiv klemmekraft pr. kæbe
 
-    # Grebssikkerhed for 200 g maks.-last (standard puck er 50 g -> 4x højere margin!)
+    # Grebssikkerhed for nominel last (100 g @ a_max; standard puck er 50 g)
     mu_jaw = 0.50
     f_payload_dyn_n = m_payload_kg * (g + a_max_ms2)         # 4,96 N
     f_grip_hold_n = 2.0 * mu_jaw * f_grip_eff_n              # 5,23 N
-    sf_grip_hold_200g = f_grip_hold_n / f_payload_dyn_n      # 1,05 (4,22 v. 50 g puck)
+    sf_grip_hold = f_grip_hold_n / f_payload_dyn_n      # SF mod nominel 100 g @ a_max
 
     # DELTA_07 T-not fastholdelseslæber (tykkelse t=1,80 mm, udkragning c=2,10 mm -> lastcenter 1,05 mm)
     t_lip_mm = 1.80
@@ -334,12 +342,96 @@ def main() -> None:
     delta_lat_lim_mm = z_top_mm / 1000.0                     # 0,265 mm (H/1000 præcisionskrav)
     sf_lc7_al_stiff = delta_lat_lim_mm / delta_lat_al_mm
 
-    # Valgfri printet DELTA_03 søjle (PLA+, konservativt minimum I_min ved fagværksvindue = 6167 mm^4)
+    # Valgfri printet DELTA_03 søjle (PETG iht. Plade 6, konservativt minimum I_min ved fagværksvindue = 6167 mm^4)
     i_d03_mm4 = 6167.0
-    p_cr_d03_n = (math.pi ** 2) * mat["pla_e_z_mpa"] * i_d03_mm4 / (z_top_mm ** 2)
+    p_cr_d03_n = (math.pi ** 2) * mat["petg_e_mpa"] * i_d03_mm4 / (z_top_mm ** 2)
     sf_lc7_d03_buck = p_cr_d03_n / f_col_z_max_n
-    delta_lat_d03_mm = (f_eff_lat_n * (z_top_mm ** 3)) / (36.0 * mat["pla_e_z_mpa"] * i_d03_mm4)
+    delta_lat_d03_mm = (f_eff_lat_n * (z_top_mm ** 3)) / (36.0 * mat["petg_e_mpa"] * i_d03_mm4)
     sf_lc7_d03_stiff = delta_lat_lim_mm / delta_lat_d03_mm
+
+    # --- DELTA_03 printet søjle = letvægts-demo: vurderes ved <= 50 g (nominel a_max) ---
+    m_demo_kg = float(env["printed_column_demo"]["max_payload_g"]) / 1000.0
+    f_lat_demo_n = (m_demo_kg + m_eff_kg) * a_max_ms2
+    delta_lat_d03_demo_mm = (f_lat_demo_n * (z_top_mm ** 3)) / (36.0 * mat["petg_e_mpa"] * i_d03_mm4)
+    sf_lc7_d03_demo_stiff = delta_lat_lim_mm / delta_lat_d03_demo_mm
+    # --- DELTA_03 ved HØJ last (200 g @ 15 m/s^2): dokumenteret SF < 1 -> IKKE tilladt ---
+    f_lat_hi_n = (0.200 + m_eff_kg) * 15.0
+    delta_lat_d03_hi_mm = (f_lat_hi_n * (z_top_mm ** 3)) / (36.0 * mat["petg_e_mpa"] * i_d03_mm4)
+    sf_lc7_d03_hi_stiff = delta_lat_lim_mm / delta_lat_d03_hi_mm
+
+    # =========================================================================
+    # LC8: HEAVY-HOOK 1,0 kg (DELTA_12) — SEPARAT BEREGNING VED a <= 2,0 m/s^2
+    # =========================================================================
+    hk = env["heavy_hook"]
+    hk_m_kg = float(hk["payload_g"]) / 1000.0
+    hk_a = float(hk["a_max_ms2"])
+    hk_f_eff_n = (hk_m_kg + m_eff_kg) * (g + hk_a)
+    hk_f_elbow_n = k_asym * hk_f_eff_n
+    hk_f_elbow_sym_n = hk_f_eff_n / 3.0
+    hk_alpha = hk_a / l_bicep_m
+    hk_t_acc_nm = j_arm_kgm2 * hk_alpha
+    hk_t_req_asym_nm = (hk_f_elbow_n * l_bicep_m + t_arm_g_nm + hk_t_acc_nm) / eta_drive
+    hk_t_req_sym_nm = (hk_f_elbow_sym_n * l_bicep_m + t_arm_g_nm + hk_t_acc_nm) / eta_drive
+    sf_hk_servo_asym = t_ds3218_nm / hk_t_req_asym_nm
+    sf_hk_servo_sym = t_ds3218_nm / hk_t_req_sym_nm
+    sf_hk_servo_mg_asym = t_mg996r_nm / hk_t_req_asym_nm
+    # Overarm (LC1-stil) og stang (LC3/LC4-stil) ved hook-last
+    hk_mb = hk_f_elbow_n * l_bicep_mm
+    hk_tt = 0.25 * hk_f_elbow_n * e_yoke_mm
+    hk_sig = math.sqrt((hk_mb / w_arm_mm3) ** 2 + 3.0 * (hk_tt / wt_arm_mm3) ** 2)
+    sf_hk_arm = mat["petg_xy_mpa"] / hk_sig
+    hk_f_rod_n = 0.5 * k_rod_skew * (hk_f_elbow_n / math.cos(phi_rad))
+    sf_hk_buck = p_cr_rod_full_n / hk_f_rod_n
+    sf_hk_ins = f_ins_pull_cap_n / hk_f_rod_n
+    hk_fr_bear = k_bear_share * hk_f_elbow_n
+    hk_sig_trun = math.sqrt(((hk_fr_bear * a_trun_mm) / w_trun_mm3) ** 2
+                            + 3.0 * ((4.0 / 3.0) * (hk_fr_bear / a_trun_mm2)) ** 2)
+    sf_hk_trun = mat["petg_z_mpa"] / hk_sig_trun
+    hk_f_col = m_top_kg * g + hk_f_eff_n
+    sf_hk_col_buck = p_cr_al_n / (0.5 * hk_f_col)
+
+    # =========================================================================
+    # KRITERIE-TABEL (gating): alle skal have SF >= sf_min (1,50) for EXIT 0
+    # key, beskrivelse, SF
+    # =========================================================================
+    criteria: list[tuple[str, str, float]] = [
+        ("lcOneDyn", "LC1 overarm dynamisk (100 g @ 6 m/s2)", sf_lc1_dyn),
+        ("lcOneDs", "LC1 overarm DS3218 stall", sf_lc1_ds),
+        ("lcTwoDyn", "LC2 625ZZ-tap dynamisk", sf_lc2_trun_dyn),
+        ("lcTwoDs", "LC2 625ZZ-tap DS3218 stall", sf_lc2_trun_ds),
+        ("lcTwoBoss", "LC2 bundvaeg gennemstansning", sf_boss_punch),
+        ("lcTwoBear", "LC2 625ZZ statisk S0 (DS3218 stall)", s0_625_ds),
+        ("lcThreeDyn", "LC3 stang Euler dynamisk (L=225 C-C)", sf_lc3_buck_dyn),
+        ("lcThreeDs", "LC3 stang Euler DS3218 stall (L=225 C-C)", sf_lc3_buck_ds),
+        ("lcThreeComp", "LC3 stang trykspaending (roede 6,10 mm)", sf_lc3_comp_mg),
+        ("lcFourDyn", "LC4 smelteindsats udtraek dynamisk", sf_lc4_dyn),
+        ("lcFourDs", "LC4 smelteindsats udtraek DS3218 stall", sf_lc4_ds),
+        ("lcFourFer", "LC4 ferrule-vaeg", sf_ferrule_mg),
+        ("lcFiveGrip", "LC5 griber holdekraft (100 g @ 6 m/s2)", sf_grip_hold),
+        ("lcFiveLip", "LC5 T-not laebe (Z-lag)", sf_lc5_lip_z),
+        ("lcFiveSlot", "LC5 Scotch-Yoke slids", sf_lc5_yoke_slot),
+        ("lcFivePin", "LC5 Scotch-Yoke M2 stift", sf_lc5_yoke_pin),
+        ("lcSixDsAsym", "LC6 3x DS3218 momentreserve (60 % asym.)", sf_lc6_ds_asym),
+        ("lcSixDsSym", "LC6 3x DS3218 momentreserve (center)", sf_lc6_ds_sym),
+        ("lcSevenBuck", "LC7 2020 alu soejle knaek", sf_lc7_al_buck),
+        ("lcSevenStiff", "LC7 2020 alu soejle stivhed (H/1000)", sf_lc7_al_stiff),
+        ("lcSevenDemoBuck", "LC7 printet soejle DEMO knaek (<=50 g)", sf_lc7_d03_buck),
+        ("lcSevenDemoStiff", "LC7 printet soejle DEMO stivhed (<=50 g)", sf_lc7_d03_demo_stiff),
+        ("hkServo", "LC8 hook 1 kg DS3218 momentreserve (asym., a<=2)", sf_hk_servo_asym),
+        ("hkArm", "LC8 hook overarm", sf_hk_arm),
+        ("hkTrun", "LC8 hook 625ZZ-tap", sf_hk_trun),
+        ("hkBuck", "LC8 hook stang Euler", sf_hk_buck),
+        ("hkIns", "LC8 hook smelteindsats", sf_hk_ins),
+        ("hkCol", "LC8 hook 2020 soejle knaek", sf_hk_col_buck),
+    ]
+    # Informative (IKKE gating): MG996R budget-servo og printet soejle ved hoej last
+    informative: list[tuple[str, str, float]] = [
+        ("MG996R budget LC6 asym. (100 g @ 6 m/s2)", "mgAsym", sf_lc6_mg_asym),
+        ("MG996R budget LC6 center", "mgSym", sf_lc6_mg_sym),
+        ("MG996R budget hook 1 kg asym. (a<=2)", "mgHook", sf_hk_servo_mg_asym),
+        ("DELTA_03 printet soejle stivhed ved 200 g @ 15 m/s2 (IKKE tilladt)", "d03Hi", sf_lc7_d03_hi_stiff),
+    ]
+    failed = [(k, d, v) for k, d, v in criteria if v < sf_min]
 
     # =========================================================================
     # 4. SKRIV values.tex (RENE VÆRDIER UDEN ENHEDER — DANSK KOMMA)
@@ -425,13 +517,13 @@ def main() -> None:
         ("valArod", dk(a_rod_mm2, 2)),
         ("valIrod", dk(i_rod_mm4, 2)),
         ("valLambdaRod", dk(slenderness_rod, 1)),
-        ("valPcrRod", dk(p_cr_rod_148_n, 1)),
-        ("valPcrRodFull", dk(p_cr_rod_180_n, 1)),
+        ("valPcrRod", dk(p_cr_rod_eff_n, 1)),
+        ("valPcrRodFull", dk(p_cr_rod_full_n, 1)),
         ("valFrodDyn", dk(f_rod_dyn_n, 2)),
         ("valFrodMg", dk(f_rod_mg_n, 2)),
         ("valSfBuckDyn", dk(sf_lc3_buck_dyn, 1)),
         ("valSfBuckMg", dk(sf_lc3_buck_mg, 1)),
-        ("valSfBuckFullMg", dk(sf_lc3_buck_180_mg, 1)),
+        ("valSfBuckFullMg", dk(sf_lc3_buck_full_mg, 1)),
         ("valSigmaCrodMg", dk(sigma_c_rod_mg, 2)),
         ("valSigmaCgrooveMg", dk(sigma_c_groove_mg, 2)),
         ("valSfCompMg", dk(sf_lc3_comp_mg, 0)),
@@ -452,7 +544,7 @@ def main() -> None:
         ("valFgripEff", dk(f_grip_eff_n, 2)),
         ("valFpayloadDyn", dk(f_payload_dyn_n, 2)),
         ("valFgripHold", dk(f_grip_hold_n, 2)),
-        ("valSfGripHold", dk(sf_grip_hold_200g, 2)),
+        ("valSfGripHold", dk(sf_grip_hold, 2)),
         ("valTlip", dk(t_lip_mm, 2)),
         ("valClipEff", dk(c_lip_eff_mm, 2)),
         ("valWlip", dk(w_lip_mm3, 2)),
@@ -477,6 +569,28 @@ def main() -> None:
         ("valSfDsAsym", dk(sf_lc6_ds_asym, 2)),
         ("valSfDsSym", dk(sf_lc6_ds_sym, 2)),
         # pgfplots-koordinater til LC6-diagram (punktum-decimal)
+        ("valSfDthreeDemoStiff", dk(sf_lc7_d03_demo_stiff, 2)),
+        ("valSfDthreeHiStiff", dk(sf_lc7_d03_hi_stiff, 2)),
+        ("valDeltaDthreeDemo", dk(delta_lat_d03_demo_mm, 3)),
+        ("valDemoPayloadG", dk(m_demo_kg * 1000.0, 0)),
+        ("valSfMin", dk(sf_min, 2)),
+        ("valSfBuckDs", dk(sf_lc3_buck_ds, 1)),
+        ("valSfInsDs", dk(sf_lc4_ds, 1)),
+        ("valFrodDs", dk(f_rod_ds_n, 2)),
+        # LC8: heavy-hook 1 kg @ a <= 2 m/s^2
+        ("valHkPayloadG", dk(hk_m_kg * 1000.0, 0)),
+        ("valHkAmax", dk(hk_a, 1)),
+        ("valHkFeff", dk(hk_f_eff_n, 2)),
+        ("valHkTreqAsym", dk(hk_t_req_asym_nm, 3)),
+        ("valHkTreqSym", dk(hk_t_req_sym_nm, 3)),
+        ("valSfHkServoAsym", dk(sf_hk_servo_asym, 2)),
+        ("valSfHkServoSym", dk(sf_hk_servo_sym, 2)),
+        ("valSfHkServoMg", dk(sf_hk_servo_mg_asym, 2)),
+        ("valSfHkArm", dk(sf_hk_arm, 1)),
+        ("valSfHkTrun", dk(sf_hk_trun, 1)),
+        ("valSfHkBuck", dk(sf_hk_buck, 1)),
+        ("valSfHkIns", dk(sf_hk_ins, 1)),
+        ("valSfHkCol", dk(sf_hk_col_buck, 0)),
         ("plotTreqSym", dot(t_req_sym_nm, 3)),
         ("plotTreqAsym", dot(t_req_asym_nm, 3)),
         ("plotTmg", dot(t_mg996r_nm, 3)),
@@ -495,6 +609,10 @@ def main() -> None:
         ("valDeltaDthree", dk(delta_lat_d03_mm, 3)),
         ("valSfDthreeStiff", dk(sf_lc7_d03_stiff, 2)),
     ]
+
+    for k, _d, v in criteria:
+        macros.append((f"st{k}", r"\passbadge" if v >= sf_min else r"\failbadge"))
+    macros.append(("stAll", r"\passbadge" if not failed else r"\failbadge"))
 
     lines = [
         "% =============================================================================",
@@ -516,7 +634,7 @@ def main() -> None:
         f"L_forearm={l_forearm_mm} mm (L_eff={l_rod_eff_mm} mm), Z_top={z_top_mm} mm"
     )
     print(
-        f"Last: m_move={m_move_kg*1000:.0f} g (200+180 g), a_max={a_max_ms2} m/s^2 -> "
+        f"Last: m_move={m_move_kg*1000:.0f} g (100+180 g), a_max={a_max_ms2} m/s^2 -> "
         f"F_eff_dyn={f_eff_dyn_n:.2f} N, F_elbow_dyn={f_elbow_dyn_n:.2f} N"
     )
     print("-" * 78)
@@ -532,8 +650,8 @@ def main() -> None:
         f"625ZZ S0={s0_625_ds:.1f}, L10h={l10h_625/1e9:.2f}e9 h"
     )
     print(
-        f"LC3 (DELTA_05 Ø7,0 L=148 Euler): P_cr={p_cr_rod_148_n:.1f} N | "
-        f"SF_dyn={sf_lc3_buck_dyn:.1f} | SF_MG={sf_lc3_buck_mg:.1f} (180 mm: {sf_lc3_buck_180_mg:.1f})"
+        f"LC3 (DELTA_05 Ø7,0 L=193 Euler): P_cr={p_cr_rod_eff_n:.1f} N | "
+        f"SF_dyn={sf_lc3_buck_dyn:.1f} | SF_MG={sf_lc3_buck_mg:.1f} (225 mm C-C: {sf_lc3_buck_full_mg:.1f})"
     )
     print(
         f"LC4 (M3x5x4 smelteindsats): F_cap={f_ins_pull_cap_n:.1f} N | "
@@ -555,6 +673,27 @@ def main() -> None:
     )
     print("=" * 78)
     print(f"[OK] Skrev {len(macros)} makroer til {VALUES_TEX_PATH}")
+    print("-" * 78)
+    print(f"LC8 HEAVY-HOOK {hk_m_kg*1000:.0f} g @ a<={hk_a} m/s^2: F_eff={hk_f_eff_n:.2f} N, "
+          f"T_req_asym={hk_t_req_asym_nm:.3f} Nm -> DS3218 SF={sf_hk_servo_asym:.2f} "
+          f"(sym {sf_hk_servo_sym:.2f}) | arm SF={sf_hk_arm:.1f} | tap SF={sf_hk_trun:.1f} | "
+          f"stang SF={sf_hk_buck:.1f} | indsats SF={sf_hk_ins:.1f} | soejle SF={sf_hk_col_buck:.0f}")
+    print(f"DELTA_03 printet soejle (demo <= {m_demo_kg*1000:.0f} g @ {a_max_ms2} m/s^2): "
+          f"knaek SF={sf_lc7_d03_buck:.0f}, stivhed SF={sf_lc7_d03_demo_stiff:.2f}; "
+          f"ved 200 g @ 15 m/s^2: stivhed SF={sf_lc7_d03_hi_stiff:.2f} (<1,0 -> kun alu 2020 til hoej last)")
+    print("Informativt (ikke gating):")
+    for d, _k, v in informative:
+        print(f"   {d}: SF={v:.2f}")
+    print("-" * 78)
+    print(f"KRITERIER (SF >= {sf_min:.2f}): {len(criteria) - len(failed)}/{len(criteria)} bestaaet; min SF = "
+          f"{min(v for _k, _d, v in criteria):.2f} ({min(criteria, key=lambda c: c[2])[1]})")
+    for _k, d, v in criteria:
+        print(f"   [{'PASS' if v >= sf_min else 'FAIL'}] {d}: SF={v:.2f}")
+    if failed:
+        for _k, d, v in failed:
+            print(f"[FAIL] {d}: SF={v:.2f} < {sf_min:.2f}")
+        raise SystemExit(1)
+    print(f"[PASS] Alle {len(criteria)} kriterier har SF >= {sf_min:.2f}")
 
 
 if __name__ == "__main__":

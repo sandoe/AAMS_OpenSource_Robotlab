@@ -19,8 +19,8 @@
 
 | Funktion | ESP32 GPIO | Tilslutning & beskyttelse |
 | :--- | :---: | :--- |
-| **PCA9685 PWM Driver (I²C)** | `21` (SDA) / `22` (SCL) | I²C adresse `0x40`, `3,3 V` logik + separat `5–6 V` (`min. 3 A`) servo-`V+` |
-| **Servo LEDC-fallback** | `16 / 17 / 27 / 14` | Arm 1–3 (`MG996R`) + Griber (`SG90`), hvis `PCA9685` ikke detekteres |
+| **PCA9685 PWM Driver (I²C)** | `21` (SDA) / `22` (SCL) | I²C adresse `0x40`, `3,3 V` logik + separat `5 V / 8–10 A` PSU direkte på servo-`V+` (aldrig via `LM2596S`) |
+| **Servo LEDC-fallback** | `16 / 17 / 27 / 14` | Arm 1–3 (`DS3218`) + Griber (`SG90`), hvis `PCA9685` ikke detekteres |
 | **SAFE_01 Firmwarebaseret NC-stop** | `26` | Auto-armeret NC-kontakt til `GND` — armeres så snart lukket kreds (`LOW`) detekteres; derefter udløser åben kreds / kabelbrud (`HIGH`) øjeblikkeligt `STATE_ESTOP` |
 | **Kalibrerings- / Jog-knap** | `25` | Aktiv LAV til `GND` (`>= 2000 ms` tryk nulstiller `STATE_ESTOP`) |
 | **Status-LED** | `2` | Onboard ESP32 status-LED |
@@ -44,3 +44,16 @@ cd 06_firmware
 pip install -r python/requirements.txt
 python3 python/delta_serial_master.py --test
 ```
+
+## Demo-sekvens: IK-verificerede waypoints (SSOT `L_FOREARM = 225 mm`, `Z_TOP = 350 mm`)
+
+Alle skuldervinkler ligger strengt i `[-5°, +82°]` (kontrolleret af `python/delta_serial_master.py --test`, FK-fejl `0,000 mm`).
+`Z_PICK = 62 mm` (`Z_tcp = 24 mm`): fingerspidser ligger i `z = 15,2 mm`, 2,2 mm over skålkanten (`13 mm`). `Z_eff = 55 mm` er IK-gyldigt, men fingerspidserne (`z = 8,2 mm`) kolliderer med skålkanten og bruges derfor ikke.
+
+| Waypoint | (X, Y, Z_eff) mm | θ1 / θ2 / θ3 [°] |
+| :--- | :--- | :--- |
+| Rød pick / tilflyvning | (−28, −8, 62) / (−28, −8, 120) | 72,3 / 61,6 / 57,0 · 38,1 / 26,2 / 21,2 |
+| Grøn pick / tilflyvning | (6, −23, 62) / (6, −23, 120) | 61,4 / 70,3 / 57,8 · 26,2 / 36,0 / 22,3 |
+| Blå pick / tilflyvning | (40, −8, 62) / (40, −8, 120) | 52,0 / 73,8 / 69,6 · 15,4 / 38,9 / 34,3 |
+| Centrum-løft | (0, 0, 120) | 27,5 / 27,5 / 27,5 |
+| Home / `DELTA_09` nulpunkt | (0, 0, 168,517) | 0,0 / 0,0 / 0,0 |

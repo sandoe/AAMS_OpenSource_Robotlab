@@ -101,19 +101,21 @@ def _cut_j6_bayonet_receiver():
     with Locations((0.0, 0.0, 4.75)):
         Cylinder(radius=9.80, height=10.5, mode=Mode.SUBTRACT)
     # Insertion keyways (along Y, 90° offset from locked wings)
-    with Locations((0.0, 0.0, 3.9)):
-        Box(6.6, 24.6, 8.8, mode=Mode.SUBTRACT)
+    # Round 2: nøglespor topper nu i kammerets loft (z=8.2) i stedet for 0.1 mm over
+    with Locations((0.0, 0.0, 3.85)):
+        Box(6.6, 24.6, 8.7, mode=Mode.SUBTRACT)
     # Quarter-turn annular locking chamber
     with Locations((0.0, 0.0, 6.5)):
         Cylinder(radius=12.75, height=3.4, mode=Mode.SUBTRACT)
     # Radial M3 lock-screw bore + outer spotface at z = 3.0 mm along +Y
-    with Locations(Pos(0.0, 11.5, 3.0) * Rot(90, 0, 0)):
+    # Round 2: boring/spotface løftet til z=3.3 (gulv >= 1.7 mm over monteringsfladen; spotface R3.5 åbner rent mod fladen)
+    with Locations(Pos(0.0, 11.5, 3.3) * Rot(90, 0, 0)):
         Cylinder(radius=1.60, height=14.0, mode=Mode.SUBTRACT)
-    with Locations(Pos(0.0, 15.5, 3.0) * Rot(90, 0, 0)):
-        Cylinder(radius=3.20, height=3.0, mode=Mode.SUBTRACT)
-    # 0° index notch on mating face
-    with Locations((0.0, 14.2, 1.0)):
-        Box(2.2, 3.0, 2.0, mode=Mode.SUBTRACT)
+    # Round 2: spotface fjernet (R3.5 brød igennem monteringsfladen z=0 og gav 0.03 mm slivers)
+    # Round 2: låseskruens boring løber nu ind i det kvarte-drejnings-kammer via en 3.2 mm slids (ingen 0.2 mm skillevæg mellem boring og kammergulv)
+    with Locations((0.0, 10.25, 4.6)):
+        Box(3.2, 11.5, 2.6, mode=Mode.SUBTRACT)   # y 4.5..16.0, åben mod ydersiden
+    # Round 2: 0° indeksnotch (2.2x3.0x2.0 mm) fjernet - efterlod 0.01-0.4 mm tynde rester mod nøglespor og spotface
 
 
 def _add_vslot_m4_mounting_ear():
@@ -503,6 +505,8 @@ def build_conv_opt_04_hcsr04():
 # ==============================================================================
 
 def main():
+    import sys
+    only = sys.argv[1] if len(sys.argv) > 1 else None   # fx `dof6` => kun DOF6_OPT_* (rører ikke delta/conveyor-filer)
     jobs = [
         # 1. Delta Tools
         ("DELTA_15_Electromagnet_Tool_Adapter", build_delta_15_electromagnet(), DELTA_STL, DELTA_STEP),
@@ -517,6 +521,8 @@ def main():
         ("CONV_OPT_04_HCSR04_Ultrasonic_Mount", build_conv_opt_04_hcsr04(), CONV_STL, CONV_STEP),
     ]
 
+    if only:
+        jobs = [j for j in jobs if j[0].lower().startswith(only.lower())]
     print("=" * 92)
     print("AAMS Optional Tool & Conveyor Sensor Add-Ons — OCCT B-Rep Verification & Export")
     print("=" * 92)

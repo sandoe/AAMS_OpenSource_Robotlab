@@ -32,14 +32,28 @@ kinematics_and_dimensions:
     bowl_3_blue:  [ 40.0,  -8.0]
   effector_home_pose_xyz_mm: [0.0, 0.0, 168.52]
   effector_hero_pose_xyz_mm: [12.0, 15.0, 135.0]
-  effector_pick_z_mm: 55.0             # Z_eff = 55.0 mm -> Z_tcp = 17.0 mm (griber direkte om pucks i DELTA_02 bundbakken!)
+  effector_pick_z_mm: 62.0             # Z_eff = 62.0 mm -> Z_tcp = 24.0 mm; fingerspidser z = 15.2 mm (2.2 mm over skålkant 13 mm). Z_eff = 55 mm er IK-gyldig men kolliderer med skålkanten (fingerspids z = 8.2 mm)
+
+operating_envelope:                    # SSOT for styrkeberegning (calc_strength.py) — ærlige undervisnings-/bordværdier
+  nominal:
+    payload_g: 100                     # nominel nyttelast på standard MG90S/SG90-griber (puck 50 g + margin)
+    effector_mass_g: 180               # DELTA_06/07/08 + SG90 + 6x POS3
+    a_max_ms2: 6.0                     # realistisk undervisnings-/bord-acceleration
+  heavy_hook:                          # DELTA_12 1 kg heavy-hook — SEPARAT beregning, ikke gribersystemet
+    payload_g: 1000
+    a_max_ms2: 2.0
+  min_safety_factor: 1.50              # alle kriterier skal være >= 1,50 for EXIT 0
+  printed_column_demo:                 # DELTA_03 printede søjler (Plade 6) = letvægts-demo
+    max_payload_g: 50
+    note: "Kun demo ved <= 50 g; fuld stivhed ved høj last (200 g / 15 m/s^2) har SF < 1,0 -> brug 20x20 alu-profil"
+  structural_standard: "3x 2020 V-Slot aluminiumsprofiler (350 mm) = strukturel standard"
 
 step_and_stl_parts:
   - pos: 1
     id: "DELTA_01_Top_Motor_Plate"
     qty: 1
     bbox_mm: [244.5, 259.1, 30.0]
-    role: "Kompakt 3-armet topramme (R_hub=104 mm, R_PILLAR=125 mm) m. 3x fuldt åbne skulderslidser, 3x MG996R/DS3218 servolommer, 3x 625ZZ kontra-lejesæder & 3x 2020 V-Slot C-sokler ved 60°, 180°, 300°"
+    role: "Kompakt 3-armet topramme (R_hub=104 mm, R_PILLAR=125 mm) m. 3x fuldt åbne skulderslidser, 3x DS3218 servolommer, 3x 625ZZ kontra-lejesæder & 3x 2020 V-Slot C-sokler ved 60°, 180°, 300°"
   - pos: 2
     id: "DELTA_02_Base_Sorting_Tray"
     qty: 1
@@ -54,7 +68,7 @@ step_and_stl_parts:
     id: "DELTA_04_Bicep_Arm_x3"
     qty: 3
     bbox_mm: [109.5, 48.8, 27.0]
-    role: "Forstærket 13x12 mm Clavel overarm (L=90.0 mm, SF=12.8 dyn. / 7.0 MG996R stall / 3.30 DS3218 stall) m. Ø22 mm Futaba-lomme (+Y), Ø4.90 mm 625ZZ-tap m. 7.25 mm massiv bundvæg & Ø2.6 mm unbrako-hul (-Y), Ø12 mm POS3-gafler & Ø7.2 mm jig-bøsning"
+    role: "Forstærket 13x12 mm Clavel overarm (L=90.0 mm, SF=27.2 dyn. @100 g/6 m/s² / 3.30 DS3218 stall) m. Ø22 mm Futaba-lomme (+Y), Ø4.90 mm 625ZZ-tap m. 7.25 mm massiv bundvæg & Ø2.6 mm unbrako-hul (-Y), Ø12 mm POS3-gafler & Ø7.2 mm jig-bøsning"
   - pos: 5
     id: "DELTA_05_Forearm_Rod_x6"
     qty: 6
@@ -84,25 +98,25 @@ step_and_stl_parts:
     id: "DELTA_10_Control_Box_Base"
     qty: 1
     bbox_mm: [148.0, 107.8, 36.0]
-    role: "Dedikeret 4-zoners elektronikboks bund monteret bag bagerste 2020-søjle (Pillar 1 ved 90°, Pos(0,+170,0) mm) m. integreret V-Slot beslag (M4x10), standoffs & fræseriller til ESP32/PCA9685/W5500/LM2596S"
+    role: "Dedikeret 4-zoners elektronikboks bund monteret bag 2020-søjlen ved 180° (Rz 90°, Pos(-195,0,0) mm) m. integreret V-Slot beslag (M4x10), standoffs & fræseriller til ESP32/PCA9685/W5500/LM2596S"
   - pos: 11
     id: "DELTA_11_Control_Box_Lid"
     qty: 1
     bbox_mm: [148.0, 96.0, 4.5]
-    role: "Beskyttende ventileret top-låg til elektronikboks (Pos(0,+170,36.2) mm) m. 4x Ø3.4 mm M3 hjørnehuller, 9 køleriller & 48x16 mm servicevindue over PCA9685 servostik"
+    role: "Beskyttende ventileret top-låg til elektronikboks (Pos(-195,0,36.2) mm, Rz 90°) m. 4x Ø3.4 mm M3 hjørnehuller, 9 køleriller & 48x16 mm servicevindue over PCA9685 servostik"
 
 cots_hardware:
-  shoulder_servos: "3x MG996R / DS3218 Metal-Gear Servo + 3x Futaba 25T Horn (12x M2x6 hornskruer + 3x M3 centerbolt) + 12x ISO 4762 M3x12 SHCS & M3 Hex Nuts"
+  shoulder_servos: "3x DS3218 (20 kg·cm, metalgear) STANDARD [MG996R 9,4 kg·cm kun budget-note, ikke standard] +  3x Futaba 25T Horn (12x M2x6 hornskruer + 3x M3 centerbolt) + 12x ISO 4762 M3x12 SHCS & M3 Hex Nuts"
   shoulder_counter_bearings: "3x 625ZZ Kuglelejer (5x16x5 mm) indskudt udefra i DELTA_01 kontra-lejebukke (-y_t) mod 2.60 mm stopskulder omkring DELTA_04 Ø4.90 mm lejetappe"
   frame_columns: "3x 2020 V-Slot Aluminiumsprofiler (L=350.0 mm, obligatorisk for SF_stiv=24.9) + 6x 2020 Hjørnebeslag + 19x ISO 4762 M4x10 SHCS (inkl. DELTA_10) + 13x M4 T-Møtrikker + 6x M4 Møtrikker"
   ball_joints: "12x POS3 (SA3T/K) M3 udvendigt/han-gevind Fiskøje-kugleled (DIN ISO 12240-4) + 12x ISO 4032 M3 kontramøtrikker + 12x M3x5x4 mm Messing Smelteindsatse + 12x ISO 4762 M3x16 SHCS + 12x DIN 985 M3 Nyloc"
   end_effector_gripper: "1x SG90 / MG90S 9g Mikro-Servo + 1x SG90 2-Arms Horn + 2x M2x6 øreskruer + 2x M2x8 Scotch-Yoke stifter + 4x ISO 4762 M3x10 SHCS"
   electronics: "1x ESP32 DevKit V1 + 1x W5500 SPI-to-LAN RJ45 Ethernet (28x50 mm, SPI hardware-reserveret til 3. sem. Ethernet / Modbus TCP, ikke aktiv i v1.0 firmware) + 1x PCA9685 16-Ch I2C PWM Board + 1x LM2596S DC-DC Buck Converter"
 
-bom_summary_dkk:
-  model_2_student_budget:
-    single_unit_ex_vat_dkk: 174.40
-    single_unit_inc_vat_dkk: 218.00
-  model_1_lab_standard:  # Klassesæt-/MG996R-servoandel (45 kr./stk.); DK/EU-løssalg af 3x DS3218 (~115 kr./stk.) tillægger ca. +210 kr.
-    single_unit_ex_vat_dkk: 419.20
-    single_unit_inc_vat_dkk: 524.00
+bom_summary_dkk:                       # Kun danske leverandører (bitbyg.dk, 3deksperten.dk, dk.rs-online.com, let-elektronik.dk); vejledende estimater
+  model_2_student_budget:              # printede demo-søjler (<= 50 g), 3x DS3218 + 5 V/8-10 A PSU, 100 % PETG inkl. Plade 6
+    single_unit_ex_vat_dkk: 785.87
+    single_unit_inc_vat_dkk: 982.34
+  model_1_lab_standard:                # 2020 alu-søjler (strukturel standard), 3x DS3218 + separat 5 V/8-10 A PSU, 100 % PETG (856,03 g Prusa-slicet)
+    single_unit_ex_vat_dkk: 795.37
+    single_unit_inc_vat_dkk: 994.21

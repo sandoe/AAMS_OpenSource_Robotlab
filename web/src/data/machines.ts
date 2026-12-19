@@ -130,15 +130,17 @@ export interface MachineSpec {
 export const MACHINES: MachineSpec[] = [
   {
     id: "delta",
-    education: {"courses": ["Robotkinematik", "Pick & Place", "Automation"], "difficulty": "Avanceret", "buildTime": "8–12 t", "printTime": "30–45 t", "filamentKg": "0,8–1,2 kg"},
-    badge: "Pakke 3 · 350 mm Clavel Delta",
+    education: {"courses": ["Robotkinematik", "Pick & Place", "Automation"], "difficulty": "Avanceret", "buildTime": "8–12 t", "printTime": "57 t 12 m", "filamentKg": "0,86 kg"},
+    badge: "Pakke 3 · 350 mm Clavel Delta · 3× DS3218",
     shortName: "Delta Robot",
     title: "3-Armet Parallel Delta Pick & Place",
     tagline:
-      "Lynhurtig Pick & Place med modulært værktøjsinterface (parallelgriber, sugekop, elektromagnet eller pen/plotter) og valgfrit loft-/bjælkeophæng uden alu-profiler.",
+      "28/28 styrkekriterier bestået (SF ≥ 2,22) med 3× DS3218, 225 mm POS3-underarme, 100 g nominel / 1 kg hook-variant og modulært værktøjsinterface.",
     accent: "from-sky-500 to-cyan-400",
     specs: [
       { label: "Arbejdshøjde", value: "Z = 350 mm" },
+      { label: "Nyttelast", value: "100 g (1 kg hook)" },
+      { label: "Print", value: "856 g PETG · 30 %" },
       { label: "Søjlevinkler", value: "60° · 180° · 300°" },
       { label: "Værktøjsflange", value: "32 × 18 mm (4× M3)" },
       { label: "Netværk", value: "W5500 + USB" },
@@ -462,38 +464,60 @@ function computeMachineDetailsRaw(
       tips.push("Brug lav Z-hastighed ved pen-plotning, eller sæt en blød filtspids / lille fjeder i pennen for jævnt tryk.");
     }
 
+    const plateBase =
+      printer === "prusa"
+        ? "/downloads/delta/prusa"
+        : `${RAW}/machines/03_delta_robot/02_print_files/${printer}`;
     const downloads: DownloadItem[] = [
       {
-        label: printer === "prusa" ? "Plade 1A (Topplade Del A — MK4)" : "DELTA_01 Topplade (hel)",
-        url:
-          printer === "prusa"
-            ? `${RAW}/machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade1A_Topplade_PartA.3mf`
-            : `${RAW}/machines/03_delta_robot/02_print_files/stl/DELTA_01_Top_Motor_Plate.stl`,
+        label: "Testplade 0 (Tolerance, Indsats & Leje · 48,85 g)",
+        url: `${plateBase}/Pakke3_Testplade0_Tolerance_Indsats_og_Leje.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 3 (Biceps & Underarme PETG)",
-        url: `${RAW}/machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade3_Biceps_og_Underarme_PETG.3mf`,
+        label: "Plade 1A (Topplade Del A — MK4 · 93,35 g)",
+        url: `${plateBase}/Pakke3_Plade1A_Topplade_PartA.3mf`,
         kind: "plate",
         download: true,
       },
       {
-        label: "Plade 5 (DELTA_10/11 Styringsboks)",
-        url: `${RAW}/machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf`,
+        label: "Plade 1B (Topplade Del B — MK4, uden support · 122,14 g)",
+        url: `${plateBase}/Pakke3_Plade1B_Topplade_PartB.3mf`,
         kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 3 (Biceps & Underarme · PETG 30 % · 137,50 g)",
+        url: `${plateBase}/Pakke3_Plade3_Biceps_og_Underarme_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 5 (DELTA_10/11 Styringsboks · 175,31 g)",
+        url: `${plateBase}/Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "Plade 7 (Kalibreringsjig · 56,45 g)",
+        url: `${plateBase}/Pakke3_Plade7_Kalibreringsjig.3mf`,
+        kind: "plate",
+        download: true,
+      },
+      {
+        label: "2D A3 Tegningssæt Komplet (18 ark PDF)",
+        url: "/downloads/delta/AAMS_Delta_Robot_Tegningssaet_Komplet.pdf",
+        kind: "doc",
+        download: true,
+      },
+      {
+        label: "Stykliste & priser (CSV, 100 % danske butikker)",
+        url: "/downloads/delta/bom_priser_dkk.csv",
+        kind: "doc",
         download: true,
       },
     ];
-
-    if (printer === "prusa") {
-      downloads.splice(1, 0, {
-        label: "Plade 1B (Topplade Del B — MK4)",
-        url: `${RAW}/machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade1B_Topplade_PartB.3mf`,
-        kind: "plate",
-        download: true,
-      });
-    }
 
     if (c.mount === "overhead") {
       downloads.push(
@@ -511,12 +535,26 @@ function computeMachineDetailsRaw(
         }
       );
     } else {
-      downloads.push({
-        label: "DELTA_02 Bundplade & Sorteringsbakke",
-        url: `${RAW}/machines/03_delta_robot/02_print_files/stl/DELTA_02_Base_Sorting_Tray.stl`,
-        kind: "plate",
-        download: true,
-      });
+      downloads.push(
+        {
+          label: "Plade 2A (Bundbakke Del A · 65,96 g)",
+          url: `${plateBase}/Pakke3_Plade2A_Bundbakke_PartA.3mf`,
+          kind: "plate",
+          download: true,
+        },
+        {
+          label: "Plade 2B (Bundbakke Del B · 112,24 g)",
+          url: `${plateBase}/Pakke3_Plade2B_Bundbakke_PartB.3mf`,
+          kind: "plate",
+          download: true,
+        },
+        {
+          label: "Plade 6 (Valgfri printede demo-søjler ≤ 50 g · 265,68 g)",
+          url: `${plateBase}/Pakke3_Plade6_Valgfri_3x_Printede_Soejler.3mf`,
+          kind: "addon",
+          download: true,
+        }
+      );
     }
 
     if (c.tool === "suction") {
@@ -542,8 +580,8 @@ function computeMachineDetailsRaw(
       });
     } else {
       downloads.push({
-        label: "Plade 4 (Effektor, Griber & Jig)",
-        url: `${RAW}/machines/03_delta_robot/02_print_files/${printer}/Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf`,
+        label: "Plade 4 (Effektor & Griber · 45,51 g)",
+        url: `${plateBase}/Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf`,
         kind: "plate",
         download: true,
       });

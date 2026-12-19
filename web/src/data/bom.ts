@@ -86,12 +86,12 @@ export function buildBomLines(
     const lines: BomLine[] = [
       {
         id: "d-servos",
-        name: "3× Skulder-servoer (MG996R Metal-Gear)",
-        spec: "62–82 kr./stk. løssalg inkl. 25T horn (DS3218 20 kg opgradering: +ca. 190 kr.)",
+        name: "3× Skulder-servoer (DS3218 20 kg·cm Digital Metal-Gear)",
+        spec: "Standard i styrkeberegning (28/28 kriterier SF ≥ 1,50 · 5,96 @ 100 g / 6 m/s², 2,22 @ 1 kg hook / 2 m/s²)",
         qty: "3 stk.",
-        supplier: "bitbyg",
-        searchQuery: "MG996R",
-        priceIncVat: s ? 185 : 246,
+        supplier: "rs-dk",
+        searchQuery: "DS3218",
+        priceIncVat: s ? 299 : 345,
       },
       {
         id: "d-ctrl",
@@ -109,17 +109,17 @@ export function buildBomLines(
       },
       {
         id: "d-psu",
-        name: "5 V / 10 A (50 W) Switching Strømforsyning",
-        spec: "Stabil strøm til alle servoer uden spændingsdyk (alternativt 24 V→5 V/10 A modul)",
+        name: "5 V / 8–10 A (50 W) Switching Strømforsyning",
+        spec: "Direkte på PCA9685 V+ (IKKE gennem 2–3 A LM2596S!) · stabil strøm til 3× DS3218",
         qty: "1 stk.",
         supplier: "bitbyg",
         searchQuery: "strømforsyning",
-        priceIncVat: s ? 149 : 199,
+        priceIncVat: s ? 109 : 129,
       },
       {
         id: "d-bearings",
-        name: "3× 625ZZ Kuglelejer + 12× POS3 M3 Kugleled",
-        spec: "3× 625ZZ + 12× POS3 han-gevind fiskøjer (ca. 150 kr.)",
+        name: "3× 625ZZ Kuglelejer + 12× POS3 M3 Kugleled (225 mm C-C)",
+        spec: "3× 625ZZ + 12× POS3 han-gevind fiskøjer til 193 mm printstænger (225 mm C-C)",
         qty: "1 sæt",
         supplier: "3deksperten",
         searchQuery: "625ZZ",
@@ -140,12 +140,12 @@ export function buildBomLines(
       },
       {
         id: "d-filament",
-        name: "PETG / PLA+ Filament (~0,5 kg)",
-        spec: "179 kr./kg DK-løssalg · PETG til biceps, 193 mm underarme & styringsboks",
-        qty: "0,5 kg",
+        name: "PETG Filament (856 g inkl. Testplade 0 · 30 % gyroid)",
+        spec: "PrusaSlicer 2.9.6: 807 g produktion / 856 g inkl. Testplade 0 (+266 g hvis printede demo-søjler)",
+        qty: "0,86 kg",
         supplier: "3deksperten",
         searchQuery: "PETG",
-        priceIncVat: s ? 68 : 90,
+        priceIncVat: s ? 139 : 172,
       },
     ];
 

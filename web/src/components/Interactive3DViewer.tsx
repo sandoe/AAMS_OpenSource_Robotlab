@@ -1275,8 +1275,8 @@ export default function Interactive3DViewer({
         </div>
       )}
 
-      {/* Interactive Actuator Control Panel (HUD) */}
-      {hudOpen && (
+      {/* Interactive Actuator Control Panel (HUD) — hidden for ASRS (controlled from top bar) */}
+      {hudOpen && machineId !== "asrs" && (
         <div className="absolute right-3 bottom-3 z-20 max-h-[75%] w-64 overflow-y-auto rounded-2xl border border-white/15 bg-slate-950/88 p-3.5 text-xs text-slate-100 shadow-2xl backdrop-blur-xl">
           <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2">
             <span className="font-bold text-sky-300">Aktuator-styring</span>

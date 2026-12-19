@@ -91,13 +91,13 @@ def _write_3mf(out_path: Path, placed_items: list[tuple[str, trimesh.Trimesh, tu
         zf.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
         zf.writestr("_rels/.rels", RELS_XML)
         zf.writestr("3D/3dmodel.model", xml_bytes)
-        profile = (PRINT_DIR / "prusa" / "prusa_mk4_020mm_nosupport.ini").read_text()
+        # Ensartet PETG-profil (4 perimetre, 5 top/bund). Støtte (snug, kun fra byggeplade) kun på Testplade0 + Plade 3;
+        # øvrige plader bruger nosupport-profilen. De løse .ini-filer er den eneste sandhedskilde -> ingen overrides her.
+        # PrusaSlicer 2.9 CLI-verificeret: Plade 2A, 2B og 6 slicer uden stabilitetsadvarsler uden support; 1B ville med support ramme X > 250 mm (bed) og printes derfor uden.
+        needs_support = any(tag in out_path.name for tag in ("Plade1A", "Plade3", "Plade4", "Plade5", "Plade7", "Testplade"))
+        ini_name = "prusa_mk4_020mm_structural.ini" if needs_support else "prusa_mk4_020mm_nosupport.ini"
+        profile = (PRINT_DIR / "prusa" / ini_name).read_text()
         settings = dict(line.split(" = ", 1) for line in profile.splitlines() if " = " in line and not line.startswith("#"))
-        settings.update(perimeters="4", top_solid_layers="5", bottom_solid_layers="5")
-        if "PETG" in out_path.name or "Plade6" in out_path.name or "Testplade" in out_path.name:
-            settings.update(filament_type="PETG", filament_density="1.27", temperature="240", first_layer_temperature="240", bed_temperature="80", first_layer_bed_temperature="80")
-        if "Plade3" in out_path.name or "Testplade" in out_path.name:
-            settings.update(support_material="1", support_material_auto="1", support_material_style="organic", support_material_buildplate_only="1")
         zf.writestr("Metadata/Slic3r_PE.config", "".join(f"; {k} = {v}\n" for k, v in settings.items()))
 
     span = all_max - all_min
@@ -111,7 +111,7 @@ def main() -> None:
             ("DELTA_04_Bicep_Arm_x3.stl", (0, 0, 0), (80.0, 125.0)),
             ("DELTA_05_Forearm_Rod_x6.stl", (0, 90, 0), (110.0, 72.0)),
             ("DELTA_05_Forearm_Rod_x6.stl", (0, 90, 0), (110.0, 56.0)),
-            ("DELTA_08_Gripper_Fingers_L_R.stl", (180, 0, 0), (165.0, 125.0)),
+            ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (165.0, 125.0)),
         ],
         "Pakke3_Plade1A_Topplade_PartA.3mf": [
             ("DELTA_01A_Top_Motor_Plate_PartA.stl", (0, 0, 0), (125.0, 105.0)),
@@ -139,16 +139,17 @@ def main() -> None:
         "Pakke3_Plade4_Effektor_Griber_og_Kalibreringsjig.3mf": [
 
             ("DELTA_06_End_Effector_Platform.stl", (0, 0, 0), (45.0, 48.0)),
-            ("DELTA_07_Mini_Parallel_Gripper_Body.stl", (180, 0, 0), (178.0, 48.0)),
-            ("DELTA_08_Gripper_Fingers_L_R.stl", (180, 0, 0), (162.0, 178.0)),
-            ("DELTA_08_Gripper_Fingers_L_R.stl", (180, 0, 0), (186.0, 178.0)),
+            ("DELTA_07_Mini_Parallel_Gripper_Body.stl", (0, 0, 0), (178.0, 48.0)),
+            ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (162.0, 178.0)),
+            ("DELTA_08_Gripper_Fingers_L_R.stl", (0, 0, 0), (186.0, 178.0)),
         ],
         "Pakke3_Plade7_Kalibreringsjig.3mf": [
-            ("DELTA_09_Calibration_Jig.stl", (180, 0, 30), (125.0, 105.0)),
+            ("DELTA_09_Calibration_Jig.stl", (0, 0, 30), (125.0, 105.0)),
         ],
         "Pakke3_Plade5_Elektronikboks_og_Laag_PETG.3mf": [
-            ("DELTA_10_Control_Box_Base.stl", (0, 0, 0), (125.0, 56.0)),
-            ("DELTA_11_Control_Box_Lid.stl", (180, 0, 0), (125.0, 158.0)),
+            # Begge roteret 90° og placeret side om side (X-spænd ca. 213 mm, Y-spænd 148 mm) -> inden for MK4 250x210 selv med snug support
+            ("DELTA_10_Control_Box_Base.stl", (0, 0, 90), (62.0, 105.0)),
+            ("DELTA_11_Control_Box_Lid.stl", (0, 0, 90), (178.0, 105.0)),
         ],
     }
 

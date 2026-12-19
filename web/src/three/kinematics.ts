@@ -62,8 +62,8 @@ export function solveDeltaIK(x: number, y: number, z: number): DeltaIKResult {
     const delta = Math.acos(Math.max(-1, Math.min(1, rhs / R)));
     // Choose the outward-elbow branch (theta = alpha - delta)
     let theta = alpha - delta;
-    // Clamp to physical bicep swing limits [-35°, +82°]
-    const minRad = (-35 * Math.PI) / 180;
+    // Clamp to firmware-certified bicep swing limits [-5°, +82°]
+    const minRad = (-5 * Math.PI) / 180;
     const maxRad = (82 * Math.PI) / 180;
     if (theta < minRad || theta > maxRad) {
       // Try alternate branch just in case

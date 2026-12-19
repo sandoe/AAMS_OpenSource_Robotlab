@@ -630,22 +630,22 @@ def build_delta_control_box_base():
     """
     DELTA_10_Control_Box_Base (Rev H):
       - Dedicated enclosed 4-Zone Electronics Control Box Base mounted behind the rear 2020 V-Slot pillar
-        (Pillar 1 at 90°, placed in world assembly at Pos(0.0, 170.0, 0.0) mm).
+        (pillar at 180°, placed in world assembly at Rz(90°) * Pos(-195.0, 0.0, 0.0) mm).
       - Main enclosure body: 148.0 x 96.0 x 36.0 mm (x_b in [-74.0, +74.0], y_b in [-48.0, +48.0], z_b in [0.0, 36.0] mm)
         with 5.0 mm solid floor (z_b in [0.0, 5.0] mm), 3.0 mm perimeter walls, and 4x corner M3 lid bosses at (+-67.0, +-41.0).
       - Integrated Rear 2020 V-Slot Pillar Mounting Bridge on -Y face:
         * Upper M4 clamping bridge (x_b in [-12.0, +12.0], y_b in [-59.8, -48.0], z_b in [22.5, 36.0] mm)
           reaching forward to World Y = +110.2 mm (0.20 mm clearance to Pillar 1's +Y face at Y = +110.0 mm)
           with a horizontal Ø4.4 mm M4 bore and Ø8.6 mm counterbore at (0.0, y_b, 29.25) mm for M4x10 + T-Nut!
-        * 2x Lower anti-rotation side fins (|x_b| in [16.8, 23.0], y_b in [-58.0, -48.0], z_b in [0.0, 22.5] mm)
+        * 2x Lower anti-rotation side fins (|x_b| in [16.8, 23.0], y_b in [-58.0, -48.0], z_b in [6.8, 22.5] mm)
           embracing DELTA_02's rear C-collar with 0.80 mm clearance.
       - 4-Zone Internal COTS PCB Standoffs & Header-Pin Clearance Grooves:
         * Zone 1 (Front-Left, local (-36.0, -22.0) / world (-36.0, +148.0)): ESP32 DevKit V1 support pedestal (z_b in [5.0, 10.4] mm)
-          with 2x M3 holes and 2x underside header-pin clearance grooves (42.0 x 4.2 mm, z_b in [1.5, 5.2] mm) at y_b = -34.70 and -9.30 mm!
+          with 2x M3 holes and 2x underside header-pin clearance grooves (42.0 x 4.2 mm, z_b in [1.9, 5.2] mm -> 1.9 mm restbund) at y_b = -34.70 and -9.30 mm!
         * Zone 2 (Front-Right, local (+32.0, -22.0) / world (+32.0, +148.0)): PCA9685 16-Ch PWM support pedestal + 4x corner standoffs
           (z_b in [5.0, 8.8] mm) at x_b in {+4.0, +60.0}, y_b in {-31.5, -12.5} mm.
         * Zone 3 (Rear-Left, local (-36.0, +20.0) / world (-36.0, +190.0)): W5500 RJ45 Ethernet Module (50x28 mm) 4x M3 standoffs
-          (z_b in [5.0, 10.4] mm) at x_b in {-57.0, -15.0}, y_b in {+8.5, +31.5} mm + header-pin groove at x_b = -15.0 mm.
+          (z_b in [5.0, 10.4] mm) at x_b in {-57.0, -15.0}, y_b in {+8.5, +31.5} mm + header-pin groove (z_b [1.9, 5.2]) at x_b = -15.0 mm.
         * Zone 4 (Rear-Right, local (+32.0, +20.0) / world (+32.0, +190.0)): LM2596S Buck Converter support pedestal + 4x corner pads
           (z_b in [5.0, 8.4] mm) at x_b in {+17.4, +46.6}, y_b in {+12.4, +27.6} mm.
       - Dedicated Wall Cutouts: USB-C slot (-X wall at y_b=-22.0), RJ45 Ethernet slot (-X wall at y_b=+20.0),
@@ -658,9 +658,10 @@ def build_delta_control_box_base():
         with Locations((0.0, -53.9, 29.25)):
             Box(24.0, 11.8, 13.5)
         # 1c. 2x Lower anti-rotation side fins embracing DELTA_02 rear C-collar (|x_b| in [16.8, 23.0], y_b in [-58.0, -48.0], z_b in [0.0, 22.5])
+        # (z_b in [6.8, 22.5]: starter 0.8 mm OVER DELTA_02's 6.0 mm base-plate pillar arm (42 mm bred) -> 0 overlap; omfavner C-kraven z in [6, 21])
         for sx_fin in (-19.9, 19.9):
-            with Locations((sx_fin, -53.0, 11.25)):
-                Box(6.2, 10.0, 22.5)
+            with Locations((sx_fin, -53.0, 14.65)):
+                Box(6.2, 10.0, 15.7)
 
         # 2. Subtract main interior cavity (x_b in [-71, +71], y_b in [-45, +45], z_b in [5.0, 36.5], filleted inner corners R2.5)
         _rounded_box(0.0, 0.0, 21.0, 142.0, 90.0, 32.0, r=2.5, axis="Z", mode=Mode.SUBTRACT)
@@ -710,8 +711,8 @@ def build_delta_control_box_base():
 
         # 5c. Zone 1 Subtractions: 2x ESP32 header-pin grooves (z_b in [1.5, 5.2]) + 2x M3 holes
         for gy_esp in (-34.70, -9.30):
-            with Locations((-36.47, gy_esp, 3.35)):
-                Box(42.0, 4.2, 3.7, mode=Mode.SUBTRACT)
+            with Locations((-36.47, gy_esp, 3.55)):   # groove z_b in [1.9, 5.2] -> >= 1.9 mm restbund (min. 1.60 mm krav)
+                Box(42.0, 4.2, 3.3, mode=Mode.SUBTRACT)
         for gx_esp in (-50.0, -22.0):
             with Locations((gx_esp, -22.0, 6.5)):
                 Cylinder(radius=1.3, height=9.0, mode=Mode.SUBTRACT)
@@ -727,8 +728,8 @@ def build_delta_control_box_base():
             for sy_w in (8.5, 31.5):
                 with Locations((sx_w, sy_w, 6.5)):
                     Cylinder(radius=1.3, height=9.0, mode=Mode.SUBTRACT)
-        with Locations((-15.0, 20.0, 3.5)):
-            Box(4.5, 20.0, 3.5, mode=Mode.SUBTRACT)
+        with Locations((-15.0, 20.0, 3.55)):      # groove z_b in [1.9, 5.2] -> >= 1.9 mm restbund
+            Box(4.5, 20.0, 3.3, mode=Mode.SUBTRACT)
 
         # 5f. Zone 4 Subtractions: 2x diagonal Ø2.6 mm M3 holes for LM2596S
         for sx_lm, sy_lm in ((17.4, 12.4), (46.6, 27.6)):
@@ -758,7 +759,7 @@ def build_delta_control_box_base():
 def build_delta_control_box_lid():
     """
     DELTA_11_Control_Box_Lid (Rev H):
-      - Protective Ventilated Top Lid for DELTA_10_Control_Box_Base (148.0 x 96.0 x 4.5 mm, placed at Pos(0.0, 170.0, 36.2) mm).
+      - Protective Ventilated Top Lid for DELTA_10_Control_Box_Base (148.0 x 96.0 x 4.5 mm, placed at Rz(90°) * Pos(-195.0, 0.0, 36.2) mm).
       - Top plate: z_l in [0.0, 3.0] mm with recessed inner alignment lips (z_l in [-1.5, 0.0] mm) along the straight walls.
       - 4x Ø3.4 mm M3 corner through-holes at (+-67.0, +-41.0) mm.
       - 8x Ventilation louvres over ESP32/W5500/LM2596S + top servo-plug window over PCA9685 (+32.0, -22.0).

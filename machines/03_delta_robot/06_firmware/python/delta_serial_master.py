@@ -11,13 +11,13 @@ Eksakte Rev H Mekaniske & Kinematiske Konstanter (OpenCASCADE 8.0 B-Rep):
   - Skulder-radius (DELTA_01_Top_Motor_Plate): R_BASE    = 75.0 mm (0°, 120°, 240°)
   - Håndleds-radius (DELTA_06_End_Effector):   R_EFF     = 32.0 mm (R_EFF - R_BASE = -43.0 mm)
   - Overarmslængde (DELTA_04_Bicep_Arm_x3):    L_BICEP   = 90.0 mm (udadpegende fra R_BASE)
-  - Underarmslængde (DELTA_05 + 2x POS3 M3):   L_FOREARM = 180.0 mm
-  - Skulderhøjde over bundbakke (DELTA_02):    Z_TOP     = 265.0 mm
+  - Underarmslængde (DELTA_05 + 2x POS3 M3):   L_FOREARM = 225.0 mm (193 mm stang + 2x16 mm POS3)
+  - Skulderhøjde over bundbakke (DELTA_02):    Z_TOP     = 350.0 mm
   - Griber TCP-offset under DELTA_06:          Z_TCP_OFF = 38.0 mm
   - Nulpunkt i DELTA_09_Calibration_Jig (theta_1 = theta_2 = theta_3 = 0.00°, 1500 us):
       Horisontal spændvidde fra albue (75 + 90 = 165 mm) til håndled (32 mm) = 133.0 mm
-      Z_EFF_CALIB = 265.0 - sqrt(180.0^2 - 133.0^2) = 143.711125 mm
-      Z_TCP_CALIB = 143.711125 - 38.0               = 105.711125 mm
+      Z_EFF_CALIB = 350.0 - sqrt(225.0^2 - 133.0^2) = 168.517 mm
+      Z_TCP_CALIB = 168.517 - 38.0                  = 130.517 mm
 ==============================================================================
 """
 
@@ -33,14 +33,19 @@ from typing import Tuple
 R_BASE_MM = 75.0
 R_EFF_MM = 32.0
 L_BICEP_MM = 90.0
-L_FOREARM_MM = 180.0
+L_FOREARM_MM = 225.0
 Z_TOP_MM = 350.0
 Z_TCP_OFF_MM = 38.0
-Z_EFF_CALIB_MM = Z_TOP_MM - math.sqrt(L_FOREARM_MM**2 - ((R_BASE_MM + L_BICEP_MM) - R_EFF_MM) ** 2)  # 228.711125 mm
-Z_TCP_CALIB_MM = Z_EFF_CALIB_MM - Z_TCP_OFF_MM  # 190.711125 mm
+Z_EFF_CALIB_MM = Z_TOP_MM - math.sqrt(L_FOREARM_MM**2 - ((R_BASE_MM + L_BICEP_MM) - R_EFF_MM) ** 2)  # 168.517 mm
+Z_TCP_CALIB_MM = Z_EFF_CALIB_MM - Z_TCP_OFF_MM  # 130.517 mm
 
 THETA_MIN_DEG = -5.0
 THETA_MAX_DEG = 82.0
+Z_PICK_MM = 62.0       # Z_tcp = 24 mm; fingerspidser z=15.2 mm > skålkant 13 mm (SSOT effector_pick_z_mm) — matcher ESP32 Z_PICK_MM
+Z_APPROACH_MM = 120.0  # tilflyvning/løft — matcher ESP32-firmwarens Z_APPROACH_MM
+Z_EFF_MIN_MM = 50.0    # samme IK-vindue som ESP32-firmware [50, 205]
+Z_EFF_MAX_MM = 205.0
+DEMO_BOWLS_XY = ((-28.0, -8.0), (6.0, -23.0), (40.0, -8.0))
 GRIP_OPEN_DEG = 25.0
 GRIP_CLOSE_DEG = 85.0
 
@@ -78,8 +83,10 @@ def solve_delta_ik_deg(x_mm: float, y_mm: float, z_eff_mm: float) -> Tuple[float
     Løser Clavel Delta IK for End-Effector position (x_mm, y_mm, z_eff_mm) med udadpegende overarme.
     Returnerer (theta1_deg, theta2_deg, theta3_deg) hvor 0.00° er vandret udad (1500 us).
     """
-    if z_eff_mm < 125.0 or z_eff_mm > 240.0:
-        raise ValueError(f"Delta z_eff={z_eff_mm:.1f} mm er uden for tilladt højdeinterval [125.0, 240.0] mm")
+    if z_eff_mm < Z_EFF_MIN_MM or z_eff_mm > Z_EFF_MAX_MM:
+        raise ValueError(
+            f"Delta z_eff={z_eff_mm:.1f} mm er uden for tilladt højdeinterval [{Z_EFF_MIN_MM}, {Z_EFF_MAX_MM}] mm"
+        )
     thetas: list[float] = []
     for i in range(3):
         alpha = math.radians(i * 120.0)
@@ -237,7 +244,7 @@ def read_delta_ack_stream(ser, timeout_s: float = 0.004) -> DeltaTelemetryAck | 
 def run_self_tests() -> None:
     print("Kører Pakke 3 (Clavel Delta Pick & Place Rev H) IK<->FK & 16-byte protokol-verifikation...")
 
-    # Test 1: Nulpunkt i DELTA_09_Calibration_Jig (theta = 0.00°, 0.00°, 0.00° -> Z_eff = 143.711125 mm, Z_tcp = 105.711125 mm)
+    # Test 1: Nulpunkt i DELTA_09_Calibration_Jig (theta = 0.00°, 0.00°, 0.00° -> Z_eff = 168.517 mm, Z_tcp = 130.517 mm)
     t1_0, t2_0, t3_0 = solve_delta_ik_deg(0.0, 0.0, Z_EFF_CALIB_MM)
     assert abs(t1_0) < 1e-6 and abs(t2_0) < 1e-6 and abs(t3_0) < 1e-6
     print(
@@ -245,13 +252,14 @@ def run_self_tests() -> None:
         f"Z_eff={Z_EFF_CALIB_MM:.4f} mm, Z_tcp={Z_TCP_CALIB_MM:.4f} mm -> theta=({t1_0:.4f}°, {t2_0:.4f}°, {t3_0:.4f}°)"
     )
 
-    # Test 2: IK <-> FK round-trip på Conveyor-pluk (Z_eff=167 mm -> Z_TCP=129 mm) og fri løftehøjde (Z_eff=230 mm)
-    test_poses = [
-        ("RED_BOWL_PICK", -28.0, -8.0, 167.0),
-        ("GREEN_BOWL_PICK", 6.0, -23.0, 167.0),
-        ("BLUE_BOWL_PICK", 40.0, -8.0, 167.0),
-        ("HIGH_CENTER", 0.0, 0.0, 230.0),
-    ]
+    # Test 2: IK <-> FK round-trip på bundbakke-pluk (Z_eff=62 mm -> Z_TCP=24 mm) og tilflyvning (Z_eff=120 mm)
+    # = præcis ESP32-demoens waypoints; alle vinkler skal ligge strengt i [THETA_MIN, THETA_MAX].
+    test_poses = []
+    for nm, (bx, by) in zip(("RED", "GREEN", "BLUE"), DEMO_BOWLS_XY):
+        test_poses.append((f"{nm}_BOWL_PICK", bx, by, Z_PICK_MM))
+        test_poses.append((f"{nm}_BOWL_APPR", bx, by, Z_APPROACH_MM))
+    test_poses.append(("CENTER_LIFT", 0.0, 0.0, Z_APPROACH_MM))
+    test_poses.append(("HOME_CALIB", 0.0, 0.0, Z_EFF_CALIB_MM))
     max_err_mm = 0.0
     for name, x, y, z_eff in test_poses:
         t1, t2, t3 = solve_delta_ik_deg(x, y, z_eff)
@@ -259,6 +267,7 @@ def run_self_tests() -> None:
         err = math.sqrt((x - fx) ** 2 + (y - fy) ** 2 + (z_eff - fz) ** 2)
         max_err_mm = max(max_err_mm, err)
         assert err < 1e-6, f"Delta IK<->FK roundtrip fejl for stor ved {name}: {err}"
+        assert all(THETA_MIN_DEG < t < THETA_MAX_DEG for t in (t1, t2, t3)), f"{name}: vinkel uden for servogrænse"
         print(
             f"  [OK] {name:16s} XYZ_eff=({x:6.1f}, {y:6.1f}, {z_eff:6.1f} mm) "
             f"-> theta=({t1:5.1f}°, {t2:5.1f}°, {t3:5.1f}°) | FK fejl={err:.8f} mm"

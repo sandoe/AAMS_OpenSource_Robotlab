@@ -147,13 +147,14 @@ export function buildDeltaScene(cfg: ConfigState["delta"]): DeltaHandle {
 
   // Async load all real OpenCASCADE STL parts
   const base = "/models/delta";
+  const dRev = "?v=20261219-deltav2";
   const ready = (async () => {
     const [topG, bicepG, rodG, effG, boxG, lidG] = await Promise.all([
-      loadSTL(`${base}/DELTA_01_Top_Motor_Plate.stl`),
-      loadSTL(`${base}/DELTA_04_Bicep_Arm_x3.stl`),
-      loadSTL(`${base}/DELTA_05_Forearm_Rod_x6.stl`),
-      loadSTL(`${base}/DELTA_06_End_Effector_Platform.stl`),
-      loadSTL(`${base}/DELTA_10_Control_Box_Base.stl`),
+      loadSTL(`${base}/DELTA_01_Top_Motor_Plate.stl${dRev}`),
+      loadSTL(`${base}/DELTA_04_Bicep_Arm_x3.stl${dRev}`),
+      loadSTL(`${base}/DELTA_05_Forearm_Rod_x6.stl${dRev}`),
+      loadSTL(`${base}/DELTA_06_End_Effector_Platform.stl${dRev}`),
+      loadSTL(`${base}/DELTA_10_Control_Box_Base.stl${dRev}`),
       loadSTL(`${base}/DELTA_11_Control_Box_Lid.stl`),
     ]);
 
@@ -240,11 +241,11 @@ export function buildDeltaScene(cfg: ConfigState["delta"]): DeltaHandle {
     const redHornMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, metalness: 0.72 });
     for (let i = 0; i < 3; i++) {
       bicepGroups[i].add(makeMesh(bicepG, m.petgNavy));
-      // Red 25T aluminum servo horn + chrome 625ZZ counter-bearing at shoulder pivot
+      // Red 25T aluminum servo horn (+Y matching servo body) + chrome 625ZZ counter-bearing (-Y)
       const horn = new THREE.Mesh(new THREE.BoxGeometry(24, 5, 8), redHornMat);
-      horn.position.set(10, -14, 0);
+      horn.position.set(10, 14, 0);
       const bearing = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 5, 18), m.chrome);
-      bearing.position.set(0, 14, 0);
+      bearing.position.set(0, -14, 0);
       bicepGroups[i].add(horn, bearing);
 
       const phi = DELTA_ARM_ANGLES_DEG[i] * DEG2RAD;

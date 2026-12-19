@@ -14,19 +14,19 @@
  *  - Skulder-radius i DELTA_01_Top_Motor_Plate: R_BASE    = 75.0 mm (0°, 120°, 240°)
  *  - Håndleds-radius i DELTA_06_End_Effector:   R_EFF     = 32.0 mm (R_EFF - R_BASE = -43.0 mm)
  *  - Overarmslængde i DELTA_04_Bicep_Arm_x3:    L_BICEP   = 90.0 mm (udadpegende fra R_BASE)
- *  - Underarmslængde (DELTA_05 + 2x POS3 M3):   L_FOREARM = 180.0 mm (148 mm stang + 2x16 mm)
+ *  - Underarmslængde (DELTA_05 + 2x POS3 M3):   L_FOREARM = 225.0 mm (193 mm stang + 2x16 mm POS3)
  *  - Åk-bredde (Clevis center-til-center):      D_YOKE    = 36.0 mm (y_t = ±18.0 mm)
  *  - Skulderhøjde over bundbakke (DELTA_02):    Z_TOP     = 350.0 mm
  *  - Griber TCP-offset under DELTA_06:          Z_TCP_OFF = 38.0 mm (SG90 + DELTA_07/08)
  *
  *  - Sorteringsskåle i DELTA_02_Base_Sorting_Tray (til Ø35x18 mm Pucks):
- *      * RØD  Skål: X = -28.0 mm, Y =  -8.0 mm, Z_eff_pick = 167.0 mm (Z_tcp = 129.0 mm)
- *      * GRØN Skål: X =  +6.0 mm, Y = -23.0 mm, Z_eff_pick = 167.0 mm (Z_tcp = 129.0 mm)
- *      * BLÅ  Skål: X = +40.0 mm, Y =  -8.0 mm, Z_eff_pick = 167.0 mm (Z_tcp = 129.0 mm)
+ *      * RØD  Skål: X = -28.0 mm, Y =  -8.0 mm, Z_eff_pick = 62.0 mm (Z_tcp = 24.0 mm)
+ *      * GRØN Skål: X =  +6.0 mm, Y = -23.0 mm, Z_eff_pick = 62.0 mm (Z_tcp = 24.0 mm)
+ *      * BLÅ  Skål: X = +40.0 mm, Y =  -8.0 mm, Z_eff_pick = 62.0 mm (Z_tcp = 24.0 mm)
  *      * Nulpunkts-kalibrering med DELTA_09_Calibration_Jig (R_JIG = 101.0 mm):
  *        theta_1 = theta_2 = theta_3 = 0.00° (1500 us midterpuls) =>
  *        Horisontal spændvidde fra albue (75+90=165 mm) til håndled (32 mm) = 133.0 mm
- *        Z_eff_cal = 350.0 - sqrt(180.0^2 - 133.0^2) = 228.7111 mm (Z_tcp_cal = 190.7111 mm)!
+ *        Z_eff_cal = 350.0 - sqrt(225.0^2 - 133.0^2) = 168.5172 mm (Z_tcp_cal = 130.5172 mm)!
  * ============================================================================
  */
 
@@ -46,13 +46,16 @@ static constexpr float L_FOREARM_MM    = 225.0f;
 static constexpr float Z_TOP_MM        = 350.0f;
 static constexpr float Z_TCP_OFF_MM    = 38.0f;
 static constexpr float Z_EFF_CALIB_MM  = 168.5172f; // 350.0 - sqrt(225^2 - 133^2) ved theta=0° (når både bundbakke Z=17 mm & bånd!)
+// Demo-waypoint-højder (alle verificeret med Python IK: samtlige skuldervinkler strengt i [-5°, +82°])
+static constexpr float Z_PICK_MM       =  62.0f; // Z_tcp = 24 mm: fingerspidser z = 15.2 mm, 2.2 mm over skålkant (13 mm). Z_eff=55 ville ramme skålkanten (fingerspids z=8.2 mm)
+static constexpr float Z_APPROACH_MM   = 120.0f; // Sikker tilflyvning/løft over bundbakke (theta ca. 15°..39°)
 static constexpr float RAD2DEG_F       = 57.2957795f;
 static constexpr float DEG2RAD_F       = 0.0174532925f;
 
 static const float ARM_ALPHA_DEG[3]    = { 0.0f, 120.0f, 240.0f };
 
 // Servogrænser for de 3 skulderservoer (theta_i = 0° er vandret udad i DELTA_09 jig = 1500 us)
-static constexpr float THETA_MIN_DEG   =  -5.0f; // 100 % kollisionsfri øvre grænse under DELTA_01 (180/180 FCL STL)
+static constexpr float THETA_MIN_DEG   =  -5.0f; // 100 % kollisionsfri øvre grænse under DELTA_01 (FCL STL-kollisionstjek)
 static constexpr float THETA_MAX_DEG   =  82.0f; // Overarm skråt nedad (2320 us)
 static constexpr float GRIP_OPEN_DEG   =  25.0f; // DELTA_08 kæber åbne (omkring Ø35 mm puck)
 static constexpr float GRIP_CLOSE_DEG  =  85.0f; // DELTA_08 kæber lukkede omkring Ø35 mm puck
@@ -103,7 +106,7 @@ enum CommandMode : uint8_t {
   CMD_JOINT_DEG_X100    = 0x01, // payload[0..2] = theta_1..3 * 100, payload[3] = grip_deg * 100
   CMD_CARTESIAN_MM_X10  = 0x02, // payload[0..2] = x_mm*10, y_mm*10, z_eff_mm*10, payload[3] = grip_deg*100
   CMD_SWITCH_CALIB      = 0x03, // Skift til STATE_CALIB_ZERO_JIG (0.00° på alle 3 arme)
-  CMD_HOME              = 0x04, // Frigiv STATE_ESTOP, gå til (0, 0, 228.71 mm) og sæt STATE_SERIAL_RT
+  CMD_HOME              = 0x04, // Frigiv STATE_ESTOP, gå til (0, 0, 168.52 mm) og sæt STATE_SERIAL_RT
   CMD_RESUME_AUTO       = 0x05, // Frigiv STATE_MANUAL_OVERRIDE og genoptag STATE_SERIAL_RT
   CMD_ESTOP             = 0xFF  // Øjeblikkeligt låst nødstop (alle PWM-udgange slukkes)
 };
@@ -184,7 +187,7 @@ static uint16_t calc_crc16_ccitt(const uint8_t* data, size_t len) {
  *      theta = atan2(B, A) + acos(C / sqrt(A^2 + B^2))
  */
 static bool solve_delta_arm_ik(uint8_t arm_idx, float x_mm, float y_mm, float z_eff_mm, float& out_theta_deg) {
-  if (z_eff_mm < 50.0f || z_eff_mm > 205.0f) {
+  if (z_eff_mm < 50.0f || z_eff_mm > 205.0f) { // Z_PICK_MM=62 .. Z_EFF_CALIB_MM=168.5 .. 205
     return false;
   }
   float alpha_rad = ARM_ALPHA_DEG[arm_idx] * DEG2RAD_F;
@@ -610,25 +613,27 @@ static void SerialAndSequenceTask(void* pvParameters) {
     }
 #endif
 
-    // Lokal Pick & Place demo mellem de 3 skåle (Z_TOP = 350 mm: Z_eff = 167 mm på Conveyor/85 mm forhøjer, 205 mm tilflyvning)
+    // Lokal Pick & Place demo mellem de 3 skåle (Z_TOP = 350 mm, L_FOREARM = 225 mm).
+    // Pick Z_eff = 62 mm (Z_tcp = 24 mm; fingerspidser z = 15.2 mm > skålkant 13 mm), tilflyvning/løft Z_eff = 120 mm.
+    // IK-verificeret: alle skuldervinkler ligger i [-5°, +82°] (pick maks. +73.8° ved blå skål, arm 2).
     if (g_state == STATE_MANUAL_OVERRIDE && (millis() - last_step_ms > 900)) {
       last_step_ms = millis();
       const BowlCoord& b = BOWLS[bowl_idx];
       bool ik_ok = false;
       portENTER_CRITICAL(&g_mux);
       switch (seq_step) {
-        case 0: ik_ok = move_to_xyz(b.x_mm, b.y_mm, 205.0f, GRIP_OPEN_DEG);  break; // Tilflyvning over skål/bånd
-        case 1: ik_ok = move_to_xyz(b.x_mm, b.y_mm, 167.0f, GRIP_OPEN_DEG);  break; // Ned til puck (Z_eff=167 -> Z_tcp=129 mm)
-        case 2: ik_ok = move_to_xyz(b.x_mm, b.y_mm, 167.0f, GRIP_CLOSE_DEG); break; // Luk DELTA_08 kæber om Ø35mm puck
-        case 3: ik_ok = move_to_xyz(0.0f,   0.0f,   215.0f, GRIP_CLOSE_DEG); break; // Løft til centrum
+        case 0: ik_ok = move_to_xyz(b.x_mm, b.y_mm, Z_APPROACH_MM, GRIP_OPEN_DEG);  break; // Tilflyvning over skål
+        case 1: ik_ok = move_to_xyz(b.x_mm, b.y_mm, Z_PICK_MM,     GRIP_OPEN_DEG);  break; // Ned til puck (Z_tcp = 24 mm)
+        case 2: ik_ok = move_to_xyz(b.x_mm, b.y_mm, Z_PICK_MM,     GRIP_CLOSE_DEG); break; // Luk DELTA_08 kæber om Ø35mm puck
+        case 3: ik_ok = move_to_xyz(0.0f,   0.0f,   Z_APPROACH_MM, GRIP_CLOSE_DEG); break; // Løft til centrum
         case 4: {
           uint8_t next_b = (bowl_idx + 1) % 3;
-          ik_ok = move_to_xyz(BOWLS[next_b].x_mm, BOWLS[next_b].y_mm, 205.0f, GRIP_CLOSE_DEG);
+          ik_ok = move_to_xyz(BOWLS[next_b].x_mm, BOWLS[next_b].y_mm, Z_APPROACH_MM, GRIP_CLOSE_DEG);
           break;
         }
         case 5: {
           uint8_t next_b = (bowl_idx + 1) % 3;
-          ik_ok = move_to_xyz(BOWLS[next_b].x_mm, BOWLS[next_b].y_mm, 167.0f, GRIP_OPEN_DEG);
+          ik_ok = move_to_xyz(BOWLS[next_b].x_mm, BOWLS[next_b].y_mm, Z_PICK_MM, GRIP_OPEN_DEG);
           if (ik_ok) bowl_idx = next_b;
           break;
         }
@@ -753,7 +758,7 @@ void setup() {
   digitalWrite(PIN_W5500_RST, HIGH);
   SPI.begin(PIN_W5500_SCLK, PIN_W5500_MISO, PIN_W5500_MOSI, PIN_W5500_CS);
 
-  // Start i vandret nulpunktsstilling (theta = 0,0,0 -> Z_eff = 228.7111 mm, 1500 us) — men KUN hvis NC-nødstop er sluttet!
+  // Start i vandret nulpunktsstilling (theta = 0,0,0 -> Z_eff = 168.5172 mm, 1500 us) — men KUN hvis NC-nødstop er sluttet!
   move_to_xyz(0.0f, 0.0f, Z_EFF_CALIB_MM, GRIP_OPEN_DEG);
   if (g_state != STATE_ESTOP) {
     write_delta_servos(g_current_deg);

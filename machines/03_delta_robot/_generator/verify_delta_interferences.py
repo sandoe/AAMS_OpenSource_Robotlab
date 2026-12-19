@@ -11,7 +11,7 @@ Verifies 0.000 mm³ boolean intersection and 0 STL vertices inside any solid acr
   - Gate 4: 46x Nominal M3/M4 Fastener & Nut Fit Checks (Servo M3x12, V-Slot M4x10, Clevis M3x16+Nyloc, Gripper M3x10)
   - Gate 5: 1:1 COTS B-Rep Envelopes & Exact Binary-STL Vertex-in-Solid Checks
             (3x MG996R, 3x Futaba Horn, 3x Horn Bolt, 3x 625ZZ, 3x 2020 V-Slot, 6x Corner_Bracket_2020,
-             12x PHS3 M3 Rod Ends, 1x SG90, 1x SG90 Horn, ESP32, PCA9685, LM2596S, 3x Ø35mm Pucks)
+             12x POS3 M3 Rod Ends, 1x SG90, 1x SG90 Horn, ESP32, PCA9685, LM2596S, 3x Ø35mm Pucks)
 ==============================================================================
 """
 
@@ -36,9 +36,11 @@ from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEP_DIR = os.path.join(HERE, "step")
-COTS_DIR = os.path.abspath(os.path.join(HERE, "../../common_cots_hardware_stls"))
-PUCK_STL = os.path.abspath(os.path.join(HERE, "../../Modular_Conveyor_Belt/3d_models/stl/CONV_12_Workpiece_Puck_35mm.stl"))
+ROOT_MACHINE = os.path.abspath(os.path.join(HERE, ".."))                 # machines/03_delta_robot
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))          # AAMS_OpenSource_Robotlab
+STEP_DIR = os.path.join(ROOT_MACHINE, "03_cad_and_drawings", "step")
+COTS_DIR = os.path.join(REPO_ROOT, "common_cots_hardware_stls")
+PUCK_STL = os.path.join(REPO_ROOT, "machines", "02_modular_conveyor", "02_print_files", "stl", "CONV_12_Workpiece_Puck_35mm.stl")
 
 sys.path.insert(0, HERE)
 from generate_delta_occt_cad import (
@@ -172,9 +174,25 @@ def build_posed_delta_assembly(base_parts: dict, x_tcp: float, y_tcp: float, z_t
         base_parts["DELTA_08_Gripper_Fingers_L_R"]
         .moved(Pos(x_tcp + grip_open_mm, y_tcp, z_tcp - 24.8))
     )
-    posed["DELTA_10_ControlBoxBase"] = base_parts["DELTA_10_Control_Box_Base"].moved(Rot(0, 0, 90.0)).moved(Pos(-195.0, 0.0, 0.0))
-    posed["DELTA_11_ControlBoxLid"]  = base_parts["DELTA_11_Control_Box_Lid"].moved(Rot(0, 0, 90.0)).moved(Pos(-195.0, 0.0, 36.2))
+    posed["DELTA_10_ControlBoxBase"] = base_parts["DELTA_10_Control_Box_Base"].moved(Rot(0, 0, BOX_ROT_Z_DEG)).moved(Pos(*BOX_POS))
+    posed["DELTA_11_ControlBoxLid"]  = base_parts["DELTA_11_Control_Box_Lid"].moved(Rot(0, 0, BOX_ROT_Z_DEG)).moved(Pos(-195.0, 0.0, 36.2))
     return posed, thetas, elbows, wrists
+
+
+# DELTA_10/11 kontrolboks: lokal ramme -> verden. Boksen står bag søjlen ved 180° (Rz 90°, Pos(-195, 0, 0)).
+BOX_ROT_Z_DEG = 90.0
+BOX_POS = np.array([-195.0, 0.0, 0.0])
+_BOX_R = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])   # Rz(+90°)
+
+
+def box_local_to_world(pts: np.ndarray) -> np.ndarray:
+    """Lokale DELTA_10-koordinater (x_b, y_b, z_b) -> verdenskoordinater (Rz 90° + Pos(-195, 0, 0))."""
+    return np.atleast_2d(np.asarray(pts, dtype=float)) @ _BOX_R.T + BOX_POS
+
+
+def box_legacy_world_to_local(pts: np.ndarray) -> np.ndarray:
+    """COTS-placeringer er defineret i boksens oprindelige verdensramme (boks ved Pos(0, 170, 0)) -> lokal ramme."""
+    return np.atleast_2d(np.asarray(pts, dtype=float)) - np.array([0.0, 170.0, 0.0])
 
 
 def _load_stl_points(path: str) -> np.ndarray:
@@ -282,13 +300,15 @@ def main():
     log("\n==============================================================================")
     log("GATE 3: MULTI-POSE CLAVEL IK WORKSPACE SWEEP & GRIPPER STROKE VERIFICATION")
     log("==============================================================================")
+    # Poserne spejler SSOT/ESP32-demoen: Z_PICK = 62 mm (fingerspidser z = 15.2 mm > skålkant 13.0 mm; Z_eff = 55 mm giver 8.2 mm og kolliderer), Z_APPROACH = 120 mm, hero 135 mm, home 168.5 mm
     poses_to_test = [
-        ("Home (0, 0, 120, grip=18mm)",           0.0,   0.0, 120.0, 18.0),
-        ("Hero (12, 15, 108, grip=14mm)",        12.0,  15.0, 108.0, 14.0),
-        ("Bowl1_Pick (-28, -8, 82, grip=18mm)", -28.0,  -8.0,  82.0, 18.0),
-        ("Bowl2_Pick (+6, -23, 82, grip=18mm)",   6.0, -23.0,  82.0, 18.0),
-        ("Bowl3_Pick (+40, -8, 82, grip=18mm)",  40.0,  -8.0,  82.0, 18.0),
-        ("High_Center (0, 0, 145, grip=11mm)",     0.0,   0.0, 145.0, 11.0),
+        ("Home_Calib (0, 0, 168.5, grip=18mm)",    0.0,   0.0, 168.5172, 18.0),
+        ("Hero (12, 15, 135, grip=14mm)",         12.0,  15.0, 135.0, 14.0),
+        ("Bowl1_Pick (-28, -8, 62, grip=29mm)",  -28.0,  -8.0,  62.0, 29.0),
+        ("Bowl2_Pick (+6, -23, 62, grip=29mm)",    6.0, -23.0,  62.0, 29.0),
+        ("Bowl3_Pick (+40, -8, 62, grip=29mm)",   40.0,  -8.0,  62.0, 29.0),
+        ("Bowl3_Appr (+40, -8, 120, grip=29mm)",  40.0,  -8.0, 120.0, 29.0),
+        ("Center_Lift (0, 0, 120, grip=11mm)",     0.0,   0.0, 120.0, 11.0),
     ]
     for label, px, py, pz, g_open in poses_to_test:
         posed_p, th_p, _, _ = build_posed_delta_assembly(base_parts, px, py, pz, grip_open_mm=g_open)
@@ -350,10 +370,10 @@ def main():
         pang = math.radians(i * 120.0 + 60.0)
         pca, psa = math.cos(pang), math.sin(pang)
         e_rp = np.array([pca, psa, 0.0])
-        sc_top = _make_shcs_along_vec(116.1 * e_rp + np.array([0.0, 0.0, Z_TOP - 8.5]), e_rp, d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
-        sc_bot = _make_shcs_along_vec(116.1 * e_rp + np.array([0.0, 0.0, 13.0]), e_rp, d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
-        sc_cb_top = _make_shcs_along_vec(80.0 * e_rp + np.array([0.0, 0.0, Z_TOP + 4.6]), np.array([0.0, 0.0, 1.0]), d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
-        sc_cb_bot = _make_shcs_along_vec(80.0 * e_rp + np.array([0.0, 0.0, 10.5]), np.array([0.0, 0.0, 1.0]), d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
+        sc_top = _make_shcs_along_vec((R_PILLAR + 16.1) * e_rp + np.array([0.0, 0.0, Z_TOP - 8.5]), e_rp, d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
+        sc_bot = _make_shcs_along_vec((R_PILLAR + 16.1) * e_rp + np.array([0.0, 0.0, 13.0]), e_rp, d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
+        sc_cb_top = _make_shcs_along_vec((R_PILLAR - 20.0) * e_rp + np.array([0.0, 0.0, Z_TOP + 4.6]), np.array([0.0, 0.0, 1.0]), d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
+        sc_cb_bot = _make_shcs_along_vec((R_PILLAR - 20.0) * e_rp + np.array([0.0, 0.0, 10.5]), np.array([0.0, 0.0, 1.0]), d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
         fastener_checks.append((f"VSlot_Pillar_{i+1}_Top_M4x10", [sc_top, sc_cb_top], [posed_home["DELTA_01_TopPlate"]]))
         fastener_checks.append((f"VSlot_Pillar_{i+1}_Bot_M4x10", [sc_bot, sc_cb_bot], [posed_home["DELTA_02_BaseTray"]]))
 
@@ -381,12 +401,14 @@ def main():
         sc_sg = _make_shcs_along_vec(np.array([0.0, sy_sg, 120.0 - 3.6 - 8.2]), np.array([0.0, 0.0, -1.0]), d_shank=2.0, l_shank=6.0, d_head=3.8, h_head=2.0)
         fastener_checks.append((f"SG90_Ear_M2x6(y={sy_sg:+.1f})", [sc_sg], [posed_home["DELTA_07_GripBody"]]))
 
-    # 5. Control Box (DELTA_10 + DELTA_11): 1x M4x10 Pillar Bolt at (0, 116.0, 29.25) + 4x M3x10 Corner Lid Screws
-    sc_box_m4 = _make_shcs_along_vec(np.array([0.0, 116.0, 29.25]), np.array([0.0, 1.0, 0.0]), d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
-    fastener_checks.append(("ControlBox_Pillar1_M4x10", [sc_box_m4], [posed_home["DELTA_10_ControlBoxBase"], posed_home["Pillar_1"]]))
+    # 5. Control Box (DELTA_10 + DELTA_11) bag søjlen ved 180° (Pillar_2): 1x M4x10 søjleboltt + 4x M3x10 låg-skruer
+    bolt_w = box_local_to_world([0.0, -54.0, 29.25])[0]
+    sc_box_m4 = _make_shcs_along_vec(bolt_w, np.array([-1.0, 0.0, 0.0]), d_shank=4.0, l_shank=10.0, d_head=7.0, h_head=4.0)
+    fastener_checks.append(("ControlBox_Pillar2_M4x10", [sc_box_m4], [posed_home["DELTA_10_ControlBoxBase"], posed_home["Pillar_2"]]))
     for cx in (-67.0, 67.0):
         for cy in (-41.0, 41.0):
-            sc_lid = _make_shcs_along_vec(np.array([cx, 170.0 + cy, 39.4]), np.array([0.0, 0.0, 1.0]), d_shank=3.0, l_shank=10.0, d_head=5.5, h_head=3.0)
+            lid_w = box_local_to_world([cx, cy, 39.4])[0]
+            sc_lid = _make_shcs_along_vec(lid_w, np.array([0.0, 0.0, 1.0]), d_shank=3.0, l_shank=10.0, d_head=5.5, h_head=3.0)
             fastener_checks.append((f"ControlBox_Lid_M3x10({cx:+.0f},{cy:+.0f})", [sc_lid], [posed_home["DELTA_10_ControlBoxBase"], posed_home["DELTA_11_ControlBoxLid"]]))
 
     for fname, fsolids, targets in fastener_checks:
@@ -423,21 +445,22 @@ def main():
 
     # - Zone 3 COTS W5500 RJ45 Ethernet Module (50.0 x 28.0 x 16.0 mm at (-36.0, +190.0, z in [10.6, 26.6])) inside DELTA_10_ControlBoxBase
     with BuildPart() as w5500_env:
-        with Locations((-36.0, 190.0, 18.6)):
+        with Locations((-36.0, 20.0, 18.6)):          # boksens lokale ramme
             Box(50.0, 28.0, 16.0)
-    v_w5500 = _intersection_volume(w5500_env.part, posed_home["DELTA_10_ControlBoxBase"]) + _intersection_volume(w5500_env.part, posed_home["DELTA_11_ControlBoxLid"])
+    w5500_env._part = w5500_env._part.moved(Rot(0, 0, BOX_ROT_Z_DEG)).moved(Pos(*BOX_POS))
+    v_w5500 = _intersection_volume(w5500_env._part, posed_home["DELTA_10_ControlBoxBase"]) + _intersection_volume(w5500_env._part, posed_home["DELTA_11_ControlBoxLid"])
     for i in range(3):
-        v_w5500 += _intersection_volume(w5500_env.part, posed_home[f"Pillar_{i+1}"])
+        v_w5500 += _intersection_volume(w5500_env._part, posed_home[f"Pillar_{i+1}"])
     log(f"  [COTS-BRep]    W5500_Ethernet_50x28x16 vs ControlBox & Pillars : {'PASS (0.000 mm³)' if v_w5500 < 0.001 else f'FAIL ({v_w5500:.3f} mm³)'}")
     if v_w5500 >= 0.001:
         failures += 1
 
-    # - Pakke 4 Smart Factory Cell Conveyor Corridor Clearance Check (3 pillars at R_PILLAR=100 mm vs 300x92x68 mm Conveyor Corridor at Y=+25 mm)
+    # - Pakke 4 Smart Factory Cell Conveyor Corridor Clearance Check (3 pillars at 60°/180°/300°, R_PILLAR=125 mm vs 92x300x68 mm Conveyor Corridor langs Y ved X=-25 mm)
     with BuildPart() as conv_corridor:
-        with Locations((0.0, 25.0, 34.0)):
-            Box(300.0, 92.0, 68.0)
+        with Locations((-25.0, 0.0, 34.0)):
+            Box(92.0, 300.0, 68.0)
     v_conv_pil = sum(_intersection_volume(conv_corridor.part, posed_home[f"Pillar_{i+1}"]) for i in range(3))
-    log(f"  [Pakke4-Cell]  3x Pillars (90°,210°,330°) vs Conveyor Corridor : {'PASS (0.000 mm³)' if v_conv_pil < 0.001 else f'FAIL ({v_conv_pil:.3f} mm³)'}")
+    log(f"  [Pakke4-Cell]  3x Pillars (60°,180°,300°) vs Conveyor Corridor : {'PASS (0.000 mm³)' if v_conv_pil < 0.001 else f'FAIL ({v_conv_pil:.3f} mm³)'}")
     if v_conv_pil >= 0.001:
         failures += 1
 
@@ -448,7 +471,13 @@ def main():
     pts_625    = _load_stl_points(os.path.join(COTS_DIR, "625ZZ_Ball_Bearing.stl"))
     pts_vslot  = _load_stl_points(os.path.join(COTS_DIR, "VSlot_2020_Extrusion_100mm.stl"))
     pts_cb20   = _load_stl_points(os.path.join(COTS_DIR, "Corner_Bracket_2020.stl"))
-    pts_phs3   = _load_stl_points(os.path.join(COTS_DIR, "PHS3_M3_Rod_End_Ball_Joint.stl"))
+    # POS3 (SA3T/K, M3 han-gevind) er den korrekte BOM-type. Der findes endnu ingen dedikeret POS3-STL i
+    # common_cots_hardware_stls; PHS3-filen bruges KUN som geometrisk proxy (samme kugle/hoved-envelope).
+    _pos3_stl = os.path.join(COTS_DIR, "POS3_M3_Rod_End_Ball_Joint.stl")
+    if not os.path.isfile(_pos3_stl):
+        _pos3_stl = os.path.join(COTS_DIR, "PHS3_M3_Rod_End_Ball_Joint.stl")
+        log("  [POS3] Dedikeret POS3-STL mangler; rod-end proxy-STL (kugle/hoved-envelope) bruges til POS3-tjek")
+    pts_pos3   = _load_stl_points(_pos3_stl)
     pts_sg90   = _load_stl_points(os.path.join(COTS_DIR, "SG90_Micro_Servo.stl"))
     pts_sghorn = _load_stl_points(os.path.join(COTS_DIR, "SG90_2Arm_Horn.stl")) - np.array([28.75, -12.66, 25.67])
     pts_esp32  = _load_stl_points(os.path.join(COTS_DIR, "ESP32_DevKit_V1.stl"))
@@ -479,7 +508,7 @@ def main():
         stl_checks.append((f"STL_1to1_Futaba_Bolt_{i+1}",  p_fb, [posed_home["DELTA_01_TopPlate"], posed_home[f"Bicep_{i+1}"]]))
         stl_checks.append((f"STL_1to1_625ZZ_Bearing_{i+1}", p_625, [posed_home["DELTA_01_TopPlate"], posed_home[f"Bicep_{i+1}"]]))
 
-    # 2. 3x 2020 V-Slot Extrusions (265 mm) + 6x Corner_Bracket_2020 (Top & Bottom)
+    # 2. 3x 2020 V-Slot Extrusions (350 mm) + 6x Corner_Bracket_2020 (Top & Bottom)
     for i in range(3):
         pang = math.radians(i * 120.0 + 60.0)
         pca, psa = math.cos(pang), math.sin(pang)
@@ -492,14 +521,14 @@ def main():
         stl_checks.append((f"STL_1to1_VSlot_2020_Pillar_{i+1}", p_vp, [posed_home["DELTA_01_TopPlate"], posed_home["DELTA_02_BaseTray"]]))
 
         R_cb_bot = np.column_stack((e_tp, e_rp, e_z))
-        p_cb_bot = ((pts_cb20 - np.array([8.5, 0.0, 0.0])) @ R_cb_bot.T) + (89.8 * e_rp + 6.2 * e_z)
+        p_cb_bot = ((pts_cb20 - np.array([8.5, 0.0, 0.0])) @ R_cb_bot.T) + ((R_PILLAR - 10.2) * e_rp + 6.2 * e_z)
         stl_checks.append((f"STL_1to1_CornerBracket_Bot_{i+1}", p_cb_bot, [posed_home["DELTA_02_BaseTray"], posed_home[f"Pillar_{i+1}"]]))
 
         R_cb_top = np.column_stack((-e_tp, e_rp, -e_z))
-        p_cb_top = ((pts_cb20 - np.array([8.5, 0.0, 0.0])) @ R_cb_top.T) + (89.8 * e_rp + (Z_TOP - 4.7) * e_z)
+        p_cb_top = ((pts_cb20 - np.array([8.5, 0.0, 0.0])) @ R_cb_top.T) + ((R_PILLAR - 10.2) * e_rp + (Z_TOP - 4.7) * e_z)
         stl_checks.append((f"STL_1to1_CornerBracket_Top_{i+1}", p_cb_top, [posed_home["DELTA_01_TopPlate"], posed_home[f"Pillar_{i+1}"]]))
 
-    # 3. 12x PHS3_M3_Rod_End_Ball_Joint (6 Upper at Elbows + 6 Lower at Wrists)
+    # 3. 12x POS3 M3 Rod End Ball Joint (6 Upper at Elbows + 6 Lower at Wrists)
     for i in range(3):
         ang = math.radians(i * 120.0)
         e_t = np.array([-math.sin(ang), math.cos(ang), 0.0])
@@ -513,16 +542,16 @@ def main():
             x_up /= np.linalg.norm(x_up)
             y_up = np.cross(u_rod, x_up)
             R_phs_up = np.column_stack((x_up, y_up, u_rod))
-            pts_up = (pts_phs3 @ R_phs_up.T) + p_top
-            stl_checks.append((f"STL_1to1_PHS3_Upper_{k}", pts_up, [posed_home[f"Bicep_{i+1}"], posed_home[f"Rod_{k}"]]))
+            pts_up = (pts_pos3 @ R_phs_up.T) + p_top
+            stl_checks.append((f"STL_1to1_POS3_Upper_{k}", pts_up, [posed_home[f"Bicep_{i+1}"], posed_home[f"Rod_{k}"]]))
 
             u_neg = -u_rod
             x_lo = np.cross(e_t, u_neg)
             x_lo /= np.linalg.norm(x_lo)
             y_lo = np.cross(u_neg, x_lo)
             R_phs_lo = np.column_stack((x_lo, y_lo, u_neg))
-            pts_lo = (pts_phs3 @ R_phs_lo.T) + p_bot
-            stl_checks.append((f"STL_1to1_PHS3_Lower_{k}", pts_lo, [posed_home["DELTA_06_Effector"], posed_home[f"Rod_{k}"]]))
+            pts_lo = (pts_pos3 @ R_phs_lo.T) + p_bot
+            stl_checks.append((f"STL_1to1_POS3_Lower_{k}", pts_lo, [posed_home["DELTA_06_Effector"], posed_home[f"Rod_{k}"]]))
 
     # 4. 1x SG90_Micro_Servo.stl + 1x SG90_2Arm_Horn.stl at TCP (0, 0, 120)
     R_sg = np.diag([1.0, -1.0, -1.0])
@@ -532,10 +561,10 @@ def main():
     stl_checks.append(("STL_1to1_SG90_2Arm_Horn",     p_sh, [posed_home["DELTA_06_Effector"], posed_home["DELTA_07_GripBody"], posed_home["DELTA_08_Finger_L"], posed_home["DELTA_08_Finger_R"]]))
 
     # 5. 4-Zone COTS Electronics inside DELTA_10_ControlBoxBase & DELTA_11_ControlBoxLid + 3x Workpiece Pucks in DELTA_02_BaseTray
-    p_esp = pts_esp32 + np.array([-61.25, 133.85, 10.6])
+    p_esp = box_local_to_world(box_legacy_world_to_local(pts_esp32 + np.array([-61.25, 133.85, 10.6])))
     R_pca = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]])
-    p_pca = (pts_pca @ R_pca.T) + np.array([32.0, 148.0, 12.5])
-    p_lm  = pts_lm + np.array([10.4, 179.5, 8.6])
+    p_pca = box_local_to_world(box_legacy_world_to_local((pts_pca @ R_pca.T) + np.array([32.0, 148.0, 12.5])))
+    p_lm  = box_local_to_world(box_legacy_world_to_local(pts_lm + np.array([10.4, 179.5, 8.6])))
     stl_checks.append(("STL_1to1_ESP32_DevKit_V1",    p_esp, [posed_home["DELTA_10_ControlBoxBase"], posed_home["DELTA_11_ControlBoxLid"]]))
     stl_checks.append(("STL_1to1_PCA9685_PWM_Board",  p_pca, [posed_home["DELTA_10_ControlBoxBase"], posed_home["DELTA_11_ControlBoxLid"]]))
     stl_checks.append(("STL_1to1_LM2596S_Buck",       p_lm,  [posed_home["DELTA_10_ControlBoxBase"], posed_home["DELTA_11_ControlBoxLid"]]))
