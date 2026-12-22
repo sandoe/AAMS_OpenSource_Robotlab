@@ -31,7 +31,7 @@ const lengths = {
   "450": { links: 64, alu: 338 },
   "600": { links: 84, alu: 488 },
 };
-const extrasCount = (c: ConveyorConfig) => [c.psu12v, c.w5500, c.plc24v, ...Object.values(c.sensors)].filter(Boolean).length;
+const extrasCount = (c: ConveyorConfig) => [c.diverter, c.psu12v, c.w5500, c.plc24v, ...Object.values(c.sensors)].filter(Boolean).length;
 // Skole-genbrug: 300 mm standard-basis fra BOM'en minus NEMA 17 (c-nema) og 2020-alu/mekaniksæt (c-mech).
 const REUSED_LINE_IDS = new Set(["c-nema", "c-mech"]);
 function schoolReusePrice(priceMode: PriceMode) {
@@ -72,6 +72,10 @@ export function ConveyorOptionsPanel({ config, priceMode, onChange }: ConveyorOp
   const setSensor = (key: keyof ConveyorConfig["sensors"]) => onChange({ ...config, sensors: { ...config.sensors, [key]: !config.sensors[key] } });
   const spec = lengths[config.length];
   const reusePrice = useMemo(() => schoolReusePrice(priceMode), [priceMode]);
+  const v2TotalPrice = useMemo(
+    () => buildBomLines("conveyor", { ...INITIAL_CONFIG, conveyor: config }, priceMode).reduce((sum, line) => sum + line.priceIncVat, 0),
+    [config, priceMode]
+  );
   const applyPreset = (preset: ConveyorConfig) => {
     onChange({ ...preset, sensors: { ...preset.sensors } });
     // Vis straks de tilvalg presettet slår til, så brugeren kan se hvad der blev valgt.
@@ -92,7 +96,7 @@ export function ConveyorOptionsPanel({ config, priceMode, onChange }: ConveyorOp
         {(config.variant === "v2_gt2" ? [
           ["Drivlinje", "3:1 GT2 (SF_min 3,37)"],
           ["Kæde & alu", "76+2 led · 2×500 mm usavet"],
-          ["Print & aksler", "0-support MK4 · 879 g / M8×130"],
+          ["Print & aksler", "0-support MK4 · 956 g / M8×130"],
         ] : [
           ["Nyttelast", config.variant === "heavy_duty" ? "3–5 kg (3:1 gear)" : "Op til 1 kg (1:1)"],
           ["Kæde & alu", `${spec.links} led · ${spec.alu} mm alu`],
@@ -103,7 +107,7 @@ export function ConveyorOptionsPanel({ config, priceMode, onChange }: ConveyorOp
         </div>)}
       </dl>
       {config.variant === "v2_gt2" ? (
-        <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">v2-komplet (100 % danske butikker): ~1.007 kr. ekskl. filament (~1.156 kr. inkl. 1 kg PETG).</p>
+        <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Aktuel v2-pris (100 % danske butikker): <strong>{v2TotalPrice.toLocaleString("da-DK")} kr.</strong> ekskl. filament (~{(v2TotalPrice + 149).toLocaleString("da-DK")} kr. inkl. 1 kg PETG).</p>
       ) : (
         <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Skole-genbrug (genbrugt NEMA 17 + 2020-alu/mekaniksæt): ~{reusePrice.toLocaleString("da-DK")} kr. inkl. moms.</p>
       )}
@@ -119,22 +123,20 @@ export function ConveyorOptionsPanel({ config, priceMode, onChange }: ConveyorOp
     </section>
     {config.variant === "v2_gt2" ? (
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs leading-relaxed text-emerald-900 dark:text-emerald-200">
-        <strong>v2 Standardpakke (fast integreret):</strong> 2× usavede 500 mm 20×20 V-Slot (C=480 mm), 2× stationære ISO 4014 M8×130 bolte m. 4× 608ZZ, GT2-20T → GT2-210 → 60T remdrev, MG996R diverter m. 22° skakt, LJ12A3 M12 og TCS34725 RGB. Ingen 5×8 kobling eller FC-03.
+        <strong>v2 Sikkerheds- &amp; Basisramme:</strong> 2× usavede 500 mm 20×20 V-Slot (C=480 mm), 2× stationære ISO 4014 M8×130 bolte m. 4× 608ZZ, GT2-20T → GT2-210 → 60T remdrev, <strong>fuldt fingersikkert GT2-remskjold + ventileret NEMA 17-motorskjold</strong> (ISO 13857) og StallGuard4 blokeringsstop. Sensorer &amp; diverter kan vælges til og fra herunder — prisen opdateres live.
       </div>
     ) : (
-      <>
-    <section aria-label="Båndlængde">
-      <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Båndlængde</h3>
-      <div className="grid grid-cols-3 gap-2">
-        {(["300", "450", "600"] as const).map(length => <Choice key={length} selected={config.length === length} onClick={() => onChange({ ...config, length })} title={`${length} mm`} subtitle={`${lengths[length].links} led`} green={length === "300"} badge={length === "300" ? "Basis" : length === "450" ? price("+32,50 kr.", "+55 kr.") : price("+65 kr.", "+110 kr.")} />)}
-      </div>
-    </section>
+      <section aria-label="Båndlængde">
+        <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Båndlængde</h3>
+        <div className="grid grid-cols-3 gap-2">
+          {(["300", "450", "600"] as const).map(length => <Choice key={length} selected={config.length === length} onClick={() => onChange({ ...config, length })} title={`${length} mm`} subtitle={`${lengths[length].links} led`} green={length === "300"} badge={length === "300" ? "Basis" : length === "450" ? price("+32,50 kr.", "+55 kr.") : price("+65 kr.", "+110 kr.")} />)}
+        </div>
+      </section>
+    )}
     <section aria-label="Aktiv sortering">
       <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Aktiv sortering</h3>
-      <Choice toggle selected={config.diverter} onClick={() => onChange({ ...config, diverter: !config.diverter })} title="MG996R Sorterings-arm" subtitle="Aktiv udskydning & 22° sidesliske" badge={price("+109 kr.", "+165 kr.")} />
+      <Choice toggle selected={config.diverter} onClick={() => onChange({ ...config, diverter: !config.diverter })} title="MG996R Sorterings-arm" subtitle={config.variant === "v2_gt2" ? "Aktiv udskydning, 22° sidesliske & separat 6 V buck" : "Aktiv udskydning & 22° sidesliske"} badge={config.variant === "v2_gt2" ? "+120 kr." : price("+109 kr.", "+165 kr.")} />
     </section>
-      </>
-    )}
 
     <section className="rounded-xl border border-slate-200 dark:border-slate-700">
       <button type="button" aria-expanded={extrasOpen} aria-controls={extrasId} onClick={() => setExtrasOpen(open => !open)} className="flex w-full items-center gap-2 rounded-xl p-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:hover:bg-slate-800/50">
@@ -154,11 +156,23 @@ export function ConveyorOptionsPanel({ config, priceMode, onChange }: ConveyorOp
           </div>
         </div>
         <div>
-          <h4 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Ekstra 2020-beslag <span className="font-normal text-slate-500 dark:text-slate-400">(0 kr. — M12 & TCS34725 indgår allerede i basis)</span></h4>
-          <div className="grid grid-cols-2 gap-2">
-            <Choice toggle selected={config.sensors.inductiveM12} onClick={() => setSensor("inductiveM12")} title="M12 Metalsensor-beslag" badge="0 kr. · STL" />
-            <Choice toggle selected={config.sensors.colorTcs} onClick={() => setSensor("colorTcs")} title="TCS34725 Farvesensor-beslag" badge="0 kr. · STL" />
-          </div>
+          {config.variant === "v2_gt2" ? (
+            <>
+              <h4 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Portal-sensorer (V2_11)</h4>
+              <div className="grid grid-cols-2 gap-2">
+                <Choice toggle selected={config.sensors.inductiveM12} onClick={() => setSensor("inductiveM12")} title="LJ12A3 M12 Metalsensor" subtitle="Induktiv NPN + 5× M6 stålskiver" badge="+65 kr." />
+                <Choice toggle selected={config.sensors.colorTcs} onClick={() => setSensor("colorTcs")} title="TCS34725 Farvesensor (RGB)" subtitle="I2C farvegenkendelse" badge="+45 kr." />
+              </div>
+            </>
+          ) : (
+            <>
+              <h4 className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">Ekstra 2020-beslag <span className="font-normal text-slate-500 dark:text-slate-400">(0 kr. — M12 &amp; TCS34725 indgår allerede i basis)</span></h4>
+              <div className="grid grid-cols-2 gap-2">
+                <Choice toggle selected={config.sensors.inductiveM12} onClick={() => setSensor("inductiveM12")} title="M12 Metalsensor-beslag" badge="0 kr. · STL" />
+                <Choice toggle selected={config.sensors.colorTcs} onClick={() => setSensor("colorTcs")} title="TCS34725 Farvesensor-beslag" badge="0 kr. · STL" />
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>

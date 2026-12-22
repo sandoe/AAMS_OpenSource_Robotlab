@@ -2185,7 +2185,7 @@ function buildConveyorV2Scene(cfg: ConfigState["conveyor"]): ConveyorHandle {
       const dx = name.startsWith("V2_04") ? -25 : 25;
       return { g: "sprockets", vec: new THREE.Vector3(dx, 0, 55) };
     }
-    if (name.startsWith("V2_06") || name.startsWith("V2_07")) {
+    if (name.startsWith("V2_06") || name.startsWith("V2_07") || name.startsWith("V2_17")) {
       return { g: "motor_mount", vec: new THREE.Vector3(-35, -65, -25) };
     }
     if (name.startsWith("V2_10")) return { g: "gantry_elec", vec: new THREE.Vector3(0, 0, 90) };
@@ -2197,7 +2197,7 @@ function buildConveyorV2Scene(cfg: ConfigState["conveyor"]): ConveyorHandle {
 
   const matOfV2 = (name: string): THREE.Material => {
     if (name.startsWith("V2_04") || name.startsWith("V2_05") || name.startsWith("V2_15")) return m.amber;
-    if (name.startsWith("V2_06") || name.startsWith("V2_07") || name.startsWith("V2_16")) return m.petgSky;
+    if (name.startsWith("V2_06") || name.startsWith("V2_07") || name.startsWith("V2_16") || name.startsWith("V2_17")) return m.petgSky;
     if (name.startsWith("V2_08")) return m.petgSlate;
     if (name.startsWith("V2_11") || name.startsWith("V2_12") || name.startsWith("V2_13") || name.startsWith("V2_14")) return m.petgNavy;
     return m.petgCharcoal;
@@ -2303,7 +2303,7 @@ function buildConveyorV2Scene(cfg: ConfigState["conveyor"]): ConveyorHandle {
     }
   };
 
-  const V2_CACHE_REV = "20261218-v2-mbridge";
+  const V2_CACHE_REV = "20261222-v2-safety";
   const ready = (async () => {
     const resp = await fetch(`/models/conveyor_v2/assembly_transforms_v2.json?v=${V2_CACHE_REV}`);
     const tfJson = (await resp.json()) as {

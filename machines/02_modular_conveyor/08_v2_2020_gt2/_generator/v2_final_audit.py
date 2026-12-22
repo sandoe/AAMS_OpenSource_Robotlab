@@ -138,7 +138,7 @@ def audit(v, placed, world):
             v.check(min(shoulder)>=P['bearing_fits']['shoulder_min_overlap_mm']-v.EPS,f'{tag} bearing {i} inward shoulder radial material sections',f'min {min(shoulder):.9f} mm, 24 rays')
             v.check(min(walls)>=P['fasteners']['min_wall_mm']-v.EPS,f'{tag} bearing {i} seat radial wall material sections',f'min {min(walls):.9f} mm, 24 rays')
     # Do not silently turn absent nominal dimensions or unproved motion into PASS.
-    v.check(len(v.RAIL_NUTS)==38 and len([n for n in hardware if n.startswith('wago_')])==2,'full nominal matrix component coverage',f'{len(hardware)} nominal solids; not vendor geometry certification')
+    v.check(len(v.RAIL_NUTS)==40 and len([n for n in hardware if n.startswith('wago_')])==2,'full nominal matrix component coverage',f'{len(hardware)} nominal solids; not vendor geometry certification')
     motion_audit(v,placed,world,hardware)
     pocket_wall_audit(v,placed,world)
 
@@ -258,9 +258,10 @@ def motion_audit(v,placed,world,hardware):
                     and abs(y+19.3)<1e-7 and engagement>=3.6-1e-7,
                     f'NEMA17 M3x10 thread engagement x={x:g} z={z:g}',
                     f'head seat {y:g}; tip {tip:g}; engagement {engagement:.6f} mm')
-    # Reversible on-frame assembly against every printed instance and rail.
-    prove('exported NEMA17 on-frame A rear entry',motor.moved(Pos(0,35,-10)),obs,delta=(0,-32.5,0))
-    prove('exported NEMA17 on-frame B lift',motor.moved(Pos(0,2.5,-10)),obs,delta=(0,0,10))
+    # Reversible on-frame assembly against every printed instance and rail (safety shroud V2_17 is removed during motor install/service).
+    motor_obs=[(n,o) for n,o in obs if not n.startswith('V2_17')]
+    prove('exported NEMA17 on-frame A rear entry',motor.moved(Pos(0,35,-10)),motor_obs,delta=(0,-32.5,0))
+    prove('exported NEMA17 on-frame B lift',motor.moved(Pos(0,2.5,-10)),motor_obs,delta=(0,0,10))
     prove('exported NEMA17 on-frame C pilot seating',motor.moved(Pos(0,2.5,0)),obs,delta=(0,-2.5,0))
     D=v.P['puck']['diverter_sweep'];x,y=D['pivot_xy_mm']
     arm=world['V2_13_Diverter_Arm']

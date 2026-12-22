@@ -309,7 +309,7 @@ export const MACHINES: MachineSpec[] = [
   },
   {
     id: "conveyor",
-    education: {"courses": ["PLC", "Sensorik", "Sortering"], "difficulty": "Begynder", "buildTime": "4–6 t", "printTime": "41 t 06 m", "filamentKg": "0,88 kg"},
+    education: {"courses": ["PLC", "Sensorik", "Sortering"], "difficulty": "Begynder", "buildTime": "4–6 t", "printTime": "45 t 09 m", "filamentKg": "0,96 kg"},
     badge: "Pakke 2 · v2 (500 mm V-Slot + GT2 3:1) & Rev N",
     shortName: "Transportbånd",
     title: "Modulært Transportbånd (v2 500 mm + Rev N)",
@@ -319,7 +319,7 @@ export const MACHINES: MachineSpec[] = [
     specs: [
       { label: "Drivlinje", value: "v2 GT2 3:1 (SF_min 3,37)" },
       { label: "Alu & Aksler", value: "2×500 mm (0 sav) · M8×130" },
-      { label: "3D-Print", value: "0-Support MK4 (879 g)" },
+      { label: "3D-Print", value: "0-Support MK4 (956 g)" },
       { label: "Tilvalg", value: "v2 Komplett · Rev N 1:1 / HD" },
     ],
     media: [
@@ -1422,31 +1422,40 @@ function computeMachineDetailsRaw(
     const sMode = priceMode === "student";
 
     if (isV2) {
-      // BOM v2 (100% danske butikker, ekskl. PETG): 960 kr. WiFi basis (+49 kr. W5500 LAN = 1.009 kr.; +119 kr. 12V PSU; +59 kr. 24V PLC).
+      // BOM v2 (100% danske butikker, ekskl. PETG): dynamisk via buildBomLines() (fuld pakke = 960 kr. WiFi / 1.009 kr. W5500 LAN i lab-pris).
       const priceIncVat = 960 + (c.w5500 ? 49 : 0) + (c.psu12v ? 119 : 0) + (c.plc24v ? 59 : 0);
       const priceExVat = priceIncVat / 1.25;
       const summaryTags = [
-        "v2 · GT2 3:1 Paralleldrev (20T → 60T)",
+        "v2 · GT2 3:1 + ISO 13857 Skjold",
         "2× 500 mm 20×20 V-Slot (0 savning)",
         "2× M8×130 + 4× 608ZZ",
-        "Fast MG996R Diverter + M12 + TCS34725",
+        c.diverter ? "MG996R Diverter" : "Uden diverter",
+        c.sensors.inductiveM12 && c.sensors.colorTcs
+          ? "M12 + TCS34725"
+          : c.sensors.inductiveM12
+            ? "M12 Metalsensor"
+            : c.sensors.colorTcs
+              ? "TCS34725 Farvesensor"
+              : "StallGuard4 basis",
         c.w5500 ? "ESP32 + W5500 LAN + TMC2209" : "ESP32 WiFi + TMC2209",
       ];
       const v2Tips: string[] = [
         "v2 erstatter 5×8 mm kobling, Ø8 mm afskårne akselstænger, DIN 705 stopringe, FC-03 og savning af 20×20-profiler med 2× usavede 500 mm profiler, gennemgående M8×130 bolte og GT2-210 remtræk (3,00 : 1).",
+        "Sikkerhed (ISO 13857): Fuldhøjde GT2-remskjold (V2_07) dækker begge remstrenge og 60T-klemstedet op til Y=-25,4 mm. Det ventilerede NEMA 17-motorskjold (V2_17) har 3,6 mm finger-sikre køleslidser og 2× M4×10 på ydersiden af skinnerne; TMC2209 StallGuard4 giver sensorløst blokeringsstop.",
         "NEMA 17 sidder i dobbelt-skinne motorhuset V2_06 spændt under begge 20×20-skinner (X=2, Z=28,28) med ±2,0 mm lodret remstrammer-slids. Brug separat 6,0 V / 3 A LM2596S buck til MG996R diverteren med fælles GND.",
         "LJ12A3-4-Z/BX M12 NPN sensor (X=222) og TCS34725 RGB (X=198) monteres direkte i V2_11 sensorportal; V2_14 sideskakt sidder på -Y skinner ved X=322..409 mm (indløb X≈347).",
       ];
       const plateNames = [
-        ["Plade 1 · Stel, Drevblokke, Strammere & Holdere", "Plate_01_Frame_And_Mounts.3mf", "Plate_01_Frame_And_Mounts.bgcode"],
-        ["Plade 2 · Drev- & Strammertandhjul (60T GT2)", "Plate_02_Drive_Sprockets_GT2.3mf", "Plate_02_Drive_Sprockets_GT2.bgcode"],
-        ["Plade 3 · 6× Ø3 mm Tandhjulsstifter (3 mm Brim)", "Plate_03_Sprocket_Pins_Brim.3mf", "Plate_03_Sprocket_Pins_Brim.bgcode"],
-        ["Plade 4 · 2× Glidebund Halvdel (V2_08)", "Plate_04_Glide_Deck.3mf", "Plate_04_Glide_Deck.bgcode"],
-        ["Plade 5 · Elektronikboks, Låg & Diverterarm", "Plate_05_Electronics_Sensors_Diverter.3mf", "Plate_05_Electronics_Sensors_Diverter.bgcode"],
-        ["Plade 6 · Sensorportal, MG996R Beslag & Skakt", "Plate_06_Electronics_Sensors_Diverter_Del2.3mf", "Plate_06_Electronics_Sensors_Diverter_Del2.bgcode"],
-        ["Plade 7 · 26× Kædeled Batch 1", "Plate_07_Chain_Links_x26_Batch1.3mf", "Plate_07_Chain_Links_x26_Batch1.bgcode"],
-        ["Plade 8 · 26× Kædeled Batch 2", "Plate_08_Chain_Links_x26_Batch2.3mf", "Plate_08_Chain_Links_x26_Batch2.bgcode"],
-        ["Plade 9 · 26× Kædeled Batch 3 (76 + 2 reserve)", "Plate_09_Chain_Links_x26_Batch3.3mf", "Plate_09_Chain_Links_x26_Batch3.bgcode"],
+        ["Plade 1 · Stel, Drevblokke & Beslag", "Plate_01_Frame_And_Mounts.3mf", "Plate_01_Frame_And_Mounts.bgcode"],
+        ["Plade 2 · Ventileret Motorskjold, Remskjold & Strammere", "Plate_02_Frame_And_Mounts_Del2.3mf", "Plate_02_Frame_And_Mounts_Del2.bgcode"],
+        ["Plade 3 · Drev- & Strammertandhjul (60T GT2)", "Plate_03_Drive_Sprockets_GT2.3mf", "Plate_03_Drive_Sprockets_GT2.bgcode"],
+        ["Plade 4 · 6× Ø3 mm Tandhjulsstifter (3 mm Brim)", "Plate_04_Sprocket_Pins_Brim.3mf", "Plate_04_Sprocket_Pins_Brim.bgcode"],
+        ["Plade 5 · 2× Glidebund Halvdel (V2_08)", "Plate_05_Glide_Deck.3mf", "Plate_05_Glide_Deck.bgcode"],
+        ["Plade 6 · Elektronikboks, Låg & Diverterarm", "Plate_06_Electronics_Sensors_Diverter.3mf", "Plate_06_Electronics_Sensors_Diverter.bgcode"],
+        ["Plade 7 · Sensorportal, MG996R Beslag & Skakt", "Plate_07_Electronics_Sensors_Diverter_Del2.3mf", "Plate_07_Electronics_Sensors_Diverter_Del2.bgcode"],
+        ["Plade 8 · 26× Kædeled Batch 1", "Plate_08_Chain_Links_x26_Batch1.3mf", "Plate_08_Chain_Links_x26_Batch1.bgcode"],
+        ["Plade 9 · 26× Kædeled Batch 2", "Plate_09_Chain_Links_x26_Batch2.3mf", "Plate_09_Chain_Links_x26_Batch2.bgcode"],
+        ["Plade 10 · 26× Kædeled Batch 3 (76 + 2 reserve)", "Plate_10_Chain_Links_x26_Batch3.3mf", "Plate_10_Chain_Links_x26_Batch3.bgcode"],
       ];
       const v2Downloads: DownloadItem[] = [
         ...plateNames.map(([label, mf]) => ({

@@ -243,7 +243,7 @@ def audit_fasteners(placed,cots,world):
     pillow_x=sorted(set(p[0] for label,d,L,p,a in screws if label=='pillow/tensioner'))
     check(pillow_x==sorted(P['series20_tnut']['bolt_x_mm']['V2_02']+P['series20_tnut']['bolt_x_mm']['V2_03']),
           'pillow/tensioner bolt_x and position schedule agree',str(pillow_x))
-    check(Counter(d for _,d,_,_,_ in screws)=={4:40,3:18,2.5:2,8:2},'nominal screw schedule',str(Counter(d for _,d,_,_,_ in screws)))
+    check(Counter(d for _,d,_,_,_ in screws)=={4:42,3:18,2.5:2,8:2},'nominal screw schedule',str(Counter(d for _,d,_,_,_ in screws)))
     for i,(label,d,L,p,a) in enumerate(screws):
         # Socket-head outer volume and full nominal shank; threads intentionally unmodelled.
         shaft=Solid.make_cylinder(d/2,L,Plane(origin=tuple(p),z_dir=tuple(a)))
@@ -254,6 +254,7 @@ def audit_fasteners(placed,cots,world):
             # sub-assembly BEFORE it is installed in the frame; the MG996R screws are tightened BEFORE the horn + V2_13 arm.
             if label=='sprocket clamp' and not n.startswith(('V2_04','V2_05','V2_15')):continue
             if label=='servo flange' and n.startswith('V2_13'):continue
+            if label=='NEMA17' and n.startswith('V2_17'):continue   # motor shroud V2_17 installs AFTER NEMA17 mounting/tensioning
             pair(f'screw{i} {label} M{d}x{L} head',head,n,o)
             pair(f'screw{i} {label} tool60',tool,n,o)
             # Pilot-hole thread engagement is expected, report as diagnostic not accidental clash.
@@ -289,7 +290,7 @@ def audit_rail_fasteners(screws, placed, cots):
     """
     T=P['series20_tnut']; F=P['frame']; nuts=[]
     groups={'foot':'V2_01','pillow/tensioner':'V2_02','motor bracket':'V2_06',
-            'guard':'V2_07','deck':'V2_08','ebox ear':'V2_09','gantry':'V2_11',
+            'guard':'V2_07','shroud':'V2_17','deck':'V2_08','ebox ear':'V2_09','gantry':'V2_11',
             'diverter/chute':'V2_12'}
     rails=[(n,o) for n,o in cots.items() if n.startswith('rail_slotted_')]
     for i,(label,d,L,p,a) in enumerate(screws):

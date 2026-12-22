@@ -598,31 +598,136 @@ def guard_holes():
 
 
 def build_belt_guard():
+    """Full-height finger-safe GT2 belt & 60T pulley pinch guard (ISO 13857).
+    Prints flat on its outer -Y face (up = (0, 1, 0), 0.00 mm^2 overhang).
+    Covers both GT2-210 belt strands and wraps over the 60T pulley with +Y side return walls
+    stopping at Y=-25.4 (0.2 mm clear of V2_04A disc Y=-25.2; 1.4 mm clear of chain Y=-24).
+    A Ø23.2 clearance hole at (0, 92) clears V2_02L's r10.6 bearing retention lip by 1.0 mm."""
     up = (0, 1, 0)
     lines, _ = belt_lines()
-    margin = 3.5
     ya, yb = -35.9, -34.3
+    y_ret = -25.4                               # return walls stop 0.2 mm clear of V2_04A disc (-25.2)
+    margin_out = 4.8                            # keeps >= 2.0 mm air to belt outer face and clears hr=25.4 M4 head
+    wall_t = 2.0
+    r_arch_out = 24.4                           # > belt tip 20.6 + 3.8 mm safety margin
+    r_arch_in = r_arch_out - wall_t             # 22.4 mm (> 20.6 belt outer face by 1.8 mm)
+    z0 = GUARD_Z0
+    z_arc = AXZ
 
-    def span(z):
+    def x_pair(z, m):
         xs = [strand_x(ln, z) for ln in lines]
-        return min(xs) - margin, max(xs) + margin
+        return min(xs) - m, max(xs) + m
 
-    z0, z1 = GUARD_Z0, GUARD_Z1
-    (l0, r0), (l1, r1) = span(z0), span(z1)
-    part = prism("y", [(l0, z0), (r0, z0), (r1, z1), (l1, z1)], ya, yb)
+    # Outer XZ contour: trapezoid following strands from Z=50.6 to Z=92 + semicircle over 60T pulley
+    l0_o, r0_o = x_pair(z0, margin_out)
+    n_arc = 36
+    arc_out = [(r_arch_out * math.cos(math.radians(a)), z_arc + r_arch_out * math.sin(math.radians(a)))
+               for a in np.linspace(0.0, 180.0, n_arc + 1)]
+    outer_pts = [(l0_o, z0), (r0_o, z0)] + arc_out
+    part = prism("y", outer_pts, ya, yb)
+
+    # Inner void for the +Y side return walls (open at bottom Z=50.6 so GT2 strands pass into V2_06)
+    l0_i, r0_i = x_pair(z0, margin_out - wall_t)
+    arc_in = [(r_arch_in * math.cos(math.radians(a)), z_arc + r_arch_in * math.sin(math.radians(a)))
+              for a in np.linspace(0.0, 180.0, n_arc + 1)]
+    inner_pts = [(l0_i, z0 - 1.0), (r0_i, z0 - 1.0)] + arc_in
+    part = part + (prism("y", outer_pts, yb, y_ret) - prism("y", inner_pts, yb - 0.5, y_ret + 0.5))
+
+    # Clearance opening at drive bearing (0, 92) so V2_02L lip (r=10.6, Y=-36..-34.45) clears by 1.0 mm radially
+    part = part - cyl("y", 0.0, AXZ, 11.6, ya - 1.0, yb + 1.0)
+
+    # Existing two M4x10 rail screws (hl=-1.0 inside strands, hr=25.395 on outboard lug), 5.2 mm pad stack
     hl, hr = guard_holes()
-    rs = span(GUARD_LZ)[1]
-    a, b = rs - 1.0, hr + 7.0                                        # outboard lug on the right
-    part = part + bx(a, b, ya, yb, GUARD_LZ - 7, GUARD_LZ + 7)
-    # M4x10 into the rail inner slot: a plate-only 1.6 mm stack would bottom out (tip 8.3 mm deep > 5.5 mm slot), so each screw gets a
-    # 5.2 mm thick pad (Y -35.9 .. -30.7); the head seat is the flat pad face. Left pad sits between the belt strands, right pad on the lug.
+    rs = x_pair(GUARD_LZ, margin_out)[1]
+    a, b = rs - 1.0, hr + 7.0
     yp = ya + M4_FLANGE
     part = part + cyl("y", hl, GUARD_LZ, 5.5, ya, yp) + bx(a, b, ya, yp, GUARD_LZ - 7, GUARD_LZ + 7)
     for hx in (hl, hr):
         part = part - cyl("y", hx, GUARD_LZ, M4_R, ya - 1, yp + 1)
+
     stack_wall("V2_07", "pad under M4 head", (ya + RAIL_IN) + M4_FLANGE)
     wall("V2_07", "plate", yb - ya)
+    wall("V2_07", "return wall", wall_t)
     wall("V2_07", "lug M4 hole", 7.0 - M4_R)
+    wall("V2_07", "bearing clearance ring radial min", r_arch_out - 11.6)
+    limit("V2_07", "return wall clearance to V2_04A disc", abs(y_ret - (-25.2)), 0.2)
+    limit("V2_07", "arch inner clearance to GT2 belt outer", r_arch_in - 20.6, 1.5)
+    return part, up
+
+
+# ============================================================================= 17 ventilated motor safety shroud
+def build_motor_shroud():
+    """ISO 13857 finger-safe, passively ventilated NEMA 17 + GT2-20T pinion safety cage.
+    Prints flat on its floor plate (up = (0, 0, 1), Z=2.0 -> bed Z=0, 0.00 mm^2 overhang).
+    - Floor Z=2.0..4.0 clears table by 2.0 mm, V2_06 plate bottom (Z=7.38) by 3.38 mm, and NEMA 17 (-2 mm slot, Z=5.13) by 1.13 mm.
+    - Front wall Y=-42.0..-39.6 encloses shaft tip (Y=-37.0) with 2.6 mm air; Z_top=36.5 clears V2_06 -Y bar (Z=38.0).
+    - Rear wall Y=29.5..31.9 encloses motor back (Y=27.0) with 2.5 mm air; Z_top=48.0 clears rails (Z=50.0).
+    - Left wall X=-25.4..-23.0 clears V2_06 (X=-21.0) by 2.0 mm; right wall X=38.8..41.2 clears V2_06 (X=37.0) by 1.8 mm & V2_08 (X=44.0) by 2.8 mm.
+    - All four walls have 3.6 mm vertical cooling slots (40-deg gabled tops, >=3.0 mm solid ribs) so NEMA 17 PETG stays cool.
+    - Two outboard vertical arms at X=[8.0, 28.0], |Y|=[56.0, 65.2], Z=[2.0, 68.24] mount with 2x M4x10 (5.2 mm stack)
+      at (18.0, ±56.0, 60.0), clearing V2_06 arms/tool60 rays (X=4, 31) and V2_02 pillows (Z>=70.0)."""
+    up = UP_Z
+    d = Drill(up)
+    t = 2.4
+    z0, zf = 2.0, 4.4                                    # 2.4 mm floor plate (0.73 mm min air to NEMA 17 at -2 mm tension!)
+    x0, x1 = -25.4, 41.2
+    y0, y1 = -42.0, 31.9
+    zf_top = 36.5                                        # front wall stops 1.5 mm below V2_06 -Y rail bar (Z=38.0)
+    zr_top = 38.0                                        # rear wall stops 2.0 mm below V2_06 strut (X=25..37, Z=40..46)
+    zs_top = 48.0                                        # side walls (-X, +X) stop 2.0 mm below 2020 rails (Z=50.0)
+    arm_x0, arm_x1, arm_xc = 8.0, 28.0, 18.0
+    z_arm_top = RAIL_Z_C + M4_CB_R * TEAR + 1.7          # 68.24 mm (1.76 mm below V2_02 bottom Z=70.0)
+
+    # Floor slab spanning the motor + pinion footprint
+    part = bx(x0, x1, y0, y1, z0, zf)
+    # Front (-Y), rear (+Y), left (-X), right (+X) walls
+    part = part + bx(x0, x1, y0, y0 + t, z0, zf_top)
+    part = part + bx(x0, x1, y1 - t, y1, z0, zr_top)
+    part = part + bx(x0, x0 + t, y0, y1, z0, zs_top)
+    part = part + bx(x1 - t, x1, y0, y1, z0, zs_top)
+
+    # Outboard mounting arms + narrow floor bridges (X=[8, 28] clears V2_06 tool rays at X=4 and X=31!)
+    for s in (-1, 1):
+        ya_b, yb_b = sorted((s * (y1 if s > 0 else -y0), s * HFACE_OUT))
+        part = part + bx(arm_x0, arm_x1, ya_b - 0.5, yb_b, z0, zf)
+        ya_c, yb_c = sorted((s * RAIL_OUT, s * HFACE_OUT))
+        part = part + bx(arm_x0, arm_x1, ya_c, yb_c, z0, z_arm_top)
+        # 40-deg vertical rib blending floor bridge smoothly into arm base
+        y_in = s * (RAIL_OUT - 6.0)
+        y_out = s * RAIL_OUT
+        part = part + prism("x", [(y_in, zf), (y_out, zf), (y_out, zf + 6.0 / TAN_ROOF)], arm_x0, arm_x1)
+        part = part - d.tool((0, 1, 0), (arm_xc, s * (RAIL_OUT + 5.0), RAIL_Z_C), M4_R, 12.0)
+        part = part - d.tool((0, 1, 0), (arm_xc, s * (HSEAT_OUT + 3.0), RAIL_Z_C), M4_CB_R, 6.0)
+
+    # ISO 13857 finger-safe cooling slots (3.6 mm wide, 40-deg gabled tops, >=3.0 mm ribs)
+    slot_w, slot_pitch = 3.6, 6.6
+    # Front wall (-Y): Z=8..29.5 (apex 31.65 < zf_top 36.5)
+    for cx in np.arange(x0 + 6.0, x1 - 5.9, slot_pitch):
+        part = gable_y(part, float(cx), y0 - 1.0, y0 + t + 1.0, 8.0, 29.5, slot_w)
+    # Rear wall (+Y): Z=8..31.0 (apex 33.15 < zr_top 38.0), plus wider motor-cable notch at centre X=2.0 (8 mm wide, 40-deg peak)
+    for cx in np.arange(x0 + 6.0, x1 - 5.9, slot_pitch):
+        if abs(float(cx) - MX) < 5.5:
+            continue
+        part = gable_y(part, float(cx), y1 - t - 1.0, y1 + 1.0, 8.0, 31.0, slot_w)
+    part = gable_y(part, MX, y1 - t - 1.0, y1 + 1.0, zf, 12.0, 8.0)   # 4-wire NEMA 17 JST cable exit
+    # Left (-X) and Right (+X) walls: Z=8..40
+    for cy in np.arange(y0 + 7.0, y1 - 6.9, slot_pitch):
+        part = gable_x(part, d, x0 - 1.0, x0 + t + 1.0, float(cy), 8.0, 40.0, slot_w)
+        part = gable_x(part, d, x1 - t - 1.0, x1 + 1.0, float(cy), 8.0, 40.0, slot_w)
+
+    wall("V2_17", "enclosure wall/floor", t)
+    wall("V2_17", "ventilation rib between slots", slot_pitch - slot_w)
+    wall("V2_17", "front wall above slot apex", zf_top - (29.5 + rise_for(slot_w / 2)))
+    wall("V2_17", "rear wall above slot apex", zr_top - (31.0 + rise_for(slot_w / 2)))
+    wall("V2_17", "side wall above slot apex", zs_top - (40.0 + rise_for(slot_w / 2)))
+    wall("V2_17", "arm column above cbore apex", z_arm_top - (RAIL_Z_C + M4_CB_R * TEAR))
+    wall("V2_17", "arm column cbore to side", (arm_x1 - arm_x0) / 2 - M4_CB_R)
+    stack_wall("V2_17", "arm M4 seat", HSEAT_OUT - RAIL_OUT)
+    limit("V2_17", "floor air gap to NEMA 17 (-2 mm tension)", (MZ - 21.15 - MSLOT) - zf, 0.7)
+    limit("V2_17", "front wall clearance to shaft tip", (-37.0) - (y0 + t), 2.0)
+    limit("V2_17", "front wall clearance below V2_06 bar", 38.0 - zf_top, 1.0)
+    limit("V2_17", "right wall clearance to V2_06 bed plane", (x1 - t) - BRACKET_BED_X, 1.5)
+    limit("V2_17", "arm top clearance below V2_02 block", 70.0 - z_arm_top, 1.5)
     return part, up
 
 
@@ -948,6 +1053,7 @@ REGISTRY = [
     ("V2_15_Sprocket_Pin_3mm", _pin_world, _pin_instances()),
     ("V2_06_Motor_Bracket_NEMA17", build_motor_bracket, [ID]),
     ("V2_07_GT2_Belt_Guard", build_belt_guard, [ID]),
+    ("V2_17_Motor_Safety_Shroud", build_motor_shroud, [ID]),
     ("V2_08_Glide_Deck_Half", build_deck_half, [ID, {"type": "rotz", "deg": 180.0, "about": [240.0, 0.0]}]),
     ("V2_09_Electronics_Box", build_ebox, [ID]),
     ("V2_10_Electronics_Lid", build_elid, [ID]),

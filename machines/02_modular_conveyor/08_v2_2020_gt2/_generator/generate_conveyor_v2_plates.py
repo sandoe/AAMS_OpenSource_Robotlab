@@ -50,7 +50,7 @@ PLATE_CFG_OVERRIDES = {
 }
 
 GROUPS = {
-    "Frame_And_Mounts": ["V2_01", "V2_02", "V2_03", "V2_06", "V2_07", "V2_16"],
+    "Frame_And_Mounts": ["V2_01", "V2_02", "V2_03", "V2_06", "V2_07", "V2_16", "V2_17"],
     "Drive_Sprockets_GT2": ["V2_04", "V2_05"],
     "Sprocket_Pins_Brim": ["V2_15"],      # 3 mm x 16.6 mm upright pins: plate-wide 3 mm brim (no supports)
     "Glide_Deck": ["V2_08"],
@@ -175,7 +175,7 @@ def main():
     params = yaml.safe_load(PARAMS.read_text())
     parts = params["parts"]
     n_inst = sum(parts.values())
-    assert len(parts) == 22 and n_inst == 30, (len(parts), n_inst)
+    assert len(parts) == 23 and n_inst == 31, (len(parts), n_inst)
     belt = params["belt"]
     n_links = belt["n_links_printed"]
     assert n_links == 78 and belt["n_links"] == 76
@@ -203,7 +203,7 @@ def main():
         for k, pl in enumerate(pack_group(sorted(inst, key=lambda t: t[0]))):
             plates.append((gname if k == 0 else f"{gname}_Del{k + 1}", pl))
     placed_names = sorted(n for _, pl in plates for n, _, _ in pl)
-    assert len(placed_names) == 30, len(placed_names)
+    assert len(placed_names) == 31, len(placed_names)
 
     # belt links: 3 x 26 on a fixed grid (4 cols x 7 rows, 54 x 27.1 mm stride)
     ex, ey = link.extents[0], link.extents[1]
@@ -234,8 +234,8 @@ def main():
     for p, q in parts.items():
         assert counts.get(p) == q, (p, counts.get(p), q)
     assert counts["CONV_06_Chain_Link_0Support"] == 78
-    assert sum(v for k, v in counts.items() if k.startswith("V2_")) == 30
-    print(f"QTY OK: 22 V2 part types / 30 V2 instances + 78 chain links on {len(plates)} plates")
+    assert sum(v for k, v in counts.items() if k.startswith("V2_")) == 31
+    print(f"QTY OK: 23 V2 part types / 31 V2 instances + 78 chain links on {len(plates)} plates")
 
     # slice every prusa plate
     results, bad = {}, 0

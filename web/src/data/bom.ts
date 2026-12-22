@@ -1323,11 +1323,11 @@ export function buildBomLines(
           cartItems: [
             { label: "RS PRO 20×20 mm Stiverprofil (1 m)", qty: 1, rsStockNo: "850-8476", productUrl: "https://dk.rs-online.com/web/p/aluminium-strut-profiles/8508476" },
             { label: "RS PRO 608-2RS Kugleleje (8×22×7 mm)", qty: 4, rsStockNo: "618-9957", productUrl: "https://dk.rs-online.com/web/c/?searchTerm=618-9957" },
-            { label: "RS PRO M4 T-glidemøtrik (20 mm)", qty: 38, rsStockNo: "180-9103", productUrl: "https://dk.rs-online.com/web/p/products/1809103/" },
+            { label: "RS PRO M4 T-glidemøtrik (20 mm)", qty: 40, rsStockNo: "180-9103", productUrl: "https://dk.rs-online.com/web/p/products/1809103/" },
             { label: "WAGO 221-415 5-polet Klemme (10 stk.)", qty: 1, rsStockNo: "883-7557", productUrl: "https://dk.rs-online.com/web/c/?searchTerm=883-7557" },
           ],
-          name: "2× 500 mm 20×20 V-Slot (0 savning), 2× M8×130 (8.8) + 4× 608ZZ + 78× Ø2×45 stifter & 62 skruer/T-nuts",
-          spec: "Pos 4–10 · 2× ISO 4014 M8×130 + 4× DIN 125 + 2× M8 nyloc, 40× M4×10, 38× T-nuts, 12× M3×10, 6× M3×20, 8× M3 møt., 4× ISO 7089 M3 + 4× DIN 9021 M3 skive, 2× M2,5×6",
+          name: "2× 500 mm 20×20 V-Slot (0 savning), 2× M8×130 (8.8) + 4× 608ZZ + 78× Ø2×45 stifter & 64 skruer/T-nuts",
+          spec: "Pos 4–10 · 2× ISO 4014 M8×130 + 4× DIN 125 + 2× M8 nyloc, 42× M4×10, 40× T-nuts (inkl. 2× til V2_17 motorskjold), 12× M3×10, 6× M3×20, 8× M3 møt., 4× ISO 7089 M3 + 4× DIN 9021 M3 skive, 2× M2,5×6",
           qty: "1 sæt",
           supplier: "rs-dk",
           searchQuery: "ISO 4014 M8 130",
@@ -1362,53 +1362,103 @@ export function buildBomLines(
           priceIncVat: 130,
         },
         {
-          id: "cv2-sensors",
-          cartItems: [
-            { label: "LJ12A3-4-Z/BX M12 NPN", qty: 1, productId: "23417", productUrl: "https://bitbyg.dk/shop/lj12a3-4-zbx-inductive-proximity-sensor-detection-switch-npn-dc6-36v-normally-open/" },
-            { label: "TCS34725 RGB", qty: 1, productId: "47599", productUrl: "https://bitbyg.dk/shop/rgb-color-sensor-module-tcs34725/" },
-          ],
-          name: "LJ12A3-4-Z/BX M12 NPN + TCS34725 RGB + 5× DIN 9021 M6 kulstofstålskiver",
-          spec: "Pos 14 · monteret direkte i V2_11 sensorportal (TCS @ X=198, M12 @ X=222)",
-          qty: "1 sæt",
-          supplier: "bitbyg",
-          searchQuery: "LJ12A3",
-          priceIncVat: 110,
-        },
-        {
-          id: "cv2-diverter",
-          cartItems: [
-            { label: "MG996R 180° Servo", qty: 1, productId: "2211", productUrl: "https://bitbyg.dk/shop/digital-servo-mg996r-180-degrees/" },
-            { label: "LM2596S Buck #2 (6V Servo)", qty: 1, productId: "515", productUrl: "https://bitbyg.dk/shop/dc-step-down-adjustable-regulator-lm2596-low-ripple/" },
-          ],
-          name: "MG996R Metal-Gear Servo + 25T Alu Skivehorn (Ø25×3) + Separat 6V LM2596S Buck #2",
-          spec: "Pos 15 · fast integreret i V2_12/13/14 (-Y sideskakt X=322..409). Separat 6 V buck m. fælles GND!",
-          qty: "1 sæt",
-          supplier: "bitbyg",
-          searchQuery: "MG996R",
-          priceIncVat: 120,
-        },
-        {
           id: "cv2-fil",
           cartItems: [{ label: "3DE Basic PETG 1kg (Sort)", qty: 1, variantId: "43307249533148" }],
-          name: "PETG Filament (879 g slicet over 9 MK4-plader · tilkøb ~149 kr.)",
-          spec: "Pos 16 · ikke medregnet i hardwarepris (1.009 kr. er ren mekanik + elektronik)",
-          qty: "879 g (egen)",
+          name: "PETG Filament (956 g slicet over 10 MK4-plader · tilkøb ~149 kr.)",
+          spec: "Pos 16 · ikke medregnet i hardwarepris (ren mekanik + elektronik; inkl. V2_07 remskjold & V2_17 motorskjold)",
+          qty: "956 g (egen)",
           supplier: "3deksperten",
           searchQuery: "PETG",
           priceIncVat: 0,
           isAddon: true,
         },
       ];
+      if (c.sensors.inductiveM12) {
+        v2Lines.push({
+          id: "cv2-m12",
+          cartItems: [
+            { label: "LJ12A3-4-Z/BX M12 NPN", qty: 1, productId: "23417", productUrl: "https://bitbyg.dk/shop/lj12a3-4-zbx-inductive-proximity-sensor-detection-switch-npn-dc6-36v-normally-open/" },
+          ],
+          name: "LJ12A3-4-Z/BX M12 NPN Metalsensor + 5× DIN 9021 M6 kulstofstålskiver",
+          spec: "Pos 14a · monteres i V2_11 sensorportal (X=222)",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "LJ12A3",
+          priceIncVat: 65,
+          isAddon: true,
+        });
+      }
+      if (c.sensors.colorTcs) {
+        v2Lines.push({
+          id: "cv2-tcs",
+          cartItems: [
+            { label: "TCS34725 RGB", qty: 1, productId: "47599", productUrl: "https://bitbyg.dk/shop/rgb-color-sensor-module-tcs34725/" },
+          ],
+          name: "TCS34725 RGB Farvesensor (I2C)",
+          spec: "Pos 14b · monteres under V2_11 sensorportal (X=198, 2× M2,5×6)",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "TCS34725",
+          priceIncVat: 45,
+          isAddon: true,
+        });
+      }
+      if (c.diverter) {
+        v2Lines.push({
+          id: "cv2-diverter",
+          cartItems: [
+            { label: "MG996R 180° Servo", qty: 1, productId: "2211", productUrl: "https://bitbyg.dk/shop/digital-servo-mg996r-180-degrees/" },
+            { label: "LM2596S Buck #2 (6V Servo)", qty: 1, productId: "515", productUrl: "https://bitbyg.dk/shop/dc-step-down-adjustable-regulator-lm2596-low-ripple/" },
+          ],
+          name: "MG996R Metal-Gear Servo + 25T Alu Skivehorn (Ø25×3) + Separat 6V LM2596S Buck #2",
+          spec: "Pos 15 · fast plads i V2_12/13/14 (-Y sideskakt X=322..409). Separat 6 V buck m. fælles GND!",
+          qty: "1 sæt",
+          supplier: "bitbyg",
+          searchQuery: "MG996R",
+          priceIncVat: 120,
+          isAddon: true,
+        });
+      }
+      if (c.sensors.tofVl53) {
+        v2Lines.push({
+          id: "cv2-tof",
+          cartItems: [
+            { label: "VL53L0X ToF Sensor", qty: 1, productId: "23295", productUrl: "https://bitbyg.dk/shop/distance-sensor-gy-vl53l0xv2-vl53l0x-time-of-flight-module/" },
+          ],
+          name: "VL53L0X Laser-højdesensor (ToF I2C 3,3 V)",
+          spec: "Valgfrit tilvalg · monteres på 20×20-skinne m. CONV_OPT_03 til højdemåling",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "VL53L0X",
+          priceIncVat: s ? 39 : 49,
+          isAddon: true,
+        });
+      }
+      if (c.sensors.ultrasonic) {
+        v2Lines.push({
+          id: "cv2-ultrasonic",
+          cartItems: [
+            { label: "HC-SR04P Ultralyd", qty: 1, productId: "108226", productUrl: "https://bitbyg.dk/shop/hc-sr04p-ultralydssensor-3-3v-5v-afstandsmaaler/" },
+          ],
+          name: "HC-SR04P Ultralydssensor (3,3–5 V)",
+          spec: "Valgfrit tilvalg · monteres på 20×20-skinne m. CONV_OPT_04 uden løse modstande",
+          qty: "1 stk.",
+          supplier: "bitbyg",
+          searchQuery: "HC-SR04",
+          priceIncVat: s ? 19 : 29,
+          isAddon: true,
+        });
+      }
       if (c.w5500) {
         v2Lines.push({
           id: "cv2-w5500",
           cartItems: [{ label: "W5500 SPI-LAN", qty: 1, productId: "84868", productUrl: "https://bitbyg.dk/shop/w5500-spi-to-lan-ethernet-network-module/" }],
           name: "W5500 SPI Ethernet LAN-modul (Modbus TCP port 502)",
-          spec: "Pos 13 · fast plads i V2_09 Zone 2 (+49 kr.)",
+          spec: `Pos 13 · fast plads i V2_09 Zone 2 (+${s ? 39 : 49} kr.)`,
           qty: "1 stk.",
           supplier: "bitbyg",
           searchQuery: "W5500",
-          priceIncVat: 49,
+          priceIncVat: s ? 39 : 49,
           isAddon: true,
         });
       }
@@ -1420,7 +1470,7 @@ export function buildBomLines(
           qty: "1 stk.",
           supplier: "bitbyg",
           searchQuery: "strømforsyning 12V",
-          priceIncVat: 119,
+          priceIncVat: s ? 95 : 139,
           isAddon: true,
         });
       }
@@ -1432,7 +1482,7 @@ export function buildBomLines(
           qty: "1 stk.",
           supplier: "bitbyg",
           searchQuery: "optocoupler",
-          priceIncVat: 59,
+          priceIncVat: s ? 39 : 59,
           isAddon: true,
         });
       }
